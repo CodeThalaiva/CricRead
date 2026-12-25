@@ -61,6 +61,9 @@ def hear(audio: bytes, mime: str, names: list[str]) -> dict:
     jobs = {m: together.submit(_hear, audio, mime, m, names) for m in ("transcribe", "translit", "translate")}
     main = jobs["transcribe"].result()                    # if this one fails, the whole call fails, and the app shows bad light
     lang, said = main.language_code or "", (main.transcript or "").strip()
+    known = {w for n in names for w in re.findall(r"\w+", n.lower())}
+    if set(re.findall(r"\w+", said.lower())) <= known:    # in silence it sometimes answers with the names we gave it
+        return {"heard": "", "heard_en": "", "lang": lang}
     def quietly(mode):
         try:
             return (jobs[mode].result().transcript or "").strip()
