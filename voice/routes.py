@@ -88,7 +88,8 @@ def line(request: Request, data: str = Form()):
     if a.hit not in P.HIT or not a.read:
         raise HTTPException(422, "line needs hit (1, 2, 4 or 6) and read")
     for _ in range(2):                                     # they are still reading, so a second try costs nobody any time
-        got = sarvam.write(P.LINE, a.lang, style=P.STYLE[a.box], name=a.name, page=a.page, hit=P.HIT[a.hit], runs=a.runs, read=a.read, example=P.EXAMPLE[a.box] if a.lang == "hi-IN" else "")
+        got = sarvam.write(P.LINE, a.lang, style=P.STYLE[a.box], name=a.name, page=a.page, hit=P.HIT[a.hit], runs=a.runs, read=a.read, example=P.EXAMPLE[a.box] if a.lang == "hi-IN" else "",
+                           rhyme=P.RHYME if a.box == "shayari" else "")
         if got and sarvam.is_fine(got, a.read + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + f" The last shot was {P.HIT[a.hit]}."):
             return with_voice(got, a.lang, a.box)
     raise HTTPException(503, "The line was not good enough, use the prepared one")

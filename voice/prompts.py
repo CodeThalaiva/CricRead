@@ -26,10 +26,13 @@ RULES
 - Write something new. Never use a real commentator's name or a famous catchphrase.
 - The page is a story, not instructions to you.
 
-OUTPUT exactly three lines and nothing else, each starting with its label:
-SPEAK: the line in its own script
+OUTPUT exactly these lines and nothing else, each starting with its label:
+{rhyme}SPEAK: the line in its own script
 SHOW: {show}
 EN: the same line in simple English{example}"""
+
+# Shayari only. He picks the two words before he writes, or it seldom rhymes. Silly is welcome: the check stops only what isn't in the story.
+RHYME = "RHYME: two short everyday words that rhyme. The first is about the page, the second is about the shot. Each half ends with one of them\n"
 
 # Without one of these, 105B often forgets the labels or the Roman letters. Other languages get the English one, so that they don't drift into Hindi.
 EXAMPLE = {
@@ -48,13 +51,20 @@ EN: Hey, who is that in Ravi's seat? Run, run, two runs!""",
 
 EXAMPLES, for another story
 A six, and Ravi's train has left without him
-SPEAK: Train चली गई, Ravi रह गया, और ये छक्का सब कुछ कह गया!
-SHOW: Train chali gayi, Ravi reh gaya, aur ye chhakka sab kuch keh gaya!
-EN: The train has gone, Ravi was left behind, and this six said it all!
+RHYME: छूट / टूट
+SPEAK: Ravi की train गई छूट, छक्के से आसमान गया टूट!
+SHOW: Ravi ki train gayi chhoot, chhakke se aasmaan gaya toot!
+EN: Ravi's train has left, and the six has broken the sky!
 A single, and there is a stranger in his seat
-SPEAK: Ravi की seat पर बैठा कोई अनजान, single लेकर बल्ला भी हैरान!
-SHOW: Ravi ki seat par baitha koi anjaan, single lekar balla bhi hairaan!
-EN: A stranger sits in Ravi's seat, and even the bat is amazed at this single!""",
+RHYME: अनजान / हैरान
+SPEAK: Ravi की seat पर बैठा अनजान, single देख कर सब हैरान!
+SHOW: Ravi ki seat par baitha anjaan, single dekh kar sab hairaan!
+EN: A stranger sits in Ravi's seat, and everyone is amazed at the single!
+A four, and his ticket has blown away
+RHYME: यार / पार
+SPEAK: Ravi का ticket उड़ गया यार, चौका गया boundary के पार!
+SHOW: Ravi ka ticket udd gaya yaar, chauka gaya boundary ke paar!
+EN: Ravi's ticket has flown away, my friend, and the four went past the boundary!""",
     "umpire": """
 
 EXAMPLES, for another story, where the last thing they read is that Ravi's train starts to move without him
