@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Rules check</title>
+<body style="font:18px/1.6 system-ui;max-width:760px;margin:40px auto;padding:0 20px"><h1>Rules check</h1><div id="o">Checking...</div>
+<script type="module">
+import { check } from "./core/rules.check.js";
+const bad = check(await (await fetch("/shared/books/band-haveli.json")).json());
+o.innerHTML = bad.length ? `<p style="color:#b3142c"><b>${bad.length} wrong.</b> Give this list to your Claude:</p><ul></ul>` : `<p style="color:#1c6b28"><b>All the rules are right.</b></p>`;
+bad.forEach(b => { const li = document.createElement("li"); li.textContent = b; o.querySelector("ul").append(li); });
+</script>

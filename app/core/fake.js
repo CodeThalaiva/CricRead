@@ -1,0 +1,20 @@
+/* Stands in for Sarvam when there is no key: simple word matching, in the same shapes as the real server.
+   The real umpire is Prism and he understands anything. This one only knows a few words, and stumps from our two stories. */
+const L = (show, speak, en, lang = "hi-IN") => ({ show, speak, en, lang });
+const later = x => new Promise(r => setTimeout(() => r(x), 900));
+const LANG = [["ta-IN", "Tamil", /[\u0b80-\u0bff]/], ["hi-IN", "Hindi", /[\u0900-\u097f]|\b(kal|hai|hain|nahi|raha|rahi|yaar|baad|padhunga|neend|mujhe|mein|bas|bakwas)\b/i], ["en-IN", "English", /./]];
+const KIND = [["serious", /hospital|emergency|sick|bimar|died|death|depress|बीमार|अस्पताल/i], ["wrong_book", /hate|bakwas|bekaa?r|don.?t like|worst|pasand nahi/i], ["short_time", /\d+ ?min|minute|short of time|time kam/i],
+  ["retired_hurt", /neend|sleep|tired|thak|exam|class|dinner|khana|train|flight|battery|नींद/i], ["not_out", /./]];
+const REPLY = {
+  "ta-IN": L("நாளைக்கா? இன்னும் ஒரே ஒரு பக்கம்!", "நாளைக்கா? இன்னும் ஒரே ஒரு பக்கம்!", "Tomorrow? Just one more page!", "ta-IN"),
+  "en-IN": L("Other plans? This page was here first. Not out. One page!", "Other plans? This page was here first. Not out. One page!", "", "en-IN"),
+  "hi-IN": L("Kal? Kitaab aaj khuli hai. Not out! Ek panna. Bas ek!", "कल? किताब आज खुली है। नॉट आउट! एक पन्ना। बस एक!", "Tomorrow? The book is open today. Not out! One page. Just one!"),
+};
+const KNOWS = { "The doors": /eleven|\b11\b|gyarah|one more door|ek aur darwaz|ग्यारह/i, "Behind the door": /nobody|no one|empty|khali|koi nahi|कोई नहीं/i, "The voice": /tape|record|cassette|टेप/i,
+  "The caller": /own number|his number|himself|apne hi|khud|apna number/i, "The old phone": /river|yamuna|bridge|naini|pul|dropped|nadi/i, "The message": /not.*open|don.?t.*open|mat khol/i };
+const heard = ctx => { const [lang, lang_name] = LANG.find(l => l[2].test(ctx.text || "")) || LANG[1]; return { heard: ctx.text || "(your voice)", heard_en: "", lang, lang_name }; };
+export const fake = {
+  umpire(ctx) { const h = heard(ctx), verdict = KIND.find(k => k[1].test(ctx.text || "x"))[0]; return later({ ...h, verdict, sure: .9, ...(verdict === "not_out" ? { line: REPLY[h.lang] } : {}) }); },
+  stumps: ctx => later({ ...heard(ctx), stumps: ctx.stumps.map(s => { const ok = (KNOWS[s.cue] || new RegExp(s.idea.split(" ").filter(w => w.length > 4).join("|") || "$^", "i")).test(ctx.text || ""); return { ...s, p: ok ? .9 : .1, call: ok ? "safe" : /maybe|shayad|i think/i.test(ctx.text || "") ? "call" : "gone" }; }).map((s, i, a) => (s.call === "call" && a.findIndex(x => x.call === "call") !== i ? { ...s, call: "gone" } : s)) }),
+  meaning: ctx => later({ text: `(The twelfth man needs a Sarvam key to explain "${ctx.read.slice(0, 40)}")` }),
+};

@@ -1,0 +1,44 @@
+<!-- How 06-wicket is built: exact sizes, colours and spacing. A design to copy from, not a page to open. The picture next to it shows how it looks.
+     ${art.…} is a drawing from app/core/art.js. {{name}} is a value the page fills in. Every number and sentence here is an example: take the real ones from game. -->
+<style>
+.w{animation:w .7s ease-in-out infinite alternate}
+@keyframes w{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){.w{animation:none}}
+</style>
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(#070D0A, #10291A 60%, #0B1C12); color: #fff; font-family: var(--ui); font-size: 18px; line-height: 1.45">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; padding: 22px 72px 6px">
+    <span style="font: 600 30px/1 var(--title)">Saharsh 39*</span>
+    <span>Page 30 ends in zero, so this ball can get you out</span>
+    <span>1 review left today</span>
+  </header>
+  <main style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px 40px; padding: 18px 72px 0">
+    <section aria-label="The three stumps" style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; text-align: center; padding: 0 22px">
+        <div style="background: #fff; color: var(--board); border-radius: 8px; font: 600 31px/1 var(--title); padding: 15px 8px 9px">The doors</div>
+        <div style="background: #fff; color: var(--board); border-radius: 8px; font: 600 31px/1 var(--title); padding: 15px 8px 9px">Behind the door</div>
+        <div style="background: #fff; color: var(--board); border-radius: 8px; font: 600 31px/1 var(--title); padding: 15px 8px 9px">The voice</div>
+      </div>
+      ${art.stumps()}
+    </section>
+    <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding-bottom: 40px">
+      <div>
+        <h1 lang="hi-Latn" style="margin: 0; font: 600 84px/.92 var(--title)">Teen stump<br>bachane hain.<br>Kya kya hua?</h1>
+        <p style="margin: 6px 0 0; font-size: 22px">Three stumps to save. What happened?</p>
+      </div>
+      <div style="background: #fff; color: var(--board); border-radius: 12px; padding: 18px 22px">
+        <div style="display: flex; justify-content: space-between; color: #4F6157"><span>You're saying</span><span>Heard: Hindi</span></div>
+        <div lang="hi-Latn" style="font-weight: 600; font-size: 27px; line-height: 1.35; margin-top: 4px">"Ek gyarahva darwaza tha. Khula, par andar kaun tha, dikha nahi"</div>
+        <div style="color: #4F6157; margin-top: 4px">There was an eleventh door. It opened, but I couldn't see who was inside</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 18px">
+        <div aria-hidden="true" style="flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--sun); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 9px rgba(255,210,63,.2)">${art.mic()}</div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 12px"><strong style="font-weight: 700">Listening</strong>
+            ${art.bars()}</div>
+          <span>The pages are shut. Say it your way, in any language, or type.</span>
+        </div>
+      </div>
+      <a style="align-self: flex-start; background: var(--ball); color: #fff; text-decoration: none; font: 600 30px/1 var(--title); padding: 18px 28px 12px; border-radius: 12px; box-shadow: 0 6px 0 var(--ball-dark)">That's what I remember</a>
+    </section>
+  </main>
+</div>

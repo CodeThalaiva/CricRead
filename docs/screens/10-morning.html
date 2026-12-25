@@ -1,0 +1,66 @@
+<!-- How 10-morning is built: exact sizes, colours and spacing. A design to copy from, not a page to open. The picture next to it shows how it looks.
+     ${art.…} is a drawing from app/core/art.js. {{name}} is a value the page fills in. Every number and sentence here is an example: take the real ones from game. -->
+<style>
+.w{transform-box:fill-box;transform-origin:center;animation:w .6s ease-in-out infinite alternate}
+@keyframes w{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){.w{animation:none}}
+</style>
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-wrap: wrap; background: #DDF0F7; color: var(--board); font-family: var(--ui); font-size: 18px; line-height: 1.45">
+  <section style="flex: 1 1 530px; min-width: 0; box-sizing: border-box; padding: 34px 40px 30px 72px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 22px">
+      ${art.sun()}
+      <div>
+        <h1 style="margin: 0; font: 600 72px/.85 var(--title); color: var(--stand); padding-top: 12px">Good morning, Saharsh</h1>
+        <p style="margin: 4px 0 0">You're 39 not out. Page 32 is waiting.</p>
+      </div>
+    </div>
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center">
+      ${art.wheel(rules.wheel(inn), { faded: true })}
+    </div>
+    <p style="margin: 0; text-wrap: balance">{{wheelLine}}</p>
+  </section>
+
+  <section style="flex: 1 1 530px; min-width: 0; box-sizing: border-box; padding: 34px 72px 34px 20px; display: flex; flex-direction: column; justify-content: center; gap: 24px">
+    <div style="background: #fff; border-radius: 14px; padding: 22px 28px 24px">
+      <p style="margin: 0; color: #4F5F56">Last night, in your own voice</p>
+      <div style="display: flex; align-items: center; gap: 20px; margin-top: 10px">
+        <button type="button" aria-label="Pause your recording" style="flex: none; width: 64px; height: 64px; border: 0; border-radius: 50%; background: var(--stand); display: flex; align-items: center; justify-content: center"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M1 0 H7 V24 H1Z M13 0 H19 V24 H13Z" fill="#fff"/></svg></button>
+        ${art.wave(levels, .4)}
+      </div>
+      <p lang="hi-Latn" style="margin: 14px 0 0; font-weight: 600; font-size: 25px; line-height: 1.3">"Mujhe lagta hai chowkidar jhooth bol raha hai"</p>
+      <p style="margin: 2px 0 0; color: #4F5F56">I think the watchman is lying. You'll find out today.</p>
+    </div>
+
+    <div style="background: var(--stand); color: #fff; border-radius: 14px; padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px">
+        <h2 style="margin: 0; font: 600 40px/1 var(--title); padding-top: 6px">The new ball</h2>
+        ${art.ball()}
+      </div>
+      <!-- only when: asking -->
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div>
+            <p lang="hi-Latn" style="margin: 0; font: 600 60px/.96 var(--title); text-wrap: balance">Baba ki awaaz asal mein kahan se aa rahi thi?</p>
+            <p style="margin: 6px 0 0; font-size: 21px">Where was her father's voice really coming from? You missed this one yesterday.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px">
+            <button type="button" style="border: 0; background: var(--sun); color: var(--board); font: 700 20px/1.3 var(--ui); border-radius: 12px; padding: 16px 26px; display: flex; align-items: center; gap: 12px; cursor: pointer">${art.mic(28)}Say your answer</button>
+            <span>One question, pages shut, any language.</span>
+          </div>
+        </div>
+      <!-- end -->
+      <!-- only when: done -->
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div>
+            <p lang="hi-Latn" style="margin: 0; font: 600 60px/.96 var(--title); text-wrap: balance">"Tape recorder se!" Bilkul sahi. Wheel phir se chamak utha!</p>
+            <p style="margin: 6px 0 0; font-size: 21px">From a tape recorder! Exactly right, and your lines are bright again.</p>
+          </div>
+          <p style="margin: 0; font-size: 19px">You've earned a <strong>nightwatchman</strong>. He'll bat for you on one day you can't read.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px">
+            <a style="background: #fff; color: var(--stand); text-decoration: none; font: 600 30px/1 var(--title); padding: 18px 28px 12px; border-radius: 12px">Start day 4</a>
+            <button type="button" style="border: 2px solid #E9B7C6; background: none; color: #fff; font: 600 18px/1.45 var(--ui); border-radius: 10px; padding: 11px 18px; cursor: pointer">Ask me again</button>
+          </div>
+        </div>
+      <!-- end -->
+    </div>
+  </section>
+</div>

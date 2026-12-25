@@ -1,0 +1,437 @@
+{
+ "_note": "Prepared lines. {n} name, {r} score, {p} page, {mark} 50 or 100, {turns} turns left. show = Roman letters, speak = Hindi script, en = English. Reword any line, but never rename a key. Never use a word that shows the reader's gender.",
+ "balls": {
+  "length": "a good length ball. Play it straight.",
+  "full_toss": "a full toss. Enjoy it.",
+  "yorker": "a yorker. Mind your feet.",
+  "bouncer": "a bouncer. Something jumps.",
+  "slower": "a slower one. Wait for it.",
+  "googly": "a googly. It isn't what it looks like."
+ },
+ "say": {
+  "toss_six": {
+   "sports": [
+    {
+     "show": "Chhakka! Yaad aaya? Book cricket!",
+     "speak": "छक्का! याद आया? बुक क्रिकेट!",
+     "en": "Six! Remember? Book cricket!"
+    }
+   ]
+  },
+  "toss_out": {
+   "sports": [
+    {
+     "show": "Out! Kitaab hazaar baar kholi. Padhi kabhi nahi.",
+     "speak": "आउट! किताब हज़ार बार खोली। पढ़ी कभी नहीं।",
+     "en": "Out! We opened that book a thousand times. We never read it."
+    }
+   ]
+  },
+  "rule": {
+   "sports": [
+    {
+     "show": "Ab niyam badal gaya hai. Run tabhi milenge, jab panna padhoge.",
+     "speak": "अब नियम बदल गया है। रन तभी मिलेंगे, जब पन्ना पढ़ोगे।",
+     "en": "One new rule. A page scores only when you read it."
+    }
+   ]
+  },
+  "start": {
+   "sports": [
+    {
+     "show": "Namaskar! {n} crease par, {r} par naabaad!",
+     "speak": "नमस्कार! {n} क्रीज़ पर, {r} पर नाबाद!",
+     "en": "Welcome! {n} is at the crease, {r} not out!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Kitaab khuli, maidan saja. {n} crease par, ab aayega maza!",
+     "speak": "किताब खुली, मैदान सजा। {n} क्रीज़ पर, अब आएगा मज़ा!",
+     "en": "The book is open, the ground is set. {n} is at the crease, now for some fun!"
+    }
+   ]
+  },
+  "r1": {
+   "sports": [
+    {
+     "show": "Ek run! Chhota shot, poora panna!",
+     "speak": "एक रन! छोटा शॉट, पूरा पन्ना!",
+     "en": "A single! A small shot, a whole page!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Boond boond se ghada bhare, ek ek run se naam kare!",
+     "speak": "बूँद बूँद से घड़ा भरे, एक एक रन से नाम करे!",
+     "en": "Drop by drop the pot fills up. Run by run you make your name!"
+    }
+   ]
+  },
+  "r2": {
+   "sports": [
+    {
+     "show": "Do run! Aaram se khela, dhyan se padha!",
+     "speak": "दो रन! आराम से खेला, ध्यान से पढ़ा!",
+     "en": "Two runs! Played with ease, read with care!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Do kadam aage, do run saath. Kahani ne thaama hai haath!",
+     "speak": "दो क़दम आगे, दो रन साथ। कहानी ने थामा है हाथ!",
+     "en": "Two steps ahead and two more runs. The story has taken your hand!"
+    }
+   ]
+  },
+  "r4": {
+   "sports": [
+    {
+     "show": "Aur yeh lagaya chauka! Panna seedha boundary ke paar!",
+     "speak": "और ये लगाया चौका! पन्ना सीधा बाउंड्री के पार!",
+     "en": "That's four! The page goes straight to the boundary!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Panna palta, gend chali. Chauka laga gali gali!",
+     "speak": "पन्ना पलटा, गेंद चली। चौका लगा गली गली!",
+     "en": "The page turned and the ball ran. That's a four down every lane!"
+    }
+   ]
+  },
+  "r6": {
+   "sports": [
+    {
+     "show": "Chhakka! Panna gaya stadium ke bahar!",
+     "speak": "छक्का! पन्ना गया स्टेडियम के बाहर!",
+     "en": "Six! That page has left the stadium!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Kitaab khuli toh khul gaye bhaag, gend gayi jaise chhat par kaag! Chhakka!",
+     "speak": "किताब खुली तो खुल गए भाग, गेंद गई जैसे छत पर काग! छक्का!",
+     "en": "The book opened and so did our luck. The ball flew off like a crow to the roof. Six!"
+    },
+    {
+     "show": "Akshar akshar jod ke maara, chhakka bana aasmaan ka taara!",
+     "speak": "अक्षर अक्षर जोड़ के मारा, छक्का बना आसमान का तारा!",
+     "en": "Letter by letter, and what a hit. That six is a star in the sky now!"
+    }
+   ]
+  },
+  "fifty": {
+   "sports": [
+    {
+     "show": "Chhakke ke saath fifty! Kya paari hai, {n}!",
+     "speak": "छक्के के साथ फ़िफ़्टी! क्या पारी है, {n}!",
+     "en": "Fifty, with a six! What an innings, {n}!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Do-do chaar se baat badhi, lo pachaas ki seedhi chadhi!",
+     "speak": "दो-दो चार से बात बढ़ी, लो पचास की सीढ़ी चढ़ी!",
+     "en": "It grew by twos and fours, and now you've climbed to fifty!"
+    }
+   ]
+  },
+  "hundred": {
+   "sports": [
+    {
+     "show": "Sau poore! {n}, yeh paari yaad rahegi!",
+     "speak": "सौ पूरे! {n}, ये पारी याद रहेगी!",
+     "en": "A hundred! {n}, nobody will forget this innings!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Panna panna jodi eent, sau ki deewar, kya hi jeet!",
+     "speak": "पन्ना पन्ना जोड़ी ईंट, सौ की दीवार, क्या ही जीत!",
+     "en": "Page by page you laid the bricks. A wall of a hundred. What a win!"
+    }
+   ]
+  },
+  "wicket": {
+   "sports": [
+    {
+     "show": "Wicket ball! Teen stump bachane hain. Kya kya hua?",
+     "speak": "विकेट बॉल! तीन स्टंप बचाने हैं। क्या-क्या हुआ?",
+     "en": "Wicket ball! Three stumps to save. What happened?"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Teen stump, teen sawaal. Yaad hai sab, ya hua bawaal?",
+     "speak": "तीन स्टंप, तीन सवाल। याद है सब, या हुआ बवाल?",
+     "en": "Three stumps, three questions. Do you remember, or are we in trouble?"
+    }
+   ]
+  },
+  "safe": {
+   "sports": [
+    {
+     "show": "Not out! {n} ne sach mein padha hai!",
+     "speak": "नॉट आउट! {n} ने सच में पढ़ा है!",
+     "en": "Not out! {n} really did read it!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Yaadon ki deewar khadi, gend aayi aur wahin padi! Not out!",
+     "speak": "यादों की दीवार खड़ी, गेंद आई और वहीं पड़ी! नॉट आउट!",
+     "en": "A wall of memories stood there. The ball came, and dropped at its feet. Not out!"
+    }
+   ]
+  },
+  "call": {
+   "sports": [
+    {
+     "show": "Umpire's call! Stump hila, gira nahi. Not out!",
+     "speak": "अंपायर्स कॉल! स्टंप हिला, गिरा नहीं। नॉट आउट!",
+     "en": "Umpire's call! The stump shook, but it didn't fall. Not out!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Stump hila, saans ruki. Gilli naachi, par na jhuki! Not out!",
+     "speak": "स्टंप हिला, साँस रुकी। गिल्ली नाची, पर न झुकी! नॉट आउट!",
+     "en": "The stump shook and we stopped breathing. The bail danced, but it didn't bow. Not out!"
+    }
+   ]
+  },
+  "out": {
+   "sports": [
+    {
+     "show": "Out! Score gaya, panna nahi.",
+     "speak": "आउट! स्कोर गया, पन्ना नहीं।",
+     "en": "Out! You lose your score, not your page."
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Out! Stump gire, par haar nahi. Panna wahin hai, baat wahi!",
+     "speak": "आउट! स्टंप गिरे, पर हार नहीं। पन्ना वहीं है, बात वही!",
+     "en": "Out! The stumps fell, but it's no defeat. Your page is right where you left it!"
+    }
+   ]
+  },
+  "review": {
+   "sports": [
+    {
+     "show": "Umpire ne ungli utha di! Par {n} ke paas review hai!",
+     "speak": "अंपायर ने उँगली उठा दी! पर {n} के पास रिव्यू है!",
+     "en": "The finger goes up! But {n} has a review!"
+    }
+   ]
+  },
+  "free_hit": {
+   "sports": [
+    {
+     "show": "Free hit! Is ball par out ho hi nahi sakta!",
+     "speak": "फ़्री हिट! इस बॉल पर आउट हो ही नहीं सकता!",
+     "en": "Free hit! There's no getting out on this ball!"
+    }
+   ]
+  },
+  "why": {
+   "sports": [
+    {
+     "show": "Ruko. Kyun jaana hai?",
+     "speak": "रुको। क्यों जाना है?",
+     "en": "Wait. Why do you want to go?"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Ruko zara, saans lo. Jaane ki wajah saaf do!",
+     "speak": "रुको ज़रा, साँस लो। जाने की वजह साफ़ दो!",
+     "en": "Wait a moment, take a breath. Now tell me clearly why you're going!"
+    }
+   ]
+  },
+  "why_near": {
+   "sports": [
+    {
+     "show": "Ruko! {mark} sirf {turns} panne door hai. Ab kaise jaane dein?",
+     "speak": "रुको! {mark} सिर्फ़ {turns} पन्ने दूर है। अब कैसे जाने दें?",
+     "en": "Wait! Your {mark} is only {turns} turns away. How can we let you go now?"
+    }
+   ]
+  },
+  "not_out_1": {
+   "sports": [
+    {
+     "show": "Not out! Ek panna. Bas ek!",
+     "speak": "नॉट आउट! एक पन्ना। बस एक!",
+     "en": "Not out! One page. Just one!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Bahane bahut, panna ek. Jaane se pehle usko dekh! Not out!",
+     "speak": "बहाने बहुत, पन्ना एक। जाने से पहले उसको देख! नॉट आउट!",
+     "en": "So many excuses, and only one page. Look at it before you go. Not out!"
+    },
+    {
+     "show": "Kal kal karte saal gaya, panna bola main wahin raha! Not out!",
+     "speak": "कल कल करते साल गया, पन्ना बोला मैं वहीं रहा! नॉट आउट!",
+     "en": "\"Tomorrow, tomorrow\", and the year went by. The page said, I'm still right here. Not out!"
+    }
+   ]
+  },
+  "not_out_2": {
+   "sports": [
+    {
+     "show": "Phir se not out! Aakhri baar pooch raha hoon. Ek panna?",
+     "speak": "फिर से नॉट आउट! आख़िरी बार पूछ रहा हूँ। एक पन्ना?",
+     "en": "Not out again! I'm asking one last time. One page?"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Do bahane, dono kamzor. Ek panna, phir jao kisi bhi or! Not out!",
+     "speak": "दो बहाने, दोनों कमज़ोर। एक पन्ना, फिर जाओ किसी भी ओर! नॉट आउट!",
+     "en": "Two excuses, and both are weak. One page, then go wherever you like. Not out!"
+    }
+   ]
+  },
+  "retired_hurt": {
+   "sports": [
+    {
+     "show": "Retired hurt! {n}, {r} par naabaad. Yahin se phir shuru karenge.",
+     "speak": "रिटायर्ड हर्ट! {n}, {r} पर नाबाद। यहीं से फिर शुरू करेंगे।",
+     "en": "Retired hurt! {n}, {r} not out. We'll start again from here."
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Thake ko aaram, kitaab ko salaam. {r} par naabaad, kal phir kaam!",
+     "speak": "थके को आराम, किताब को सलाम। {r} पर नाबाद, कल फिर काम!",
+     "en": "Rest for the tired, a salute to the book. {r} not out, and back to work tomorrow!"
+    }
+   ]
+  },
+  "short_time": {
+   "sports": [
+    {
+     "show": "DLS lag gaya! Aaj sirf chaar panne. Itna toh ban hi jaayega!",
+     "speak": "डी एल एस लग गया! आज सिर्फ़ चार पन्ने। इतना तो बन ही जाएगा!",
+     "en": "It's DLS! Only four pages today. That much can be done!"
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Waqt hai thoda, target bhi thoda. Chaar panne, phir chhutti ka ghoda!",
+     "speak": "वक़्त है थोड़ा, टारगेट भी थोड़ा। चार पन्ने, फिर छुट्टी का घोड़ा!",
+     "en": "Time is short, so the target is too. Four pages, and then you gallop off!"
+    }
+   ]
+  },
+  "wrong_book": {
+   "sports": [
+    {
+     "show": "Out! Yeh kitaab aapke liye nahi thi. Agli kitaab bhejo!",
+     "speak": "आउट! ये किताब आपके लिए नहीं थी। अगली किताब भेजो!",
+     "en": "Out! This book wasn't for you. Send in the next one!"
+    }
+   ]
+  },
+  "serious": {
+   "sports": [
+    {
+     "show": "Koi baat nahi. Kitaab yahin rahegi. Apna khayal rakhna.",
+     "speak": "कोई बात नहीं। किताब यहीं रहेगी। अपना ख़याल रखना।",
+     "en": "That's alright. The book will be here. Take care of yourself."
+    }
+   ]
+  },
+  "walk": {
+   "sports": [
+    {
+     "show": "Theek hai. Score zero, par panna {p} aapka hai.",
+     "speak": "ठीक है। स्कोर ज़ीरो, पर पन्ना {p} आपका है।",
+     "en": "Alright. The score goes back to zero, but page {p} is still yours."
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Jo jaaye, usko bhi salaam. Panna {p} par likha hai naam!",
+     "speak": "जो जाए, उसको भी सलाम। पन्ना {p} पर लिखा है नाम!",
+     "en": "A salute to the one who leaves. Page {p} has your name on it!"
+    }
+   ]
+  },
+  "chant": {
+   "sports": [
+    {
+     "show": "Ek panna aur! Ek panna aur!",
+     "speak": "एक पन्ना और! एक पन्ना और!",
+     "en": "One more page! One more page!"
+    }
+   ]
+  },
+  "stumps_day": {
+   "sports": [
+    {
+     "show": "Stumps! {n}, {r} par naabaad.",
+     "speak": "स्टंप्स! {n}, {r} पर नाबाद।",
+     "en": "Stumps! {n}, {r} not out."
+    }
+   ],
+   "shayari": [
+    {
+     "show": "Din dhala, kitaab soyi. {r} par naabaad, shaan na khoyi!",
+     "speak": "दिन ढला, किताब सोई। {r} पर नाबाद, शान न खोई!",
+     "en": "The day is done and the book is asleep. {r} not out, with your head held high!"
+    }
+   ]
+  },
+  "fast": {
+   "sports": [
+    {
+     "show": "No run! Yeh shot bina dekhe khela gaya.",
+     "speak": "नो रन! ये शॉट बिना देखे खेला गया।",
+     "en": "No run! That was played without looking."
+    }
+   ]
+  },
+  "bad_light": {
+   "sports": [
+    {
+     "show": "Kharab roshni! Khel thodi der ruka hai. Score safe hai.",
+     "speak": "ख़राब रोशनी! खेल थोड़ी देर रुका है। स्कोर सेफ़ है।",
+     "en": "Bad light! Play has stopped for a moment. Your score is safe."
+    }
+   ]
+  },
+  "held": {
+   "sports": [
+    {
+     "show": "Nayi gend nikaal di! Nightwatchman taiyaar hai.",
+     "speak": "नई गेंद निकाल दी! नाइटवॉचमैन तैयार है।",
+     "en": "You've seen off the new ball! Your nightwatchman is ready."
+    }
+   ]
+  },
+  "missed": {
+   "sports": [
+    {
+     "show": "Gend bahut kareeb se nikli! Koi baat nahi, khel jaari hai.",
+     "speak": "गेंद बहुत क़रीब से निकली! कोई बात नहीं, खेल जारी है।",
+     "en": "That was close! No harm done, play goes on."
+    }
+   ]
+  },
+  "morning": {
+   "sports": [
+    {
+     "show": "Suprabhat! {n}, {r} par naabaad. Nayi gend taiyaar hai!",
+     "speak": "सुप्रभात! {n}, {r} पर नाबाद। नई गेंद तैयार है!",
+     "en": "Good morning! {n}, {r} not out. The new ball is ready!"
+    }
+   ]
+  }
+ }
+}

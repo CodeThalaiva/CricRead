@@ -1,0 +1,53 @@
+"""Plays the whole game in a real browser, with the stand-in instead of Sarvam. It is part of:   python start.py test
+It presses the data-... names in the screens (data-turn, data-on, data-leave and so on), so keep those names when you redo a screen."""
+import sys, tempfile
+from pathlib import Path
+from browser import URL, browser
+
+def say(text): print("  ok ", text)
+
+def main():
+    with browser() as page:
+        page.clock.install()
+        at = lambda: page.evaluate("document.body.dataset.screen")
+        runs = lambda: page.evaluate("game.inn.runs")
+        def arrive(name): page.wait_for_function(f"document.body.dataset.screen === '{name}'", timeout=15000)
+        def read(): page.clock.fast_forward(60_000)       # a minute passes
+        def turn(): page.keyboard.press("ArrowRight")
+        def back_to_book():
+            page.click("[data-on]"); arrive("crease")
+
+        page.goto(URL + "?fake"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book=band-haveli]"); say("home shows the shelf")
+        page.click("[data-book=super-over]"); arrive("toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); arrive("crease"); say("toss, name, crease")
+        assert runs() == 0
+        turn(); assert at() == "crease"; say("turning too fast gives a warning first")
+        turn(); arrive("cheer"); assert runs() == 0; back_to_book(); say("turning again gives no run")
+        for want in (4, 10, 11):
+            read(); turn(); arrive("cheer"); assert runs() == want, runs(); back_to_book()
+        say("4, 6 and 1 make 11")
+
+        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "kal padhunga"); page.keyboard.press("Enter"); page.wait_for_selector("#excuse:visible"); say("a weak excuse is not out, and he asks again")
+        page.fill("#excuse", "mujhe neend aa rahi hai"); page.keyboard.press("Enter"); page.get_by_role("button", name="I can read one more").click(); arrive("crease"); assert runs() == 11; say("a good reason is retired hurt, and the score is safe")
+
+        read(); turn(); arrive("wicket"); page.fill("#memory", "no idea at all"); page.keyboard.press("Enter"); page.click("[data-again]"); say("three wrong stumps give a review")
+        page.fill("#memory", "his own number, and he dropped the phone in the river"); page.keyboard.press("Enter"); page.click("[data-on]"); arrive("finish"); assert runs() == 11; say("two stumps standing is not out, and the book is finished")
+
+        page.click("[data-home]"); arrive("home"); page.click("[data-bring]"); arrive("pitch")
+        file = Path(tempfile.mkdtemp()) / "story.txt"; file.write_text("Once upon a time. " * 900)
+        page.set_input_files("input[type=file]", file); page.fill("input[name=title]", "My story"); page.locator("[data-form] button.red").click(); page.wait_for_selector("[data-start]:visible", timeout=60000)
+        page.click("[data-start]"); arrive("crease"); assert page.evaluate("game.book.title") == "My story"; say("a book of your own opens after its first over")
+        page.wait_for_function("!game.book.more", timeout=60000); page.goto("about:blank"); page.goto(URL + "?fake"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book^=my-]"); say("and it is still on the shelf after closing the site")
+
+        page.click("[data-shelf] [data-book=band-haveli]"); arrive("crease"); read(); turn(); arrive("cheer"); back_to_book()
+        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.get_by_role("button", name="Play the short over").click(); arrive("crease"); read(); turn(); arrive("cheer"); page.click("[data-on]"); arrive("stumps"); say("DLS makes the day shorter, and then it's stumps")
+        page.click("[data-home]"); arrive("home"); score = runs(); page.click(f"[data-book=band-haveli]:not([data-shelf] *)"); arrive("crease"); assert runs() == score > 26; say("resume carries on from the same score")
+        page.keyboard.press("b"); arrive("stumps"); say("after the day's play, you may leave without being asked")
+        page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); arrive("cheer"); back_to_book(); page.keyboard.press("b"); arrive("umpire")
+        for button in ("I'd rather not say", "I'm still leaving", "Walk off, lose 2 runs", "Good night"):
+            page.get_by_role("button", name=button).click()
+        arrive("home"); assert page.evaluate("[game.inn.runs, game.inn.i, game.inn.no]") == [0, 1, 2]; say("you can always leave without a word: the score goes, the page stays")
+        assert not page.mistakes, page.mistakes
+    print("The whole game works.")
+
+if __name__ == "__main__":
+    sys.exit(main())

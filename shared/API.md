@@ -1,0 +1,164 @@
+# The contract
+
+Everything the browser and the server say to each other, and the shape of every shared file. Four people build against this at the same time. **To change something here, tell the other three first, then change this file and the code in the same commit.** Adding a new field that others can ignore is always fine.
+
+`app/core/api.js` is the only file in the browser that calls the server, and it already has a function for every call below. With no Sarvam key, or with `?fake` in the address, `app/core/fake.js` answers in the same shapes.
+
+## 1. Calls that go to Sarvam
+
+All are `POST /api/<name>` with a form. The form has one field, `data`, which is JSON, and sometimes `audio`, a recording of up to 15 seconds. `game.ctx()` fills in most of `data` for you.
+
+### What `data` can hold
+
+| Field | Type | What it is |
+|---|---|---|
+| `name` | text | What the commentator calls the reader. The server keeps letters and spaces, 16 at most |
+| `runs` | number | The score |
+| `page` | number | The left page number of the leaf they're on |
+| `lang` | text | The commentary language, such as `hi-IN`. One of the 11 in `/api/health` |
+| `box` | text | The commentator: `sports` or `shayari` |
+| `read` | text | **Only text the reader has finished.** The model may use nothing else |
+| `names` | list | Names from the book, so that Saaras spells them right |
+| `text` | text | A typed answer, 300 letters at most. Send this or `audio` |
+
+### The calls
+
+| Call | In the browser | Also send | Comes back |
+|---|---|---|---|
+| `line` | `api.line(ctx)` | `hit`: 1, 2, 4 or 6. `runs` after the hit. `read`: the leaf they are on now | `show`, `speak`, `en`, `lang`, `audio` |
+| `say` | `api.say(ctx)`, usually through `game.say(line)` | `line`: `{show, speak, en}`, and its `key` from lines.json if it has one | `show`, `speak`, `en`, `lang`, `audio` |
+| `umpire` | `api.umpire(ctx, audio)` | `round`: 1 or 2. `before`: what they said in round 1. `near`: `{mark, turns, runs}` or null. `read`: `game.finished()` | see below |
+| `stumps` | `api.stumps(ctx, audio)` | `stumps`: three of `{cue, idea}` | see below |
+| `meaning` | `api.meaning(ctx)` | `read`: the words to explain, 1,000 letters at most | `text` |
+
+- `show` is what we print (Hindi in Roman letters), `speak` is what the voice reads (Hindi in its own script), `en` is the English meaning.
+- `audio` is an MP3 in base64. It can be missing. Then the browser's own voice reads the line, and `sound.say(line)` already does that.
+- `line` answers 503 when the live line wasn't good enough. Then use the line that came with the page.
+
+**`umpire` returns**
+
+```json
+{ "heard": "kal padhunga, yaar", "heard_en": "I'll read tomorrow, man", "lang": "hi-IN", "lang_name": "Hindi",
+  "verdict": "not_out", "sure": 0.93,
+  "line": { "show": "Kal? Tara ka haath darwaze par hai. Ek panna. Bas ek!", "speak": "...", "en": "...", "lang": "hi-IN", "audio": "..." } }
+```
+
+`verdict` is `not_out`, `retired_hurt`, `short_time`, `wrong_book` or `serious`. `line` is missing when the live line failed, and **always** missing with `serious`. Then use `game.line(...)`.
+
+**`stumps` returns** `heard`, `heard_en`, `lang`, `lang_name`, and `stumps`: the same three, in the same order, each with `p` (how sure the judge is, 0 to 1) and `call`: `safe`, `call` (umpire's call) or `gone`.
+
+### When it goes wrong
+
+Any error code, or no answer in time, means **bad light**. It is never a pass and never a wicket. Nobody loses anything.
+
+| Code | Meaning |
+|---|---|
+| 422 | Something was missing, or nothing was heard. The reason is in `detail` |
+| 429 | More than 300 calls in ten minutes from one address |
+| 500 | Sarvam failed |
+| 503 | The live line was not good enough. Use the prepared one |
+
+## 2. Calls about books
+
+| Call | In the browser | Comes back |
+|---|---|---|
+| `GET /api/books` | `api.books()` | The shelf: a list of `{id, title, author, lang, about, cover, leaves, overs, minutes}` |
+| `GET /api/books/<id>` | `api.book(id)` | One whole book, as in section 4. For ids that start with `my-`, `api.book` reads the browser's own store instead |
+| `POST /api/uploads` | `api.upload(files, title, lang)` | `{id}`. The id starts with `my-` |
+| `GET /api/uploads/<id>` | `api.uploadStatus(id)`, usually through `game.follow(id, tell)` | The status, below. 404 when the server no longer has it |
+| `DELETE /api/uploads/<id>` | `api.forgetUpload(id)` | `{ok}`. `game.follow` calls it when the book has arrived |
+
+**Upload status**
+
+```json
+{ "id": "my-3f2a91c07b1e", "status": "preparing", "note": "", "pages_found": 212, "leaves_ready": 7, "leaves_total": 270, "book": { } }
+```
+
+- `status` is `reading` (taking out the text), `preparing` (making leaves), `ready` or `failed`.
+- `note` is a sentence for the reader. When `status` is `failed`, it says what went wrong and what to do.
+- `pages_found` is how many pages the file had. `leaves_total` is 0 until we know.
+- `book` is the book so far, or null. It has `"more": true` until the last leaf has been made. A reader can start as soon as five leaves are ready.
+
+## 3. Other calls
+
+| Call | What it does |
+|---|---|
+| `GET /api/health` | `{ok, speaks, hears}`. `ok` is true when there is a key. `speaks` is the 11 commentary languages, `hears` is the 23 the umpire understands. Render and our keep-awake ping use this address |
+| `POST /api/log` | `api.log(event, page)`. `event` is `page` (finished one), `ask` (tried to quit) or `leave`. No names, no text |
+| `GET /api/stats` | Pages read per person with the cricket and without it (`?quiet`), and how many people read on after trying to quit |
+
+## 4. A book: `shared/books/<id>.json`
+
+```json
+{ "id": "band-haveli", "checked": true, "title": "Band Haveli", "author": "...", "lang": "en-IN",
+  "about": "One line for the shelf", "cover": "door",
+  "start": { "page": 22, "runs": 26 }, "so_far": "What happened before the first page, or empty",
+  "names": ["Tara", "Baba"],
+  "pages": [ { "page": 22, "left": ["paragraph", "paragraph"], "right": ["paragraph"],
+      "line": { "show": "...", "speak": "...", "en": "..." },
+      "next": { "ball": "googly", "ask": "Who is behind the door?", "options": ["Her father", "Nobody"], "right": 1 } } ] }
+```
+
+| Field | Rule |
+|---|---|
+| `id` | The same as the file name: small letters, numbers and hyphens |
+| `checked` | `true` only after a person has read every line. The shelf shows only checked books |
+| `cover` | A drawing in `COVERS` in `app/core/art.js`: `door`, `phone`, `tongs`, `heart`, `paw`, `snake` or `plain` |
+| `start` | The first page number and the runs already on the board. Most books start at page 2 with 0 |
+| `names` | Up to 50 |
+| `pages[]` | One leaf each: `page` is the left page number, always even and going up by two. `left` and `right` are lists of paragraphs, about 100 words a side. No sentence is ever cut, and a paragraph may run on from left to right |
+| `line` | The prepared commentary for finishing this leaf. Not on pages ending in 0 |
+| `stumps` | Only on pages ending in 0. Exactly three `{cue, idea}` about the last five leaves. The cue must not give the idea away |
+| `next.ball` | `length`, `full_toss`, `yorker`, `bouncer`, `slower` or `googly`. Not on the last leaf |
+| `next.ask` | On some googlies: one question, two `options`, and `right` (0 or 1) |
+| `more` | Only on an uploaded book that is still being prepared |
+| `new_ball` | Round 2: one question for the next morning, `{show, speak, en, idea}` |
+
+Check every book with `python start.py -m books.check_book <id>`.
+
+## 5. Prepared lines: `shared/lines.json`
+
+`balls` has the warning for each kind of ball. `say` has a list of lines for each moment, for `sports` and sometimes for `shayari`. Each line is `{show, speak, en}` and may have holes: `{n}` name, `{r}` runs, `{p}` page, `{mark}` fifty or hundred, `{turns}` page turns to it. You may reword a line or add more. Never rename a key.
+
+`toss_six toss_out rule start r1 r2 r4 r6 fifty hundred wicket safe call out review free_hit why why_near not_out_1 not_out_2 retired_hurt short_time wrong_book serious walk chant stumps_day fast bad_light held missed morning`
+
+## 6. The `game` object, which every screen gets
+
+| | |
+|---|---|
+| `game.go("cheer", note)` | Moves to another screen. The next screen finds `note` in `game.note` |
+| `game.play("turn", {fast})` | **The only way to change a score.** Returns `what` happened. Others: `game.play("guess", page, 0 or 1)`, `game.play("wicket", calls)`, `game.play("useReview")`, `game.play("badLight")`, `game.play("leave", how)`, `game.play("shortDay")` |
+| `game.open(id)` | Opens a book and its innings. Then `game.go("crease")` |
+| `game.book`, `game.inn`, `game.leaf` | The open book, this reader's innings, and the leaf on screen |
+| `game.state` | `name, lang, box, paper, size, mute`. After changing one, call `game.save()` |
+| `game.ctx()` | The fields every Sarvam call needs |
+| `game.finished()` | The text of the last leaf they have finished |
+| `game.line(key, more)` | A prepared line, filled in |
+| `game.ready(line)` | Gets the voice now, so that it can start at once later |
+| `game.say(line, put)` | Speaks it. `put(line)` runs if the words changed because of the language |
+| `game.follow(id, tell)` | Collects an uploaded book until it's complete |
+| `game.sound.play("roar")` | `bat page key roar cheer clap groan chant thud crash heart dhol bell` |
+| `game.sound.hush(0.5)` | Fades everything out. The router does this by itself before the crease |
+| `game.mic.listen({onLevel})` | Records until they stop talking, and returns the audio. Throws if there is no microphone |
+| `game.rules.near(inn, book)` | `{mark, turns, runs, left, at}` when a fifty or hundred is within three turns, or null |
+| `game.art` | Every drawing: `crowd chantCrowd umpire presenter paper wheel stumps roller cover mic bars arrow dots radio sun ball wave`, and `art.esc(text)` for anything a reader or a file typed |
+| `game.gsap()` | Loads the animation library |
+
+What `game.play` returns:
+
+| Call | `what` |
+|---|---|
+| `turn` | `{kind: "runs", page, runs, fast, score, mark, guess, last, dayDone}`, or `{kind: "wicket_ball", page}`, which means ask the stumps first. `mark` is 50 or 100 when they just reached it, or 0. `guess` is `right`, `wrong` or empty |
+| `wicket` | `{kind, page, calls, standing, close, score, last, dayDone}`. `kind` is `safe`, `free_hit`, `review` (they may try once more) or `out` (also `lost`, the runs they had) |
+| `badLight` | `{kind: "bad_light", score, last, dayDone}` |
+
+## 7. Round 2 calls
+
+Not built yet. These are the agreed shapes, so the screens can be started before the server is.
+
+| Call | Send | Comes back |
+|---|---|---|
+| `presenter` | `round` 1 to 3, `before`, `read` (today's text), `runs`, and `text` or `audio` | `heard`, `heard_en`, `lang`, `line`: his next question or his goodbye |
+| `new_ball` | `stumps`: one `{cue, idea}`, and `text` or `audio` | `heard`, `lang_name`, `held` (true or false) |
+| `selector` | `shelf`: a list of `{id, title, about, overs}`, and `text` or `audio` | `heard`, `id`, `line`: why this book |
+| `reel` | `name`, `runs`, `moments`: up to three `{page, runs, en}` | `lines`: up to four lines with `audio`, in order |
