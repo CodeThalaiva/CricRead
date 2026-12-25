@@ -37,6 +37,27 @@ export default function home(el, game) {
       .home .top:has([data-overnight]:empty) .go { justify-content: center; }
       .home .top:has([data-overnight]:empty) .go .btn { font-size: 38px; padding: 21px 40px 14px; }
 
+      /* the shelf. Every book draws its own piece of the brown plank, as wide as the shelf, so each row stands on one */
+      .home .shelf { background: var(--board); border-radius: 14px; padding: 20px 28px 14px; overflow: hidden; margin-bottom: 26px; }
+      .home .shelf h2 { margin: 0 0 14px; font: 600 36px/1 var(--title); }
+      .home .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 32px 24px; align-items: end; min-height: 212px; }
+      .home .row:has([data-shelf] > :nth-child(6)) { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }   /* six books or more: smaller covers */
+      .home [data-shelf] { display: contents; }
+      .home .row button { position: relative; min-width: 0; width: 100%; border: 0; padding: 0; background: none; color: #fff; text-align: left; }
+      .home .row button::after { content: ""; position: absolute; top: 100%; left: -100vw; width: 300vw; height: 14px; background: #8A5A2B; pointer-events: none; }
+      .home .row button:focus-visible { outline: none; }
+      .home .row button:focus-visible .lift { outline: 4px solid var(--sun); outline-offset: 3px; border-radius: 4px; }
+      .home .lift { display: block; position: relative; transition: transform .15s; }
+      .home .long { display: block; margin-bottom: 6px; font-size: 15px; line-height: 1.3; color: var(--board-soft); }
+      .home .lift > svg > text { font-size: 23px; }          /* the title on a cover: long ones must not touch the edge */
+      .home .about { position: absolute; left: 4px; right: 4px; bottom: 4px; padding: 5px 7px; border-radius: 6px; background: var(--page); color: var(--ink); font-size: 13.5px; line-height: 1.25; opacity: 0; transition: opacity .15s; }
+      .home .row button:is(:hover, :focus-visible) .lift { transform: translateY(-7px); }
+      .home .row button:is(:hover, :focus-visible) .about { opacity: 1; }
+      .home [data-bring] .lift { min-height: 160px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 12px 8px; border: 3px dashed var(--sun); border-bottom: 0; border-radius: 10px 10px 0 0; text-align: center; }
+      .home [data-bring] b { font: 600 25px/1.05 var(--title); }
+      .home [data-bring] small { font-size: 14px; line-height: 1.3; color: var(--board-soft); }
+      @media (prefers-reduced-motion: reduce) { .home .lift, .home .about { transition: none; } }
+
       /* small laptops */
       @media (max-height: 760px) {
         .home .stand svg { height: 92px; }
@@ -56,9 +77,15 @@ export default function home(el, game) {
       </section>
       <section data-overnight aria-label="Your overnight score"></section>
     </div>
-    <h2 style="font:600 36px/1 var(--title)">The shelf</h2>
-    <div data-shelf style="display:flex;flex-wrap:wrap;gap:12px"></div>
-    <p><button type="button" class="btn" data-bring>Bring your own book</button></p>
+    <section class="shelf">
+      <h2>The shelf</h2>
+      <div class="row">
+        <div data-shelf></div>
+        <button type="button" data-bring><span class="lift">
+          <svg width="34" height="34" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 6 V36 M6 21 H36" stroke="#FFD23F" stroke-width="6" stroke-linecap="round"/></svg>
+          <b>Bring your own book</b><small>PDF, EPUB, text file or photos</small></span></button>
+      </div>
+    </section>
     <p>Commentary <button type="button" class="btn" data-box="sports">Sports</button> <button type="button" class="btn" data-box="shayari">Shayari</button>
       <label>Language <select data-lang>${Object.entries(api.speaks).map(([code, name]) => `<option value="${code}"${code === state.lang ? " selected" : ""}>${name}</option>`).join("")}</select></label>
       <button type="button" class="btn" data-mute></button></p>
@@ -67,7 +94,12 @@ export default function home(el, game) {
   </div>`;
 
   /* one book on the shelf. b.title, b.author, b.about, b.lang ("hi-IN"), b.overs, b.minutes, and b.mine is true for the reader's own books. art.cover(b) draws its cover. */
-  const book = b => `<button type="button" class="btn" data-book="${b.id}" data-title="${art.esc(b.title)}">${art.esc(b.title)}, ${b.overs} ${b.overs === 1 ? "over" : "overs"}, ${b.minutes} minutes</button>`;
+  const some = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  const language = code => api.speaks[code] || new Intl.DisplayNames(["en"], { type: "language" }).of(code.slice(0, 2));
+  const length = b => b.mine ? `Yours, ${some(b.overs, "over")}` : `${some(b.overs, "over")}, ${b.lang && b.lang !== "en-IN" ? `in ${language(b.lang)}` : some(b.minutes, "minute")}`;
+  const TALL = [186, 194, 172, 186, 200, 178, 190];       // slightly different heights, like real books
+  const book = (b, i) => `<button type="button" data-book="${art.esc(b.id)}" data-title="${art.esc(b.title)}"><span class="lift">
+    <span class="long">${length(b)}</span>${art.cover(b, TALL[i % TALL.length])}${b.about ? `<span class="about">${art.esc(b.about)}</span>` : ""}</span></button>`;
 
   /* the overnight score, only for a reader who is in the middle of a book. o.title, o.runs, o.page, and o.mark is null or { mark: 50, turns: 3, left: 11 }. */
   const count = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n;
