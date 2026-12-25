@@ -6,7 +6,16 @@
     "gstack@gstack": true,
     "pstack@cursor-plugins": true,
     "mattpocock-skills@mattpocock": true,
-    "andrej-karpathy-skills@karpathy-skills": true
+    "andrej-karpathy-skills@karpathy-skills": true,
+    "hallmark@hallmark": true,
+    "gsap-skills@gsap-skills": true,
+    "emil@emilkowalski": true,
+    "superdesign@superdesign": true,
+    "genjutsu@genjutsu": true,
+    "unslop-anything@unslop-anything": true,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "impeccable@impeccable": true,
+    "taste-skill@taste-skill": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -49,6 +58,60 @@
       "source": {
         "source": "github",
         "repo": "multica-ai/andrej-karpathy-skills"
+      }
+    },
+    "hallmark": {
+      "source": {
+        "source": "github",
+        "repo": "nutlope/hallmark"
+      }
+    },
+    "gsap-skills": {
+      "source": {
+        "source": "github",
+        "repo": "greensock/gsap-skills"
+      }
+    },
+    "emilkowalski": {
+      "source": {
+        "source": "github",
+        "repo": "emilkowalski/skills"
+      }
+    },
+    "superdesign": {
+      "source": {
+        "source": "github",
+        "repo": "superdesigndev/superdesign-skill"
+      }
+    },
+    "genjutsu": {
+      "source": {
+        "source": "github",
+        "repo": "AThevon/genjutsu"
+      }
+    },
+    "unslop-anything": {
+      "source": {
+        "source": "github",
+        "repo": "erkamyaman/unslop-anything"
+      }
+    },
+    "ui-ux-pro-max-skill": {
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
+    "taste-skill": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/taste-skill"
       }
     }
   }
