@@ -1,0 +1,33 @@
+/* The only file that talks to the server. shared/API.md is the contract.
+   With no Sarvam key, or with ?fake in the address, fake.js answers in the same shapes, so every screen can be built without a key. */
+import { state } from "./state.js";
+import { fake } from "./fake.js";
+import * as mybooks from "./mybooks.js";
+
+const params = new URLSearchParams(location.search);
+async function read(r) { if (r.ok) return r.json(); const why = await r.json().catch(() => ({})); throw Object.assign(new Error(why.detail || "Something went wrong"), { status: r.status }); }
+const get = url => fetch(url).then(read);
+function send(path, data, audio, ms = 20000) {
+  const form = new FormData(); form.append("data", JSON.stringify(data)); if (audio) form.append("audio", audio, "say");
+  return fetch("/api/" + path, { method: "POST", body: form, signal: AbortSignal.timeout(ms) }).then(read);
+}
+let visitor = "me"; try { visitor = localStorage.getItem("visitor") || Math.random().toString(36).slice(2, 12); localStorage.setItem("visitor", visitor); } catch {}
+
+export const api = {
+  live: false,                                           // true when the real Sarvam is answering
+  speaks: { "hi-IN": "Hindi", "en-IN": "English" },      // languages for the commentary, from the server
+  async start() { if (params.has("fake")) return; try { const h = await get("/api/health"); api.live = h.ok; api.speaks = h.speaks; } catch {} },
+
+  books: () => get("/api/books"),                        // the shelf: [{ id, title, author, lang, about, cover, leaves, overs, minutes }]
+  book: async id => (id.startsWith("my-") ? mybooks.get(id) : get("/api/books/" + id)),
+  upload(files, title, lang) { const f = new FormData(); [...files].forEach(x => f.append("files", x, x.name)); f.append("title", title); f.append("lang", lang); return fetch("/api/uploads", { method: "POST", body: f }).then(read); },
+  uploadStatus: id => get("/api/uploads/" + id),
+  forgetUpload: id => fetch("/api/uploads/" + id, { method: "DELETE" }).catch(() => {}),
+
+  line: ctx => (api.live ? send("line", ctx) : Promise.reject(new Error("no key"))),            // then use the line that came with the page
+  say: ctx => (api.live ? send("say", ctx) : Promise.reject(new Error("no key"))),              // then the browser's own voice reads it
+  umpire: (ctx, audio) => (api.live ? send("umpire", ctx, audio, 30000) : fake.umpire(ctx)),
+  stumps: (ctx, audio) => (api.live ? send("stumps", ctx, audio, 30000) : fake.stumps(ctx)),
+  meaning: ctx => (api.live ? send("meaning", ctx) : fake.meaning(ctx)),
+  log(event, page) { const f = new FormData(); Object.entries({ visitor, variant: params.has("quiet") ? "quiet" : "cricket", event, page }).forEach(([k, v]) => f.append(k, v)); fetch("/api/log", { method: "POST", body: f }).catch(() => {}); },
+};

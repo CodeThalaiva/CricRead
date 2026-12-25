@@ -1,0 +1,57 @@
+<!-- How 04-cheer is built: exact sizes, colours and spacing. A design to copy from, not a page to open. The picture next to it shows how it looks.
+     ${art.…} is a drawing from app/core/art.js. {{name}} is a value the page fills in. Every number and sentence here is an example: take the real ones from game. -->
+<style>
+.j{animation:j .42s ease-in-out infinite alternate}
+@keyframes j{from{transform:translateY(5px)}to{transform:translateY(-9px)}}
+@media (prefers-reduced-motion: reduce){.j{animation:none}}
+</style>
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--grass); color: #fff; font-family: var(--ui); font-size: 18px; line-height: 1.45">
+  <div style="background: linear-gradient(var(--stand-dark), var(--stand)); height: 400px; overflow: hidden; border-bottom: 14px solid #fff">
+    ${art.crowd({ card: runs })}
+  </div>
+
+  <main style="flex: 1; box-sizing: border-box; width: 100%; background: repeating-linear-gradient(90deg, var(--grass) 0 120px, var(--grass-2) 120px 240px); padding: 0 72px 34px; display: flex; flex-direction: column; gap: 26px">
+    <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 34px 64px">
+      <div aria-label="Page 24. The last digit is 4, so four runs" role="img" style="flex: 0 1 380px; margin-top: -118px; transform: rotate(-5deg)">
+        ${art.paper(page)}
+      </div>
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 24px" aria-live="polite">
+        <!-- only when: sports -->
+          <div>
+            <h1 lang="hi-Latn" style="margin: 0; font: 600 74px/.98 var(--title); text-wrap: balance">Aur yeh lagaya chauka! Teen seedhiyan, seedha andhere mein!</h1>
+            <p style="margin: 8px 0 0; font-size: 23px">That's four! Three steps, straight into the dark!</p>
+          </div>
+        <!-- end -->
+        <!-- only when: shayari -->
+          <div>
+            <h1 lang="hi-Latn" style="margin: 0; font: 600 74px/.98 var(--title); text-wrap: balance">Teen seedhiyan, andhera ghana. Chauka laga, ab mat jaana!</h1>
+            <p style="margin: 8px 0 0; font-size: 23px">Three steps down, the dark is deep. That's four, so don't leave!</p>
+          </div>
+        <!-- end -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+          <svg width="46" height="30" viewBox="0 0 46 30" aria-hidden="true"><path d="M2 10 H9 L18 3 V27 L9 20 H2Z" fill="#FFD23F"/><path d="M24 9 Q28 15 24 21 M31 5 Q38 15 31 25 M38 1 Q48 15 38 29" stroke="#FFD23F" stroke-width="3.200" fill="none" stroke-linecap="round"/></svg>
+          <div role="group" aria-label="Commentator" style="display: flex; background: var(--board); border-radius: 10px; padding: 4px">
+            <button type="button" aria-pressed="{{sports}}" style="border: 0; background: {{b1}}; color: {{c1}}; font: 600 17px/1 var(--ui); border-radius: 8px; min-height: 44px; padding: 0 20px; cursor: pointer">Sports</button>
+            <button type="button" aria-pressed="{{shayari}}" style="border: 0; background: {{b2}}; color: {{c2}}; font: 600 17px/1 var(--ui); border-radius: 8px; min-height: 44px; padding: 0 20px; cursor: pointer">Shayari</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: var(--board); border-radius: 12px; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px">
+      <div style="display: flex; align-items: center; gap: 18px">
+        <span style="background: var(--board-2); border-radius: 8px; font: 700 58px/.8 var(--title); padding: 14px 16px 4px">32*</span>
+        <span style="font: 500 30px/1 var(--title); padding-top: 5px">Saharsh, 19 more for your fifty</span>
+      </div>
+      <ol aria-label="This over" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; font: 600 25px/1 var(--title); text-align: center">
+        <li aria-label="2, scored" style="box-sizing: border-box; width: 42px; height: 42px; padding-top: 11px; border-radius: 50%; background: #3E8E41">2</li>
+        <li aria-label="4, scored just now" style="box-sizing: border-box; width: 42px; height: 42px; padding-top: 11px; border-radius: 50%; background: var(--sun); color: var(--board)">4</li>
+        <li aria-label="6, next" style="box-sizing: border-box; width: 42px; height: 42px; padding-top: 9px; border-radius: 50%; border: 2px solid #7F968A">6</li>
+        <li style="box-sizing: border-box; width: 42px; height: 42px; padding-top: 9px; border-radius: 50%; border: 2px solid #7F968A">1</li>
+        <li aria-label="wicket ball" style="box-sizing: border-box; width: 42px; height: 42px; padding-top: 9px; border-radius: 50%; border: 2px solid #7F968A">W</li>
+      </ol>
+      <a style="text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 44px">The lights go down in 3 seconds. Read on
+        <svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 9 H21 M14 2.500 L21 9 L14 15.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </main>
+</div>

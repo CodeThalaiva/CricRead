@@ -1,0 +1,24 @@
+/* All open licence (OFL), kept here so the site never waits for another server. Indic picks the right script by itself. */
+@font-face{font-family:'Teko';font-weight:500;font-display:swap;src:url(/fonts/teko-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Teko';font-weight:600;font-display:swap;src:url(/fonts/teko-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Teko';font-weight:700;font-display:swap;src:url(/fonts/teko-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Mukta';font-weight:400;font-display:swap;src:url(/fonts/mukta-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Mukta';font-weight:600;font-display:swap;src:url(/fonts/mukta-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Mukta';font-weight:700;font-display:swap;src:url(/fonts/mukta-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Mukta';font-weight:400;font-display:swap;src:url(/fonts/mukta-devanagari-400-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Mukta';font-weight:600;font-display:swap;src:url(/fonts/mukta-devanagari-600-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Mukta';font-weight:700;font-display:swap;src:url(/fonts/mukta-devanagari-700-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Literata';font-weight:400;font-display:swap;src:url(/fonts/literata-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Literata';font-weight:600;font-display:swap;src:url(/fonts/literata-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Literata';font-weight:400;font-display:swap;src:url(/fonts/literata-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:'Tiro Devanagari Hindi';font-weight:400;font-display:swap;src:url(/fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Caveat';font-weight:700;font-display:swap;src:url(/fonts/caveat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-2-devanagari-700-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-da-2-bengali-700-normal.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-tamma-2-kannada-700-normal.woff2) format('woff2');unicode-range:U+0964-0965,U+0C80-0CF3,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-chettan-2-malayalam-700-normal.woff2) format('woff2');unicode-range:U+0964-0965,U+0D00-0D7F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-paaji-2-gurmukhi-700-normal.woff2) format('woff2');unicode-range:U+0964-0965,U+0A01-0A76,U+200C-200D,U+20B9,U+25CC,U+262C}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-bhai-2-gujarati-700-normal.woff2) format('woff2');unicode-range:U+0964-0965,U+0A80-0AFF,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-bhaina-2-oriya-700-normal.woff2) format('woff2');unicode-range:U+0964-0965,U+0B01-0B77,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-thambi-2-tamil-700-normal.woff2) format('woff2');unicode-range:U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Indic';font-weight:400 700;font-display:swap;src:url(/fonts/baloo-tammudu-2-telugu-700-normal.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+1CF2,U+200C-200D,U+25CC}

@@ -1,0 +1,50 @@
+<!-- How 11-finish is built: exact sizes, colours and spacing. A design to copy from, not a page to open. The picture next to it shows how it looks.
+     ${art.…} is a drawing from app/core/art.js. {{name}} is a value the page fills in. Every number and sentence here is an example: take the real ones from game. -->
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 40px 72px; background: var(--stand); color: #fff; font-family: var(--ui); font-size: 18px; line-height: 1.45; padding: 44px 72px">
+  <section aria-label="Your card to share" style="flex: 1 1 420px; max-width: 520px; min-width: 0; display: flex; flex-direction: column; gap: 34px">
+    <div style="background: var(--grass); border: 14px solid #fff; border-radius: 6px; padding: 34px 28px 22px; transform: rotate(-2deg); box-shadow: 0 22px 50px rgba(0,0,0,.4)">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <span style="font: 600 40px/1 var(--title)">Saharsh</span><span style="font: 700 104px/.72 var(--title); color: var(--sun)">51*</span>
+      </div>
+      ${art.wheel(rules.wheel(inn), { bright: true })}
+      <p style="margin: 0; font: 600 30px/1 var(--title); padding-top: 6px">Band Haveli, every page read</p>
+      <p style="margin: 2px 0 0">Book cricket, but you have to read</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center">
+      <button type="button" style="border: 0; background: #fff; color: var(--stand); font: 700 18px/1.3 var(--ui); border-radius: 10px; padding: 14px 22px">Share this card</button>
+      <button type="button" style="border: 2px solid #E9B7C6; background: none; color: #fff; font: 600 18px/1.3 var(--ui); border-radius: 10px; padding: 12px 20px">Challenge a friend to chase 51</button>
+    </div>
+  </section>
+
+  <section style="flex: 999 1 500px; min-width: 0; display: flex; flex-direction: column; gap: 30px">
+    <div>
+      <h1 lang="hi-Latn" style="margin: 0; font: 700 104px/.84 var(--title); color: var(--sun); padding-top: 14px; text-wrap: balance">Chhakke ke saath fifty! Kitaab khatam!</h1>
+      <p style="margin: 6px 0 0; font-size: 22px">Fifty, with a six, and you've finished the book!</p>
+    </div>
+    <div style="background: var(--board); border-radius: 14px; padding: 22px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px">
+      ${art.radio()}
+      <div style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font: 600 33px/1 var(--title); padding-top: 4px">Your innings on radio</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px">
+          <li style="display: flex; gap: 14px"><span style="color: var(--sun); font-weight: 600; min-width: 66px">Page 26</span><span>An eleventh door. Six!</span></li>
+          <li style="display: flex; gap: 14px"><span style="color: var(--sun); font-weight: 600; min-width: 66px">Page 30</span><span>Umpire's call on the empty room</span></li>
+          <li style="display: flex; gap: 14px"><span style="color: var(--sun); font-weight: 600; min-width: 66px">Page 36</span><span>Last Tuesday? Six, and fifty!</span></li>
+        </ul>
+      </div>
+      <button type="button" style="border: 0; background: var(--sun); color: var(--board); font: 700 18px/1.3 var(--ui); border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; gap: 10px"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1 L15 9 L1 17Z" fill="#13201A"/></svg>Play, 20 seconds</button>
+    </div>
+    <div>
+      <h2 style="margin: 0 0 12px; font: 600 36px/1 var(--title)">The Chief Selector says: next in to bat</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px">
+        <a style="text-decoration: none; color: var(--board); background: #fff; border-radius: 12px; padding: 16px 18px 0; display: flex; gap: 18px; overflow: hidden">
+          <span style="flex: 0 0 92px; align-self: flex-end">${art.cover(b)}</span>
+          <span style="padding-bottom: 16px"><strong style="display: block; font: 600 28px/1 var(--title); padding-top: 4px">The Tell-Tale Heart</strong><span style="display: block; margin-top: 4px; line-height: 1.35">You like something breathing in the dark. 2 overs.</span></span>
+        </a>
+        <a style="text-decoration: none; color: var(--board); background: #fff; border-radius: 12px; padding: 16px 18px 0; display: flex; gap: 18px; overflow: hidden">
+          <span style="flex: 0 0 92px; align-self: flex-end">${art.cover(b)}</span>
+          <span style="padding-bottom: 16px"><strong style="display: block; font: 600 28px/1 var(--title); padding-top: 4px">The Speckled Band</strong><span style="display: block; margin-top: 4px; line-height: 1.35">Another locked room, and a bigger lie. 10 overs.</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

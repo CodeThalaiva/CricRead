@@ -1,0 +1,219 @@
+"""Every call to Sarvam lives in this file, one function per job. Nothing else in the project imports sarvamai.
+OWNER: person 1. Person 2 uses ball(), as_json(), write() and scan() from here, so keep their names."""
+import base64, hashlib, json, logging, os, re, time
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from pathlib import Path
+from sarvamai import SarvamAI
+from sarvamai.environment import SarvamAIEnvironment
+from voice import prompts as P
+
+log = logging.getLogger("sarvam")
+ROOT = Path(__file__).resolve().parent.parent
+RECORDED = Path(__file__).parent / "recorded"              # lines that never change, made by voice/prepare.py. In the repo.
+together = ThreadPoolExecutor(12)
+
+_base = os.environ.get("SARVAM_BASE")                     # set this to practise on the free stand-in
+CACHE = Path(__file__).parent / ("cache-practice" if _base else "cache")      # lines recorded while people play. Not in the repo.
+_key = os.environ.get("SARVAM_API_KEY", "").strip()
+READY = bool(_base) or (bool(_key) and "paste" not in _key)      # with no key, the app plays its own stand-in
+client = SarvamAI(api_subscription_key=_key or "missing", timeout=9,
+                  **({"environment": SarvamAIEnvironment(base=_base, creative="", production="")} if _base else {}))
+
+# The 11 languages Bulbul can speak, and a voice for each job. All first guesses: audition them on Sarvam's Voices page.
+LANGS = {
+    "hi-IN": {"name": "Hindi", "sports": "ratan_hi_sports", "shayari": "ashok_hi_character", "umpire": "mahesh_hi_documentary", "presenter": "kavya_hi_conversational"},
+    "en-IN": {"name": "English", "sports": "ashwin_en_sports_energetic", "shayari": "shubh_en_sports", "umpire": "rustom_en_suspense", "presenter": "roopa_en_conversational"},
+    "ta-IN": {"name": "Tamil", "sports": "aravind_ta_ads"},
+    "te-IN": {"name": "Telugu", "sports": "tarun_te_narration"},
+    "bn-IN": {"name": "Bengali", "sports": "arnab_bn_conversation"},
+    "mr-IN": {"name": "Marathi", "sports": "nilesh_mr_conversation"},
+    "gu-IN": {"name": "Gujarati", "sports": "bhavik_gu_conversation"},
+    "kn-IN": {"name": "Kannada", "sports": "chetan_kn_conversation"},
+    "pa-IN": {"name": "Punjabi", "sports": "anand_pa_conversation"},
+    "ml-IN": {"name": "Malayalam", "sports": "sreejith_ml_customer"},       # new from Sarvam on 23 December
+    "od-IN": {"name": "Odia", "sports": "ipsita_or_customer"},              # new from Sarvam on 23 December
+}
+# Saaras also understands these 12. Bulbul can't speak them, so the umpire answers in Hindi.
+ONLY_HEARD = {"as-IN": "Assamese", "ur-IN": "Urdu", "ne-IN": "Nepali", "kok-IN": "Konkani", "ks-IN": "Kashmiri", "sd-IN": "Sindhi",
+              "sa-IN": "Sanskrit", "sat-IN": "Santali", "mni-IN": "Manipuri", "brx-IN": "Bodo", "mai-IN": "Maithili", "doi-IN": "Dogri"}
+
+SAFE, CLOSE = 0.60, 0.45   # a stump is safe from 0.60, and umpire's call from 0.45. Tune both with 20 real voice notes.
+SERIOUS = 0.35             # above this there are no jokes
+CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that the app uses the browser's own voice.
+
+def lang_name(code: str) -> str:
+    return LANGS[code]["name"] if code in LANGS else ONLY_HEARD.get(code, "Hindi")
+
+def can_speak(code: str | None, otherwise: str = "hi-IN") -> str:
+    return code if code in LANGS else "hi-IN" if code in ONLY_HEARD else otherwise if otherwise in LANGS else "hi-IN"
+
+
+# ---------- Saaras: the stump mic ----------
+def _hear(audio: bytes, mime: str, mode: str, names: list[str]):
+    mime = (mime or "").split(";")[0] or "audio/webm"     # drop ";codecs=opus"
+    ending = next((e for k, e in (("mp4", "mp4"), ("mpeg", "mp3"), ("wav", "wav"), ("ogg", "ogg")) if k in mime), "webm")
+    return client.speech_to_text.transcribe(file=("say." + ending, audio, mime), model="saaras:v4", mode=mode,
+                                            language_code="unknown", keyterms=[n[:64] for n in names[:50]])
+
+def hear(audio: bytes, mime: str, names: list[str]) -> dict:
+    """Listens once in three ways at the same time: their own words, Roman letters, and English for the judge."""
+    jobs = {m: together.submit(_hear, audio, mime, m, names) for m in ("transcribe", "translit", "translate")}
+    main = jobs["transcribe"].result()                    # if this one fails, the whole call fails, and the app shows bad light
+    lang, said = main.language_code or "", (main.transcript or "").strip()
+    def quietly(mode):
+        try:
+            return (jobs[mode].result().transcript or "").strip()
+        except Exception:
+            log.exception("%s failed, carrying on without it", mode)
+            return ""
+    return {"heard": (quietly("translit") or said) if lang == "hi-IN" else said, "heard_en": "" if lang == "en-IN" else quietly("translate"), "lang": lang}
+
+def language(text: str) -> str:
+    """For typed answers. Returns "" when it can't tell."""
+    try:
+        return client.text.identify_language(input=text[:1000]).language_code or ""
+    except Exception:
+        log.exception("could not tell the language")
+        return ""
+
+
+# ---------- Prism: the third umpire. It returns probabilities, so there is no text to parse. ----------
+def umpire(said: str) -> dict:
+    r = client.decisions.create(
+        model="sarvam-prism",
+        state={"situation": "A reader wants to close a book and was asked why.", "reader_said": said},
+        questions={"why": {"type": "choice", "criteria": P.WHY, "instructions": P.WHY_ASK},
+                   "serious": {"type": "noul", "instructions": P.SERIOUS_ASK}})
+    why, serious = r.answers["why"], r.answers["serious"].noul
+    sure = why.probabilities[why.choice]
+    pick = why.choice if sure >= 0.5 else "weak"
+    verdict = {"weak": "not_out", "real": "retired_hurt"}.get(pick, pick)
+    return {"verdict": "serious" if serious >= SERIOUS else verdict, "sure": round(sure, 2)}
+
+def stumps(said: str, ideas: list[str]) -> list[float]:
+    """All the stumps in one call. Each answer is the probability that the reader really said that idea."""
+    r = client.decisions.create(model="sarvam-prism", state={"reader_said": said},
+                                questions={f"s{i}": {"type": "noul", "instructions": P.STUMP_ASK.format(idea=x)} for i, x in enumerate(ideas)})
+    return [round(r.answers[f"s{i}"].noul, 2) for i in range(len(ideas))]
+
+def calls(sure: list[float]) -> list[str]:
+    """safe, call (umpire's call, the closest one only) or gone."""
+    out = ["safe" if p >= SAFE else "call" if p >= CLOSE else "gone" for p in sure]
+    close = [i for i, c in enumerate(out) if c == "call"]
+    for i in close:
+        if i != max(close, key=lambda j: sure[j]):
+            out[i] = "gone"
+    return out
+
+BALLS = {
+    "length": "Calm and steady. The story moves along.",
+    "full_toss": "Funny, warm or happy.",
+    "yorker": "Danger close by, a risk, a warning.",
+    "bouncer": "A shock, a fright, a sudden arrival.",
+    "slower": "Quiet tension, waiting, something held back.",
+    "googly": "A twist. Something is not what it seemed.",
+}
+
+def ball(page_text: str) -> str:
+    r = client.decisions.create(model="sarvam-prism", state={"page": page_text}, questions={
+        "kind": {"type": "choice", "instructions": "What does this page of a story feel like to read?", "criteria": BALLS}})
+    return r.answers["kind"].choice
+
+def is_fine(line: dict, read: str) -> bool:
+    """105B may already know a famous book, so check that the line stays on the page and is kind."""
+    if len(line["speak"]) > 260:
+        return False
+    a = client.decisions.create(model="sarvam-prism", state={"has_read": read, "line": line["en"] or line["speak"]},
+                                questions={"ahead": {"type": "noul", "instructions": P.AHEAD_ASK}, "rude": {"type": "noul", "instructions": P.RUDE_ASK}}).answers
+    return a["ahead"].noul < 0.5 and a["rude"].noul < 0.4
+
+
+# ---------- Sarvam 105B: the scriptwriter ----------
+def write(prompt: str, lang: str, **facts) -> dict | None:
+    """Fills one of the prompts and returns {show, speak, en}, or None if the answer had the wrong shape."""
+    show = "the same line in Roman letters" if lang == "hi-IN" else "the same line again"
+    r = client.chat.completions(
+        model="sarvam-105b-conversations", temperature=0.8, max_tokens=300,
+        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **facts)}, {"role": "user", "content": "Your line, please."}])
+    got = dict(re.findall(r"^\W*(SPEAK|SHOW|EN)\W*:\s*(.+)$", r.choices[0].message.content or "", flags=re.M))
+    if "SPEAK" not in got:
+        return None
+    return {"speak": got["SPEAK"].strip(), "show": got.get("SHOW", got["SPEAK"]).strip(), "en": got.get("EN", "").strip()}
+
+def as_json(task: str, text: str, fields: dict) -> dict:
+    """Used by the books part. fields is {name: description}. Every value comes back as a string."""
+    schema = {"type": "object", "additionalProperties": False, "required": list(fields),
+              "properties": {k: {"type": "string", "description": v} for k, v in fields.items()}}
+    r = client.chat.completions(
+        model="sarvam-105b", temperature=0.3, max_tokens=1200, reasoning_effort=None,      # None turns its thinking off. Thinking is on by default, slow, and counts as tokens
+        messages=[{"role": "system", "content": task}, {"role": "user", "content": text}],
+        response_format={"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}})
+    return json.loads(r.choices[0].message.content)
+
+
+# ---------- Mayura: the twelfth man ----------
+@lru_cache(maxsize=4000)
+def translate(text: str, lang: str) -> str:
+    r = client.text.translate(input=text[:1000], source_language_code="auto", target_language_code=lang, model="mayura:v1", mode="modern-colloquial")
+    return r.translated_text
+
+def localise(line: dict, lang: str) -> dict:
+    """The prepared lines are written in Hindi and English. Other languages come from Mayura."""
+    if lang == "hi-IN" or not line["en"]:
+        return line
+    if lang == "en-IN":
+        return {"show": line["en"], "speak": line["en"], "en": ""}
+    t = translate(line["en"], lang)
+    return {"show": t, "speak": t, "en": line["en"]}
+
+
+# ---------- Bulbul: every voice ----------
+_spent = {"day": "", "chars": 0}
+
+def record(text: str, lang: str, voice: str) -> str:
+    r = client.text_to_speech.convert(text=text, language_code=lang, model="bulbul:v4-flash", speaker=voice,
+                                      pace=1.1, temperature=0.8, output_audio_codec="mp3", speech_sample_rate=24000)
+    return r.audios[0]
+
+def voice_for(lang: str, role: str) -> str:
+    return LANGS[lang].get(role) or LANGS[lang]["sports"]
+
+def key(voice: str, text: str) -> str:
+    return hashlib.sha1(f"{voice}|{text}".encode()).hexdigest()
+
+def speak(text: str, lang: str, role: str = "sports") -> str:
+    """role is sports, shayari, umpire or presenter. Returns base64 mp3. Every line is kept, so nothing is paid for twice."""
+    voice = voice_for(lang, role)
+    done, file = RECORDED / f"{key(voice, text)}.mp3", CACHE / f"{key(voice, text)}.b64"
+    if done.exists():
+        return base64.b64encode(done.read_bytes()).decode()
+    if file.exists():
+        return file.read_text()
+    day = time.strftime("%Y-%m-%d")
+    if _spent["day"] != day:
+        _spent.update(day=day, chars=0)
+    if _spent["chars"] + len(text) > CHARS_A_DAY:
+        raise RuntimeError("today's voice budget is used up")
+    _spent["chars"] += len(text)
+    audio = record(text, lang, voice)
+    CACHE.mkdir(exist_ok=True)
+    file.write_text(audio)
+    return audio
+
+
+# ---------- Document AI: the ground staff ----------
+def scan(name: str, data: bytes, lang: str) -> list[str]:
+    """Reads a scanned PDF or a photo, one string per page. It is a queue, so call it from a background job only."""
+    job = client.doc_ai.parse(file=[(name, data)], language=lang, output_format="md").job_id
+    for _ in range(150):
+        status = client.doc_ai.get_status(job).status
+        if status in ("completed", "partially_completed"):
+            break
+        if status in ("failed", "rejected"):
+            raise RuntimeError(f"Document AI could not read {name}: {status}")
+        time.sleep(2)
+    else:
+        raise TimeoutError("Document AI is still working after five minutes")
+    pages = [pg for d in client.doc_ai.get_results(job).documents for pg in d.pages or []]
+    return ["\n\n".join(b.text for b in sorted(pg.blocks or [], key=lambda b: b.reading_order or 0) if b.text) for pg in pages]

@@ -1,0 +1,49 @@
+<!-- How 09-pitch is built: exact sizes, colours and spacing. A design to copy from, not a page to open. The picture next to it shows how it looks.
+     ${art.…} is a drawing from app/core/art.js. {{name}} is a value the page fills in. Every number and sentence here is an example: take the real ones from game. -->
+<style>
+.roll{transform-box:fill-box;transform-origin:center;animation:roll 3s linear infinite}
+.go{animation:go 6s ease-in-out infinite alternate}
+@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes go{from{transform:translateX(-26px)}to{transform:translateX(18px)}}
+@media (prefers-reduced-motion: reduce){.roll,.go{animation:none}}
+</style>
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--grass); color: #fff; font-family: var(--ui); font-size: 18px; line-height: 1.45">
+  <header style="background: #fff; color: var(--stand); padding: 20px 72px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; box-shadow: 0 6px 0 rgba(0,0,0,.22); position: relative; z-index: 1">
+    <h1 style="margin: 0; font: 600 52px/1 var(--title); padding-top: 6px">Rolling the pitch for Godaan</h1>
+    <a style="color: var(--stand); font-weight: 600; display: flex; align-items: center; min-height: 44px">Back to the pavilion</a>
+  </header>
+
+  <div style="background: repeating-linear-gradient(90deg, var(--grass) 0 120px, var(--grass-2) 120px 240px)">
+    ${art.roller(done)}
+  </div>
+
+  <main style="flex: 1; box-sizing: border-box; background: var(--board); padding: 32px 72px 34px; display: flex; flex-wrap: wrap; gap: 34px 64px">
+    <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      <div>
+        <p style="margin: 0; font: 600 58px/1 var(--title)">Your first over is ready</p>
+        <p style="margin: 2px 0 0; color: var(--board-soft)">Found 212 pages. That's about 54 overs, or five minutes a day for eight weeks.</p>
+      </div>
+      <ol aria-label="Your first over" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 12px">
+        <li style="background: var(--page); color: var(--ink); border-radius: 6px; padding: 12px 16px 10px"><div style="font: 700 58px/.86 var(--title); padding-top: 8px">2</div><div style="font-weight: 600">Good length</div></li>
+        <li style="background: var(--page); color: var(--ink); border-radius: 6px; padding: 12px 16px 10px"><div style="font: 700 58px/.86 var(--title); padding-top: 8px">4</div><div style="font-weight: 600">Full toss</div></li>
+        <li style="background: var(--page); color: var(--ink); border-radius: 6px; padding: 12px 16px 10px"><div style="font: 700 58px/.86 var(--title); padding-top: 8px">6</div><div style="font-weight: 600">Bouncer</div></li>
+        <li style="background: var(--page); color: var(--ink); border-radius: 6px; padding: 12px 16px 10px"><div style="font: 700 58px/.86 var(--title); padding-top: 8px">1</div><div style="font-weight: 600">Googly</div></li>
+        <li style="background: var(--ball); border-radius: 6px; padding: 12px 16px 10px"><div style="font: 700 58px/.86 var(--title); padding-top: 8px">W</div><div style="font-weight: 600">3 stumps</div></li>
+      </ol>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px">
+        <a style="background: var(--ball); color: #fff; text-decoration: none; font: 600 34px/1 var(--title); padding: 19px 32px 13px; border-radius: 12px; box-shadow: 0 6px 0 var(--ball-dark)">Start batting</a>
+        <span style="color: var(--board-soft)">You don't have to wait for the rest.</span>
+      </div>
+    </section>
+    <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font: 600 34px/1 var(--title); padding-top: 10px">What the ground staff did</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+        <li style="display: flex; gap: 12px"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex: none"><path d="M3 14 L10 21 L21 7" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Took out the text, even from photos.</span></li>
+        <li style="display: flex; gap: 12px"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex: none"><path d="M3 14 L10 21 L21 7" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cut it into pages you can read in a minute.</span></li>
+        <li style="display: flex; gap: 12px"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex: none"><path d="M3 14 L10 21 L21 7" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Read each page and picked its ball.</span></li>
+        <li style="display: flex; gap: 12px"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex: none"><path d="M3 14 L10 21 L21 7" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Set three stumps for every tenth page.</span></li>
+      </ul>
+      <p style="margin: 6px 0 0; padding-top: 16px; border-top: 1px solid #3B4F44; color: var(--board-soft)">Only you can see this book. It stays in your browser and is deleted from our server within a day. Upload only books you're allowed to use.</p>
+    </section>
+  </main>
+</div>

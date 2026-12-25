@@ -1,0 +1,145 @@
+"""The voice half against the free stand-in. No key, no credits."""
+import re, time
+import pytest
+from helpers import AUDIO, ROOT, book, calls, fake, quiet, send, web
+from voice import routes, sarvam
+
+B = book("band-haveli")
+READ = " ".join(B["pages"][1]["left"] + B["pages"][1]["right"])
+C = {"name": "Saharsh", "runs": 32, "page": 24, "lang": "hi-IN", "box": "sports", "read": READ, "names": B["names"]}
+STUMPS = B["pages"][4]["stumps"]
+HINDI = re.compile(r"[\u0900-\u097f]")
+
+def test_health_lists_languages():
+    r = web.get("/api/health").json()
+    assert r["ok"] and len(r["speaks"]) == 11 and len(r["hears"]) == 23
+
+def test_live_line_knows_what_was_read_and_nothing_more():
+    r = send("line", hit=4, **C).json()
+    assert r["show"] and r["audio"] and HINDI.search(r["speak"]) and r["lang"] == "hi-IN"
+    prompt = calls("chat")[0][2]
+    assert "Three steps went down" in prompt and "a four" in prompt and "Saharsh" in prompt and "eleventh door" not in prompt
+    assert calls("tts")[0][1] == "ratan_hi_sports"
+
+def test_two_commentators_sound_different():
+    send("line", hit=6, **{**C, "box": "shayari"})
+    assert "rhyming couplets" in calls("chat")[0][2] and calls("tts")[0][1] == "ashok_hi_character"
+
+@pytest.mark.parametrize("change", [{"ahead": .9}, {"rude": .8}, {"line": "Sure! Here is a line."}])
+def test_a_bad_live_line_is_refused(change):
+    fake.S.update(change)
+    assert send("line", hit=4, **C).status_code == 503
+
+def test_prepared_lines_are_filled_in():
+    r = send("say", key="start", **C).json(); assert "Saharsh" in r["show"] and "32" in r["en"] and r["audio"]
+    r = send("say", key="walk", **C).json(); assert "24" in r["show"] and calls("tts")[-1][1] == sarvam.LANGS["hi-IN"]["umpire"]
+    r = send("say", key="why_near", near={"mark": 50, "turns": 2}, **C).json(); assert "50" in r["show"] and "2" in r["show"]
+    r = send("say", line=B["pages"][2]["line"], **C).json(); assert "Chhakka" in r["show"]
+    r = send("say", key="walk", line={"show": "Theek hai.", "speak": "ठीक है।", "en": "Alright."}, **C).json(); assert r["show"] == "Theek hai." and calls("tts")[-1][1] == sarvam.LANGS["hi-IN"]["umpire"]      # the words we sent, in the umpire's voice
+    assert send("say", key="nope", **C).status_code == 404 and send("say", **C).status_code == 422
+
+def test_prepared_lines_in_other_languages():
+    r = send("say", key="chant", **{**C, "lang": "ta-IN"}).json(); assert r["show"].startswith("[ta-IN]") and calls("tts")[0][1] == "aravind_ta_ads"
+    r = send("say", key="chant", **{**C, "lang": "en-IN"}).json(); assert r["speak"] == "One more page! One more page!" and r["en"] == ""
+    assert send("say", key="chant", **{**C, "lang": "xx"}).json()["show"].startswith("Ek panna")
+
+@pytest.mark.parametrize("said,verdict", [("kal padhunga", "not_out"), ("bahut neend aa rahi hai", "retired_hurt"), ("I have only five minutes", "short_time"),
+                                          ("I hate this book", "wrong_book"), ("my father is in hospital", "serious")])
+def test_third_umpire(said, verdict):
+    r = send("umpire", text=said, **C).json()
+    assert r["verdict"] == verdict and r["heard"] == said and ("line" in r) == (verdict != "serious")
+    if verdict == "serious":
+        assert not calls("chat") and not calls("tts")                             # no joke is even written
+
+@pytest.mark.parametrize("lang,answered", [("ta-IN", "ta-IN"), ("hi-IN", "hi-IN"), ("en-IN", "en-IN"), ("ur-IN", "hi-IN"), ("as-IN", "hi-IN")])
+def test_he_answers_in_the_language_you_spoke(lang, answered):
+    fake.S.update(lang=lang, heard="naalaikku", english="I will read tomorrow")
+    r = send("umpire", files=AUDIO, **C).json()
+    assert r["lang"] == lang and r["line"]["lang"] == answered and calls("tts")[0][2] == answered and r["lang_name"] == sarvam.lang_name(lang)
+    assert f"Answer in {sarvam.LANGS[answered]['name']}" in calls("chat")[0][2]
+
+def test_he_hears_three_ways_and_survives_losing_two():
+    fake.S.update(lang="hi-IN", heard="कल पढ़ूँगा", english="I'll read tomorrow")
+    r = send("umpire", files=AUDIO, **C).json()
+    assert r["heard"] == "[roman] कल पढ़ूँगा" and r["heard_en"] == "I'll read tomorrow" and {c[2] for c in calls("stt")} == {"transcribe", "translit", "translate"}
+    assert calls("stt")[0][1] == "audio/webm" and "Tara" in calls("stt")[0][3]
+    fake.S["deaf_to"] = "translit"; assert send("umpire", files=AUDIO, **C).json()["heard"] == "कल पढ़ूँगा"
+    fake.S["deaf_to"] = "transcribe"; assert send("umpire", files=AUDIO, client=quiet, **C).status_code >= 500
+
+def test_the_second_ask_knows_the_first():
+    send("umpire", text="I have other projects", round=2, before="kal padhunga", near={"mark": 50, "turns": 1}, **C)
+    p = calls("chat")[0][2]
+    assert "second excuse" in p and "kal padhunga" in p and "50 is only 1 page turns away" in p and "Three steps went down" in p
+
+@pytest.mark.parametrize("said,want", [("gyarahva darwaza tha, andar koi nahi, tape pe baba ki awaaz", ["safe"] * 3), ("there was a tape recorder", ["gone", "gone", "safe"]), ("the doors and the voice", ["gone"] * 3)])
+def test_three_stumps_in_one_call(said, want):
+    r = send("stumps", text=said, stumps=STUMPS, **C).json()
+    assert [s["call"] for s in r["stumps"]] == want and len(calls("prism")) == 1 and r["stumps"][0]["cue"] == "The doors"
+
+@pytest.mark.parametrize("sure,want", [([.9, .5, .1], ["safe", "call", "gone"]), ([.5, .55, .1], ["gone", "call", "gone"]), ([.6, .45, .44], ["safe", "call", "gone"]), ([.5, .5, .5], ["call", "gone", "gone"])])
+def test_umpires_call_saves_only_the_closest_stump(sure, want):
+    fake.S["sure"] = sure
+    assert [s["call"] for s in send("stumps", text="x", stumps=STUMPS, **C).json()["stumps"]] == want
+
+def test_silence_is_not_an_answer():
+    fake.S.update(heard="  ", english="")
+    assert send("stumps", files=AUDIO, stumps=STUMPS, **C).status_code == 422 and send("umpire", **C).status_code == 422
+    assert send("stumps", text="x", stumps=STUMPS[:2], **C).status_code == 422
+
+def test_twelfth_man():
+    assert send("meaning", **{**C, "read": "She stopped to trim it."}).json()["text"] == "[hi-IN] She stopped to trim it."
+    assert send("meaning", **{**C, "read": " "}).status_code == 422
+
+def test_an_outage_is_never_a_pass():
+    fake.S["down"] = True
+    for path, more in (("stumps", {"stumps": STUMPS, "text": "eleven, nobody, tape"}), ("umpire", {"text": "kal"}), ("line", {"hit": 4}), ("meaning", {})):
+        assert send(path, client=quiet, **more, **C).status_code >= 500, path
+
+def test_voice_is_paid_for_once_and_has_a_daily_limit(monkeypatch):
+    for _ in range(3): send("say", key="chant", **C)
+    assert len(calls("tts")) == 1
+    monkeypatch.setattr(sarvam, "CHARS_A_DAY", 5)
+    r = send("say", key="r4", **C).json(); assert r["show"] and "audio" not in r
+
+def test_names_are_safe_to_shout():
+    name = lambda n: routes.ask('{"name": "%s"}' % n).name
+    assert name("<b>Ravi</b> 99!") == "bRavib" and name("") == "Batter" and name("सहर्ष") == "सहर्ष" and len(name("a" * 99)) == 16
+
+def test_one_person_cannot_spend_everything():
+    go = lambda ip: send("meaning", headers={"x-forwarded-for": ip}, **{**C, "read": "x"}).status_code
+    codes = [go("1.2.3.4") for _ in range(301)]
+    assert codes[299] == 200 and codes[300] == 429 and go("5.6.7.8") == 200
+
+def test_wrong_shapes_get_a_clear_answer():
+    assert web.post("/api/line", data={"data": "not json"}).status_code == 422 and send("line", hit=5, **C).status_code == 422
+    assert send("umpire", text="x" * 400, **C).status_code == 422
+
+def test_every_voice_exists():
+    for lang in sarvam.LANGS.values():
+        assert all(v in fake.SPEAKERS for k, v in lang.items() if k != "name"), lang
+
+def test_stats_compare_cricket_with_the_plain_reader(monkeypatch):
+    import sqlite3
+    d = sqlite3.connect(":memory:", check_same_thread=False); d.execute("CREATE TABLE log (visitor TEXT, variant TEXT, event TEXT, page INT, at REAL)"); monkeypatch.setattr(routes, "db", d)
+    def log(v, var, e, p): web.post("/api/log", data={"visitor": v, "variant": var, "event": e, "page": p}); time.sleep(.01)
+    for p in (22, 24, 26): log("a", "cricket", "page", p)
+    log("a", "cricket", "ask", 28); log("a", "cricket", "page", 28); log("b", "cricket", "ask", 22); log("c", "quiet", "page", 22); log("c", "quiet", "leave", 24)
+    r = web.get("/api/stats").json()
+    assert r["cricket"] == {"people": 2, "pages_each": 2.0} and r["quiet"]["pages_each"] == 1.0 and (r["tried_to_quit"], r["then_read_on"]) == (2, 1)
+
+def test_try_it_reports_every_call(capsys, tmp_path, monkeypatch):
+    from voice import try_it
+    monkeypatch.setattr(try_it, "out", tmp_path / "listen"); try_it.results.clear(); try_it.main(); said = capsys.readouterr().out
+    assert not re.search(r"^  FAILED", said, re.M), said
+    assert len(re.findall(r"^  works", said, re.M)) == try_it.count and len(list((tmp_path / "listen").glob("*.mp3"))) == len(try_it.VOICES)
+    try_it.attempt("a broken call", lambda: 1 / 0); assert re.search(r"^  FAILED .*division by zero", capsys.readouterr().out)
+
+def test_no_key_means_the_app_plays_its_stand_in(monkeypatch):
+    monkeypatch.setattr(sarvam, "READY", False); assert web.get("/api/health").json()["ok"] is False
+
+def test_lines_that_never_change_are_recorded_once(tmp_path, monkeypatch):
+    from voice import prepare
+    monkeypatch.setattr(sarvam, "RECORDED", tmp_path / "recorded"); monkeypatch.setattr("sys.argv", ["prepare", "--yes"])
+    want = prepare.wanted(); assert len(want) > 60 and not any("{" in text for _, _, text in want.values())
+    prepare.main(); assert len(calls("tts")) == len(want) == len(list((tmp_path / "recorded").glob("*.mp3")))
+    prepare.main(); r = send("say", key="chant", **C).json(); assert r["audio"] and len(calls("tts")) == len(want)          # nothing is paid for twice

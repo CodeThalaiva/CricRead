@@ -1,0 +1,51 @@
+<!-- How 08-stumps is built: exact sizes, colours and spacing. A design to copy from, not a page to open. The picture next to it shows how it looks.
+     ${art.…} is a drawing from app/core/art.js. {{name}} is a value the page fills in. Every number and sentence here is an example: take the real ones from game. -->
+<style>
+.w{transform-box:fill-box;transform-origin:center;animation:w .6s ease-in-out infinite alternate}
+@keyframes w{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){.w{animation:none}}
+</style>
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-wrap: wrap; background: #fff; color: var(--ink); font-family: var(--ui); font-size: 18px; line-height: 1.45">
+  <section style="flex: 1 1 540px; min-width: 0; box-sizing: border-box; background: repeating-linear-gradient(90deg, var(--grass) 0 120px, var(--grass-2) 120px 240px); color: #fff; padding: 34px 56px 30px 72px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 28px">
+      <div>
+        <h1 style="margin: 0; font: 700 96px/.8 var(--title); padding-top: 14px">Stumps!</h1>
+        <p style="margin: 6px 0 0">Band Haveli, day 3. You stopped at page 31.</p>
+      </div>
+      <span style="background: var(--board); border-radius: 10px; font: 700 78px/.8 var(--title); padding: 20px 20px 6px">39*</span>
+    </div>
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center">
+      ${art.wheel(rules.wheel(inn))}
+    </div>
+    <p style="margin: 0">Every line is a page you read. Today: 13 runs from 10 pages, and one umpire's call.</p>
+  </section>
+
+  <section style="flex: 1 1 510px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column">
+    <div style="background: var(--stand); color: #fff; display: flex; flex-wrap: wrap; align-items: flex-end; overflow: hidden">
+      <div style="flex: 0 1 270px; min-width: 200px">
+        ${art.presenter()}
+      </div>
+      <div style="flex: 999 1 300px; min-width: 0; padding: 40px 56px 44px 30px; align-self: center">
+        <p style="margin: 0; color: #F1CDD8">Question 3 of 3</p>
+        <p lang="hi-Latn" style="margin: 0; font: 600 92px/.9 var(--title); padding-top: 12px">Aage kya hoga?</p>
+        <p style="margin: 0; font-size: 22px">What do you think happens next?</p>
+      </div>
+    </div>
+    <div style="flex: 1; padding: 38px 56px 34px; display: flex; flex-direction: column; justify-content: center; gap: 24px">
+      <div style="display: flex; align-items: center; gap: 22px">
+        <button type="button" aria-label="Stop recording" style="flex: none; width: 84px; height: 84px; border-radius: 50%; border: 6px solid #F6C9D0; background: var(--ball); display: flex; align-items: center; justify-content: center"><span style="display: block; width: 26px; height: 26px; border-radius: 5px; background: #fff"></span></button>
+        ${art.wave(levels, .4)}
+        <span style="font: 600 34px/1 var(--title)">0:07</span>
+      </div>
+      <div>
+        <p lang="hi-Latn" style="margin: 0; font-weight: 600; font-size: 29px; line-height: 1.3; text-wrap: balance">"Mujhe lagta hai chowkidar jhooth bol raha hai"</p>
+        <p style="margin: 4px 0 0; color: #4F5F56">I think the watchman is lying</p>
+      </div>
+      <p style="margin: 0; max-width: 560px">Tomorrow, before you bat, you'll hear this in your own voice. It never leaves this browser.</p>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px">
+        <a style="background: var(--ball); color: #fff; text-decoration: none; font: 600 32px/1 var(--title); padding: 18px 28px 12px; border-radius: 12px; box-shadow: 0 6px 0 var(--ball-dark)">Keep it. See you tomorrow</a>
+        <a style="font-weight: 600; display: flex; align-items: center; min-height: 44px">Skip this question</a>
+      </div>
+    </div>
+  </section>
+</div>

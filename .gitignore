@@ -1,0 +1,11 @@
+# never commit the key
+.env
+
+# made by running things
+.venv/
+__pycache__/
+.pytest_cache/
+voice/cache*/
+listen/
+shots/
+*.db

@@ -1,0 +1,232 @@
+{
+ "id": "band-haveli",
+ "checked": true,
+ "title": "Band Haveli",
+ "author": "An original story by our team",
+ "lang": "en-IN",
+ "about": "A girl, a lamp, and a corridor with one door too many.",
+ "cover": "door",
+ "start": {
+  "page": 22,
+  "runs": 26
+ },
+ "so_far": "Tara is back at her family's old house, twelve years after the fire. It is almost night.",
+ "names": [
+  "Tara",
+  "Baba",
+  "chowkidar",
+  "beti",
+  "haveli"
+ ],
+ "pages": [
+  {
+   "page": 22,
+   "left": [
+    "The watchman would not step past the gate.",
+    "He stood on the road with his torch pointed at his own shoes, and he talked to the gate instead of to her. He had known her when she was six. He did not say so.",
+    "“Ten doors, beti,” he said. “All on one corridor. I have counted them every night for twelve years. Exactly ten.”",
+    "“Why count them?” said Tara.",
+    "He did not answer that."
+   ],
+   "right": [
+    "He gave her a lamp, because the wires had gone in the fire and nobody had ever put them back. Then he gave her a key. It was brass, and heavier than it looked, and someone had tied a red thread through the ring.",
+    "“What does it open?”",
+    "“Nothing,” he said. “I have tried.”",
+    "He looked up at the sky, which was still a little blue at one edge.",
+    "“Be back before nine, beti. Before nine, I can hear you if you shout.”"
+   ],
+   "line": {
+    "show": "Do run! Chowkidar kehta hai das darwaze. Dekhte hain!",
+    "speak": "दो रन! चौकीदार कहता है दस दरवाज़े। देखते हैं!",
+    "en": "Two runs! The watchman says ten doors. We'll see!"
+   },
+   "next": {
+    "ball": "yorker"
+   }
+  },
+  {
+   "page": 24,
+   "left": [
+    "One. Two. Three. The key would not turn in any of them. Tara counted aloud, the way the watchman must have counted, and her own voice came back from the far end of the corridor a little later than it should have.",
+    "Four was the music room. Five had been her grandmother's, and it still smelled of camphor. At six the lamp began to smoke, and she stopped to trim it.",
+    "Seven. Eight. Nine. Ten.",
+    "She stood with her back against the tenth door and looked at the brass key in her palm, at the red thread tied through it. Ten doors, he had said. He had counted them for twelve years. Exactly ten."
+   ],
+   "right": [
+    "Then her lamp found the place where the corridor should have ended. It did not end.",
+    "There was no wall. There was a gap no wider than her shoulders, and past it the air was colder and smelled of rain that had fallen a long time ago. She held the lamp out as far as her arm would go.",
+    "Three steps went down into the dark.",
+    "She thought of the watchman at the gate, and of his face when he told her the number. He had not been looking at her when he said it. He had been looking at the key.",
+    "Behind her, very softly, the tenth door settled in its frame.",
+    "Tara put her foot on the first step."
+   ],
+   "line": {
+    "show": "Aur yeh lagaya chauka! Teen seedhiyan, seedha andhere mein!",
+    "speak": "और ये लगाया चौका! तीन सीढ़ियाँ, सीधा अँधेरे में!",
+    "en": "That's four! Three steps, straight into the dark!"
+   },
+   "next": {
+    "ball": "bouncer"
+   }
+  },
+  {
+   "page": 26,
+   "left": [
+    "The lamp went out on the third step.",
+    "Tara did not scream. She stood with one hand on the cold wall and listened to her own breathing until it slowed. Then she put out the other hand, into the dark, and felt wood.",
+    "It was smooth, and warmer than the wall. Her fingers found a frame, a hinge, a keyhole.",
+    "An eleventh door."
+   ],
+   "right": [
+    "She put her ear to it.",
+    "At first there was nothing. Then, on the other side, very close, someone was breathing.",
+    "In. Out. In.",
+    "She held her own breath, to be sure. The breathing on the other side went on.",
+    "“Tara,” said a voice. “You are late.”"
+   ],
+   "line": {
+    "show": "Chhakka! Gyarahva darwaza! Poora stadium khada ho gaya hai!",
+    "speak": "छक्का! ग्यारहवाँ दरवाज़ा! पूरा स्टेडियम खड़ा हो गया है!",
+    "en": "Six! An eleventh door! The whole stadium is on its feet!"
+   },
+   "next": {
+    "ball": "slower"
+   }
+  },
+  {
+   "page": 28,
+   "left": [
+    "She knew that voice. She had heard it every night of her childhood, through the wall, reading aloud long after she was meant to be asleep. She had heard it every night until the night of the fire.",
+    "“Baba?”",
+    "Nobody answered. The red thread on the key had begun to come loose, and she wound it back around the brass, twice, because her hands wanted something to do."
+   ],
+   "right": [
+    "The voice did not come again.",
+    "She felt for the keyhole. She thought of ten doors, and of a man at a gate who had counted them for twelve years and always came to the same number.",
+    "She had not yet lifted the key.",
+    "The lock turned.",
+    "From the inside."
+   ],
+   "line": {
+    "show": "Ek run. Agla panna zero par khatam hota hai. Yahin wicket girta hai!",
+    "speak": "एक रन। अगला पन्ना ज़ीरो पर ख़त्म होता है। यहीं विकेट गिरता है!",
+    "en": "A single. The next page ends in zero. This is where wickets fall!"
+   },
+   "next": {
+    "ball": "googly",
+    "ask": "Who is behind the door?",
+    "options": [
+     "Her father",
+     "Nobody"
+    ],
+    "right": 1
+   }
+  },
+  {
+   "page": 30,
+   "left": [
+    "The door opened by the width of one hand, and stopped.",
+    "Tara waited for someone to say something. Nobody did. She pushed it with her foot, the way you would push a sleeping dog, and held up her lamp. She had forgotten that the lamp was out. The light in the room was not hers.",
+    "It came from a candle on the floor. The candle was new."
+   ],
+   "right": [
+    "There was no one behind the door. There was no one in the room at all.",
+    "In the middle of it stood a child's chair, painted blue, with one short leg. She knew that leg. She had fallen off that chair every day of the year she was five.",
+    "On the chair sat an old tape recorder, wiped clean, both its wheels turning.",
+    "“Come, Tara,” it said, in her father's voice. “Where did we stop?”"
+   ],
+   "stumps": [
+    {
+     "cue": "The doors",
+     "idea": "there was an eleventh door"
+    },
+    {
+     "cue": "Behind the door",
+     "idea": "nobody was inside the room"
+    },
+    {
+     "cue": "The voice",
+     "idea": "her father's voice came from a tape recorder"
+    }
+   ],
+   "next": {
+    "ball": "slower"
+   }
+  },
+  {
+   "page": 32,
+   "left": [
+    "It was only a tape.",
+    "Tara put her hand over her mouth, because she thought she was going to laugh, and she did not want to find out what it would sound like in here. For twelve years she had been afraid of this house. It was a machine on a chair.",
+    "He used to record the stories for the nights he came home late. She had forgotten that until now. She had forgotten that she had ever been allowed to miss him."
+   ],
+   "right": [
+    "“Page forty-one,” said her father. “The thief and the moon. Are you lying down?”",
+    "She was about to say yes.",
+    "Then she looked at the wheels again. The left one was almost full. The right one was almost empty. The tape had only just begun.",
+    "Someone had pressed play.",
+    "She stopped breathing, to listen. In the corner, behind the candle, the breathing went on."
+   ],
+   "line": {
+    "show": "Do run. Tape kisi ne chalaya hai. Par kisne?",
+    "speak": "दो रन। टेप किसी ने चलाया है। पर किसने?",
+    "en": "Two. Someone pressed play. But who?"
+   },
+   "next": {
+    "ball": "bouncer"
+   }
+  },
+  {
+   "page": 34,
+   "left": [
+    "“Do not be afraid,” said the corner.",
+    "The watchman stepped into the light. He had taken off his shoes. In his hand was a brass key with a red thread, the twin of hers, and his hand was shaking so much that the key rang against its ring.",
+    "“I told you one lie about the doors,” he said. “I told you a bigger one twelve years ago.”"
+   ],
+   "right": [
+    "She waited. He was a man who had practised a sentence for twelve years and now could not find the front of it.",
+    "“I told everyone that nobody came out of the fire,” he said. “I said it to the police. I said it to your mother. I said it to you, beti, and you were six, and you believed me.”",
+    "On the chair, her father turned a page."
+   ],
+   "line": {
+    "show": "Chauka! Chowkidar ne jhooth bola tha. Par kaunsa?",
+    "speak": "चौका! चौकीदार ने झूठ बोला था। पर कौन सा?",
+    "en": "Four! The watchman lied. But about what?"
+   },
+   "next": {
+    "ball": "googly",
+    "ask": "What is written on the tape?",
+    "options": [
+     "The date of the fire",
+     "Last Tuesday's date"
+    ],
+    "right": 1
+   }
+  },
+  {
+   "page": 36,
+   "left": [
+    "The watchman stopped the tape, lifted it out, and turned it over so that she could see the label.",
+    "The writing was her father's. She would have known it anywhere. He made his T like a small umbrella.",
+    "For Tara, it said. The last page.",
+    "“He asked me to give you this when you were old enough to be angry with him,” said the watchman."
+   ],
+   "right": [
+    "“My father died twelve years ago,” said Tara.",
+    "The watchman did not say yes. He did not say no. He put the tape in her palm and closed her fingers over it, and then he looked at the door, as if he was counting again.",
+    "Under her name there was a date, in the same blue ink.",
+    "She read it twice, and then held it close to the candle, in case it changed.",
+    "Last Tuesday."
+   ],
+   "line": {
+    "show": "Chhakka! Pichhla mangalvaar? Yeh kaise ho sakta hai!",
+    "speak": "छक्का! पिछला मंगलवार? ये कैसे हो सकता है!",
+    "en": "Six! Last Tuesday? How can that be!"
+   }
+  }
+ ],
+ "new_ball": {
+  "ask": "What was strange about the date on the tape?",
+  "idea": "her father died twelve years ago, but the date was last Tuesday"
+ }
+}

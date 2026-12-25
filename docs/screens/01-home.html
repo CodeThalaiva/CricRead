@@ -1,0 +1,75 @@
+<!-- How 01-home is built: exact sizes, colours and spacing. A design to copy from, not a page to open. The picture next to it shows how it looks.
+     ${art.…} is a drawing from app/core/art.js. {{name}} is a value the page fills in. Every number and sentence here is an example: take the real ones from game. -->
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--grass); color: #fff; font-family: var(--ui); font-size: 17px; line-height: 1.5">
+  <div style="background: linear-gradient(#481728, var(--stand)); overflow: hidden">
+    <svg viewBox="0 0 1500 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="display: block; width: 100%; height: 138px">${art.crowd({ rows: 3, cols: 42, dx: 36.5, dy: 40, top: 18, size: 1, wild: 0, seed: 11 })}</svg>
+  </div>
+  <header style="background: #fff; color: var(--stand); text-align: center; padding: 14px 24px 4px; box-shadow: 0 6px 0 rgba(0,0,0,.22)">
+    <h1 style="margin: 0; font: 600 60px/1.1 var(--title)">Book cricket, but you have to read</h1>
+  </header>
+  <main style="flex: 1; background: repeating-linear-gradient(90deg, var(--grass) 0 90px, var(--grass-2) 90px 180px); padding: 30px 40px 26px; display: flex; flex-direction: column; gap: 26px">
+    <div style="width: 100%; max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch">
+      <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+        <p style="margin: 0; font: 500 34px/1.15 var(--title); max-width: 640px">Every page you read scores runs. Try to quit, and you answer to the third umpire.</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
+          <a style="background: var(--ball); color: #fff; text-decoration: none; font: 600 32px/1 var(--title); padding: 19px 30px 13px; border-radius: 12px; box-shadow: 0 6px 0 var(--ball-dark)">Play a Super Over</a>
+          <span>Three minutes. One short mystery. No sign-up.</span>
+        </div>
+      </section>
+      <section aria-label="Your overnight score" style="flex: 1 1 420px; min-width: 0; background: var(--board); border-radius: 12px; padding: 20px 24px; display: flex; align-items: center; gap: 22px">
+        <div style="background: var(--board-2); border-radius: 8px; font: 700 84px/.8 var(--title); padding: 20px 18px 6px">39*</div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+          <div><div style="font: 600 28px/1.1 var(--title)">Overnight: Band Haveli</div><div style="color: var(--board-soft)">Page 32, three turns from fifty</div></div>
+          <a style="border: 2px solid #fff; color: #fff; text-decoration: none; font-weight: 600; padding: 9px 18px; border-radius: 10px">Resume innings</a>
+        </div>
+      </section>
+    </div>
+    <section style="width: 100%; max-width: 1240px; margin: 0 auto; box-sizing: border-box; background: var(--board); border-radius: 14px; padding: 20px 28px 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between">
+        <h2 style="margin: 0; font: 600 36px/1 var(--title)">The shelf</h2>
+        <button type="button" style="background: none; border: 2px solid #7F968A; color: #fff; font: 600 16px/1.2 var(--ui); border-radius: 10px; min-height: 44px; padding: 8px 16px; display: flex; gap: 10px; align-items: center">
+          ${art.mic(22)} in yellow
+          Tell the Chief Selector what you feel like reading
+        </button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; align-items: end">
+        <a style="text-decoration: none; color: #fff; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; color: var(--board-soft)">2 overs, 10 minutes</span>
+          ${art.cover(b)}
+        </a>
+        <a style="text-decoration: none; color: #fff; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; color: var(--board-soft)">5 overs, in Hindi</span>
+          ${art.cover(b)}
+        </a>
+        <a style="text-decoration: none; color: #fff; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; color: var(--board-soft)">2 overs, 11 minutes</span>
+          ${art.cover(b)}
+        </a>
+        <a style="text-decoration: none; color: #fff; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; color: var(--board-soft)">4 overs, 20 minutes</span>
+          ${art.cover(b)}
+        </a>
+        <a style="text-decoration: none; color: #fff; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; color: var(--board-soft)">10 overs, 50 minutes</span>
+          ${art.cover(b)}
+        </a>
+        <a style="text-decoration: none; color: #fff; box-sizing: border-box; min-height: 208px; border: 3px dashed var(--sun); border-bottom: 0; border-radius: 10px 10px 0 0; padding: 18px 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center">
+          <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 6 V36 M6 21 H36" stroke="#FFD23F" stroke-width="6" stroke-linecap="round"/></svg>
+          <span style="font: 600 27px/1.05 var(--title)">Bring your own book</span>
+          <span style="font-size: 15px; line-height: 1.35; color: var(--board-soft)">Drop a PDF, EPUB, text file or photos</span>
+        </a>
+      </div>
+      <div style="height: 14px; margin: -14px -28px 0; background: #8A5A2B; border-radius: 0 0 14px 14px"></div>
+    </section>
+    <div style="width: 100%; max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px 34px; align-items: center">
+      <div style="display: flex; align-items: center; gap: 12px"><span id="boxl">Commentary</span>
+        <div role="group" aria-labelledby="boxl" style="display: flex; background: var(--board); border-radius: 10px; padding: 4px">
+          <button type="button" aria-pressed="true" style="border: 0; background: #fff; color: var(--board); font: 600 16px/1 var(--ui); border-radius: 8px; min-height: 44px; padding: 0 18px">Sports</button>
+          <button type="button" aria-pressed="false" style="border: 0; background: none; color: #fff; font: 600 16px/1 var(--ui); border-radius: 8px; min-height: 44px; padding: 0 18px">Shayari</button>
+        </div></div>
+      <label style="display: flex; align-items: center; gap: 12px">Language
+        <select style="font: 600 16px/1.2 var(--ui); min-height: 48px; border-radius: 10px; border: 0; padding: 0 14px; background: #fff; color: var(--board)"><option>Hindi</option><option>English</option><option>Tamil</option><option>Telugu</option><option>Bengali</option><option>Marathi</option></select></label>
+      <span style="margin-left: auto">Reading is silent. The crowd speaks only between pages.</span>
+    </div>
+  </main>
+</div>

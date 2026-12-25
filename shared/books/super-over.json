@@ -1,0 +1,144 @@
+{
+ "id": "super-over",
+ "checked": true,
+ "title": "2:17",
+ "author": "An original story by our team",
+ "lang": "en-IN",
+ "about": "A missed call, at night, from your own number.",
+ "cover": "phone",
+ "start": {
+  "page": 2,
+  "runs": 0
+ },
+ "so_far": "",
+ "names": [
+  "Aarav",
+  "Naini",
+  "Yamuna"
+ ],
+ "pages": [
+  {
+   "page": 2,
+   "left": [
+    "The phone rang once at 2:17 and stopped.",
+    "Aarav had slept through it for three nights. On the fourth he was awake, with a chemistry book open on his chest, and he saw the name on the screen before it went dark.",
+    "One missed call.",
+    "Aarav."
+   ],
+   "right": [
+    "He looked at it for a while. It was his name, and under it was his number. The phone that had called him was the phone in his hand.",
+    "A mistake, he thought. A wrong setting. Someone in his class, being clever.",
+    "Then he did the thing nobody should do at 2:17 in the morning.",
+    "He called back."
+   ],
+   "line": {
+    "show": "Do run! Apne hi number se missed call? Aur usne wapas phone laga diya!",
+    "speak": "दो रन! अपने ही नंबर से मिस्ड कॉल? और उसने वापस फ़ोन लगा दिया!",
+    "en": "Two runs! A missed call from his own number? And he called back!"
+   },
+   "next": {
+    "ball": "yorker"
+   }
+  },
+  {
+   "page": 4,
+   "left": [
+    "It rang in his ear.",
+    "It also rang somewhere else.",
+    "He took the phone away from his ear and listened. A small, thin ringing, a long way off, like a phone under a pillow. He had never owned two phones. His parents were at a wedding in Kanpur. There was nobody else in the flat."
+   ],
+   "right": [
+    "He followed it in his socks. Not the kitchen. Not the balcony. It grew louder outside his parents' room, and louder again beside the steel cupboard that nobody opened any more, because the key had broken in the lock when he was twelve.",
+    "He put his palm on the steel.",
+    "It was shaking."
+   ],
+   "line": {
+    "show": "Aur yeh lagaya chauka! Ghanti almaari ke andar se aa rahi hai!",
+    "speak": "और ये लगाया चौका! घंटी अलमारी के अंदर से आ रही है!",
+    "en": "That's four! The ringing is coming from inside the cupboard!"
+   },
+   "next": {
+    "ball": "bouncer"
+   }
+  },
+  {
+   "page": 6,
+   "left": [
+    "The door came open on the second pull, as if the lock had only been pretending.",
+    "Old blankets. A broken fan. And on top of the fan, lit up and ringing, a phone with a crack across one corner in the shape of a Y.",
+    "He knew that crack."
+   ],
+   "right": [
+    "He had dropped that phone himself. He had dropped it off the Naini bridge two years ago, into the Yamuna, and watched it go under.",
+    "It stopped ringing.",
+    "The screen was wet."
+   ],
+   "line": {
+    "show": "Chhakka! Jo phone Yamuna mein dooba tha, woh almaari mein baj raha hai!",
+    "speak": "छक्का! जो फ़ोन यमुना में डूबा था, वो अलमारी में बज रहा है!",
+    "en": "Six! The phone that sank in the Yamuna is ringing in the cupboard!"
+   },
+   "next": {
+    "ball": "slower"
+   }
+  },
+  {
+   "page": 8,
+   "left": [
+    "There was one message on it. It was addressed to Aarav, and it had never been sent.",
+    "He wiped the water off with his sleeve and read it.",
+    "Do not open the door.",
+    "He almost laughed. He had already opened it. He was standing in front of it."
+   ],
+   "right": [
+    "Then he read it again, and looked at the time. It had been written at 2:16, one minute before the first ring.",
+    "So it did not mean the cupboard.",
+    "At the far end of the corridor, very politely, somebody rang the doorbell."
+   ],
+   "line": {
+    "show": "Ek run. Message cupboard ke baare mein tha hi nahi! Ab darwaze par kaun hai?",
+    "speak": "एक रन। मैसेज अलमारी के बारे में था ही नहीं! अब दरवाज़े पर कौन है?",
+    "en": "A single. The message was never about the cupboard! So who is at the door?"
+   },
+   "next": {
+    "ball": "googly",
+    "ask": "Who is ringing the bell?",
+    "options": [
+     "His parents, back early",
+     "A boy with his face"
+    ],
+    "right": 1
+   }
+  },
+  {
+   "page": 10,
+   "left": [
+    "He went on his toes and put his eye to the glass.",
+    "It was a boy in socks, with a chemistry book under his arm. He was wet to the skin. His hair was stuck to his forehead, and he was holding one hand to his ear, as if there ought to be a phone in it."
+   ],
+   "right": [
+    "The boy leaned in until his eye filled the glass.",
+    "“Please,” he said, in Aarav's own voice. “I have been calling and calling. Whatever is in the flat with you, do not let it tell you that it is me.”",
+    "Behind Aarav, in the bedroom, the phone began to ring again."
+   ],
+   "stumps": [
+    {
+     "cue": "The caller",
+     "idea": "the missed call came from his own number"
+    },
+    {
+     "cue": "The old phone",
+     "idea": "he had dropped that phone off a bridge into the river"
+    },
+    {
+     "cue": "The message",
+     "idea": "it told him not to open the door"
+    }
+   ]
+  }
+ ],
+ "new_ball": {
+  "ask": "Who was ringing the doorbell?",
+  "idea": "a wet boy who looked and sounded exactly like Aarav"
+ }
+}
