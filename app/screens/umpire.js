@@ -21,7 +21,7 @@ const css = `
 @media (max-width:820px){.room{height:auto;min-height:100vh;display:flex;flex-direction:column}.room .beam{height:300px;clip-path:polygon(40% 0,60% 0,95% 100%,5% 100%)}
  .room .ump{position:relative;left:0;width:210px;height:250px;margin:16px auto 0;overflow:hidden;flex:none}.room .ump svg{margin-top:-48px}
  .room .words,.room.chanting .words{position:relative;left:0;right:0;top:0;bottom:0;flex:1;padding:18px 20px 24px;background:var(--night)}.room .line,.room .line.long,.room .line.short{font-size:40px}.room .line.indic{font-size:32px}.room .ump-crowd{display:none}}
-.ump [data-brow],.ump [data-tash],.ump [data-lip]{transform-box:fill-box;transform-origin:center}
+.ump [data-brow],.ump [data-tash],.ump [data-lip]{transform-box:fill-box;transform-origin:center;transition:transform .12s}
 .ump.think [data-brow]{animation:ump-brow .9s ease-in-out infinite alternate}
 .ump.think [data-tash]{animation:ump-tash .45s ease-in-out infinite alternate}
 .ump.talk [data-lip]{animation:ump-lip .16s ease-in-out infinite alternate}
@@ -107,7 +107,8 @@ export default function umpire(el, game) {
     if (r.verdict === "not_out") {                       // he asks twice. The third time, you walk.
       game.sound.play("chant", .8); $("[data-room]").classList.add("chanting");
       if (round === 1) { round = 2; $("#excuse").value = ""; $("[data-form]").hidden = false; choices(); return speak(line, true); }
-      else buttons(["Fine, one more page", "white", back], [`Walk off, lose ${game.inn.runs} runs`, "", () => { put(game.line("walk")); game.play("leave", "retired_out"); buttons(["Good night", "white", () => game.go("home")]); }]);
+      // the button that costs runs comes first, so that it never appears under a finger that is still clicking
+      else buttons([`Walk off, lose ${game.inn.runs} runs`, "", () => { put(game.line("walk")); game.play("leave", "retired_out"); buttons(["Good night", "white", () => game.go("home")]); }], ["Fine, one more page", "white", back]);
     }
     if (r.verdict === "retired_hurt") buttons([`Good night. ${game.inn.runs} not out`, "white", () => out("retired_hurt")], ["I can read one more", "", back]);
     if (r.verdict === "short_time") { game.play("shortDay"); buttons(["Play the short over", "white", back]); }
