@@ -108,9 +108,9 @@
     "From the inside."
    ],
    "line": {
-    "show": "Ek run. Agla panna zero par khatam hota hai. Yahin wicket girta hai!",
-    "speak": "एक रन। अगला पन्ना ज़ीरो पर ख़त्म होता है। यहीं विकेट गिरता है!",
-    "en": "A single. The next page ends in zero. This is where wickets fall!"
+    "show": "Ek run. Chaabi uthi bhi nahi, aur taala andar se khul gaya!",
+    "speak": "एक रन। चाबी उठी भी नहीं, और ताला अंदर से खुल गया!",
+    "en": "A single. She never lifted the key, and the lock opened from the inside!"
    },
    "next": {
     "ball": "googly",
@@ -130,7 +130,7 @@
     "It came from a candle on the floor. The candle was new."
    ],
    "right": [
-    "There was no one behind the door. There was no one in the room at all.",
+    "There was no one behind the door. There was no one in the room that she could see.",
     "In the middle of it stood a child's chair, painted blue, with one short leg. She knew that leg. She had fallen off that chair every day of the year she was five.",
     "On the chair sat an old tape recorder, wiped clean, both its wheels turning.",
     "“Come, Tara,” it said, in her father's voice. “Where did we stop?”"
@@ -195,10 +195,10 @@
    },
    "next": {
     "ball": "googly",
-    "ask": "What is written on the tape?",
+    "ask": "What date is on the tape?",
     "options": [
-     "The date of the fire",
-     "Last Tuesday's date"
+     "The day of the fire",
+     "Last Tuesday"
     ],
     "right": 1
    }

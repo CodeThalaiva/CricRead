@@ -1,13 +1,16 @@
 """The books half of the server. shared/API.md is the contract. OWNER: person 2.
-The shelf works. Uploads are a STAND-IN: any file "becomes" Band Haveli, a few leaves every second, so the screens can be built now.
-Your job is to make uploads real without changing what these calls return."""
-import json, math, re, time, uuid
+The shelf, and a reader's own book: it's read and prepared in the background, and the browser asks how far it is every second and a half.
+Nothing a reader uploads is written to our disk. The file is dropped as soon as its text is out, and the book when the browser has it, or after a day."""
+import json, logging, math, re, threading, time, uuid
 from pathlib import Path
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
+from books import make_book, read_file
+from books.read_file import CantRead
 
+log = logging.getLogger("books")
 router = APIRouter()
 SHELF = Path(__file__).resolve().parent.parent / "shared/books"
-FIRST = ["super-over", "band-haveli"]                     # the order on the shelf. Books not named here come after.
+FIRST = ["super-over", "band-haveli", "idgah"]                     # the order on the shelf. Books not named here come after.
 
 def load(book_id: str) -> dict:
     file = SHELF / f"{re.sub(r'[^a-z0-9-]', '', book_id)}.json"
@@ -32,26 +35,119 @@ def one(book_id: str):
     return load(book_id)
 
 
-# ---------- your own book: STAND-IN, to be replaced by person 2 ----------
+# ---------- your own book ----------
+MOST_BYTES, MOST_LEAVES, MOST_BOOKS, A_DAY = 25_000_000, 300, 3, 86_400
+GAP = 3.0                                                 # seconds between two calls to 105B after the first over: 20 a minute for all books together, because players need the other 40
+TOO_BIG = "That's more than 25 MB. Try a smaller file, or one part of the book."
+BUSY = "The ground staff are busy with other books. Please try again in a few minutes."
+YOURS = "Your last book is still being prepared. Please add this one in a few minutes."
+OURS = "Our side failed, not your file. Please try again in a minute."
+PART = "We could only read the first part of this file, so the book ends early."
+
 jobs: dict[str, dict] = {}
+adding, turn, writing, next_turn = threading.Lock(), threading.Lock(), threading.Lock(), 0.0
+
+def pace():
+    """Waits for this book's turn to call 105B."""
+    global next_turn
+    with turn:
+        now = time.monotonic()
+        wait, next_turn = max(0, next_turn - now), max(now, next_turn) + GAP
+    time.sleep(wait)
+
+def show(j: dict, **new):
+    """Changes a job, and writes its answer once, because a whole book is a lot to write again for every question."""
+    with writing:                                         # two threads work on one book
+        j.update(new)
+        j["answer"] = answer(j)
+
+def answer(j: dict) -> str:
+    book = {"id": j["id"], "checked": False, "title": j["title"], "author": "", "lang": j["lang"], "about": "", "cover": "plain", "start": {"page": 2, "runs": 0},
+            "so_far": "", "names": j["names"], "pages": j["pages"], "more": j["status"] != "ready"} if j["pages"] else None
+    return json.dumps({"id": j["id"], "status": j["status"], "note": j["note"], "pages_found": j["found"], "leaves_ready": len(j["pages"]), "leaves_total": j["total"], "book": book}, ensure_ascii=False)
+
+def prepare(j: dict, files: list[tuple[str, bytes]]):
+    """Runs in its own thread. It reads enough for the first over, makes that, and then reads on while it makes the rest."""
+    try:
+        source, text, size, parts, read_all = read_file.read_parts([*files], j["lang"]), "", 0, [], threading.Event()
+        files.clear()                                     # read_parts has the only copy now, and drops it at the end
+        def read_on() -> bool:
+            nonlocal text, size
+            got = next(source, None)
+            if got:
+                j["found"], text = got[0], read_file.join(text, got[1])
+                size = size or (make_book.leaf_size(text) if len(text.split()) > 300 else 0)
+                parts[:] = make_book.leaves(text, size or 200)
+            if not got or len(parts) > MOST_LEAVES + 2:
+                parts[:] = parts[:MOST_LEAVES]
+                j["total"] = len(parts)
+                read_all.set()
+            return not read_all.is_set()
+        while len(parts) < 8 and read_on():               # the last two leaves can still change when more text comes
+            pass
+        if len(parts) < 5:
+            raise CantRead(read_file.SHORT)
+        lang = read_file.true_lang(text, j["lang"])
+        show(j, status="preparing", lang=lang, note=read_file.TEXTBOOK if read_file.is_textbook(text) else "")
+
+        def read_rest():
+            try:
+                while read_on() and j["id"] in jobs:
+                    pass
+            except Exception:                             # they may already be batting, so finish the book with what we have
+                log.exception("could not read the rest of a book")
+                show(j, note=PART, total=len(parts))
+            read_all.set()
+            show(j)                                       # now they can see how long the book is
+        if not read_all.is_set():
+            j["rest"] = read_rest
+        def there(i: int) -> bool:
+            while not read_all.is_set() and i >= len(parts) - 2:
+                time.sleep(.1)
+            return i < len(parts) and j["id"] in jobs
+        words = lambda a, b: "\n\n".join(make_book.words_of(p) for p in parts[a:b])
+        names = make_book.names_in(words(0, 5), lang)
+        for page in make_book.make_pages(parts, there=there, pace=pace):
+            done = len(j["pages"]) + 1
+            if done == 5 and "rest" in j:                 # only now, so that nothing slows the first over down
+                threading.Thread(target=j.pop("rest"), daemon=True).start()
+            if done % 25 == 6:                            # new people turn up later in the book
+                if lang != "en-IN":
+                    pace()
+                names = list(dict.fromkeys(names + make_book.names_in(words(done - 1, done + 24), lang)))[:50]
+            show(j, pages=[*j["pages"], page], names=names)
+        show(j, status="ready", total=len(j["pages"]))
+    except CantRead as e:
+        show(j, status="failed", note=str(e))
+    except Exception:
+        log.exception("could not prepare a book")
+        show(j, status="failed", note=OURS)
 
 @router.post("/uploads")
-def upload(files: list[UploadFile] = File(), title: str = Form(""), lang: str = Form("en-IN")):
-    job = "my-" + uuid.uuid4().hex[:12]
-    jobs[job] = {"title": title.strip()[:80] or Path(files[0].filename or "My book").stem[:80], "lang": lang, "at": time.time()}
-    return {"id": job}
+def upload(request: Request, files: list[UploadFile] = File(), title: str = Form(""), lang: str = Form("en-IN")):
+    now, visitor = time.time(), request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()      # on a host, request.client is the proxy
+    first = Path(files[0].filename or "My book")
+    j = {"id": "my-" + uuid.uuid4().hex[:12], "title": title.strip()[:80] or first.stem[:80], "lang": lang if lang in ("en-IN", *read_file.SCRIPTS) else "en-IN",
+         "at": now, "visitor": visitor, "status": "reading", "note": "", "found": 0, "total": 0, "names": [], "pages": []}
+    with adding:
+        for old in [k for k, v in jobs.items() if now - v["at"] > A_DAY]:
+            jobs.pop(old, None)
+        busy = [v for v in jobs.values() if v["status"] in ("reading", "preparing")]
+        no = TOO_BIG if sum(f.size or 0 for f in files) > MOST_BYTES else YOURS if any(v["visitor"] == visitor for v in busy) else BUSY if len(busy) >= MOST_BOOKS else ""
+        show(j, status="failed" if no else "reading", note=no)
+        jobs[j["id"]] = j
+    if not no:
+        threading.Thread(target=prepare, args=(j, [(Path(f.filename or "book").name, f.file.read()) for f in files]), daemon=True).start()
+    return {"id": j["id"]}
 
 @router.get("/uploads/{job}")
 def progress(job: str):
-    if job not in jobs:
+    j = jobs.get(job)
+    if not j:
         raise HTTPException(404, "That book is not on the server any more. Please add it again.")
-    j, b = jobs[job], load("band-haveli")
-    done = min(len(b["pages"]), int((time.time() - j["at"]) * 1.2))
-    status = "reading" if done == 0 else "ready" if done == len(b["pages"]) else "preparing"
-    b.update(id=job, title=j["title"], author="", cover="plain", pages=b["pages"][:done], more=done < len(b["pages"]))
-    return {"id": job, "status": status, "note": "", "pages_found": 212, "leaves_ready": done, "leaves_total": 8, "book": b if done else None}
+    return Response(j["answer"], media_type="application/json")
 
 @router.delete("/uploads/{job}")
 def forget(job: str):
-    jobs.pop(job, None)
+    jobs.pop(job, None)                                   # its thread sees this and stops
     return {"ok": True}
