@@ -95,6 +95,12 @@ def test_umpires_call_saves_only_the_closest_stump(sure, want):
     fake.S["sure"] = sure
     assert [s["call"] for s in send("stumps", text="x", stumps=STUMPS, **C).json()["stumps"]] == want
 
+@pytest.mark.parametrize("heard, code", [("Baba, Tara,", 422), ("Tara opened a door", 200)])
+def test_noise_that_sounds_like_the_names_is_not_an_answer(heard, code):
+    """In silence, the real Saaras sometimes answers with the names we gave it."""
+    fake.S["heard"] = heard
+    assert send("umpire", files=AUDIO, **C).status_code == code
+
 def test_silence_is_not_an_answer():
     fake.S.update(heard="  ", english="")
     assert send("stumps", files=AUDIO, stumps=STUMPS, **C).status_code == 422 and send("umpire", **C).status_code == 422
