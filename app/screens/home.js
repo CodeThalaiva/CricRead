@@ -7,11 +7,55 @@ export default function home(el, game) {
 
   /* ---------- how it looks: this part is yours ---------- */
   el.innerHTML = `
-  <div style="background:var(--grass);padding:40px">
-    <h1 style="margin:0;font:600 60px/1.1 var(--title)">Book cricket, but you have to read</h1>
-    <p>Every page you read scores runs. Try to quit, and you answer to the third umpire.</p>
-    <p><button type="button" class="btn red" data-book="super-over" data-title="2:17">Play a Super Over</button> Three minutes. One short mystery. No sign-up.</p>
-    <div data-overnight></div>
+  <div class="home">
+    <style>
+      .home { display: flex; flex-direction: column; background: var(--grass); font-size: 17px; line-height: 1.5; }
+      .home .stand { background: linear-gradient(#481728, var(--stand)); overflow: hidden; }
+      .home .stand svg { display: block; width: 100%; height: 138px; }
+      .home header { position: relative; background: #fff; color: var(--stand); text-align: center; padding: 14px 24px 4px; }
+      .home h1 { margin: 0; font: 600 60px/1.1 var(--title); }
+      .home main { flex: 1; background: repeating-linear-gradient(90deg, var(--grass) 0 90px, var(--grass-2) 90px 180px); padding: 30px 40px 26px; }
+      .home main > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+
+      /* the sentence and the red button, with the overnight box on the right */
+      .home .top { display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch; margin-bottom: 26px; }
+      .home .invite { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+      .home .invite p { margin: 0; max-width: 640px; font: 500 34px/1.15 var(--title); }
+      .home .go { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+      .home .go .btn { padding: 19px 30px 13px; }
+      .home [data-overnight] { flex: 1 1 468px; min-width: 0; background: var(--board); border-radius: 12px; padding: 20px 24px; display: flex; align-items: center; gap: 22px; }
+      .home .score { background: var(--board-2); border-radius: 8px; font: 700 84px/.8 var(--title); padding: 20px 18px 6px; }
+      .home .night { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .home .night b { display: block; font: 600 28px/1.1 var(--title); overflow-wrap: anywhere; }
+      .home .night span { color: var(--board-soft); }
+      .home .night .btn { font-size: 17px; line-height: 1.5; padding: 9px 18px; }
+
+      /* a new visitor has no overnight box, so the invitation takes the whole width */
+      .home [data-overnight]:empty { display: none; }
+      .home .top:has([data-overnight]:empty) .invite { align-items: center; text-align: center; gap: 20px; }
+      .home .top:has([data-overnight]:empty) .invite p { max-width: none; font-size: 42px; }
+      .home .top:has([data-overnight]:empty) .go { justify-content: center; }
+      .home .top:has([data-overnight]:empty) .go .btn { font-size: 38px; padding: 21px 40px 14px; }
+
+      /* small laptops */
+      @media (max-height: 760px) {
+        .home .stand svg { height: 92px; }
+        .home header { padding-top: 10px; }
+        .home h1 { font-size: 52px; }
+        .home main { padding-top: 22px; }
+        .home .top { margin-bottom: 20px; }
+      }
+    </style>
+    <div class="stand"><svg viewBox="0 0 1500 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art.crowd({ rows: 3, cols: 42, dx: 36.5, dy: 40, top: 18, size: 1, wild: 0, seed: 11 })}</svg></div>
+    <header><h1>Book cricket, but you have to read</h1></header>
+    <main>
+    <div class="top">
+      <section class="invite">
+        <p>Every page you read scores runs. Try to quit, and you answer to the third umpire.</p>
+        <div class="go"><button type="button" class="btn red" data-book="super-over" data-title="2:17">Play a Super Over</button> <span>Three minutes. One short mystery. No sign-up.</span></div>
+      </section>
+      <section data-overnight aria-label="Your overnight score"></section>
+    </div>
     <h2 style="font:600 36px/1 var(--title)">The shelf</h2>
     <div data-shelf style="display:flex;flex-wrap:wrap;gap:12px"></div>
     <p><button type="button" class="btn" data-bring>Bring your own book</button></p>
@@ -19,13 +63,19 @@ export default function home(el, game) {
       <label>Language <select data-lang>${Object.entries(api.speaks).map(([code, name]) => `<option value="${code}"${code === state.lang ? " selected" : ""}>${name}</option>`).join("")}</select></label>
       <button type="button" class="btn" data-mute></button></p>
     <p data-note aria-live="polite"></p>
+    </main>
   </div>`;
 
   /* one book on the shelf. b.title, b.author, b.about, b.lang ("hi-IN"), b.overs, b.minutes, and b.mine is true for the reader's own books. art.cover(b) draws its cover. */
   const book = b => `<button type="button" class="btn" data-book="${b.id}" data-title="${art.esc(b.title)}">${art.esc(b.title)}, ${b.overs} ${b.overs === 1 ? "over" : "overs"}, ${b.minutes} minutes</button>`;
 
   /* the overnight score, only for a reader who is in the middle of a book. o.title, o.runs, o.page, and o.mark is null or { mark: 50, turns: 3, left: 11 }. */
-  const overnight = o => `<p>Overnight: ${art.esc(o.title)}, ${o.runs}*, page ${o.page}${o.mark ? `, ${o.mark.turns} turns from ${o.mark.mark}` : ""} <button type="button" class="btn" data-book="${o.id}">Resume innings</button></p>`;
+  const count = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n;
+  const overnight = o => `<div class="score">${o.runs}*</div>
+    <div class="night">
+      <div><b>Overnight: ${art.esc(o.title)}</b><span>Page ${o.page}${o.mark ? `, ${count(o.mark.turns)} ${o.mark.turns === 1 ? "turn" : "turns"} from ${{ 50: "fifty", 100: "a hundred" }[o.mark.mark] || o.mark.mark}` : ""}</span></div>
+      <button type="button" class="btn" data-book="${o.id}">Resume innings</button>
+    </div>`;
 
   /* ---------- how it works: no need to change anything below ---------- */
   const $ = s => el.querySelector(s); let gone = false;
