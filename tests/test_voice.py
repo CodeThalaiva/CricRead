@@ -21,6 +21,10 @@ def test_live_line_knows_what_was_read_and_nothing_more():
     assert "Three steps went down" in prompt and "a four" in prompt and "Saharsh" in prompt and "eleventh door" not in prompt
     assert calls("tts")[0][1] == "ratan_hi_sports"
 
+def test_the_judge_knows_the_score_so_it_is_no_spoiler():
+    send("line", hit=4, **C)
+    assert "The score is now 32" in str(calls("prism")) and "a four" in str(calls("prism"))
+
 def test_two_commentators_sound_different():
     send("line", hit=6, **{**C, "box": "shayari"})
     assert "rhyming couplets" in calls("chat")[0][2] and calls("tts")[0][1] == "ashok_hi_character"
@@ -29,6 +33,16 @@ def test_two_commentators_sound_different():
 def test_a_bad_live_line_is_refused(change):
     fake.S.update(change)
     assert send("line", hit=4, **C).status_code == 503
+
+@pytest.mark.parametrize("line", [
+    "SPEAK: और ये लगाया छक्का!\nSHOW: और ये लगाया छक्का!\nEN: That's a six!",
+    "SPEAK: और ये लगाया छक्का!\nSHOW: Aur yeh lagaya chhakka!\nEN: और ये लगाया छक्का!",
+    "SPEAK: और ये लगाया छक्का!",
+    "SPEAK: Aur yeh lagaya chhakka!\nSHOW: Aur yeh lagaya chhakka!\nEN: That's a six!"])
+def test_a_line_in_the_wrong_script_is_refused(line):
+    """The real 105B sometimes repeats the Hindi script where Roman letters or English belong."""
+    fake.S["line"] = line
+    assert sarvam.write("{language} {show}", "hi-IN") is None
 
 def test_prepared_lines_are_filled_in():
     r = send("say", key="start", **C).json(); assert "Saharsh" in r["show"] and "32" in r["en"] and r["audio"]

@@ -135,11 +135,15 @@ def write(prompt: str, lang: str, **facts) -> dict | None:
     show = "the same line in Roman letters" if lang == "hi-IN" else "the same line again"
     r = client.chat.completions(
         model="sarvam-105b-conversations", temperature=0.8, max_tokens=300,
-        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **facts)}, {"role": "user", "content": "Your line, please."}])
-    got = dict(re.findall(r"^\W*(SPEAK|SHOW|EN)\W*:\s*(.+)$", r.choices[0].message.content or "", flags=re.M))
+        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", **facts})}, {"role": "user", "content": "Your line, please."}])
+    got = dict(reversed(re.findall(r"^\W*(SPEAK|SHOW|EN)\W*:\s*(.+)$", r.choices[0].message.content or "", flags=re.M)))      # it may write several tries, so keep the first
     if "SPEAK" not in got:
         return None
-    return {"speak": got["SPEAK"].strip(), "show": got.get("SHOW", got["SPEAK"]).strip(), "en": got.get("EN", "").strip()}
+    line = {"speak": got["SPEAK"].strip(), "show": got.get("SHOW", got["SPEAK"]).strip(), "en": got.get("EN", "").strip()}
+    roman = line["en"] + (line["show"] if lang == "hi-IN" else "")      # 105B sometimes writes these in an Indian script, and nobody could read them
+    if re.search("[\u0900-\u0d7f]", roman) or lang == "hi-IN" and not re.search("[\u0900-\u097f]", line["speak"]):      # and Bulbul reads Roman Hindi badly
+        return None
+    return line
 
 def as_json(task: str, text: str, fields: dict) -> dict:
     """Used by the books part. fields is {name: description}. Every value comes back as a string."""

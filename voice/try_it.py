@@ -29,7 +29,7 @@ def save(voice):
     return f"saved listen/{voice}.mp3"
 
 def reply(said, lang, job, **more):
-    return sarvam.write(P.UMPIRE, lang, manner=P.MANNER["sports"], said=said, job=P.JOB[job], before="", near="", **FACTS, **more)
+    return sarvam.write(P.UMPIRE, lang, manner=P.MANNER["sports"], said=said, job=P.JOB[job], before="", near="", example=P.EXAMPLE["umpire"] if lang == "hi-IN" else "", **FACTS, **more)
 
 def main():
     global count
@@ -55,9 +55,9 @@ def main():
     attempt("empty talk, should be three low numbers", lambda: sarvam.stumps("it was a very interesting chapter about doors and voices", ideas), 1)
     print("Sarvam 105B, the scriptwriter")
     for box in ("sports", "shayari"):
-        attempt(f"live line, {box}", lambda: sarvam.write(P.LINE, "hi-IN", style=P.STYLE[box], page=26, hit="a six", **FACTS), 2)
+        attempt(f"live line, {box}", lambda: sarvam.write(P.LINE, "hi-IN", style=P.STYLE[box], example=P.EXAMPLE[box], page=26, hit="a six", **FACTS), 2)
     if results.get("live line, sports"):
-        attempt("that line passes the checks, should be True", lambda: sarvam.is_fine(results["live line, sports"], READ))
+        attempt("that line passes the checks, should be True", lambda: sarvam.is_fine(results["live line, sports"], READ + P.MATCH.format(name="Saharsh", page=26, runs=38) + " The last shot was a six."))
     attempt("the umpire answers in Hindi", lambda: reply("kal padhunga, yaar", "hi-IN", "not_out_1"), 2)
     attempt("the umpire answers in Tamil", lambda: reply("நாளைக்கு படிக்கிறேன்", "ta-IN", "not_out_1"), 2)
     attempt("answers in a fixed shape", lambda: sarvam.as_json("Give the hero's name and what they felt.", READ, {"name": "the name", "felt": "what they felt"}))
