@@ -37,9 +37,11 @@ def shorter(s: str, most: int = 150) -> list[str]:
     return [" ".join(words[:at]), *shorter(" ".join(words[at:]), most)]
 
 def leaf_size(text: str) -> int:
-    """200 words, or fewer in a language with long words, such as Tamil, so that a leaf still fits the screen."""
-    words = text.split()
-    return max(100, min(200, int(1350 / (len(" ".join(words)) / max(1, len(words)) + 1))))
+    """How many words fit a leaf at 1280 by 640 without scrolling. Measured on real stories: English, Hindi, Bengali, Tamil and Telugu.
+    shortcut: Gujarati, Punjabi and Odia follow Bengali, Kannada and Malayalam follow Tamil, measure them when there is a book"""
+    words, most = text.split(), lambda script: len(re.findall(f"[{script}]", text)) > len(text) * .4
+    room = 650 if most("\u0b80-\u0d7f") else 950 if most("\u0980-\u0b7f") else 1350 if most("\u0900-\u097f") else 1100
+    return max(50, min(200, int(room / (len(" ".join(words)) / max(1, len(words)) + 1))))
 
 def split(paras: list[list[str]], size: int, least: float = .6, most: float = 1.15) -> list[list[list[str]]]:
     """Groups whole sentences into pieces of about `size` words. A long paragraph may run on, exactly as it does in print."""
@@ -88,19 +90,20 @@ def leaves(text: str, size: int = 200) -> list[dict]:
 def words_of(leaf: dict) -> str:
     return "\n\n".join(leaf["left"] + leaf["right"])
 
-STUMPS = """From these pages of a book, pick the three things a reader would most need to remember to follow the story. Take them from the beginning, the middle and the end, in order.
+STUMPS = """From these pages of a book, pick the three events or facts a reader would most surely remember a few minutes later. Take one from the beginning, one from the middle and one from the end, in that order. Choose big moments of the story, never small details.
 For each one give:
-- a cue: two to four words that name the topic without giving the answer away, such as "The doors"
-- an idea: one short plain fact that is stated on these pages, starting in lower case and with no full stop, such as "there was an eleventh door"
+- an idea: one plain fact that is stated on these pages, in 5 to 12 words. One fact only, so never join two with "and" or "but". Say who did it, by name. Start in lower case unless it's a name, and use no full stop. Such as "there was an eleventh door"
+- a cue: two to four words that name what the idea is about, without giving the idea away. A reader who sees only the cue must know which moment you mean. Such as "The doors"
+Check who did what before you answer. The three ideas must be about three different things.
 Write everything in English, even if the pages are in another language. Never add anything that is not on the pages."""
 
 GOOGLY = """The first passage is the page a reader has just finished. The second is the next page, which has a twist.
 Write one short question about what will happen, which the reader could guess at after the first passage. Give the right answer, taken from the second passage, and one wrong answer that seems more likely. Each answer is one to four words.
 The question must not hint that there is a twist. Write in English."""
 
-def twice(job: Callable, good: Callable = bool):
-    """One failed answer must not stop a book. Tries again once, then gives None, and the caller has something prepared."""
-    for _ in range(2):
+def twice(job: Callable, good: Callable = bool, tries: int = 2):
+    """One failed answer must not stop a book. Tries again, then gives None, and the caller has something prepared."""
+    for _ in range(tries):
         try:
             got = job()
             if good(got):
@@ -126,8 +129,9 @@ def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace:
             page["stumps"] = [{"cue": a[f"cue{j}"].strip(), "idea": a[f"idea{j}"].strip().rstrip(".")} for j in (1, 2, 3)]
     else:
         r = RUNS[n % 10]
-        page["line"] = sarvam.READY and twice(lambda: call(sarvam.write, prompts.LINE, "hi-IN", style=prompts.STYLE["sports"], name="Batter", page=n, hit=prompts.HIT[r], runs="not known", read=text),
-                                              lambda l: l and l["en"] and sarvam.is_fine(l, text)) or dict(random.choice(SAY[f"r{r}"]["sports"]))
+        # Prism refuses about half of the lines, so three tries. A Bengali or Tamil book can also leave its own letters in the Hindi, and Bulbul can't read those
+        page["line"] = sarvam.READY and twice(lambda: call(sarvam.write, prompts.LINE, "hi-IN", style=prompts.STYLE["sports"], name="Batter", page=n, hit=prompts.HIT[r], runs="not known", read=text, example=prompts.EXAMPLE["sports"]),
+                                              lambda l: l and l["en"] and not re.search("[\u0980-\u0d7f]", l["speak"]) and sarvam.is_fine(l, f"{text} The last shot was {prompts.HIT[r]}."), tries=3) or dict(random.choice(SAY[f"r{r}"]["sports"]))
     if not last:
         page["next"] = {"ball": ball}
         a = ask and twice(lambda: call(sarvam.as_json, GOOGLY, f"FIRST PASSAGE\n{text}\n\nSECOND PASSAGE\n{words_of(parts[i + 1])}",
@@ -167,7 +171,9 @@ def names_in(text: str, lang: str = "en-IN") -> list[str]:
         a = sarvam.READY and twice(lambda: sarvam.as_json(NAMES, text[:20000], {"names": "the names, with commas between them"}), lambda a: True)
         return [n for n in dict.fromkeys(n.strip() for n in a["names"].split(",")) if 1 < len(n) <= 64 and n in text][:50] if a else []
     found, small = Counter(re.findall(r"\b[A-Z][a-z]{2,}\b", text)), set(re.findall(r"\b[a-z]{3,}\b", text))
-    return [w for w, n in found.most_common() if n >= 3 and w.lower() not in small and w not in ("Chapter", "The", "But", "She", "They", "Then")][:50]
+    inside = set(re.findall(r"[a-z,;] ([A-Z][a-z]{2,})\b", text))      # any word has a capital at the start of a sentence, but only a name has one in the middle
+    titled = set(re.findall(r"\b(?:Mr|Mrs|Ms|Miss|Dr)\.? ([A-Z][a-z]{2,})\b", text))      # Mr. White is a name, even in a book with white snow
+    return [w for w, n in found.most_common() if n >= 3 and w not in ("Mrs", "Miss") and (w in titled or w in inside and w.lower() not in small)][:50]
 
 def build(text: str, title: str, author: str, lang: str, limit: int = 0) -> dict:
     parts = leaves(text, leaf_size(text))[:limit or None]

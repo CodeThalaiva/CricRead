@@ -27,7 +27,7 @@ def test_no_sentence_is_ever_cut():
     assert all(l["left"] and l["right"] and re.search(r"[.!?।][\"”’')]*$", l["left"][-1]) and re.search(r"[.!?।][\"”’')]*$", l["right"][-1]) for l in ls)
     assert all(110 <= len(make_book.words_of(l).split()) <= 260 for l in ls)
 
-STORY = "\n\n".join(("There was a twist that day. " if i % 7 == 3 else "") + f"Hori walked on. Hori saw the river number {i}. " + "The road was long and dry and the sun would not move at all. " * 14 for i in range(12))
+STORY = "\n\n".join(("There was a twist that day. " if i % 7 == 3 else "") + f"Hori walked on, and Hori saw the river number {i}. " + "The road was long and dry and the sun would not move at all. " * 14 for i in range(12))
 
 def test_text_becomes_a_playable_book():
     b = make_book.build(STORY, "Test Book", "Nobody", "en-IN"); b["checked"] = True
@@ -42,9 +42,13 @@ def test_the_first_over_is_ready_before_the_rest_is_made():
     assert len(list(pages)) == len(make_book.leaves(STORY)) - 5
 
 def test_a_failed_call_never_stops_a_book(monkeypatch):
-    fake.S["down"] = True; monkeypatch.setattr(make_book, "twice", lambda job, good=bool: None)          # what twice gives after two failures
+    fake.S["down"] = True; monkeypatch.setattr(make_book, "twice", lambda job, good=bool, tries=2: None)          # what twice gives after two failures
     pages = list(make_book.make_pages(make_book.leaves(STORY)))
     assert all(p["line"]["speak"] for p in pages if p["page"] % 10) and "stumps" not in pages[4] and {p["next"]["ball"] for p in pages[:-1]} == {"length"}
+
+def test_hindi_lines_have_no_letters_from_the_book():
+    fake.S["line"] = "SPEAK: अरे श্শুর! क्या पन्ना था!\nSHOW: Are shashur! Kya panna tha!\nEN: What a page!"
+    assert all("শ" not in p["line"]["speak"] for p in make_book.make_pages(make_book.leaves(STORY)[:3]))
 
 def test_twice():
     seen = []
@@ -58,8 +62,8 @@ def test_a_cue_that_gives_the_answer_away_is_refused():
 def test_leaves_in_hard_text():
     assert make_book.sentences("Mr. Holmes sat down. Dr. J. Watson stood.") == ["Mr. Holmes sat down.", "Dr. J. Watson stood."]
     ls = make_book.leaves("word " * 3000); assert all(len(make_book.words_of(l).split()) <= 330 and l["left"] and l["right"] for l in ls)       # a scan with no full stops
-    assert make_book.leaf_size("வந்துகொண்டிருந்தார்கள் அவர்களுடைய " * 50) < 150 and make_book.leaf_size("the cat sat on the mat today " * 50) == 200
-    assert make_book.names_in("Then Hori ran. Then Hori sat. then Hori slept.") == ["Hori"] and make_book.names_in("होरी", "hi-IN") == []
+    assert make_book.leaf_size("வந்துகொண்டிருந்தார்கள் அவர்களுடைய " * 50) < 60 and 150 < make_book.leaf_size("The lamp burned low and she waited for him by the door. " * 50) <= 200
+    assert make_book.names_in("Exactly. Then Hori ran. Exactly. Then Hori sat. Exactly so, said Hori.") == ["Hori"] and make_book.names_in("The white snow. Mrs. White ran. Mrs. White sat. Mrs. White slept.") == ["White"] and make_book.names_in("होरी", "hi-IN") == []
 
 
 # ---------- any file into clean text ----------
