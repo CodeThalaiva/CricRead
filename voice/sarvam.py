@@ -138,7 +138,7 @@ def write(prompt: str, lang: str, **facts) -> dict | None:
     show = "the same line in Roman letters" if lang == "hi-IN" else "the same line again"
     r = client.chat.completions(
         model="sarvam-105b-conversations", temperature=0.8, max_tokens=300,
-        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", **facts})}, {"role": "user", "content": "Your line, please."}])
+        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", "rhyme": "", **facts})}, {"role": "user", "content": "Your line, please."}])
     got = dict(reversed(re.findall(r"^\W*(SPEAK|SHOW|EN)\W*:\s*(.+?(?:,\s*\n(?!\W*(?:SPEAK|SHOW|EN)\W*:).+)?)$", r.choices[0].message.content or "", flags=re.M)))      # it may write several tries, so keep the first
     if "SPEAK" not in got:
         return None

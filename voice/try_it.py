@@ -55,7 +55,7 @@ def main():
     attempt("empty talk, should be three low numbers", lambda: sarvam.stumps("it was a very interesting chapter about doors and voices", ideas), 1)
     print("Sarvam 105B, the scriptwriter")
     for box in ("sports", "shayari"):
-        attempt(f"live line, {box}", lambda: sarvam.write(P.LINE, "hi-IN", style=P.STYLE[box], example=P.EXAMPLE[box], page=26, hit="a six", **FACTS), 2)
+        attempt(f"live line, {box}", lambda: sarvam.write(P.LINE, "hi-IN", style=P.STYLE[box], example=P.EXAMPLE[box], rhyme=P.RHYME if box == "shayari" else "", page=26, hit="a six", **FACTS), 2)
     if results.get("live line, sports"):
         attempt("that line passes the checks, should be True", lambda: sarvam.is_fine(results["live line, sports"], READ + P.MATCH.format(name="Saharsh", page=26, runs=38) + " The last shot was a six."))
     attempt("the umpire answers in Hindi", lambda: reply("kal padhunga, yaar", "hi-IN", "not_out_1"), 2)

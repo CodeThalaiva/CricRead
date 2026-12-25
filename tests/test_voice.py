@@ -27,7 +27,7 @@ def test_the_judge_knows_the_score_so_it_is_no_spoiler():
 
 def test_two_commentators_sound_different():
     send("line", hit=6, **{**C, "box": "shayari"})
-    assert "rhyming couplets" in calls("chat")[0][2] and calls("tts")[0][1] == "ashok_hi_character"
+    assert "rhyming couplets" in calls("chat")[0][2] and "RHYME: two short" in calls("chat")[0][2] and calls("tts")[0][1] == "ashok_hi_character"
 
 @pytest.mark.parametrize("change", [{"ahead": .9}, {"rude": .8}, {"line": "Sure! Here is a line."}])
 def test_a_bad_live_line_is_refused(change):
