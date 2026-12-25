@@ -81,6 +81,7 @@ Useful addresses: `/?dev` shows a strip that opens any screen alone, with a samp
 ## GitHub
 - GitHub is the permanent copy. Push every finished piece to `main` once the tests pass.
 - Never force-push.
+- Every commit is by AnshDarji, as author and committer. No Claude name, co-author line or session link in it.
 - Never put keys, passwords or `.env` into GitHub or the chat.
 
 ## My laptop folder
