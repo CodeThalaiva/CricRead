@@ -29,7 +29,7 @@ def save(voice):
     return f"saved listen/{voice}.mp3"
 
 def reply(said, lang, job, **more):
-    return sarvam.write(P.UMPIRE, lang, manner=P.MANNER["sports"], said=said, job=P.JOB[job], before="", near="", example=P.EXAMPLE["umpire"] if lang == "hi-IN" else "", **FACTS, **more)
+    return sarvam.write(P.UMPIRE, lang, manner=P.MANNER["sports"], said=said, job=P.JOB[job], before="", near="", last=READ, example=P.EXAMPLE["umpire" if lang == "hi-IN" else "umpire_en"], **FACTS, **more)
 
 def main():
     global count
