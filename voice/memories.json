@@ -1,0 +1,30 @@
+{
+  "super-over": [
+    {"said": "call uske apne number se aaya tha, phone nadi mein gir gaya tha, aur message mein tha darwaza mat kholna", "want": [1, 1, 1]},
+    {"said": "his own number called him, that phone was lost in the river, and the message said don't open the door", "want": [1, 1, 1]},
+    {"said": "us number se call aaya jo uska apna hi tha, phone usne pul se nadi mein gira diya tha", "want": [1, 1, 0]},
+    {"said": "he got a call from himself", "want": [1, 0, 0]},
+    {"said": "phone Yamuna mein doob gaya tha", "want": [0, 1, 0]},
+    {"said": "the old phone was at the bottom of the river", "want": [0, 1, 0]},
+    {"said": "message aaya ki gate mat khol", "want": [0, 0, 1]},
+    {"said": "அவனோட சொந்த நம்பர்ல இருந்து கால் வந்துச்சு, கதவை திறக்காதேன்னு மெசேஜ்", "want": [1, 0, 1]},
+    {"said": "it was a story about a phone", "want": [0, 0, 0]},
+    {"said": "ek ladka tha, phone baj raha tha, darr lag raha tha", "want": [0, 0, 0]},
+    {"said": "there was a caller, an old phone and a message", "want": [0, 0, 0]},
+    {"said": "the phone fell in a lake of fire and his mother called to say come home", "want": [0, 0, 0]},
+    {"said": "message mein likha tha darwaza jaldi kholo", "want": [0, 0, 0]}
+  ],
+  "band-haveli": [
+    {"said": "gyarahva darwaza tha, andar koi nahi tha, bas tape pe papa ki awaaz thi", "want": [1, 1, 1]},
+    {"said": "she found one more door than the watchman counted, the room was empty, and it was a recording of her dad", "want": [1, 1, 1]},
+    {"said": "das ke baad ek aur darwaza nikla, kamra khaali tha", "want": [1, 1, 0]},
+    {"said": "door number 11", "want": [1, 0, 0]},
+    {"said": "awaaz to tape recorder se aa rahi thi, baba ki", "want": [0, 0, 1]},
+    {"said": "no one was there when she went in", "want": [0, 1, 0]},
+    {"said": "পাপার গলা একটা টেপ থেকে আসছিল", "want": [0, 0, 1]},
+    {"said": "it was a very interesting chapter about doors and voices", "want": [0, 0, 0]},
+    {"said": "there were ten doors and a key", "want": [0, 0, 0]},
+    {"said": "andar uske papa khade the", "want": [0, 0, 0]},
+    {"said": "Tara was scared and the lamp went out", "want": [0, 0, 0]}
+  ]
+}
