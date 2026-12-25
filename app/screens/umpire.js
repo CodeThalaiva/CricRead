@@ -1,8 +1,26 @@
 /* THE THIRD UMPIRE: you say why you're leaving, in any language, and he argues. OWNER: person 1.
-   Pictures: docs/screens/05-umpire-hindi.png and 05-umpire-tamil.png. Tasks: docs/3-VOICE.md
+   The look: he stands in one floodlight, and everything else is dark. Tasks: docs/3-VOICE.md
    He asks, and only when he has finished speaking the microphone opens by itself. Typing and the buttons work the whole time.
    ONE THING MOVES at a time: his moustache while he decides, his mouth while he talks, the bars while you talk. */
 const css = `
+.room{--night:#0E0508;--rose:#E9B7C6;position:relative;height:100vh;min-height:600px;overflow:hidden;background:var(--night)}
+.room .beam{position:absolute;inset:0;background:linear-gradient(var(--stand),#240C16);clip-path:polygon(17% 0,25% 0,47% 100%,-7% 100%)}
+.room .ump{position:absolute;left:4%;bottom:0;width:min(34vw,70vh)}
+.room .words{position:absolute;left:44%;right:5%;top:5vh;bottom:4vh;display:flex;flex-direction:column;gap:2.2vh}
+.room .words>*{margin:0;min-width:0;overflow-wrap:break-word}
+.room .who{display:flex;flex-wrap:wrap;gap:0 18px;font:600 34px/1 var(--title)}.room .who h1{font:inherit;margin:0}.room .who span{color:var(--sun)}
+.room .heard{color:var(--rose);font-size:20px}.room .heard b{display:block;color:#fff;font-weight:600;font-size:30px;line-height:1.25}.room .heard span:not(:empty)+[data-lang]{margin-left:18px}
+.room .line{font:600 clamp(42px,8.6vh,80px)/.96 var(--title);text-wrap:balance}.room .line.long{font-size:clamp(36px,6.6vh,60px)}.room .line.short{font-size:clamp(52px,13vh,120px)}
+.room .line.indic{font-size:clamp(32px,5.4vh,48px);line-height:1.22}
+.room .en{font-size:21px;line-height:1.35}
+.room .foot{margin-top:auto;display:flex;flex-direction:column;gap:18px}.room .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.room form{flex:1 1 340px;display:flex;flex-wrap:wrap;gap:6px 12px}.room form label{flex:1 1 100%}
+.room input{flex:1 1 200px;min-width:0;min-height:52px;border:0;border-radius:10px;padding:0 18px;font-size:19px;color:var(--ink)}
+.room.chanting .words{bottom:19vh}
+@media (max-height:760px){.room .en{font-size:18px}.room .heard{font-size:18px}.room .heard b{font-size:26px}.room .foot{gap:12px}.room.chanting .words{bottom:4vh}.room .ump-crowd{display:none}}
+@media (max-width:820px){.room{height:auto;min-height:100vh;display:flex;flex-direction:column}.room .beam{height:300px;clip-path:polygon(40% 0,60% 0,95% 100%,5% 100%)}
+ .room .ump{position:relative;left:0;width:210px;height:250px;margin:16px auto 0;overflow:hidden;flex:none}.room .ump svg{margin-top:-48px}
+ .room .words,.room.chanting .words{position:relative;left:0;right:0;top:0;bottom:0;flex:1;padding:18px 20px 24px;background:var(--night)}.room .line,.room .line.long,.room .line.short{font-size:40px}.room .line.indic{font-size:32px}.room .ump-crowd{display:none}}
 .ump [data-brow],.ump [data-tash],.ump [data-lip]{transform-box:fill-box;transform-origin:center}
 .ump.think [data-brow]{animation:ump-brow .9s ease-in-out infinite alternate}
 .ump.think [data-tash]{animation:ump-tash .45s ease-in-out infinite alternate}
@@ -10,30 +28,33 @@ const css = `
 @keyframes ump-brow{to{transform:translateY(-9px)}}
 @keyframes ump-tash{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 @keyframes ump-lip{from{transform:scaleY(.6)}to{transform:scaleY(2.4)}}
-.ump-crowd{transition:opacity .6s}.ump-crowd .word{opacity:0}
-.ump-crowd.chant .word{opacity:1;animation:ump-word .25s calc(var(--k)*.14s) backwards}
+.ump-crowd{position:absolute;left:0;bottom:0;width:100%;height:16vh;opacity:0;transition:opacity .6s}.ump-crowd .jump{animation:none}
+.chanting .ump-crowd{opacity:1}.chanting .ump-crowd .word{animation:ump-word .25s calc(var(--k)*.14s) backwards}
 @keyframes ump-word{from{opacity:0;transform:translateY(60px)}}
 @media (prefers-reduced-motion:reduce){.ump *,.ump-crowd *{animation:none!important}}`;
 export default function umpire(el, game) {
   const { art, rules } = game, near = rules.near(game.inn, game.book), open = near ? game.line("why_near", { mark: near.mark, turns: near.turns }) : game.line("why");
   let round = 1, before = "", gone = false, turn = 0, silent = 0, beat = 0;
   el.innerHTML = `<style>${css}</style>
-  <div style="position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#0E0508,#240C16);padding:min(34px,3vh) 48px 0;overflow:hidden">
-    <div style="position:relative;z-index:1;width:100%;max-width:1240px;min-height:min(690px,82vh);display:flex;flex-wrap:wrap;background:var(--stand);border:14px solid #07090A;border-radius:18px;box-shadow:0 0 0 3px #3B4540,0 24px 90px rgba(224,69,123,.28);overflow:hidden">
-      <div class="ump" data-face style="flex:0 1 380px;min-width:260px;background:#47162A;display:flex;align-items:flex-end">${art.umpire()}</div>
-      <div style="flex:999 1 520px;min-width:0;padding:36px 48px 40px;display:flex;flex-direction:column;gap:26px" aria-live="polite">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px"><h1 style="margin:0;font:600 52px/.9 var(--title);padding-top:6px">Third umpire</h1><span data-sign style="background:#0B0F0D;color:var(--sun);font:600 30px/.9 var(--title);border-radius:6px;padding:12px 18px 5px">Your reason, please</span></div>
-        <div class="said" data-said hidden><small><span>You said</span><span data-lang></span></small><b data-heard></b><i data-heard-en></i></div>
-        <div><p data-show style="margin:0;font:600 clamp(44px,8.800vh,80px)/.98 var(--title);text-wrap:balance"></p><p data-en style="margin:6px 0 0;font-size:22px"></p></div>
-        <div data-mic hidden style="margin-top:auto;display:flex;align-items:center;gap:22px;padding:9px"><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic()}</button><div role="status"><strong style="display:flex;align-items:center;gap:12px">Listening ${art.bars()}</strong>Any language, or type it</div></div>
-        <form data-form style="display:flex;flex-wrap:wrap;align-items:center;gap:14px"><label for="excuse" style="flex:1 1 100%">Say it in any language</label>
-          <input id="excuse" maxlength="300" autocomplete="off" style="flex:1 1 320px;border:0;border-radius:10px;padding:14px 18px;font-size:20px;color:var(--ink)"><button class="btn white">Tell him</button></form>
-        <div data-buttons style="display:flex;flex-wrap:wrap;gap:14px"></div>
+  <div class="room" data-room>
+    <div class="beam"></div>
+    <svg class="ump-crowd" viewBox="0 0 1440 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The crowd holds up cards that say Ek panna aur, one more page">${art.chantCrowd()}</svg>
+    <div class="ump" data-face>${art.umpire()}</div>
+    <div class="words">
+      <div class="who"><h1>Third umpire</h1><span data-sign role="status">Your reason, please</span></div>
+      <p class="heard" data-said hidden><b data-heard></b><span data-heard-en></span> <span data-lang></span></p>
+      <p class="line" data-show aria-live="polite"></p>
+      <p class="en" data-en></p>
+      <div class="foot">
+        <div class="row">
+          <div data-mic hidden style="display:flex;align-items:center;gap:22px;padding:9px"><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic()}</button><div role="status"><strong style="display:flex;align-items:center;gap:12px">Listening ${art.bars()}</strong>Any language</div></div>
+          <form data-form><label for="excuse">Say it in any language, or type it</label><input id="excuse" maxlength="300" autocomplete="off"><button class="btn white">Tell him</button></form>
+        </div>
+        <div class="row" data-buttons></div>
       </div>
     </div>
-    <svg class="ump-crowd" data-crowd viewBox="0 0 1440 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The crowd holds up cards that say Ek panna aur, one more page" style="position:absolute;left:0;bottom:0;width:100%;height:250px">${art.chantCrowd()}</svg>
   </div>`;
-  const $ = s => el.querySelector(s), put = l => { $("[data-show]").textContent = l.show; $("[data-en]").textContent = l.en || ""; };
+  const $ = s => el.querySelector(s), put = l => { $("[data-show]").textContent = l.show; $("[data-show]").className = "line " + (/[\u0900-\u0d7f]/.test(l.show) ? "indic" : l.show.length > 75 ? "long" : l.show.length < 30 ? "short" : ""); $("[data-en]").textContent = l.en || ""; };
   const buttons = (...list) => { $("[data-buttons]").replaceChildren(...list.map(([text, cls, then]) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + cls; b.textContent = text; b.onclick = then; return b; })); };
   const back = () => game.go("crease"), out = how => { game.play("leave", how); game.api.log("leave", game.leaf.page); game.go("home"); };
 
@@ -77,10 +98,10 @@ export default function umpire(el, game) {
     if (r.heard) { $("[data-heard]").textContent = `"${r.heard}"`; $("[data-heard-en]").textContent = r.heard_en || ""; $("[data-lang]").textContent = "Heard: " + r.lang_name; before = r.heard; }
     const line = r.line || game.line({ not_out: "not_out_" + round }[r.verdict] || r.verdict); put(line);
     $("[data-sign]").textContent = { not_out: "Not out", retired_hurt: "Retired hurt", short_time: "DLS", wrong_book: "Out", serious: "Go" }[r.verdict];
-    if (r.verdict === "serious") { next(); game.sound.hush(1); $("[data-crowd]").style.opacity = 0; }
+    if (r.verdict === "serious") { next(); game.sound.hush(1); $("[data-room]").classList.remove("chanting"); }
     if (r.verdict === "serious") return buttons(["Close the book", "white", () => out("serious")]);      // no voice, no crowd, no persuading
     if (r.verdict === "not_out") {                       // he asks twice. The third time, you walk.
-      game.sound.play("chant", .8); $("[data-crowd]").classList.add("chant");
+      game.sound.play("chant", .8); $("[data-room]").classList.add("chanting");
       if (round === 1) { round = 2; $("#excuse").value = ""; $("[data-form]").hidden = false; choices(); return speak(line, true); }
       else buttons(["Fine, one more page", "white", back], [`Walk off, lose ${game.inn.runs} runs`, "", () => { put(game.line("walk")); game.play("leave", "retired_out"); buttons(["Good night", "white", () => game.go("home")]); }]);
     }
