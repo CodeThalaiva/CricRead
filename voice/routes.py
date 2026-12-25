@@ -127,10 +127,11 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
         return out
     job = f"not_out_{2 if a.round >= 2 else 1}" if call["verdict"] == "not_out" else call["verdict"]
     try:
-        got = sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job], example=P.EXAMPLE["umpire"] if lang == "hi-IN" else "",
+        got = sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job], last=a.read[-300:], example=P.EXAMPLE[("umpire" if call["verdict"] == "not_out" else "let_go") + ("" if lang == "hi-IN" else "_en")],
                            before=f'\nEARLIER THEY SAID\n"{a.before}"\n' if a.before else "",
                            near=f"Their {a.near.mark} is only {a.near.turns} page turns away. Use that." if a.near else "")
-        if got and sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs)):
+        echo = got and got["speak"].strip(' ."?!।').lower() == said["heard"].strip(' ."?!।').lower()      # now and then he only repeats the excuse
+        if got and not echo and sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs)):
             out["line"] = with_voice(got, lang, "umpire")
     except Exception:
         log.exception("no live line, the app will use the prepared one")

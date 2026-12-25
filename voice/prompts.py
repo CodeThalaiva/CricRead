@@ -28,7 +28,7 @@ SPEAK: the line in its own script
 SHOW: {show}
 EN: the same line in simple English{example}"""
 
-# Without one of these, 105B often forgets the labels or the Roman letters. Hindi only, so that other languages don't drift into Hindi.
+# Without one of these, 105B often forgets the labels or the Roman letters. Other languages get the English one, so that they don't drift into Hindi.
 EXAMPLE = {
     "sports": """
 
@@ -44,10 +44,46 @@ SHOW: Train toh chhooti, par himmat na tooti, balla jo ghooma toh chhakke ki see
 EN: The train was missed but the courage was not, and the bat swung for a six!""",
     "umpire": """
 
-EXAMPLE, for another story, about a missed train. They said "mood nahi hai"
-SPEAK: Mood नहीं है? Train छूट गई, आप मत छूटिए! Not out. बस एक page और!
-SHOW: Mood nahin hai? Train chhoot gayi, aap mat chhootiye! Not out. Bas ek page aur!
-EN: Not in the mood? The train was missed, don't you be missed too! Not out. Just one more page!""",
+EXAMPLES, for another story, where the last thing they read is that Ravi's train starts to move without him
+They said "mood nahi hai"
+SPEAK: Mood? Ravi platform पर दौड़ रहा है, और आपको mood चाहिए? Not out. बस एक page और!
+SHOW: Mood? Ravi platform par daud raha hai, aur aapko mood chahiye? Not out. Bas ek page aur!
+EN: Mood? Ravi is running down the platform, and you need a mood? Not out. Just one more page!
+They said "baad mein"
+SPEAK: बाद में? Train बाद में नहीं रुकेगी! Not out. एक page, फिर आप आज़ाद!
+SHOW: Baad mein? Train baad mein nahin rukegi! Not out. Ek page, phir aap aazaad!
+EN: Later? The train won't stop later! Not out. One page, then you are free!""",
+    "umpire_en": """
+
+EXAMPLES, for another story, where the last thing they read is that Ravi's train starts to move without him
+They said "not in the mood"
+SPEAK: Mood? Ravi is running down the platform, and you need a mood? Not out. One more page!
+They said "later"
+SPEAK: Later? Tell that to the train! Not out. One page, then you are free!""",
+    "let_go": """
+
+EXAMPLES, for another story, about a train
+They said "exam hai kal", and your job was to let them go
+SPEAK: Exam? फिर तो जाइए! Retired hurt, not out. Ravi की train यहीं रुकी रहेगी.
+SHOW: Exam? Phir toh jaaiye! Retired hurt, not out. Ravi ki train yahin ruki rahegi.
+EN: An exam? Then go! Retired hurt, not out. Ravi's train will wait right here.
+They said "das minute hain", and your job was DLS
+SPEAK: दस minute? बहुत हैं! DLS लग गया, आज सिर्फ़ चार page.
+SHOW: Das minute? Bahut hain! DLS lag gaya, aaj sirf chaar page.
+EN: Ten minutes? That's plenty! DLS it is, only four pages today.
+They said "pasand nahi aayi", and your job was to give them out
+SPEAK: पसंद नहीं आई? कोई बात नहीं, गलत pitch थी! Out! अगली किताब भेजो!
+SHOW: Pasand nahin aayi? Koi baat nahin, galat pitch thi! Out! Agli kitaab bhejo!
+EN: Didn't like it? No problem, it was the wrong pitch! Out! Send in the next book!""",
+    "let_go_en": """
+
+EXAMPLES, for another story, about a train
+They said "I have an exam", and your job was to let them go
+SPEAK: An exam? Then go! Retired hurt, not out. Ravi's train will wait right here.
+They said "I have ten minutes", and your job was DLS
+SPEAK: Ten minutes? That's plenty! DLS it is, only four pages today.
+They said "not my kind of story", and your job was to give them out
+SPEAK: Not your kind? No problem, it was the wrong pitch! Out! Send in the next book!""",
 }
 
 # Prism gets this next to the page. Otherwise it takes the score for a spoiler.
@@ -62,6 +98,9 @@ THEY SAID
 WHAT THEY HAVE READ SO FAR
 {read}
 
+THE VERY LAST THING THEY READ, SO THIS IS WHERE THEY WANT TO STOP
+{last}
+
 THE MATCH
 {name} is on {runs}. {near}
 
@@ -69,7 +108,7 @@ YOUR JOB
 {job}
 
 RULES
-- At most 25 words in all.
+- At most 25 words in all. Two or three short sentences, said to their face.
 - Answer in {language}, the way people really talk. Keep cricket words in English.
 - Use only what they have already read. Never say or hint what comes next.
 - Tease the excuse, never the person. Never guilt, threaten or insult them.
@@ -79,16 +118,16 @@ RULES
 OUTPUT exactly three lines and nothing else, each starting with its label:
 SPEAK: the line in its own script
 SHOW: {show}
-EN: the same line in simple English{example}"""
+EN: the same line in simple English, their words translated too{example}"""
 
 MANNER = {
     "sports": "You are dry, quick and fond of the reader. You look strict, but everyone knows you want them to stay.",
     "shayari": "You are dry and fond of the reader, and you give your decisions as a short rhyming couplet.",
 }
 JOB = {
-    "not_out_1": "Their excuse is weak. Repeat a word or two of it, answer it with one thing from the page or with the score, say not out, and ask for one page.",
-    "not_out_2": "This is their second excuse, and it is also weak. Answer this new excuse. Be a little funnier and a little softer. Ask for one page, one last time.",
-    "retired_hurt": "They have a good reason to stop. Let them go warmly. Say they are retired hurt and not out, and that the book will wait. No teasing.",
+    "not_out_1": "Their excuse is weak. Throw one word of it back as a question. Then put it next to the very last thing they read, so that stopping right there sounds silly. Name the person or thing. Say not out, and ask for one page.",
+    "not_out_2": "This is their second excuse, and it is also weak. Answer this new excuse, with the very last thing they read. Be a little funnier and a little softer. Ask for one page, one last time.",
+    "retired_hurt": "They have a good reason to stop. Let them go warmly, now. Say they are retired hurt and not out, and that the book will wait. No teasing, and never ask for one more page.",
     "short_time": "They are short of time. Announce DLS: today's target is now only four pages. Make it sound easy.",
     "wrong_book": "They don't like this book. Give them out cheerfully, with no blame, and call for the next book.",
 }
