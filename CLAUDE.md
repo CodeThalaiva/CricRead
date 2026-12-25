@@ -79,12 +79,20 @@ Useful addresses: `/?dev` shows a strip that opens any screen alone, with a samp
 - For a bug, write the test first, then fix it.
 
 ## Design
-- Hallmark for the design, genjutsu for the one animation, unslop-anything for the last check. Other design skills only when I ask.
+- Hallmark for the design, genjutsu for the one animation, unslop-anything for the last check.
 - Show me three looks and wait for my pick. Build the top of the page first and show me a screenshot.
 - Only one thing on a page moves. Respect "reduce motion". It must look good on a phone.
 - No made-up numbers, logos or reviews. No emoji as icons.
 - At the end, run `/unslop-anything review` and show me the score.
 - All tools are in `docs/design-tools.md`.
+
+## The installed tools
+Use them by yourself whenever one fits the job. One tool for each job, never two for the same one. Tell me in a line which one you used and what it found. The team's rules above win over any tool's advice: no new library, no new framework.
+- Before changing shared code: Graphify, to see what depends on it.
+- A bug: mattpocock diagnosing-bugs. A new feature: tdd.
+- Every screen that is finished: emil interrupt-ui (fast clicks, Escape) and break-ui (very long and empty text), then unslop-anything.
+- Before a push to live: ponytail-review.
+- Skip a tool when it would cost more than it finds.
 
 ## GitHub
 - GitHub is the permanent copy. Push every finished piece to `main` once the tests pass.
