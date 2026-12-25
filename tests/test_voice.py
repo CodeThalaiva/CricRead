@@ -172,3 +172,24 @@ def test_lines_that_never_change_are_recorded_once(tmp_path, monkeypatch):
     want = prepare.wanted(); assert len(want) > 60 and not any("{" in text for _, _, text in want.values())
     prepare.main(); assert len(calls("tts")) == len(want) == len(list((tmp_path / "recorded").glob("*.mp3")))
     prepare.main(); r = send("say", key="chant", **C).json(); assert r["audio"] and len(calls("tts")) == len(want)          # nothing is paid for twice
+
+def test_the_umpire_screen_with_a_pretend_microphone():
+    """The microphone opens only after he has spoken, silence is not a round, and a line that arrives too late is never shown or heard."""
+    from browser import URL, browser
+    with browser(1280, 640) as page:
+        page.goto(URL + "?fake#umpire"); page.wait_for_function("document.body.dataset.screen === 'umpire'")
+        page.evaluate("""() => {
+            window.log = []; const wait = ms => new Promise(r => setTimeout(r, ms)), levels = [0, 0, 1];      // two silences, then a voice
+            game.mic.ok = true; game.mic.stop = () => {}; game.mic.listen = async ({ onLevel }) => { log.push("mic"); await wait(50); onLevel(levels.shift() ?? 1); await wait(50); return new Blob(["x"]); };
+            game.sound.say = async l => { log.push("starts " + l.key); await wait(100); log.push("ends"); };
+            game.ready = async l => { await wait(l.key === "why" && !l.show.startsWith("Phir") ? late : 0); return l; }; window.late = 0;
+            game.api.umpire = async (ctx, audio) => { log.push("asked " + ctx.round + (audio ? " by voice" : "")); return answer; }; window.answer = { heard: "kal", lang_name: "Hindi", verdict: "not_out" };
+            game.go("umpire"); }""")
+        page.wait_for_timeout(1200)
+        assert page.evaluate("log") == ["starts why", "ends", "mic", "starts why", "ends", "mic", "starts why", "ends"]       # his own voice each time, and nothing was asked
+        page.evaluate("""() => { log.length = 0; late = 600; answer = { heard: "papa hospital mein hain", lang_name: "Hindi", verdict: "serious" }; game.go("umpire"); }""")
+        page.fill("#excuse", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_timeout(200); kind = page.inner_text("[data-show]"); page.wait_for_timeout(900)
+        assert page.inner_text("[data-show]") == kind and page.evaluate("log") == ["asked 1"], "his old question came back after a serious answer"
+        page.evaluate("""() => { late = 0; game.mic.ok = false; const long = "mujhe aaj bahut kaam hai yaar ".repeat(10), tamil = "பதினோராவது கதவுக்குப் பின்னாடி யாரோ மூச்சு விடுற சத்தம் ".repeat(3); answer = { heard: long, heard_en: long, lang_name: "Tamil", verdict: "not_out", line: { show: tamil, speak: tamil, en: long.slice(0, 150) } }; game.go("umpire"); }""")
+        page.fill("#excuse", "x"); page.keyboard.press("Enter"); page.wait_for_timeout(600); box = page.get_by_role("button", name="I'm still leaving").bounding_box()
+        assert box["y"] + box["height"] <= 640, "the button to leave is off the screen"

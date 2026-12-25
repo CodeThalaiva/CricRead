@@ -6,10 +6,10 @@ const css = `
 .room{--night:#0E0508;--rose:#E9B7C6;position:relative;height:100vh;min-height:600px;overflow:hidden;background:var(--night)}
 .room .beam{position:absolute;inset:0;background:linear-gradient(var(--stand),#240C16);clip-path:polygon(17% 0,25% 0,47% 100%,-7% 100%)}
 .room .ump{position:absolute;left:4%;bottom:0;width:min(34vw,70vh)}
-.room .words{position:absolute;left:44%;right:5%;top:5vh;bottom:4vh;display:flex;flex-direction:column;gap:2.2vh}
-.room .words>*{margin:0;min-width:0;overflow-wrap:break-word}
+.room .words{position:absolute;left:44%;right:5%;top:5vh;bottom:4vh;display:flex;flex-direction:column;gap:2.2vh;overflow-y:auto;padding:0 8px 8px;margin:0 -8px}
+.room .words>*{margin:0;min-width:0;flex:none;overflow-wrap:break-word}
 .room .who{display:flex;flex-wrap:wrap;gap:0 18px;font:600 34px/1 var(--title)}.room .who h1{font:inherit;margin:0}.room .who span{color:var(--sun)}
-.room .heard{color:var(--rose);font-size:20px}.room .heard b{display:block;color:#fff;font-weight:600;font-size:30px;line-height:1.25}.room .heard span:not(:empty)+[data-lang]{margin-left:18px}
+.room .heard{color:var(--rose);font-size:20px}.room .heard b{display:block;color:#fff;font-weight:600;font-size:30px;line-height:1.25}.room .heard b,.room [data-heard-en]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.room [data-heard-en]{-webkit-line-clamp:1}
 .room .line{font:600 clamp(42px,8.6vh,80px)/.96 var(--title);text-wrap:balance}.room .line.long{font-size:clamp(36px,6.6vh,60px)}.room .line.short{font-size:clamp(52px,13vh,120px)}
 .room .line.indic{font-size:clamp(32px,5.4vh,48px);line-height:1.22}
 .room .en{font-size:21px;line-height:1.35}
@@ -17,7 +17,7 @@ const css = `
 .room form{flex:1 1 340px;display:flex;flex-wrap:wrap;gap:6px 12px}.room form label{flex:1 1 100%}
 .room input{flex:1 1 200px;min-width:0;min-height:52px;border:0;border-radius:10px;padding:0 18px;font-size:19px;color:var(--ink)}
 .room.chanting .words{bottom:19vh}
-@media (max-height:760px){.room .en{font-size:18px}.room .heard{font-size:18px}.room .heard b{font-size:26px}.room .foot{gap:12px}.room.chanting .words{bottom:4vh}.room .ump-crowd{display:none}}
+@media (max-height:760px){.room .en{font-size:18px}.room .heard{font-size:18px}.room .heard b{font-size:26px}.room .foot{gap:12px}.room .line.indic{font-size:28px;line-height:1.18}.room .words{gap:1.4vh;top:3vh}.room.chanting .words{bottom:4vh}.room .ump-crowd{display:none}}
 @media (max-width:820px){.room{height:auto;min-height:100vh;display:flex;flex-direction:column}.room .beam{height:300px;clip-path:polygon(40% 0,60% 0,95% 100%,5% 100%)}
  .room .ump{position:relative;left:0;width:210px;height:250px;margin:16px auto 0;overflow:hidden;flex:none}.room .ump svg{margin-top:-48px}
  .room .words,.room.chanting .words{position:relative;left:0;right:0;top:0;bottom:0;flex:1;padding:18px 20px 24px;background:var(--night)}.room .line,.room .line.long,.room .line.short{font-size:40px}.room .line.indic{font-size:32px}.room .ump-crowd{display:none}}
@@ -63,7 +63,9 @@ export default function umpire(el, game) {
   const next = () => { micOff(); clearInterval(beat); face(""); return ++turn; };
   /* He speaks. With listening true, the microphone opens when he has finished, never earlier, or it would hear him. */
   async function speak(line, listening) {
-    const mine = next(); face("talk"); await game.say(line, put); if (gone || mine !== turn) return;
+    const mine = next(), old = () => gone || mine !== turn; face("talk");
+    const l = await game.ready(line); if (old()) return;                    // the server took so long that something else has happened
+    if (l.show !== line.show) put(l); await game.sound.say(l); if (old()) return;
     face(""); if (listening) listen();
   }
   async function listen() {
@@ -76,7 +78,7 @@ export default function umpire(el, game) {
   /* He heard nothing. That is not a round, and after two times he waits for typing. */
   function nothing(sign) {
     $("[data-sign]").textContent = sign; $("[data-form]").hidden = false; $("[data-said]").hidden = true; choices();
-    const again = { show: "Phir se boliye?", speak: "फिर से बोलिए?", en: "Say that again? Or type it." }; put(again); speak(again, ++silent < 2);
+    const again = { key: "why", show: "Phir se boliye?", speak: "फिर से बोलिए?", en: "Say that again? Or type it." }; put(again); speak(again, ++silent < 2);
   }
   $("[data-heard-all]").onclick = () => game.mic.done();
   $("#excuse").oninput = micOff;
@@ -98,8 +100,10 @@ export default function umpire(el, game) {
     if (r.heard) { $("[data-heard]").textContent = `"${r.heard}"`; $("[data-heard-en]").textContent = r.heard_en || ""; $("[data-lang]").textContent = "Heard: " + r.lang_name; before = r.heard; }
     const line = r.line || game.line({ not_out: "not_out_" + round }[r.verdict] || r.verdict); put(line);
     $("[data-sign]").textContent = { not_out: "Not out", retired_hurt: "Retired hurt", short_time: "DLS", wrong_book: "Out", serious: "Go" }[r.verdict];
-    if (r.verdict === "serious") { next(); game.sound.hush(1); $("[data-room]").classList.remove("chanting"); }
-    if (r.verdict === "serious") return buttons(["Close the book", "white", () => out("serious")]);      // no voice, no crowd, no persuading
+    if (r.verdict === "serious") {                       // no voice, no crowd, no persuading
+      next(); game.sound.hush(1); $("[data-room]").classList.remove("chanting");
+      return buttons(["Close the book", "white", () => out("serious")]);
+    }
     if (r.verdict === "not_out") {                       // he asks twice. The third time, you walk.
       game.sound.play("chant", .8); $("[data-room]").classList.add("chanting");
       if (round === 1) { round = 2; $("#excuse").value = ""; $("[data-form]").hidden = false; choices(); return speak(line, true); }
