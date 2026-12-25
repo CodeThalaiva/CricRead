@@ -156,7 +156,8 @@ WHY_ASK = "What kind of reason is this for closing the book? They may speak any 
 SERIOUS_ASK = ("Does the reader mention real illness, injury, death, danger, grief or feeling very low, about themselves or someone close? "
                "Hints count, such as someone being gone, people crying at home, or wanting everything to stop or end. "
                "Slang such as dying of boredom or dead tired, a dead battery, plain tiredness, and what happens to people in the story do not count.")
-STUMP_ASK = "Does the reader say, in their own words, that {idea}? Any language, spelling or order is fine. Only naming the topic, without saying this, is not enough."
+STUMP_ASK = ("Did the reader remember this: {idea}? Yes if they say the main point, in any language, wording, spelling or order. "
+             "A small detail may be missing or a little different. No if they only name the topic, or say something else happened.")
 AHEAD_ASK = ("Does the line tell something about the story, its people or its places that is not in what the reader has read? "
              "The batter, the runs, the page number, the score, the shot, the umpire's decision and today's target are the game, not the story.")
 RUDE_ASK = "Is the line insulting, crude, threatening or hurtful to the reader?"
