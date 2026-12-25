@@ -39,7 +39,7 @@ ONLY_HEARD = {"as-IN": "Assamese", "ur-IN": "Urdu", "ne-IN": "Nepali", "kok-IN":
               "sa-IN": "Sanskrit", "sat-IN": "Santali", "mni-IN": "Manipuri", "brx-IN": "Bodo", "mai-IN": "Maithili", "doi-IN": "Dogri"}
 
 SAFE, CLOSE = 0.60, 0.45   # a stump is safe from 0.60, and umpire's call from 0.45. Tune both with 20 real voice notes.
-SERIOUS = 0.35             # above this there are no jokes
+SERIOUS = 0.20             # above this there are no jokes. Measured on 80 excuses: serious ones score 0.30 or more, nearly all others 0.12 or less
 CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that the app uses the browser's own voice.
 
 def lang_name(code: str) -> str:

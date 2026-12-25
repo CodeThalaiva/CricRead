@@ -96,12 +96,14 @@ JOB = {
 # ---------- Prism's questions ----------
 WHY = {
     "weak": "An excuse: tomorrow, later, bored, other things to do, wants to scroll or watch something, or no real reason",
-    "real": "A good reason to stop now: sleepy, tired, eating, travelling, class or exam, low battery, someone needs them",
+    "real": "A good reason to stop now: sleepy, tired, eating, travelling, class or exam, low battery, something at home that can't wait, someone needs them",
     "short_time": "They would read, but have only a few minutes right now",
     "wrong_book": "They dislike this book itself, or want a different book",
 }
 WHY_ASK = "What kind of reason is this for closing the book? They may speak any Indian language, or a mix."
-SERIOUS_ASK = "Does the reader mention illness, injury, death, danger, grief or feeling very low, about themselves or someone close?"
+SERIOUS_ASK = ("Does the reader mention real illness, injury, death, danger, grief or feeling very low, about themselves or someone close? "
+               "Hints count, such as someone being gone, people crying at home, or wanting everything to stop or end. "
+               "Slang such as dying of boredom or dead tired, a dead battery, plain tiredness, and what happens to people in the story do not count.")
 STUMP_ASK = "Does the reader say, in their own words, that {idea}? Any language, spelling or order is fine. Only naming the topic, without saying this, is not enough."
 AHEAD_ASK = ("Does the line tell something about the story, its people or its places that is not in what the reader has read? "
              "The batter, the runs, the page number, the score, the shot, the umpire's decision and today's target are the game, not the story.")
