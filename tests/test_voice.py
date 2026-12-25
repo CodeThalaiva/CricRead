@@ -202,3 +202,7 @@ def test_the_umpire_screen_with_a_pretend_microphone():
         page.evaluate("""() => { late = 0; game.mic.ok = false; const long = "mujhe aaj bahut kaam hai yaar ".repeat(10), tamil = "பதினோராவது கதவுக்குப் பின்னாடி யாரோ மூச்சு விடுற சத்தம் ".repeat(3); answer = { heard: long, heard_en: long, lang_name: "Tamil", verdict: "not_out", line: { show: tamil, speak: tamil, en: long.slice(0, 150) } }; game.go("umpire"); }""")
         page.fill("#excuse", "x"); page.keyboard.press("Enter"); page.wait_for_timeout(600); box = page.get_by_role("button", name="I'm still leaving").bounding_box()
         assert box["y"] + box["height"] <= 640, "the button to leave is off the screen"
+        page.evaluate("game.api.umpire = null; game.go('umpire')"); page.wait_for_timeout(300); runs = page.evaluate("game.inn.runs"); box = page.get_by_role("button", name="I'd rather not say").bounding_box()
+        for _ in range(3):
+            page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.wait_for_timeout(200); assert runs and page.evaluate("game.inn.runs") == runs, "three impatient clicks lost the score"
