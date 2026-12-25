@@ -78,6 +78,14 @@ Useful addresses: `/?dev` shows a strip that opens any screen alone, with a samp
 - Test before you push.
 - For a bug, write the test first, then fix it.
 
+## Design
+- Hallmark for the design, genjutsu for the one animation, unslop-anything for the last check. Other design skills only when I ask.
+- Show me three looks and wait for my pick. Build the top of the page first and show me a screenshot.
+- Only one thing on a page moves. Respect "reduce motion". It must look good on a phone.
+- No made-up numbers, logos or reviews. No emoji as icons.
+- At the end, run `/unslop-anything review` and show me the score.
+- All tools are in `docs/design-tools.md`.
+
 ## GitHub
 - GitHub is the permanent copy. Push every finished piece to `main` once the tests pass.
 - Never force-push.
