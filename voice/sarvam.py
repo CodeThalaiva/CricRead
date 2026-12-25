@@ -11,7 +11,7 @@ from voice import prompts as P
 log = logging.getLogger("sarvam")
 ROOT = Path(__file__).resolve().parent.parent
 RECORDED = Path(__file__).parent / "recorded"              # lines that never change, made by voice/prepare.py. In the repo.
-together = ThreadPoolExecutor(12)
+together = ThreadPoolExecutor(32)                        # these threads only wait for Sarvam
 
 _base = os.environ.get("SARVAM_BASE")                     # set this to practise on the free stand-in
 CACHE = Path(__file__).parent / ("cache-practice" if _base else "cache")      # lines recorded while people play. Not in the repo.
