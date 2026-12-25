@@ -106,6 +106,10 @@ def test_silence_is_not_an_answer():
     assert send("stumps", files=AUDIO, stumps=STUMPS, **C).status_code == 422 and send("umpire", **C).status_code == 422
     assert send("stumps", text="x", stumps=STUMPS[:2], **C).status_code == 422
 
+def test_a_couplet_on_two_lines_stays_whole():
+    fake.S["line"] = "SPEAK: ट्रेन गई छूट,\nदिल गया टूट!\nSHOW: Train gayi chhoot,\nDil gaya toot!\nEN: The train left,\nthe heart broke!\nRULES: all good"
+    assert sarvam.write("{language} {show}", "hi-IN") == {"speak": "ट्रेन गई छूट, दिल गया टूट!", "show": "Train gayi chhoot, Dil gaya toot!", "en": "The train left, the heart broke!"}
+
 def test_he_never_only_repeats_the_excuse():
     fake.S["line"] = 'SPEAK: "I am bored!"\nSHOW: "I am bored!"\nEN: "I am bored!"'
     assert "line" not in send("umpire", text="I am bored", **{**C, "lang": "en-IN"}).json()
