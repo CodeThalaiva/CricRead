@@ -15,7 +15,9 @@
     "unslop-anything@unslop-anything": true,
     "ui-ux-pro-max@ui-ux-pro-max-skill": true,
     "impeccable@impeccable": true,
-    "taste-skill@taste-skill": true
+    "taste-skill@taste-skill": true,
+    "astryx@astryx": true,
+    "21st@21st-dev": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -112,6 +114,18 @@
       "source": {
         "source": "github",
         "repo": "Leonxlnx/taste-skill"
+      }
+    },
+    "astryx": {
+      "source": {
+        "source": "github",
+        "repo": "facebook/astryx"
+      }
+    },
+    "21st-dev": {
+      "source": {
+        "source": "github",
+        "repo": "21st-dev/magic-mcp"
       }
     }
   }
