@@ -87,8 +87,8 @@ def line(request: Request, data: str = Form()):
     a = ask(data)
     if a.hit not in P.HIT or not a.read:
         raise HTTPException(422, "line needs hit (1, 2, 4 or 6) and read")
-    got = sarvam.write(P.LINE, a.lang, style=P.STYLE[a.box], name=a.name, page=a.page, hit=P.HIT[a.hit], runs=a.runs, read=a.read)
-    if not got or not sarvam.is_fine(got, a.read):
+    got = sarvam.write(P.LINE, a.lang, style=P.STYLE[a.box], name=a.name, page=a.page, hit=P.HIT[a.hit], runs=a.runs, read=a.read, example=P.EXAMPLE[a.box] if a.lang == "hi-IN" else "")
+    if not got or not sarvam.is_fine(got, a.read + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + f" The last shot was {P.HIT[a.hit]}."):
         raise HTTPException(503, "The line was not good enough, use the prepared one")
     return with_voice(got, a.lang, a.box)
 
@@ -127,10 +127,10 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
         return out
     job = f"not_out_{2 if a.round >= 2 else 1}" if call["verdict"] == "not_out" else call["verdict"]
     try:
-        got = sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job],
+        got = sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job], example=P.EXAMPLE["umpire"] if lang == "hi-IN" else "",
                            before=f'\nEARLIER THEY SAID\n"{a.before}"\n' if a.before else "",
                            near=f"Their {a.near.mark} is only {a.near.turns} page turns away. Use that." if a.near else "")
-        if got and sarvam.is_fine(got, f"{a.read}\n{said['heard']}"):
+        if got and sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs)):
             out["line"] = with_voice(got, lang, "umpire")
     except Exception:
         log.exception("no live line, the app will use the prepared one")
