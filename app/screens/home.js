@@ -58,6 +58,19 @@ export default function home(el, game) {
       .home [data-bring] small { font-size: 14px; line-height: 1.3; color: var(--board-soft); }
       @media (prefers-reduced-motion: reduce) { .home .lift, .home .about { transition: none; } }
 
+      /* the row at the bottom. The chosen commentator is the white one */
+      .home .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 34px; }
+      .home .pick { display: flex; align-items: center; gap: 12px; }
+      .home .two { display: flex; background: var(--board); border-radius: 10px; padding: 4px; }
+      .home .two .btn { min-height: 44px; border: 0; border-radius: 8px; padding: 0 18px; font-size: 16px; line-height: 1; }
+      .home .two .btn.white { color: var(--board); }
+      .home select { min-height: 48px; border: 0; border-radius: 10px; padding: 0 14px; background: #fff; color: var(--board); font: 600 16px/1.2 var(--ui); cursor: pointer; }
+      .home [data-mute] { font-size: 16px; padding: 8px 18px; }
+      .home .hush { margin-left: auto; }
+      .home .credit { margin-top: 14px; margin-bottom: 0; font-size: 15px; }
+      .home [data-note] { margin-top: 0; margin-bottom: 20px; padding: 12px 18px; border-radius: 10px; background: var(--page); color: var(--ink); font-weight: 600; }
+      .home [data-note]:empty { display: none; }
+
       /* small laptops */
       @media (max-height: 760px) {
         .home .stand svg { height: 92px; }
@@ -77,6 +90,7 @@ export default function home(el, game) {
       </section>
       <section data-overnight aria-label="Your overnight score"></section>
     </div>
+    <p data-note aria-live="polite"></p>
     <section class="shelf">
       <h2>The shelf</h2>
       <div class="row">
@@ -86,10 +100,14 @@ export default function home(el, game) {
           <b>Bring your own book</b><small>PDF, EPUB, text file or photos</small></span></button>
       </div>
     </section>
-    <p>Commentary <button type="button" class="btn" data-box="sports">Sports</button> <button type="button" class="btn" data-box="shayari">Shayari</button>
-      <label>Language <select data-lang>${Object.entries(api.speaks).map(([code, name]) => `<option value="${code}"${code === state.lang ? " selected" : ""}>${name}</option>`).join("")}</select></label>
-      <button type="button" class="btn" data-mute></button></p>
-    <p data-note aria-live="polite"></p>
+    <div class="choices">
+      <div class="pick"><span id="box-label">Commentary</span>
+        <div class="two" role="group" aria-labelledby="box-label"><button type="button" class="btn" data-box="sports">Sports</button><button type="button" class="btn" data-box="shayari">Shayari</button></div></div>
+      <label class="pick">Language <select data-lang>${Object.entries(api.speaks).map(([code, name]) => `<option value="${code}"${code === state.lang ? " selected" : ""}>${name}</option>`).join("")}</select></label>
+      <button type="button" class="btn" data-mute></button>
+      <span class="hush">Reading is silent. The crowd speaks only between pages.</span>
+    </div>
+    <p class="credit">Voices, ears and judgement by Sarvam.</p>
     </main>
   </div>`;
 
