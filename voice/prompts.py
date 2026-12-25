@@ -77,9 +77,9 @@ SPEAK: Later? Tell that to the train! Not out. One page, then you are free!""",
 
 EXAMPLES, for another story, about a train
 They said "exam hai kal", and your job was to let them go
-SPEAK: Exam? फिर तो जाइए! Retired hurt, not out. Ravi की train यहीं रुकी रहेगी.
-SHOW: Exam? Phir toh jaaiye! Retired hurt, not out. Ravi ki train yahin ruki rahegi.
-EN: An exam? Then go! Retired hurt, not out. Ravi's train will wait right here.
+SPEAK: Exam? फिर तो जाइए! Retired hurt, not out. किताब यहीं रहेगी, आराम से आइए.
+SHOW: Exam? Phir toh jaaiye! Retired hurt, not out. Kitaab yahin rahegi, aaram se aaiye.
+EN: An exam? Then go! Retired hurt, not out. The book will be right here, take your time.
 They said "das minute hain", and your job was DLS
 SPEAK: दस minute? बहुत हैं! DLS लग गया, आज सिर्फ़ चार page.
 SHOW: Das minute? Bahut hain! DLS lag gaya, aaj sirf chaar page.
@@ -92,7 +92,7 @@ EN: Didn't like it? No problem, it was the wrong pitch! Out! Send in the next bo
 
 EXAMPLES, for another story, about a train
 They said "I have an exam", and your job was to let them go
-SPEAK: An exam? Then go! Retired hurt, not out. Ravi's train will wait right here.
+SPEAK: An exam? Then go! Retired hurt, not out. The book will be right here, take your time.
 They said "I have ten minutes", and your job was DLS
 SPEAK: Ten minutes? That's plenty! DLS it is, only four pages today.
 They said "not my kind of story", and your job was to give them out
@@ -100,6 +100,7 @@ SPEAK: Not your kind? No problem, it was the wrong pitch! Out! Send in the next 
 }
 
 # Prism gets this next to the page. Otherwise it takes the score for a spoiler.
+RULINGS = " The umpire may say not out, retired hurt or out, that the book will wait, and that DLS makes today's target four pages."
 MATCH = "\n\nTHE MATCH, ALSO KNOWN\n{name} has finished page {page}. The score is now {runs}."
 
 # ---------- the third umpire ----------

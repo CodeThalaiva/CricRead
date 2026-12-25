@@ -63,7 +63,7 @@ def test_third_umpire(said, verdict):
     r = send("umpire", text=said, **C).json()
     assert r["verdict"] == verdict and r["heard"] == said and ("line" in r) == (verdict != "serious")
     if verdict == "serious":
-        assert not calls("chat") and not calls("tts")                             # no joke is even written
+        assert not calls("tts")                                                   # his guess is thrown away, and nothing is spoken
 
 @pytest.mark.parametrize("lang,answered", [("ta-IN", "ta-IN"), ("hi-IN", "hi-IN"), ("en-IN", "en-IN"), ("ur-IN", "hi-IN"), ("as-IN", "hi-IN")])
 def test_he_answers_in_the_language_you_spoke(lang, answered):
@@ -116,8 +116,13 @@ def test_he_never_only_repeats_the_excuse():
 
 @pytest.mark.parametrize("said, wanted, never", [("kal padhunga", "platform", "Retired hurt"), ("I am sleepy", "Retired hurt", "platform")])
 def test_he_argues_only_with_weak_excuses(said, wanted, never):
-    r = send("umpire", text=said, **C).json(); prompt = calls("chat")[0][2]
+    r = send("umpire", text=said, **C).json(); prompt = calls("chat")[-1][2]
     assert (r["verdict"] == "not_out") == (wanted == "platform") and wanted in prompt and never not in prompt.split("EXAMPLES")[1]
+
+def test_a_guess_never_reaches_someone_with_a_serious_reason():
+    """He starts writing "not out" before the judge has decided. That line must be thrown away, and never be spoken."""
+    r = send("umpire", text="papa hospital mein hain", **C).json()
+    assert r["verdict"] == "serious" and "line" not in r and not calls("tts")
 
 def test_twelfth_man():
     assert send("meaning", **{**C, "read": "She stopped to trim it."}).json()["text"] == "[hi-IN] She stopped to trim it."

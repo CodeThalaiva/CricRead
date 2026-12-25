@@ -121,19 +121,25 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
     guard(request)
     a = ask(data)
     said = answer(a, audio)
-    call = sarvam.umpire(f"{said['heard']} ({said['heard_en']})" if said["heard_en"] else said["heard"])
     lang = sarvam.can_speak(said["lang"], a.lang)
+    def write(verdict):
+        job = f"not_out_{2 if a.round >= 2 else 1}" if verdict == "not_out" else verdict
+        return sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job], last=a.read[-300:],
+                            example=P.EXAMPLE[("umpire" if verdict == "not_out" else "let_go") + ("" if lang == "hi-IN" else "_en")],
+                            before=f'\nEARLIER THEY SAID\n"{a.before}"\n' if a.before else "",
+                            near=f"Their {a.near.mark} is only {a.near.turns} page turns away. Use that." if a.near else "")
+    guess = sarvam.together.submit(write, "not_out")      # most excuses are weak, so he starts on that answer while the judge is still deciding
+    call = sarvam.umpire(f"{said['heard']} ({said['heard_en']})" if said["heard_en"] else said["heard"])
     out = {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), **call}
-    if call["verdict"] == "serious":                      # only ever the prepared, kind line. No joke is even written.
+    if call["verdict"] == "serious":                      # only ever the prepared, kind line. The guess is thrown away unread.
         return out
-    job = f"not_out_{2 if a.round >= 2 else 1}" if call["verdict"] == "not_out" else call["verdict"]
     try:
-        got = sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job], last=a.read[-300:], example=P.EXAMPLE[("umpire" if call["verdict"] == "not_out" else "let_go") + ("" if lang == "hi-IN" else "_en")],
-                           before=f'\nEARLIER THEY SAID\n"{a.before}"\n' if a.before else "",
-                           near=f"Their {a.near.mark} is only {a.near.turns} page turns away. Use that." if a.near else "")
+        got = guess.result() if call["verdict"] == "not_out" else write(call["verdict"])
         echo = got and got["speak"].strip(' ."?!।').lower() == said["heard"].strip(' ."?!।').lower()      # now and then he only repeats the excuse
-        if got and not echo and sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs)):
-            out["line"] = with_voice(got, lang, "umpire")
+        if got and not echo:
+            voice = sarvam.together.submit(with_voice, got, lang, "umpire")      # recorded during the check, and thrown away if the check fails
+            if sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + P.RULINGS):
+                out["line"] = voice.result()
     except Exception:
         log.exception("no live line, the app will use the prepared one")
     return out
