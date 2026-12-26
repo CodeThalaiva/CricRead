@@ -79,7 +79,9 @@ Useful addresses: `/?dev` shows a strip that opens any screen alone, with a samp
 - For a bug, write the test first, then fix it.
 
 ## Design
-- The user decides. Show 3 numbered options as pictures, give your pick, then stop. Build only after "approved".
+- The user decides. Before any frontend code, show pictures: always my top 5, numbered, with your pick. Then stop. Write code only after "approved".
+- It must be innovative and look like the work of a real UI/UX designer. Never slop.
+- Don't ask what the playbook already answers. Go on to the next step and show pictures.
 - "Locked" parts are in docs/design-decisions.md. Never change them without asking.
 - One idea in one sentence. Whatever does not fit it stays out.
 - An element stays only if it answers a question. Nothing is shown twice.
