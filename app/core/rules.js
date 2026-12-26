@@ -77,10 +77,11 @@ export const leave = (inn, book, how) => (how === "retired_out" ? { ...inn, runs
 export const shortDay = inn => ({ ...inn, target: Math.min(inn.target, Math.max(SHORT, inn.today + 1)) });   // DLS
 export const dayDone = inn => inn.done || inn.today >= inn.target;
 
-/* How far is the next fifty or hundred? Looks ahead through the real pages. null if this book ends first. */
+/* How far is the next fifty or hundred? Looks ahead through the real pages. null if this book ends first.
+   left: what is missing to fifty. runs: what they will really have scored by then, because a six can carry them past it. */
 export function toMark(inn, book) {
   const mark = (Math.floor(inn.runs / 50) + 1) * 50; let runs = inn.runs;
-  for (let k = inn.i; k < book.pages.length && !inn.done; k++) { runs += runsFor(book.pages[k].page); if (runs >= mark) return { mark, turns: k - inn.i + 1, runs: runs - inn.runs, left: runs - inn.runs, at: book.pages[k].page }; }
+  for (let k = inn.i; k < book.pages.length && !inn.done; k++) { runs += runsFor(book.pages[k].page); if (runs >= mark) return { mark, turns: k - inn.i + 1, runs: runs - inn.runs, left: mark - inn.runs, at: book.pages[k].page }; }
   return null;
 }
 /* The nervous forties and nineties: a mark within three turns. */

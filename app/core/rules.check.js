@@ -11,7 +11,7 @@ export function check(haveli) {
   is("runs by the last digit", [2, 4, 6, 8, 10, 22, 136, 250].map(R.runsFor), [2, 4, 6, 1, 0, 2, 6, 0]);
   const long = make(130);
   is("ten pages give 13", upto(long, 12).runs, 13); is("thirty pages give 39", upto(long, 32).runs, 39); is("250 pages give 325", upto(long, 252).runs, 325);
-  is("the fifty comes on page 36, with a six", R.toMark(upto(long, 28), long), { mark: 50, turns: 5, runs: 13, left: 13, at: 36 });
+  is("the fifty comes on page 36, with a six", R.toMark(upto(long, 28), long), { mark: 50, turns: 5, runs: 13, left: 12, at: 36 });
   is("the hundred comes on page 76", R.toMark(upto(long, 72), long)?.at, 76);
   is("no nerves on page 28", R.near(upto(long, 28), long), null); is("nervous forties on page 32", R.near(upto(long, 32), long)?.turns, 3); is("one turn away on page 36", R.near(upto(long, 36), long)?.turns, 1);
   let r = R.turn(upto(long, 36), long); is("passing fifty is announced", [r.what.mark, r.what.score, r.what.runs], [50, 51, 6]);
