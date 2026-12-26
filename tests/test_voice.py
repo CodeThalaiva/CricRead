@@ -1,5 +1,5 @@
 """The voice half against the free stand-in. No key, no credits."""
-import re, socket, time
+import base64, re, socket, time
 import pytest
 from helpers import AUDIO, ROOT, book, calls, fake, quiet, send, web
 from voice import prompts as P, routes, sarvam
@@ -154,6 +154,18 @@ def test_an_outage_is_never_a_pass():
     for path, more in (("stumps", {"stumps": STUMPS, "text": "eleven, nobody, tape"}), ("umpire", {"text": "kal"}), ("line", {"hit": 4}), ("meaning", {})):
         assert send(path, client=quiet, **more, **C).status_code >= 500, path
 
+def test_a_lost_connection_is_tried_again_soon(monkeypatch):
+    """Some networks lose one new connection in four. He must not stay silent for nine seconds each time, and nobody should see bad light for it."""
+    real, waits = socket.create_connection, []
+    def lossy(where, timeout=None, **more):
+        waits.append(timeout)
+        if len(waits) == 1: raise TimeoutError("lost on the way")
+        return real(where, timeout, **more)
+    sarvam._http._transport.close()                                               # so that the next call needs a new connection
+    monkeypatch.setattr(socket, "create_connection", lossy)
+    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and waits == [1.5, 1.5]
+    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and len(waits) == 2, "it opened a new connection for the second call"
+
 def test_voice_is_paid_for_once_and_has_a_daily_limit(monkeypatch):
     for _ in range(3): send("say", key="chant", **C)
     assert len(calls("tts")) == 1
@@ -175,18 +187,6 @@ def test_one_person_cannot_spend_everything():
     assert codes[299] == 200 and codes[300] == 429 and go("5.6.7.8") == 200
 
 def test_wrong_shapes_get_a_clear_answer():
-def test_a_lost_connection_is_tried_again_soon(monkeypatch):
-    """Some networks lose one new connection in four. He must not stay silent for nine seconds each time, and nobody should see bad light for it."""
-    real, waits = socket.create_connection, []
-    def lossy(where, timeout=None, **more):
-        waits.append(timeout)
-        if len(waits) == 1: raise TimeoutError("lost on the way")
-        return real(where, timeout, **more)
-    sarvam._http._transport.close()                                               # so that the next call needs a new connection
-    monkeypatch.setattr(socket, "create_connection", lossy)
-    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and waits == [1.5, 1.5]
-    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and len(waits) == 2, "it opened a new connection for the second call"
-
     assert web.post("/api/line", data={"data": "not json"}).status_code == 422 and send("line", hit=5, **C).status_code == 422
     assert send("umpire", text="x" * 400, **C).status_code == 422
 
@@ -217,7 +217,12 @@ def test_lines_that_never_change_are_recorded_once(tmp_path, monkeypatch):
     from voice import prepare
     monkeypatch.setattr(sarvam, "RECORDED", tmp_path / "recorded"); monkeypatch.setattr("sys.argv", ["prepare", "--yes"])
     want = prepare.wanted(); assert len(want) > 60 and not any("{" in text for _, _, text in want.values())
-    prepare.main(); assert len(calls("tts")) == len(want) == len(list((tmp_path / "recorded").glob("*.mp3")))
+    real, first = sarvam.record, []
+    def odd(*a):
+        first.append(a); return {3: lambda: 1 / 0, 9: lambda: base64.b64encode(b"0" * 200_000).decode()}.get(len(first), lambda: real(*a))()
+    monkeypatch.setattr(sarvam, "record", odd)
+    prepare.main(); made = list((tmp_path / "recorded").glob("*.mp3"))
+    assert len(calls("tts")) == len(want) == len(made) == len(first) - 2 and all(f.stat().st_size < prepare.LONG for f in made)          # one answer never came and one voice dragged: both are tried again, and nothing stops
     prepare.main(); r = send("say", key="chant", **C).json(); assert r["audio"] and len(calls("tts")) == len(want)          # nothing is paid for twice
 
 def test_the_umpire_screen_with_a_pretend_microphone():
