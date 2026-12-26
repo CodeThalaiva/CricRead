@@ -1,64 +1,211 @@
 /* THE CREASE: where people read. OWNER: person 3. Picture: docs/screens/03-crease.png. Tasks: docs/5-MATCH.md
-   WORKS NOW: shows the real pages, always fitted to the window, turns with the arrow key or Space, scores, asks for the stumps on a page ending in 0.
-   TO BUILD:  everything that makes it a pleasure to read. */
+   WORKS NOW: one text size for the whole book, three papers, looking back, full screen, bars that fade while you read, one small warning for a page turned too fast, a leaf that turns in 3D, the live line asked for while they read, the twelfth man. Turns, scores, and asks for the stumps on a page ending in 0.
+   Nothing here may move, make a sound or cover the text while someone is reading. */
 const PAPER = {
   day: { paper: "#FDFDFB", ink: "#1B211E", soft: "#5E6963", edge: "#DEE2DF", edge2: "#C2C9C5", fold: "rgba(20,30,25,.13)", pen: "#1F4FA8" },
   evening: { paper: "#F4E6C8", ink: "#33260F", soft: "#6E5B38", edge: "#DCC9A0", edge2: "#C4AF82", fold: "rgba(70,45,5,.18)", pen: "#1D4A86" },
   night: { paper: "#1E2421", ink: "#D8D9D2", soft: "#9DA8A1", edge: "#2B332F", edge2: "#38423D", fold: "rgba(0,0,0,.42)", pen: "#9CC0FF" },
 };
+const BIG = 26, SMALL = 17, TINY = 14;          // text sizes: the biggest, the smallest you can choose, and the smallest we go to on a tiny window so that nothing scrolls
+const css = `
+.crease{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--dim);color:#C3D1C9;font-size:17px;line-height:1.4}
+.crease.still{cursor:none}.crease.still *{cursor:none!important}
+.crease header,.crease footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 72px;transition:opacity .5s}
+.crease.still header,.crease.still footer:not(:has(.note)){opacity:.33}.crease footer>*{transition:opacity .5s}.crease.still footer:has(.note)>:not(.middle){opacity:.33}
+.crease header{height:70px;padding-top:6px}.crease header h1,.crease header>span{flex:1 1 0;min-width:0}.crease header>span{text-align:right}
+.crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 30px/1 var(--title);color:#fff}
+.crease footer{height:90px;padding-bottom:16px}
+.crease .quick{position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:15px;line-height:17px;color:var(--sun);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.crease .quick.on{opacity:1;visibility:visible;transition:none}
+.crease button:not(.btn){border:0;background:none;padding:0;color:#DDE7E1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;white-space:nowrap}
+.crease .middle{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.15;text-align:center}
+.crease .middle span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:4px}
+.crease .middle .btn{flex:none;max-width:190px;min-height:44px;max-height:52px;overflow:hidden;padding:4px 14px;font-size:16px;line-height:1.15}.crease .middle [aria-pressed=true]{background:#DDE7E1;border-color:#DDE7E1;color:var(--dim)}
+.crease .tools{display:flex;align-items:center;gap:18px}.crease .tools>div{display:flex}
+.crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid #8FA398}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--sun)}
+.crease button[data-size]{font-family:var(--book)}.crease button[data-size]:disabled{opacity:.35;cursor:default}
+.crease button[data-turn]{color:#fff;font-weight:600}.crease.old button[data-turn]{color:var(--sun)}
+.crease main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 56px}
+.crease article{position:relative;width:100%;max-width:1304px;display:flex;background:var(--paper);color:var(--on-paper);border-radius:5px;box-shadow:5px 5px 0 -1px var(--edge),9px 9px 0 -2px var(--edge2),-5px 5px 0 -1px var(--edge),-9px 9px 0 -2px var(--edge2),0 26px 60px rgba(0,0,0,.45)}
+.crease section{position:relative;--out:72px;--in:60px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:34px var(--in) 30px var(--out);background:linear-gradient(90deg,rgba(0,0,0,0) 88%,var(--fold))}
+.crease section+section{padding:34px var(--out) 30px var(--in);background:linear-gradient(270deg,rgba(0,0,0,0) 88%,var(--fold))}
+.crease .leaf{position:absolute;inset:0 0 0 50%;transform-origin:0 50%;transform-style:preserve-3d}.crease .leaf section{position:absolute;inset:0;background-color:var(--paper);backface-visibility:hidden}.crease .leaf section:first-child{transform:rotateY(180deg)}
+.crease .top{flex:none;height:38px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px;font-family:var(--book);color:var(--soft);white-space:nowrap}
+.crease .top b{flex:none;font-weight:400;font-size:27px}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:7px}.crease .no svg{position:absolute;left:-9px;top:-3px}
+.crease .top em{overflow:hidden;text-overflow:ellipsis;font-style:normal}.crease .tag{flex:none;margin-right:auto;border:2px solid currentColor;border-radius:6px;padding:1px 9px;font:600 15px/1.4 var(--ui)}
+.crease .text{font-family:var(--book);font-size:var(--size);line-height:var(--line)}.crease .text p{margin:0;text-indent:1.5em}.crease .text p.first{text-indent:0}
+.crease [data-text]{flex:1;min-height:0;overflow:auto}
+.crease header,.crease footer,.crease .top{user-select:none}.crease .text ::selection,.crease .text::selection{background:#FFE27A;color:#1B211E}
+.crease button.help{position:absolute;left:50%;transform:translate(-50%,-50%);width:82px;padding:6px 3px;border-radius:9px;background:var(--pen);color:var(--paper);font:600 14px/1.15 var(--ui);white-space:normal}
+.crease .note{color:var(--pen);font:400 17px/1.35 var(--book);user-select:text}.crease .note b{font:600 .94em/1.35 var(--ui);margin-right:12px}.crease section .note{position:absolute;left:var(--out);right:var(--in);bottom:12px}.crease section+section .note{left:var(--in);right:var(--out)}
+.crease .middle .note{color:#9CC0FF;font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
+.crease .ruler{position:absolute;left:0;top:0;visibility:hidden}
+@media (max-height:760px),(max-width:1340px){.crease footer{gap:18px}.crease .tools{gap:10px}.crease .middle{font-size:15px;line-height:1.15;gap:10px}.crease .middle .btn{max-width:136px;padding:4px 8px;font-size:15px}}
+@media (max-height:760px){.crease header{height:54px;padding-top:0}.crease footer{height:80px;padding-top:4px;padding-bottom:18px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:10px}}`;
+
+/* These outlive the screen, because it is built again for every page. */
+let spent = { page: "", ms: 0 };                // time already spent on this page, so that a talk with the umpire doesn't start it again
+let fitted = { key: "", lines: {} };            // which text sizes fit every leaf of this book in this window, and the line height for each: { 21: 1.74 }
+let asked = { key: "", soon: null };           // the live line for this page. Each one costs money, so coming back to the page doesn't ask again
+let lit = "day";                                // the paper to go back to when N turns the night off
+
 export default function crease(el, game) {
   const { rules, art, state } = game, leaf = game.leaf;
   if (!leaf) { el.innerHTML = `<div style="background:var(--dim);display:grid;place-content:center;gap:20px;justify-items:center;text-align:center;padding:40px"><h1 style="margin:0;font:600 60px/1 var(--title)">The next over is still being prepared</h1><button type="button" class="btn">Back to the pavilion</button></div>`; el.querySelector("button").onclick = () => game.go("home"); return; }
-  const page = leaf.page, mark = rules.toMark(game.inn, game.book), p = PAPER[state.paper], opened = Date.now();
-  let warned = false;
-  const paras = (list, first) => list.map((t, i) => `<p style="margin:0;text-indent:${i || !first ? "1.5em" : 0}">${art.esc(t)}</p>`).join("");
-  const q = leaf.next?.ask ? leaf.next : null, to = page + 2;
-  el.innerHTML = `
-  <div style="display:flex;flex-direction:column;height:100vh;background:var(--dim);color:#C3D1C9;font-size:17px;line-height:1.4">
-    <header style="display:flex;align-items:center;justify-content:space-between;gap:10px 32px;padding:20px 72px 14px">
-      <h1 style="margin:0;font:600 30px/1 var(--title);color:#fff">${art.esc(state.name || "Batter")} ${game.inn.runs}*</h1>
+  const page = leaf.page, here = game.inn.i, to = page + 2, q = leaf.next?.ask ? leaf.next : null, mark = rules.toMark(game.inn, game.book);
+  const id = `${state.current} ${page}`, opened = Date.now() - (spent.page === id ? spent.ms : 0);
+  const next = rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Googly! " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
+  const run = rules.runsFor(page), key = [id, game.inn.no, game.inn.runs, state.box, state.lang].join(" ");
+  if (run && !game.quiet && asked.key !== key) asked = { key, soon: game.api.line({ ...game.ctx(), hit: run, runs: game.inn.runs + run, read: rules.textOf(leaf) }).catch(() => null) };      // no key, or not good enough: the prepared line plays
+  const soon = run ? asked.soon : null;
+  let at = here, warned = false, turned = false, gone = false, idle = 0, quick = 0, size = state.size, mouse = "";
+
+  el.innerHTML = `<style>${css}</style>
+  <div class="crease">
+    <header>
+      <h1>${art.esc(state.name || "Batter")} ${game.inn.runs}*</h1>
       <div style="zoom:.86">${art.dots(game)}</div>
       <span>${mark ? `${mark.left} more for your ${mark.mark === 50 ? "fifty" : mark.mark}` : ""}</span>
     </header>
-    <div style="flex:1;min-height:0;display:flex;justify-content:center;padding:0 56px">
-      <article style="width:100%;max-width:1304px;display:flex;background:${p.paper};color:${p.ink};border-radius:5px;box-shadow:5px 5px 0 -1px ${p.edge},9px 9px 0 -2px ${p.edge2},-5px 5px 0 -1px ${p.edge},-9px 9px 0 -2px ${p.edge2},0 26px 60px rgba(0,0,0,.45)">
-        ${["left", "right"].map(side => `<section style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;padding:34px ${side === "left" ? "60px 30px 72px" : "72px 30px 60px"};background:linear-gradient(${side === "left" ? 90 : 270}deg,rgba(0,0,0,0) 88%,${p.fold})">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;font-family:var(--book);color:${p.soft}">
-            ${side === "left" ? `<span style="position:relative;font-size:27px;color:${p.ink}">${String(page).slice(0, -1)}<span style="margin-left:7px;position:relative">${page % 10}<svg width="33" height="40" viewBox="0 0 38 42" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:-9px;top:-3px"><path d="M25 4 C9 1 3 13 4 23 C5 36 16 40 25 36 C36 31 37 14 27 7 C22 3 15 4 11 8" fill="none" stroke="#D4213D" stroke-width="2.600" stroke-linecap="round"/></svg></span></span><span>${art.esc(game.book.title)}</span>` : `<span>${art.esc(game.book.author)}</span><span style="font-size:27px">${page + 1}</span>`}
-          </div>
-          <div data-text lang="${game.book.lang}" style="flex:1;min-height:0;overflow:auto;font-family:var(--book)">${paras(leaf[side], side === "left")}</div>
-        </section>`).join("")}
-      </article>
-    </div>
-    <footer style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding:26px 72px 20px">
-      <button type="button" data-leave style="border:0;background:none;color:#DDE7E1;display:flex;align-items:center;gap:10px;min-height:44px"><kbd>B</kbd> I want to stop</button>
-      <span data-next>${rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings."}</span>
-      ${q ? `<span data-guess style="display:flex;align-items:center;gap:10px">${art.esc(q.ask)} ${q.options.map((o, k) => `<button type="button" class="btn" style="min-height:44px;font-size:16px" data-pick="${k}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("")}</span>` : ""}
-      <button type="button" data-turn style="border:0;background:none;color:#fff;font-weight:600;display:flex;align-items:center;gap:10px;min-height:44px">Turn the page <kbd>${art.arrow}</kbd></button>
+    <main><article></article></main>
+    <footer>
+      <button type="button" data-leave><kbd>B</kbd> I want to stop</button>
+      <div class="middle"><span data-next></span>${q ? q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" title="${art.esc(o)}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("") : ""}</div>
+      <div class="tools">
+        <div role="group" aria-label="Paper">${Object.keys(PAPER).map(k => `<button type="button" data-paper="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} paper" title="${k === "night" ? "Night, or press N" : k[0].toUpperCase() + k.slice(1)}"><i style="background:${PAPER[k].paper}"></i></button>`).join("")}</div>
+        <div role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Smaller text" title="Smaller, or press -">A</button><button type="button" data-size="1" aria-label="Bigger text" title="Bigger, or press +" style="font-size:27px">A</button></div>
+        <button type="button" data-turn title="Right arrow or Space. The left arrow looks back."><span></span> <kbd>${art.arrow}</kbd></button>
+      </div>
     </footer>
+    <p class="quick" role="status"></p>
   </div>`;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; import("./cheer.js").catch(() => {});      // so the stadium is there the moment the leaf lands
+  const $ = s => el.querySelector(s), root = $(".crease"), article = $("article");
 
-  /* The whole leaf always fits, so nobody scrolls. Start at the size they chose, and go down only if a side runs over. */
-  const sides = [...el.querySelectorAll("[data-text]")];
-  function fit() {
-    const over = () => sides.some(s => s.scrollHeight > s.clientHeight + 1), set = (px, line) => { for (const s of sides) { s.style.fontSize = px + "px"; s.style.lineHeight = line; } };
-    let size = state.size; for (set(size, 1.74); over() && size > 17;) set(--size, 1.74);
-    for (const line of [1.6, 1.5, 1.42]) if (over()) set(size, line);
+  /* ---------- the two pages ---------- */
+  const paras = (list, first) => list.map((t, k) => `<p${first && !k ? ' class="first"' : ""}>${art.esc(t)}</p>`).join("");
+  const CIRCLE = `<svg width="33" height="40" viewBox="0 0 38 42" preserveAspectRatio="none" aria-hidden="true"><path d="M25 4 C9 1 3 13 4 23 C5 36 16 40 25 36 C36 31 37 14 27 7 C22 3 15 4 11 8" fill="none" stroke="#D4213D" stroke-width="2.600" stroke-linecap="round"/></svg>`;
+  function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
+    if (!l) return ["<section></section>", "<section></section>"]; const no = String(l.page);
+    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : CIRCLE}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div><div class="text" data-text lang="${art.esc(game.book.lang)}">${paras(l.left, true)}</div></section>`,
+      `<section><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" data-text lang="${art.esc(game.book.lang)}">${paras(l.right)}</div></section>`];
   }
-  fit(); document.fonts.ready.then(fit); addEventListener("resize", fit);
+  function draw() {
+    const old = at < here; article.innerHTML = sides(game.book.pages[at], old).join("");
+    root.classList.toggle("old", old);
+    $("[data-next]").textContent = old ? "You are looking back. It costs nothing." : next;
+    $("[data-turn] span").textContent = old ? `Back to page ${page}` : "Turn the page";
+    el.querySelectorAll("[data-pick]").forEach(b => { b.hidden = old; });
+  }
 
+  /* ---------- the text size: the same on every page of a book ---------- */
+  /* Lays out the whole book once, out of sight, keeps the fullest sides, and finds the line height that lets them fit at each size. */
+  function measure(w, h) {
+    const ruler = document.createElement("div"), lines = {}, set = (px, line) => { ruler.style.setProperty("--size", px + "px"); ruler.style.setProperty("--line", line); };
+    ruler.className = "ruler text"; ruler.lang = game.book.lang; ruler.style.width = w + "px"; set(21, 1.74);
+    ruler.innerHTML = game.book.pages.map(l => `<div>${paras(l.left, true)}</div><div>${paras(l.right)}</div>`).join(""); root.append(ruler);
+    const fullest = [...ruler.children].map(n => [n.offsetHeight, n]).sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]); ruler.replaceChildren(...fullest);
+    for (let px = BIG; px >= TINY; px--) for (const line of px > SMALL ? [1.74, 1.6, 1.5] : [1.74, 1.6, 1.5, 1.42]) { set(px, line); if (fullest.every(n => n.offsetHeight < h)) { lines[px] = line; break; } }
+    ruler.remove(); return lines;
+  }
+  function fit() {
+    const box = $("[data-text]"), key = [state.current, game.book.pages.length, box.clientWidth, box.clientHeight].join(" ");
+    if (fitted.key !== key) fitted = { key, lines: measure(box.clientWidth, box.clientHeight) };
+    const biggest = Math.max(TINY, ...Object.keys(fitted.lines)); size = Math.min(state.size, biggest);
+    root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", fitted.lines[size] || 1.42);
+    $("[data-size='1']").disabled = size >= biggest; $("[data-size='-1']").disabled = size <= SMALL;
+  }
+  function resize(by) { const px = size + by; if (px < SMALL || !fitted.lines[px]) return; state.size = px; game.save(); fit(); }
+
+  /* ---------- the paper ---------- */
+  function paper(name) {
+    if (!PAPER[name]) name = "day"; if (name !== "night") lit = name;
+    const { ink, ...rest } = PAPER[name]; root.style.setProperty("--on-paper", ink); for (const [k, v] of Object.entries(rest)) root.style.setProperty("--" + k, v);
+    el.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paper === name));
+    if (state.paper !== name) { state.paper = name; game.save(); }
+  }
+
+  /* ---------- the twelfth man: select a word or a line, and he writes what it means at the foot of the page ---------- */
+  let helpTimer = 0, asking = 0; const HELP = 300;      // the most letters he explains at once
+  function noHelp() { clearTimeout(helpTimer); article.querySelector(".help")?.remove(); }
+  function noNote() { asking++; noHelp(); el.querySelector(".note")?.remove(); }
+  /* The button stands in the fold between the pages, as high as the words, so that it covers nothing. */
+  function offer() {
+    noHelp(); const s = getSelection(), words = s.toString().replace(/\s+/g, " ").trim(), side = s.anchorNode?.parentElement?.closest("[data-text]");
+    if (turned || !words || !side || !article.contains(side) || !(side.contains(s.focusNode) || side.textContent.includes(words))) return;      // three clicks on a last paragraph end just outside it
+    const r = s.getRangeAt(0).cloneRange(); if (!side.contains(r.endContainer)) r.setEnd(side, side.childNodes.length);
+    const box = r.getBoundingClientRect(), page = article.getBoundingClientRect(), b = document.createElement("button");
+    b.type = "button"; b.className = "help"; b.textContent = "What does this mean?"; b.style.top = Math.max(34, Math.min(page.height - 34, (box.top + box.bottom) / 2 - page.top)) + "px";
+    b.onpointerdown = b.onmousedown = e => e.preventDefault();      // or the click would take the selection away
+    b.onclick = () => explain(words.length > HELP ? words.slice(0, HELP).replace(/\s\S*$/, "") : words, side.parentElement); article.append(b);
+  }
+  const picked = () => { clearTimeout(helpTimer); if (getSelection().isCollapsed) noHelp(); else helpTimer = setTimeout(offer, 250); };
+  async function explain(words, side) {
+    noNote(); const mine = asking, name = words.length > 34 ? words.slice(0, 30).trim() + "..." : words, own = game.book.lang === state.lang; note(side, "", "On his way");
+    let text; try { ({ text } = await game.api.meaning({ ...game.ctx(), lang: own ? (state.lang === "hi-IN" ? "en-IN" : "hi-IN") : state.lang, read: words })); } catch (e) { console.warn(e); }      // the same language would explain nothing
+    if (gone || mine !== asking) return; text ? note(side, name + ": ", text) : note(side, "", "The twelfth man didn't hear you. Try again.");
+  }
+  /* At the foot of this page if there is room under the text, or of the other page, or else in the dark bar. Never over the text. */
+  function note(side, name, text) {
+    el.querySelector(".note")?.remove(); const n = document.createElement("div"), sides = [...article.querySelectorAll("section")]; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = `<b>Twelfth man</b>${art.esc(name + text)}`;
+    for (const s of [side, ...sides.filter(x => x !== side)]) {
+      s.append(n); const end = s.querySelector("[data-text]").lastElementChild?.getBoundingClientRect().bottom || 0;
+      for (const px of [17, 16, 15]) { n.style.fontSize = px + "px"; if (n.getBoundingClientRect().top >= end + 6) return; }
+    }
+    n.style.fontSize = ""; $(".middle").append(n); for (let px = 15; px > 11 && n.offsetHeight > $("footer").clientHeight - 24; px--) n.style.fontSize = px - 1 + "px";
+  }
+
+  /* ---------- it gets out of the way: two seconds without a movement ---------- */
+  function wake() { clearTimeout(idle); root.classList.remove("still"); idle = setTimeout(() => { if (at === here) root.classList.add("still"); }, 2000); }
+  const moved = e => { const now = e.screenX + " " + e.screenY; if (now !== mouse) { mouse = now; wake(); } };      // browsers also send this when only the pointer's shape changed
+
+  /* ---------- what the reader does ---------- */
+  /* its own line under the bar, for five seconds. It covers nothing and moves nothing. */
+  function warn() { warned = true; const p = $(".quick"); p.textContent = "That was quick. Read it, or turn again for no run."; p.classList.add("on"); quick = setTimeout(calmDown, 5000); }
+  function calmDown() { clearTimeout(quick); $(".quick").classList.remove("on"); }
+  function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); wake(); }
+  /* Turns the leaf in a third of a second, with the next one already under it. The score has been saved before this starts. */
+  function flip() {
+    noNote(); let move; if (calm) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
+    else {
+      const [left, right] = sides(game.book.pages[here + 1]), front = article.lastElementChild; game.sound.play("page"); article.style.perspective = "2600px";
+      front.insertAdjacentHTML("afterend", right + `<div class="leaf">${left}</div>`); const leafNode = article.lastElementChild; leafNode.append(front);
+      move = leafNode.animate({ transform: ["rotateY(0deg)", "rotateY(-180deg)"] }, { duration: 340, easing: "cubic-bezier(.45,.05,.5,.95)", fill: "forwards" });
+    }
+    return Promise.race([move.finished, new Promise(r => setTimeout(r, 700))]).catch(() => {});
+  }
   function turn() {
+    if (turned) return;                         // the next screen is still loading: a second press must not play the next page
+    if (at < here) return look(here);           // they were looking back: any forward key brings them here again
     const fast = rules.tooFast(leaf, Date.now() - opened);
-    if (fast && !warned) { warned = true; el.querySelector("[data-next]").textContent = "That was quick. Read it, or turn again for no run."; return; }
-    game.api.log("page", page); if (game.quiet) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
+    if (fast && !warned) return warn();
+    turned = true; game.api.log("page", page); if (game.quiet) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
     const what = game.play("turn", { fast });
     if (what.kind === "wicket_ball") return game.go("wicket", { page });
-    game.go("cheer", { ...what, text: rules.textOf(leaf), line: leaf.line });
+    calmDown(); flip().then(() => { if (!gone) game.go("cheer", { ...what, line: leaf.line, soon }); });
   }
-  const leave = () => (rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
-  el.querySelector("[data-turn]").onclick = turn; el.querySelector("[data-leave]").onclick = leave;
-  el.querySelectorAll("[data-pick]").forEach(b => { b.onclick = () => { game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x === b)); }; });
-  const keys = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === "ArrowRight" || (e.key === " " && e.target.tagName !== "BUTTON")) { e.preventDefault(); turn(); } if (e.key.toLowerCase() === "b") leave(); };
-  addEventListener("keydown", keys);
-  return () => { removeEventListener("keydown", keys); removeEventListener("resize", fit); };
+  const leave = () => turned || (rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
+
+  $("[data-turn]").onclick = turn; $("[data-leave]").onclick = leave;
+  el.querySelectorAll("[data-paper]").forEach(b => { b.onclick = () => paper(b.dataset.paper); });
+  el.querySelectorAll("[data-size]").forEach(b => { b.onclick = () => resize(+b.dataset.size); });
+  el.querySelectorAll("[data-pick]").forEach(b => { b.onclick = () => { if (turned) return; game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x === b)); }; });
+  $("footer").addEventListener("click", e => { if (e.detail) document.activeElement?.blur(); });      // after a mouse click, Space turns the page again and doesn't press the same button
+
+  const KEYS = { arrowright: turn, " ": turn, arrowleft: () => look(at - 1), b: leave, f: full, n: () => paper(state.paper === "night" ? lit : "night"), "+": () => resize(1), "=": () => resize(1), "-": () => resize(-1), _: () => resize(-1) };
+  const keys = e => {
+    const k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && k.startsWith("arrow")) || !Object.hasOwn(KEYS, k) || (k === " " && e.target.tagName === "BUTTON")) return;
+    e.preventDefault(); if (e.repeat || turned) return;   // a key held down is one press, or it would run through pages nobody has read
+    wake(); KEYS[k]();
+  };
+  const listen = { keydown: keys, resize: () => { noNote(); fit(); }, pointermove: moved, pointerdown: wake, focusin: wake };
+  for (const [name, f] of Object.entries(listen)) addEventListener(name, f);
+
+  document.addEventListener("selectionchange", picked);
+  paper(state.paper); draw(); fit(); wake();
+  if (document.fonts.status === "loading") {    // only the first time: measure again with the real letters, and show the text when it has its final size
+    article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); article.style.visibility = ""; };
+    Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(show); document.fonts.ready.then(show);
+  }
+  return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened }; clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };
 }
