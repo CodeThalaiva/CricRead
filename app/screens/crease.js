@@ -145,14 +145,17 @@ export default function crease(el, game) {
     if (gone || mine !== asking) return; text ? note(side, name + ": ", text) : note(side, "", "The twelfth man didn't hear you. Try again.");
   }
   /* At the foot of this page if there is room under the text, or of the other page, or else in the dark bar. Never over the text. */
-  function note(side, name, text) {
-    el.querySelector(".note")?.remove(); const n = document.createElement("div"), sides = [...article.querySelectorAll("section")]; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = `<b>Twelfth man</b>${art.esc(name + text)}`;
+  function note(side, name, text, who = "Twelfth man") {
+    el.querySelector(".note")?.remove(); const n = document.createElement("div"), sides = [...article.querySelectorAll("section")]; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = `<b>${who}</b>${art.esc(name + text)}`;
     for (const s of [side, ...sides.filter(x => x !== side)]) {
       s.append(n); const end = s.querySelector("[data-text]").lastElementChild?.getBoundingClientRect().bottom || 0;
       for (const px of [17, 16, 15]) { n.style.fontSize = px + "px"; if (n.getBoundingClientRect().top >= end + 6) return; }
     }
     n.style.fontSize = ""; $(".middle").append(n); for (let px = 15; px > 11 && n.offsetHeight > $("footer").clientHeight - 24; px--) n.style.fontSize = px - 1 + "px";
   }
+
+  /* A book can start in the middle of its story. What happened before stands at the foot of its first page. */
+  function before() { if (!here && at === here && game.book.so_far) note($("section"), "", game.book.so_far, "So far"); }
 
   /* ---------- it gets out of the way: two seconds without a movement ---------- */
   function wake() { clearTimeout(idle); root.classList.remove("still"); idle = setTimeout(() => { if (at === here) root.classList.add("still"); }, 2000); }
@@ -162,7 +165,7 @@ export default function crease(el, game) {
   /* its own line under the bar, for five seconds. It covers nothing and moves nothing. */
   function warn() { warned = true; const p = $(".quick"); p.textContent = "That was quick. Read it, or turn again for no run."; p.classList.add("on"); quick = setTimeout(calmDown, 5000); }
   function calmDown() { clearTimeout(quick); $(".quick").classList.remove("on"); }
-  function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); wake(); }
+  function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); before(); wake(); }
   /* Turns the leaf in a third of a second, with the next one already under it. The score has been saved before this starts. */
   function flip() {
     noNote(); let move; if (calm) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
@@ -198,13 +201,13 @@ export default function crease(el, game) {
     e.preventDefault(); if (e.repeat || turned) return;   // a key held down is one press, or it would run through pages nobody has read
     wake(); KEYS[k]();
   };
-  const listen = { keydown: keys, resize: () => { noNote(); fit(); }, pointermove: moved, pointerdown: wake, focusin: wake };
+  const listen = { keydown: keys, resize: () => { noNote(); fit(); before(); }, pointermove: moved, pointerdown: wake, focusin: wake };
   for (const [name, f] of Object.entries(listen)) addEventListener(name, f);
 
   document.addEventListener("selectionchange", picked);
-  paper(state.paper); draw(); fit(); wake();
+  paper(state.paper); draw(); fit(); before(); wake();
   if (document.fonts.status === "loading") {    // only the first time: measure again with the real letters, and show the text when it has its final size
-    article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); article.style.visibility = ""; };
+    article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); before(); article.style.visibility = ""; };
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(show); document.fonts.ready.then(show);
   }
   return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened }; clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };

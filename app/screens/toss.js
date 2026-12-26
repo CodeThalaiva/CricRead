@@ -62,7 +62,7 @@ export default function toss(el, game) {
     const hello = game.line("start"); $("[data-hello]").textContent = hello.show;
     await Promise.race([Promise.all([game.say(hello), new Promise(r => setTimeout(r, 1600))]), new Promise(r => setTimeout(r, 5000))]); if (!gone) game.go("crease");
   };
-  const skip = e => { if (!asked && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); askName(); } }; $(".skip").onclick = askName;
+  const skip = e => { if (!asked && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key.length === 1 || /^(Arrow|Enter|Escape)/.test(e.key))) { e.preventDefault(); askName(); } }; $(".skip").onclick = askName;
   addEventListener("keydown", skip);
 
   /* the classroom */
