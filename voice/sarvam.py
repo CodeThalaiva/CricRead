@@ -4,6 +4,7 @@ import base64, hashlib, json, logging, os, re, time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
+import httpx
 from sarvamai import SarvamAI
 from sarvamai.environment import SarvamAIEnvironment
 from voice import prompts as P
@@ -17,7 +18,11 @@ _base = os.environ.get("SARVAM_BASE")                     # set this to practise
 CACHE = Path(__file__).parent / ("cache-practice" if _base else "cache")      # lines recorded while people play. Not in the repo.
 _key = os.environ.get("SARVAM_API_KEY", "").strip()
 READY = bool(_base) or (bool(_key) and "paste" not in _key)      # with no key, the app plays its own stand-in
-client = SarvamAI(api_subscription_key=_key or "missing", timeout=9,
+# On some networks one new connection in four never gets through. Drop it after 1.5 seconds and try the next one, or the reader waits nine.
+# The library sends its own timeout with every call, so the limit has to be in that timeout, not in _http.
+# An open connection answers four times faster than a new one, and Sarvam keeps an idle one for at least 50 seconds.
+_http = httpx.Client(transport=httpx.HTTPTransport(retries=1, limits=httpx.Limits(max_keepalive_connections=20, keepalive_expiry=45)), follow_redirects=True)
+client = SarvamAI(api_subscription_key=_key or "missing", timeout=httpx.Timeout(9, connect=1.5), httpx_client=_http,
                   **({"environment": SarvamAIEnvironment(base=_base, creative="", production="")} if _base else {}))
 
 # The 11 languages Bulbul can speak, and a voice for each job. All first guesses: audition them on Sarvam's Voices page.

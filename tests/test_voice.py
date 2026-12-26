@@ -1,5 +1,5 @@
 """The voice half against the free stand-in. No key, no credits."""
-import re, time
+import re, socket, time
 import pytest
 from helpers import AUDIO, ROOT, book, calls, fake, quiet, send, web
 from voice import routes, sarvam
@@ -154,6 +154,18 @@ def test_one_person_cannot_spend_everything():
     assert codes[299] == 200 and codes[300] == 429 and go("5.6.7.8") == 200
 
 def test_wrong_shapes_get_a_clear_answer():
+def test_a_lost_connection_is_tried_again_soon(monkeypatch):
+    """Some networks lose one new connection in four. He must not stay silent for nine seconds each time, and nobody should see bad light for it."""
+    real, waits = socket.create_connection, []
+    def lossy(where, timeout=None, **more):
+        waits.append(timeout)
+        if len(waits) == 1: raise TimeoutError("lost on the way")
+        return real(where, timeout, **more)
+    sarvam._http._transport.close()                                               # so that the next call needs a new connection
+    monkeypatch.setattr(socket, "create_connection", lossy)
+    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and waits == [1.5, 1.5]
+    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and len(waits) == 2, "it opened a new connection for the second call"
+
     assert web.post("/api/line", data={"data": "not json"}).status_code == 422 and send("line", hit=5, **C).status_code == 422
     assert send("umpire", text="x" * 400, **C).status_code == 422
 

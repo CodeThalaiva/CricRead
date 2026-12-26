@@ -38,9 +38,13 @@ Players need the 105B calls, so preparing an uploaded book must start **no more 
 ## The calls
 
 ```python
+import httpx
 from sarvamai import SarvamAI
-client = SarvamAI(api_subscription_key=KEY, timeout=9)
+client = SarvamAI(api_subscription_key=KEY, timeout=httpx.Timeout(9, connect=1.5),
+                  httpx_client=httpx.Client(transport=httpx.HTTPTransport(retries=1)))
 ```
+- On some networks one new connection in four is lost, and a plain `timeout=9` then waits nine seconds for nothing. This gives up after 1.5 seconds and tries once more. The limit must be in the library's own `timeout`, because it overrides the one on the httpx client.
+- Make one client and keep it. An open connection answers four times faster than a new one.
 
 **Hear someone (Saaras).** Clips of up to 30 seconds.
 
