@@ -143,8 +143,8 @@ def test_scans_and_photos(monkeypatch):
 def ground(monkeypatch):
     routes.jobs.clear(); monkeypatch.setattr(routes, "GAP", 0); yield; routes.jobs.clear()
 
-def add(data, name="My story.txt", title="", lang="en-IN", who="1.1.1.1"):
-    return web.post("/api/uploads", files={"files": (name, data)}, data={"title": title, "lang": lang}, headers={"x-forwarded-for": who}).json()["id"]
+def add(data, name="My story.txt", title="", lang="en-IN", who="1.1.1.1", visitor=""):
+    return web.post("/api/uploads", files={"files": (name, data)}, data={"title": title, "lang": lang, "visitor": visitor}, headers={"x-forwarded-for": who}).json()["id"]
 
 def wait(job, until=("ready", "failed")):
     seen = []
@@ -171,9 +171,10 @@ def test_the_first_over_does_not_wait_for_the_rest(ground, monkeypatch):
         if r["leaves_ready"] >= 5: break
         time.sleep(.02)
     assert r["leaves_ready"] == 5 and r["status"] == "preparing" and r["book"]["more"] and r["book"]["pages"][4]["stumps"]
-    assert routes.jobs[add(PROSE.encode())]["note"] == routes.YOURS          # one for each visitor
-    for k in ("2.2.2.2", "3.3.3.3"): add((PROSE * 2).encode(), who=k)
-    assert routes.jobs[add(PROSE.encode(), who="4.4.4.4")]["note"] == routes.BUSY
+    part = web.get(f"/api/uploads/{job}?have=4").json(); assert part["book"]["pages"] == r["book"]["pages"][4:] and {**part, "book": 0} == {**r, "book": 0}          # what the browser has is not sent again
+    note = lambda **k: routes.jobs[add((PROSE * 2).encode(), **k)]["note"]
+    assert note() == "" and note() == routes.YOURS          # two for each reader, in case the first was the wrong file
+    assert note(visitor="anna") == note(visitor="ben") == "" and note(visitor="carla") == routes.BUSY          # all of them share one address
     hold.set(); assert wait(job)[0]["status"] == "ready"
 
 def test_only_twenty_calls_a_minute(monkeypatch):

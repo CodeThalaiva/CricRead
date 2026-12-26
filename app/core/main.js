@@ -53,15 +53,17 @@ export const game = {
   /* an uploaded book arrives leaf by leaf. This saves it in the browser until it is complete, even while they are already reading. tell(status) is called every time. */
   async follow(id, tell = () => {}) {
     if (following.has(id)) return; following.add(id);
-    for (let fails = 0, found = 0; fails < 5;) {
-      let u; try { u = await api.uploadStatus(id); fails = 0; found = u.pages_found; } catch (e) {
-        if (e.status !== 404) { fails++; await wait(3000); continue; }
+    for (let fails = 0, found = 0; fails < 5 || game.book?.id === id;) {      // someone who is reading it gets the rest, however long the internet is gone
+      const mine = (await mybooks.get(id).catch(() => null))?.pages || [], have = Math.max(0, mine.length - 1);      // the last one is sent again, because it can still change
+      let u; try { u = await api.uploadStatus(id, have); fails = 0; found = u.pages_found; } catch (e) {
+        if (e.status !== 404) { await wait(fails++ < 5 ? 3000 : 15000); continue; }
         const b = await mybooks.get(id), some = b?.pages?.length >= 5;      // the server has restarted and forgot it. What we have is still a book, and it ends here
         if (some) await game.arrived({ ...b, more: false });
         tell(some ? { status: "ready", note: "Our server lost the rest of this book, so it ends early. Add it again to read all of it.", pages_found: found, leaves_ready: b.pages.length, leaves_total: b.pages.length, book: { ...b, more: false } } : { status: "failed", note: e.message }); break;
       }
-      if (u.book) await game.arrived(u.book);
-      tell(u); if (u.status === "ready" || u.status === "failed") { if (u.status === "ready") api.forgetUpload(id); break; } await wait(1500);
+      if (u.book) { u.book.pages = [...mine.slice(0, have), ...u.book.pages]; await game.arrived(u.book); }
+      tell(u); if (u.status === "ready" || u.status === "failed") { if (u.status === "ready") api.forgetUpload(id); break; }
+      await wait(u.leaves_ready < 5 || (game.book?.id === id && !game.leaf) ? 1500 : 5000);      // slower once they are reading
     }
     following.delete(id);
   },

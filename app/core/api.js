@@ -20,8 +20,8 @@ export const api = {
 
   books: () => get("/api/books"),                        // the shelf: [{ id, title, author, lang, about, cover, leaves, overs, minutes }]
   book: async id => (id.startsWith("my-") ? mybooks.get(id) : get("/api/books/" + id)),
-  upload(files, title, lang) { const f = new FormData(); [...files].forEach(x => f.append("files", x, x.name)); f.append("title", title); f.append("lang", lang); return fetch("/api/uploads", { method: "POST", body: f }).then(read); },
-  uploadStatus: id => get("/api/uploads/" + id),
+  upload(files, title, lang) { const f = new FormData(); [...files].forEach(x => f.append("files", x, x.name)); f.append("title", title); f.append("lang", lang); f.append("visitor", visitor); return fetch("/api/uploads", { method: "POST", body: f }).then(read); },
+  uploadStatus: (id, have = 0) => get(`/api/uploads/${id}?have=${have}`),      // have: how many leaves are here already. They don't come again
   forgetUpload: id => fetch("/api/uploads/" + id, { method: "DELETE" }).catch(() => {}),
 
   line: ctx => (api.live ? send("line", ctx) : Promise.reject(new Error("no key"))),            // then use the line that came with the page

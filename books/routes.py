@@ -1,5 +1,5 @@
 """The books half of the server. shared/API.md is the contract. OWNER: person 2.
-The shelf, and a reader's own book: it's read and prepared in the background, and the browser asks how far it is every second and a half.
+The shelf, and a reader's own book: it's read and prepared in the background, and the browser asks every few seconds how far it is.
 Nothing a reader uploads is written to our disk. The file is dropped as soon as its text is out, and the book when the browser has it, or after a day."""
 import json, logging, math, re, threading, time, uuid
 from pathlib import Path
@@ -36,11 +36,11 @@ def one(book_id: str):
 
 
 # ---------- your own book ----------
-MOST_BYTES, MOST_LEAVES, MOST_BOOKS, A_DAY = 25_000_000, 300, 3, 86_400
+MOST_BYTES, MOST_LEAVES, MOST_BOOKS, MOST_EACH, A_DAY = 25_000_000, 300, 4, 2, 86_400      # two for each reader, in case the first was the wrong file
 GAP = 3.0                                                 # seconds between two calls to 105B after the first over: 20 a minute for all books together, because players need the other 40
 TOO_BIG = "That's more than 25 MB. Try a smaller file, or one part of the book."
 BUSY = "The ground staff are busy with other books. Please try again in a few minutes."
-YOURS = "Your last book is still being prepared. Please add this one in a few minutes."
+YOURS = "Two of your books are still being prepared. Please add this one in a few minutes."
 OURS = "Our side failed, not your file. Please try again in a minute."
 PART = "We could only read the first part of this file, so the book ends early."
 
@@ -61,9 +61,11 @@ def show(j: dict, **new):
         j.update(new)
         j["answer"] = answer(j)
 
-def answer(j: dict) -> str:
+def answer(j: dict, have: int = 0) -> str:
+    """have: how many leaves the browser has already. They are left out."""
+    j = dict(j)                                           # as it is now. The other thread may change it while this is being written
     book = {"id": j["id"], "checked": False, "title": j["title"], "author": "", "lang": j["lang"], "about": "", "cover": "plain", "start": {"page": 2, "runs": 0},
-            "so_far": "", "names": j["names"], "pages": j["pages"], "more": j["status"] != "ready"} if j["pages"] else None
+            "so_far": "", "names": j["names"], "pages": j["pages"][have:], "more": j["status"] != "ready"} if j["pages"] else None
     return json.dumps({"id": j["id"], "status": j["status"], "note": j["note"], "pages_found": j["found"], "leaves_ready": len(j["pages"]), "leaves_total": j["total"], "book": book}, ensure_ascii=False)
 
 def prepare(j: dict, files: list[tuple[str, bytes]]):
@@ -127,8 +129,8 @@ def prepare(j: dict, files: list[tuple[str, bytes]]):
         show(j, status="ready", note=PART, total=len(j["pages"]), pages=[*j["pages"][:-1], last])
 
 @router.post("/uploads")
-def upload(request: Request, files: list[UploadFile] = File(), title: str = Form(""), lang: str = Form("en-IN")):
-    now, visitor = time.time(), request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()      # on a host, request.client is the proxy
+def upload(request: Request, files: list[UploadFile] = File(), title: str = Form(""), lang: str = Form("en-IN"), visitor: str = Form("")):
+    now, visitor = time.time(), visitor[:20] or request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()      # a whole hostel can share one address, so the browser's own number comes first
     first = Path(files[0].filename or "My book")
     j = {"id": "my-" + uuid.uuid4().hex[:12], "title": title.strip()[:80] or first.stem[:80], "lang": lang if lang in ("en-IN", *read_file.SCRIPTS) else "en-IN",
          "at": now, "visitor": visitor, "status": "reading", "note": "", "found": 0, "total": 0, "names": [], "pages": []}
@@ -136,7 +138,7 @@ def upload(request: Request, files: list[UploadFile] = File(), title: str = Form
         for old in [k for k, v in jobs.items() if now - v["at"] > A_DAY]:
             jobs.pop(old, None)
         busy = [v for v in jobs.values() if v["status"] in ("reading", "preparing")]
-        no = TOO_BIG if sum(f.size or 0 for f in files) > MOST_BYTES else YOURS if any(v["visitor"] == visitor for v in busy) else BUSY if len(busy) >= MOST_BOOKS else ""
+        no = TOO_BIG if sum(f.size or 0 for f in files) > MOST_BYTES else YOURS if sum(v["visitor"] == visitor for v in busy) >= MOST_EACH else BUSY if len(busy) >= MOST_BOOKS else ""
         show(j, status="failed" if no else "reading", note=no)
         jobs[j["id"]] = j
     if not no:
@@ -144,11 +146,12 @@ def upload(request: Request, files: list[UploadFile] = File(), title: str = Form
     return {"id": j["id"]}
 
 @router.get("/uploads/{job}")
-def progress(job: str):
+def progress(job: str, have: int = 0):
+    """have: how many leaves the browser has already. The whole book every few seconds is a lot for a phone."""
     j = jobs.get(job)
     if not j:
         raise HTTPException(404, "That book is not on the server any more. Please add it again.")
-    return Response(j["answer"], media_type="application/json")
+    return Response(answer(j, have) if have > 0 else j["answer"], media_type="application/json")
 
 @router.delete("/uploads/{job}")
 def forget(job: str):

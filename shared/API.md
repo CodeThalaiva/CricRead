@@ -64,8 +64,8 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 |---|---|---|
 | `GET /api/books` | `api.books()` | The shelf: a list of `{id, title, author, lang, about, cover, leaves, overs, minutes}` |
 | `GET /api/books/<id>` | `api.book(id)` | One whole book, as in section 4. For ids that start with `my-`, `api.book` reads the browser's own store instead |
-| `POST /api/uploads` | `api.upload(files, title, lang)` | `{id}`. The id starts with `my-` |
-| `GET /api/uploads/<id>` | `api.uploadStatus(id)`, usually through `game.follow(id, tell)` | The status, below. 404 when the server no longer has it |
+| `POST /api/uploads` | `api.upload(files, title, lang)` | `{id}`. The id starts with `my-`. `visitor` is optional: the browser's own number, so that people who share one address don't wait for each other |
+| `GET /api/uploads/<id>` | `api.uploadStatus(id, have)`, usually through `game.follow(id, tell)` | The status, below. With `?have=12`, `book.pages` leaves out the first 12. 404 when the server no longer has it |
 | `DELETE /api/uploads/<id>` | `api.forgetUpload(id)` | `{ok}`. `game.follow` calls it when the book has arrived |
 
 **Upload status**

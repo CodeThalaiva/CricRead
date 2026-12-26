@@ -1,5 +1,6 @@
 /* Uploaded books live here, in the reader's own browser (IndexedDB). The server forgets them within a day. */
-const open = () => new Promise((yes, no) => { const r = indexedDB.open("book-cricket", 1); r.onupgradeneeded = () => r.result.createObjectStore("books", { keyPath: "id" }); r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
+let db = null;                                           // one connection for the whole visit. A new one for every question was never closed
+const open = () => (db ||= new Promise((yes, no) => { const r = indexedDB.open("book-cricket", 1); r.onupgradeneeded = () => r.result.createObjectStore("books", { keyPath: "id" }); r.onsuccess = () => { r.result.onclose = () => { db = null; }; yes(r.result); }; r.onerror = () => { db = null; no(r.error); }; }));
 const run = async (mode, job) => { const db = await open(); return new Promise((yes, no) => { const r = job(db.transaction("books", mode).objectStore("books")); r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); }); };
 export const put = book => run("readwrite", s => s.put(book));
 export const get = id => run("readonly", s => s.get(id));
