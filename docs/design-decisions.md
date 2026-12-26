@@ -8,6 +8,7 @@
 | 26 Dec | Content: one question and one main button per screen | 1 list | The list below | "Yes" | approved |
 | 26 Dec | Three rules | none | See below | "Always show me a picture. Innovative, not slop. Always your top 5." | approved |
 | 26 Dec | The look of the whole website | Ten scroll ideas, five pen styles, six page ideas | Big words, drawn with one pen | "lets lock this theme and design throughout" | **locked** |
+| 27 Dec | Umpire screen, in the locked look | Five: sound line, big screen, ball tracking, in the book, the door | The door. The big words are plain English and say what is happening | "5 the door", "make it clear and simpler" | **locked**, replaces the floodlight |
 
 ## The three rules
 
