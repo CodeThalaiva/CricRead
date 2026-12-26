@@ -85,7 +85,8 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 |---|---|
 | `GET /api/health` | `{ok, speaks, hears}`. `ok` is true when there is a key. `speaks` is the 11 commentary languages, `hears` is the 23 the umpire understands. Render and our keep-awake ping use this address |
 | `POST /api/log` | `api.log(event, page)`. `event` is `page` (finished one), `ask` (tried to quit) or `leave`. No names, no text |
-| `GET /api/stats` | Pages read per person with the cricket and without it (`?quiet`), and how many people read on after trying to quit |
+| `POST /api/new_ball` | `api.newBall(ctx, audio)`, the next morning. Same form as `stumps`. Send `stumps`: one `{cue, idea}` from `game.rules.newBall(inn, book)`, and `text` or `audio`. Comes back: `heard`, `heard_en`, `lang`, `lang_name`, `held` (true or false) |
+| `GET /api/stats` | Shown at `/results/`. Pages read per person with the cricket and without it (`?quiet`), and how many people read on after trying to quit |
 
 ## 4. A book: `shared/books/<id>.json`
 
@@ -112,7 +113,7 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 | `next.ball` | `length`, `full_toss`, `yorker`, `bouncer`, `slower` or `googly`. Not on the last leaf |
 | `next.ask` | On some googlies: one question, two `options`, and `right` (0 or 1) |
 | `more` | Only on an uploaded book that is still being prepared |
-| `new_ball` | Round 2: one question for the next morning, `{show, speak, en, idea}` |
+| `new_ball` | Not used. The answers are on the last page of the book, so the morning asks about a finished stump instead |
 
 Check every book with `python start.py -m books.check_book <id>`.
 
@@ -159,6 +160,5 @@ Not built yet. These are the agreed shapes, so the screens can be started before
 | Call | Send | Comes back |
 |---|---|---|
 | `presenter` | `round` 1 to 3, `before`, `read` (today's text), `runs`, and `text` or `audio` | `heard`, `heard_en`, `lang`, `line`: his next question or his goodbye |
-| `new_ball` | `stumps`: one `{cue, idea}`, and `text` or `audio` | `heard`, `lang_name`, `held` (true or false) |
 | `selector` | `shelf`: a list of `{id, title, about, overs}`, and `text` or `audio` | `heard`, `id`, `line`: why this book |
 | `reel` | `name`, `runs`, `moments`: up to three `{page, runs, en}` | `lines`: up to four lines with `audio`, in order |

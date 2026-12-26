@@ -46,6 +46,11 @@ def main():
         for button in ("I'd rather not say", "I'm still leaving", "Walk off, lose 2 runs", "Good night"):
             page.get_by_role("button", name=button).click()
         arrive("home"); assert page.evaluate("[game.inn.runs, game.inn.i, game.inn.no]") == [0, 1, 2]; say("you can always leave without a word: the score goes, the page stays")
+
+        page.evaluate("s => { s.innings['band-haveli'].shots.push({ page: 30, runs: 0, day: '2020-01-01' }); s.innings['band-haveli'].i = 5; s.innings['band-haveli'].day = '2020-01-01'; game.save(); }", page.evaluate_handle("game.state"))
+        page.click("[data-shelf] [data-book=band-haveli]"); arrive("morning"); score = runs(); page.click("[data-blank]"); page.wait_for_selector("[data-result=missed]"); page.click("[data-start]"); arrive("crease"); assert runs() == score; say("the next morning asks one question, and a wrong answer costs nothing")
+        page.evaluate("delete game.inn.met; game.save()"); page.reload(); arrive("morning"); page.fill("#recall", "she found an eleventh door, the room was empty, the voice was a tape"); page.keyboard.press("Enter"); page.wait_for_selector("[data-result=held]"); page.click("[data-start]"); arrive("crease"); page.reload(); arrive("crease"); say("a right answer brings the wheel back, and it asks only once a day")
+        page.goto(URL + "results/"); page.wait_for_selector("[data-turns]"); say("the results page shows what the server counted")
         assert not page.mistakes, page.mistakes
     print("The whole game works.")
 

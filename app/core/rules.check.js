@@ -40,6 +40,9 @@ export function check(haveli) {
   is("DLS makes it two leaves", [R.shortDay(R.newInnings(long, D)).target, R.dayDone(upto(long, 6, R.shortDay(R.newInnings(long, D))))], [2, true]);
   is("DLS late in the day asks for one more leaf", R.shortDay(upto(long, 8)).target, 4);
   is("a new day starts from nought, the score stays", (x => [x.today, x.target, x.runs])(R.newDay(upto(long, 12), "2026-12-27")), [0, 5, 13]);
+  const slept = R.newDay(upto(long, 12), "2026-12-27");
+  is("a new day opens with the morning, once", [R.isMorning(upto(long, 12)), R.isMorning(slept), R.isMorning(R.meet(slept)), R.isMorning(R.newDay(R.newInnings(long, D), "2026-12-27"))], [false, true, false, false]);
+  is("no morning after a finished book", R.isMorning(R.newDay({ ...upto(long, 12), done: true }, "2026-12-27")), false);
   is("walking off after two weak excuses", (x => [x.runs, x.i, x.no])(R.leave(upto(long, 8), long, "retired_out")), [0, 3, 2]); is("a good reason keeps the score", R.leave(upto(long, 8), long, "retired_hurt").runs, 12);
   is("the dots of an over", R.over(upto(long, 26), long).map(d => d.label), ["2", "4", "6", "1", "W"]);
   is("the state of each dot", R.over(upto(long, 26), long).map(d => d.state), ["done", "done", "now", "next", "next"]);
@@ -48,6 +51,7 @@ export function check(haveli) {
 
   if (haveli) {
     const h = upto(haveli, 32); is("Band Haveli: 39 after page 30", h.runs, 39); is("Band Haveli: three turns from fifty", R.near(h, haveli)?.turns, 3);
+    is("the new ball asks only about finished pages", [R.newBall(upto(haveli, 30), haveli), R.newBall(upto(haveli, 32), haveli).page], [null, 30]);
     r = R.turn(upto(haveli, 36), haveli); is("Band Haveli ends with a fifty", [r.what.score, r.what.mark, r.what.last], [51, 50, true]);
     is("the day's report", R.dayReport(upto(haveli, 32)), { pages: 10, runs: 13, saved: 1, out: false, lastPage: 31 });
   }

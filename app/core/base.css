@@ -21,7 +21,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 [hidden] { display: none !important; }
 .big { margin: 0; font: 600 min(8.2vw, 15.5vh, 124px)/.95 var(--title); letter-spacing: -.055em; text-wrap: balance; overflow-wrap: break-word; }
 @media (max-width: 760px) { .big { font-size: 13vw; } }
-.brand { display: flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font: 600 18px/1.3 var(--ui); letter-spacing: -.02em; text-decoration: none; }
+.brand { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font: 600 18px/1.3 var(--ui); letter-spacing: -.02em; text-decoration: none; }
 
 /* .btn is an outline. .red is the one main button of a screen, and it is green: the name stays because the automatic test presses it */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; border: 0; border-radius: 99px; background: var(--face); box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); font: 600 17px/1.2 var(--ui); padding: 10px 24px; text-decoration: none; transition: transform .16s; }

@@ -156,7 +156,7 @@ Left: the word **Stumps!**, the book and the day, the score, and the wagon wheel
 
 ### 4.8 Bring your own book (`pitch.js`, person 2). See section 8.
 
-### 4.9 The next morning (`morning.js`, Round 2)
+### 4.9 The next morning (`morning.js`, the new ball is built, last night's voice is Round 2)
 
 Your wheel has faded. You hear your own voice from last night, with your guess about the story. Then the new ball: one question about yesterday, with the pages shut. Right, and the wheel is bright again.
 

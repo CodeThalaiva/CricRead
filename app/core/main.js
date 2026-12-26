@@ -66,11 +66,12 @@ export const game = {
 
   /* moves to another screen. note is anything the next screen needs to know. */
   async go(name, note = {}, direct = false) {             // direct: it was opened by its address, not by the game
-    const mine = ++ticket; if (!SCREENS.includes(name)) name = "home";
+    const wake = () => name === "crease" && !game.quiet && game.book && game.inn && rules.isMorning(game.inn);      // on a new day the morning comes before the page
+    const mine = ++ticket; if (!SCREENS.includes(name)) name = "home"; if (!direct && wake()) name = "morning";
     let screen; try { screen = await import(`../screens/${name}.js`); } catch (e) { return trouble(`The ${name} screen has a mistake in it, so it can't open.`, e); }
     if (direct && NEED_A_BOOK.includes(name)) {
       const real = !isSample() && game.inn && !game.inn.done && !game.inn.closed && (await game.open(state.current).then(() => true, () => false));
-      if (!real || (name !== "crease" && query.has("dev"))) await sample(name); else if (name !== "crease") return game.go("crease");      // a refresh in the middle of a cheer goes back to the page
+      if (!real || (name !== "crease" && query.has("dev"))) await sample(name); else if (name !== "crease" || wake()) return game.go("crease");      // a refresh in the middle of a cheer goes back to the page
     }
     if (mine !== ticket) return;
     try { stop?.(); } catch (e) { console.error(e); } stop = null; mic.stop(); if (name === "crease") sound.hush(.5);     // reading is silent

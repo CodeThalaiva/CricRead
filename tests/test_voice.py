@@ -143,6 +143,11 @@ def test_names_are_safe_to_shout():
     name = lambda n: routes.ask('{"name": "%s"}' % n).name
     assert name("<b>Ravi</b> 99!") == "bRavib" and name("") == "Batter" and name("सहर्ष") == "सहर्ष" and len(name("a" * 99)) == 16
 
+@pytest.mark.parametrize("said,held", [("there was an eleventh door", True), ("no idea", False)])
+def test_the_new_ball_is_one_idea(said, held):
+    r = send("new_ball", text=said, stumps=STUMPS[:1], **C).json(); assert r["held"] is held and r["heard"] == said and len(calls("prism")) == 1
+    assert send("new_ball", text="x", stumps=STUMPS, **C).status_code == 422 and send("new_ball", stumps=STUMPS[:1], **C).status_code == 422
+
 def test_one_person_cannot_spend_everything():
     go = lambda ip: send("meaning", headers={"x-forwarded-for": ip}, **{**C, "read": "x"}).status_code
     codes = [go("1.2.3.4") for _ in range(301)]

@@ -16,5 +16,6 @@ const heard = ctx => { const [lang, lang_name] = LANG.find(l => l[2].test(ctx.te
 export const fake = {
   umpire(ctx) { const h = heard(ctx), verdict = KIND.find(k => k[1].test(ctx.text || "x"))[0]; return later({ ...h, verdict, sure: .9, ...(verdict === "not_out" ? { line: REPLY[h.lang] } : {}) }); },
   stumps: ctx => later({ ...heard(ctx), stumps: ctx.stumps.map(s => { const ok = (KNOWS[s.cue] || new RegExp(s.idea.split(" ").filter(w => w.length > 4).join("|") || "$^", "i")).test(ctx.text || ""); return { ...s, p: ok ? .9 : .1, call: ok ? "safe" : /maybe|shayad|i think/i.test(ctx.text || "") ? "call" : "gone" }; }).map((s, i, a) => (s.call === "call" && a.findIndex(x => x.call === "call") !== i ? { ...s, call: "gone" } : s)) }),
+  newBall: async ctx => { const { stumps: [s], ...h } = await fake.stumps(ctx); return { ...h, held: s.call !== "gone" }; },
   meaning: ctx => later({ text: `(The twelfth man needs a Sarvam key to explain "${ctx.read.slice(0, 40)}")` }),
 };

@@ -409,9 +409,9 @@
   "held": {
    "sports": [
     {
-     "show": "Nayi gend nikaal di! Nightwatchman taiyaar hai.",
-     "speak": "नई गेंद निकाल दी! नाइटवॉचमैन तैयार है।",
-     "en": "You've seen off the new ball! Your nightwatchman is ready."
+     "show": "Nayi gend nikaal di! Aaj ka khel shuru.",
+     "speak": "नई गेंद निकाल दी! आज का खेल शुरू।",
+     "en": "You've seen off the new ball! Let's play."
     }
    ]
   },
