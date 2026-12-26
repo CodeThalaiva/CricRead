@@ -25,7 +25,7 @@ export default function morning(el, game) {
     $(".say").innerHTML = `<p style="font-weight:600">Good morning, ${art.esc(game.state.name || "Batter")}</p><h1 class="big">${ball ? "Remember last time?" : "Ready to read?"}</h1>` + (!ball ? start : `
       <p class="ask">Page ${ball.page}: <em>${art.esc(ball.cue)}</em>. What happened?</p>
       <div class="hear" data-mic hidden><button type="button" class="mic" data-heard aria-label="I have finished speaking">${art.mic(30)}</button><strong role="status">Listening ${art.bars()}</strong></div>
-      <form><label for="recall" class="soft" data-hint>Say it in any language, or type it. A wrong answer costs nothing.</label><input id="recall" class="box" maxlength="300" autocomplete="off">
+      <form><label for="recall" class="soft" data-hint>${game.mic.ok ? "Say it in any language, or type it." : "Type it in any language."} A wrong answer costs nothing.</label><input id="recall" class="box" maxlength="300" autocomplete="off">
         <div class="row"><button class="btn red">That's what happened</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
     if (!ball) return begin();
     $("form").onsubmit = e => { e.preventDefault(); const text = $("#recall").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#recall").focus(); };

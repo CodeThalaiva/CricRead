@@ -20,7 +20,7 @@ export const mic = {
     return new Blob(parts, { type: rec.mimeType });
   },
   /* asks for permission early, at the toss, so the browser's question doesn't spoil the umpire's */
-  async ask() { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; } catch { return false; } },
+  async ask() { if (!mic.ok) return false; try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; } catch { return false; } },
   done() { finish?.(); },                                // the reader pressed "that's all"
   stop() { dropped = true; finish?.(); },                // leave the screen: throw the recording away
 };

@@ -61,7 +61,7 @@ export default function wicket(el, game) {
     signs(three.map((s, i) => ({ ...s, call: before && before[i] !== "gone" ? before[i] : "", text: s.idea })));
     right(`<p class="ask">${before ? "Try once more." : "What do you remember?"}</p><div><h1 data-show></h1><p data-en style="margin-top:6px"></p></div>
       <div class="hear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic(30)}</button><div role="status"><strong>Listening ${art.bars()}</strong>Say it your way, in any language</div></div>
-      <form data-form><label for="memory">${before ? "Only the white ones are left. What happened there?" : "The pages are shut. Say what you remember about each stump, in any language, or type it."}</label><input id="memory" maxlength="300" autocomplete="off">
+      <form data-form><label for="memory">${before ? "Only the white ones are left. What happened there?" : `The pages are shut. ${game.mic.ok ? "Say what you remember about each stump, in any language, or type it." : "Type what you remember about each stump, in any language."}`}</label><input id="memory" maxlength="300" autocomplete="off">
         <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
     $("[data-form]").onsubmit = e => { e.preventDefault(); const text = $("#memory").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#memory").focus(); };
     $("[data-blank]").onclick = () => { step(); game.sound.hush(.2); decide(three.map(() => "gone")); };

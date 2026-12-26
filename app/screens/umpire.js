@@ -52,7 +52,7 @@ export default function umpire(el, game) {
       <div class="foot">
         <div class="row">
           <div class="ear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic(30)}</button><strong role="status">Listening ${art.bars()}</strong></div>
-          <form data-form><input id="excuse" maxlength="300" autocomplete="off" aria-label="Why are you leaving?" placeholder="Say it in any language, or type it"><button class="btn">Tell him</button></form>
+          <form data-form><input id="excuse" maxlength="300" autocomplete="off" aria-label="Why are you leaving?" placeholder="${game.mic.ok ? "Say it in any language, or type it" : "Type it in any language"}"><button class="btn">Tell him</button></form>
         </div>
         <div class="row" data-buttons></div>
       </div>

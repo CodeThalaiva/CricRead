@@ -118,5 +118,6 @@ for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => sound.star
 window.game = game;                                      // so you can look at it in the browser's console
 (async () => {
   try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start()]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
+  mic.ok &&= api.live;                                   // the stand-in can't hear, so without a key everybody types
   sound.mute(state.mute); game.go(location.hash.slice(1) || "home", {}, true);
 })();
