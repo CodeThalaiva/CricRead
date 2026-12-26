@@ -11,7 +11,7 @@ from typing import Callable, Iterator
 from dotenv import load_dotenv
 load_dotenv()
 from books import read_file
-from voice import prompts, sarvam
+from voice import sarvam
 
 log = logging.getLogger("books")
 SAY = json.loads((sarvam.ROOT / "shared/lines.json").read_text(encoding="utf-8"))["say"]
@@ -130,9 +130,7 @@ def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace:
             page["stumps"] = [{"cue": a[f"cue{j}"].strip(), "idea": a[f"idea{j}"].strip().rstrip(".")} for j in (1, 2, 3)]
     else:
         r = RUNS[n % 10]
-        # Prism refuses about half of the lines, so three tries. A Bengali or Tamil book can also leave its own letters in the Hindi, and Bulbul can't read those
-        page["line"] = sarvam.READY and twice(lambda: call(sarvam.write, prompts.LINE, "hi-IN", style=prompts.STYLE["sports"], name="Batter", page=n, hit=prompts.HIT[r], runs="not known", read=text, example=prompts.EXAMPLE["sports"]),
-                                              lambda l: l and l["en"] and not re.search("[\u0980-\u0d7f]", l["speak"]) and sarvam.is_fine(l, f"{text} The last shot was {prompts.HIT[r]}."), tries=3) or dict(random.choice(SAY[f"r{r}"]["sports"]))
+        page["line"] = sarvam.READY and twice(lambda: call(sarvam.commentary, text, r), tries=3) or dict(random.choice(SAY[f"r{r}"]["sports"]))      # about one line in five is refused, so three tries
     if not last:
         page["next"] = {"ball": ball}
         a = ask and twice(lambda: call(sarvam.as_json, GOOGLY, f"FIRST PASSAGE\n{text}\n\nSECOND PASSAGE\n{words_of(parts[i + 1])}",

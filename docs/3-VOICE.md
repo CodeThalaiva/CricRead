@@ -111,7 +111,7 @@ $("#excuse").oninput = () => { game.mic.stop(); $("[data-mic]").hidden = true; }
 ## Step 6. The live commentary. 1.5 hours
 
 1. Print live lines for all the leaves of both stories, in both styles, and time them.
-2. Tune `LINE` and `STYLE`. Each line needs one real thing from the page, the way people really talk, and no hint of what's next.
+2. Tune `LINE`. Each line needs one real thing from the page, the way people really talk, and no hint of what's next. 105B writes only that. The shot is ours, in `SHOT`, and `commentary()` joins them. When 105B did both, Prism refused every third line, and the couplets rhymed but made no sense.
 3. Check how often `is_fine()` refuses a line. If it's more than one in five, the prompt is wrong, not the check.
 
 **Done when** 8 out of 10 lines make you want to hear the next one, and a line takes under three seconds from the call to the voice. Person 3 plays them.

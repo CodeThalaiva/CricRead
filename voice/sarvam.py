@@ -1,6 +1,6 @@
 """Every call to Sarvam lives in this file, one function per job. Nothing else in the project imports sarvamai.
 OWNER: person 1. Person 2 uses ball(), as_json(), write() and scan() from here, so keep their names."""
-import base64, hashlib, json, logging, os, re, time
+import base64, hashlib, json, logging, os, random, re, time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -143,16 +143,32 @@ def write(prompt: str, lang: str, **facts) -> dict | None:
     show = "the same line in Roman letters" if lang == "hi-IN" else "the same line again"
     r = client.chat.completions(
         model="sarvam-105b-conversations", temperature=0.8, max_tokens=300,
-        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", "rhyme": "", **facts})}, {"role": "user", "content": "Your line, please."}])
+        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", **facts})}, {"role": "user", "content": "Your line, please."}])
     got = dict(reversed(re.findall(r"^\W*(SPEAK|SHOW|EN)\W*:\s*(.+?(?:,\s*\n(?!\W*(?:SPEAK|SHOW|EN)\W*:).+)?)$", r.choices[0].message.content or "", flags=re.M)))      # it may write several tries, so keep the first
     if "SPEAK" not in got:
         return None
     got = {k: " ".join(v.split()) for k, v in got.items()}              # the second half of a couplet sometimes comes on a line of its own
     line = {"speak": got["SPEAK"].strip(), "show": got.get("SHOW", got["SPEAK"]).strip(), "en": got.get("EN", "").strip()}
     roman = line["en"] + (line["show"] if lang == "hi-IN" else "")      # 105B sometimes writes these in an Indian script, and nobody could read them
-    if re.search("[\u0900-\u0d7f]", roman) or lang == "hi-IN" and not re.search("[\u0900-\u097f]", line["speak"]):      # and Bulbul reads Roman Hindi badly
+    if re.search("[\u0900-\u0d7f]", roman) or lang == "hi-IN" and (not re.search("[\u0900-\u097f]", line["speak"]) or re.search("[\u0980-\u0d7f]", line["speak"])):      # Bulbul reads Roman Hindi badly, and a Bengali or Tamil book can leave its own letters in the Hindi
         return None
     return line
+
+def commentary(read: str, hit: int, lang: str = "hi-IN", box: str = "sports", name: str = "") -> dict | None:
+    """One live line: what happened on the page, from 105B and checked by Prism, and the shot, from prompts.py. None if it wasn't good enough.
+    Without a name, as in a book's own lines, he doesn't use one."""
+    got = write(P.LINE, lang, read=read, example=P.EXAMPLE["line"] if lang == "hi-IN" else "")
+    if not got or not got["en"] or len(got["speak"].split()) > 17 or not is_fine(got, read):      # longer than that, he is still talking when the lights go down
+        return None
+    page = {k: re.sub(r'["“”]', "", got[k]).strip(" .!?।,") for k in ("speak", "show", "en")}
+    if lang == "en-IN" and box == "shayari":
+        shot = (random.choice(P.SHOT["shayari_en"][hit]),) * 3
+    elif lang in ("hi-IN", "en-IN"):
+        shot = random.choice([s for s in P.SHOT[box][hit] if name or "{n}" not in s[0]])
+    else:
+        shot = P.SHOT["sports"][hit][0]
+    said = shot if lang == "hi-IN" else (shot[2],) * 3
+    return {k: words.replace("{n}", name).replace("{}", page[k]) for k, words in zip(("speak", "show", "en"), said)}
 
 def as_json(task: str, text: str, fields: dict) -> dict:
     """Used by the books part. fields is {name: description}. Every value comes back as a string."""

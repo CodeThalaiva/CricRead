@@ -2,7 +2,7 @@
 import re, socket, time
 import pytest
 from helpers import AUDIO, ROOT, book, calls, fake, quiet, send, web
-from voice import routes, sarvam
+from voice import prompts as P, routes, sarvam
 
 B = book("band-haveli")
 READ = " ".join(B["pages"][1]["left"] + B["pages"][1]["right"])
@@ -18,18 +18,38 @@ def test_live_line_knows_what_was_read_and_nothing_more():
     r = send("line", hit=4, **C).json()
     assert r["show"] and r["audio"] and HINDI.search(r["speak"]) and r["lang"] == "hi-IN"
     prompt = calls("chat")[0][2]
-    assert "Three steps went down" in prompt and "a four" in prompt and "Saharsh" in prompt and "eleventh door" not in prompt
+    assert "Three steps went down" in prompt and "eleventh door" not in prompt and "Saharsh" not in prompt      # he mixes the reader into the story if he knows the name
     assert calls("tts")[0][1] == "ratan_hi_sports"
 
 def test_the_judge_knows_the_score_so_it_is_no_spoiler():
-    send("line", hit=4, **C)
-    assert "The score is now 32" in str(calls("prism")) and "a four" in str(calls("prism"))
+    send("umpire", text="kal padhunga", **C)
+    assert "The score is now 32" in str(calls("prism"))
+
+TRAIN = 'SPEAK: "Train निकल गई!"\nSHOW: "Train nikal gayi!"\nEN: "The train has gone!"'
 
 def test_two_commentators_sound_different():
-    send("line", hit=6, **{**C, "box": "shayari"})
-    assert "rhyming couplets" in calls("chat")[0][2] and "RHYME: two short" in calls("chat")[0][2] and calls("tts")[0][1] == "ashok_hi_character"
+    fake.S["line"] = TRAIN
+    r = send("line", hit=6, **{**C, "box": "shayari"}).json(); assert re.match("Train nikal gayi (yaar|janaab|huzoor), .*chhakk", r["show"]) and calls("tts")[0][1] == "ashok_hi_character"
+    fake.S["line"] = "SPEAK: The train has gone.\nSHOW: The train has gone.\nEN: The train has gone."
+    r = send("line", hit=6, **{**C, "box": "shayari", "lang": "en-IN"}).json(); assert re.match("The train has gone, my (friend|dear), a six", r["show"]) and r["show"] == r["speak"]
 
-@pytest.mark.parametrize("change", [{"ahead": .9}, {"rude": .8}, {"line": "Sure! Here is a line."}])
+@pytest.mark.parametrize("hit, word", [(1, "run|single"), (2, "do run"), (4, "chauka"), (6, "chhakk")])
+def test_the_shot_is_ours_so_it_is_always_right_and_always_rhymes(hit, word):
+    for box in ("sports", "shayari"):
+        for speak, show, en in P.SHOT[box][hit]:
+            assert speak.count("{}") == show.count("{}") == en.count("{}") == 1 and ("{n}" in speak) == ("{n}" in show) == ("{n}" in en) and re.search(word, show.lower())
+            if box == "shayari": first, second = speak.split(", ", 1); assert first[-2:] == second.rstrip("!")[-2:], speak
+    fake.S["line"] = TRAIN
+    for _ in range(12):
+        r = send("line", hit=hit, **C).json(); assert "Train nikal gayi!" in r["show"] and re.search(word, r["show"].lower()) and not re.search('[{}"]', "".join(r[k] for k in ("show", "speak", "en")))
+    assert {c[1]["line"] for c in calls("prism")} == {'"The train has gone!"'}          # Prism judges the page only, so our words are never taken for a spoiler
+    assert "Saharsh" not in str([sarvam.commentary(READ, hit) for _ in range(12)])        # a line that is kept in a book has no name in it
+
+def test_live_lines_in_the_other_languages():
+    fake.S["line"] = "SPEAK: ரயில் போயிடுச்சு!\nSHOW: ரயில் போயிடுச்சு!\nEN: The train has gone!"
+    r = send("line", hit=6, **{**C, "lang": "ta-IN"}).json(); assert r["show"] == r["speak"] == "Six! ரயில் போயிடுச்சு!" and r["en"] == "Six! The train has gone!" and calls("tts")[0][1] == "aravind_ta_ads"
+
+@pytest.mark.parametrize("change", [{"ahead": .9}, {"rude": .8}, {"line": "Sure! Here is a line."}, {"line": "SPEAK: " + "बहुत " * 18 + "\nSHOW: bahut\nEN: very"}, {"line": "SPEAK: Train निकल गई\nSHOW: Train nikal gayi"}])
 def test_a_bad_live_line_is_refused(change):
     fake.S.update(change)
     assert send("line", hit=4, **C).status_code == 503
@@ -38,7 +58,8 @@ def test_a_bad_live_line_is_refused(change):
     "SPEAK: और ये लगाया छक्का!\nSHOW: और ये लगाया छक्का!\nEN: That's a six!",
     "SPEAK: और ये लगाया छक्का!\nSHOW: Aur yeh lagaya chhakka!\nEN: और ये लगाया छक्का!",
     "SPEAK: और ये लगाया छक्का!",
-    "SPEAK: Aur yeh lagaya chhakka!\nSHOW: Aur yeh lagaya chhakka!\nEN: That's a six!"])
+    "SPEAK: Aur yeh lagaya chhakka!\nSHOW: Aur yeh lagaya chhakka!\nEN: That's a six!",
+    "SPEAK: और ये কি ছক্কা!\nSHOW: Aur yeh ki chhakka!\nEN: That's a six!"])
 def test_a_line_in_the_wrong_script_is_refused(line):
     """The real 105B sometimes repeats the Hindi script where Roman letters or English belong."""
     fake.S["line"] = line

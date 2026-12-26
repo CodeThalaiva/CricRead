@@ -42,7 +42,7 @@ def ask(data: str) -> Ask:
     # the name gets shouted on air, so letters and spaces only
     a.name = " ".join("".join(c for c in a.name if c.isalpha() or c.isspace() or "\u0900" <= c <= "\u0d7f").split())[:16] or "Batter"
     a.lang = a.lang if a.lang in sarvam.LANGS else "hi-IN"
-    a.box = a.box if a.box in P.STYLE else "sports"
+    a.box = a.box if a.box in P.MANNER else "sports"
     return a
 
 recent: dict[str, deque] = defaultdict(deque)
@@ -85,12 +85,11 @@ def line(request: Request, data: str = Form()):
     """Live commentary. The app asks for it while the reader is still on the page, so it is ready at the turn."""
     guard(request)
     a = ask(data)
-    if a.hit not in P.HIT or not a.read:
+    if a.hit not in P.SHOT["sports"] or not a.read:
         raise HTTPException(422, "line needs hit (1, 2, 4 or 6) and read")
     for _ in range(2):                                     # they are still reading, so a second try costs nobody any time
-        got = sarvam.write(P.LINE, a.lang, style=P.STYLE[a.box], name=a.name, page=a.page, hit=P.HIT[a.hit], runs=a.runs, read=a.read, example=P.EXAMPLE[a.box] if a.lang == "hi-IN" else "",
-                           rhyme=P.RHYME if a.box == "shayari" else "")
-        if got and sarvam.is_fine(got, a.read + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + f" The last shot was {P.HIT[a.hit]}."):
+        got = sarvam.commentary(a.read, a.hit, a.lang, a.box, a.name)
+        if got:
             return with_voice(got, a.lang, a.box)
     raise HTTPException(503, "The line was not good enough, use the prepared one")
 
