@@ -79,18 +79,24 @@ Useful addresses: `/?dev` shows a strip that opens any screen alone, with a samp
 - For a bug, write the test first, then fix it.
 
 ## Design
-- Hallmark for the design, genjutsu for the one animation, unslop-anything for the last check.
-- Show me three looks and wait for my pick. Build the top of the page first and show me a screenshot.
-- Only one thing on a page moves. Respect "reduce motion". It must look good on a phone.
-- No made-up numbers, logos or reviews. No emoji as icons.
-- At the end, run `/unslop-anything review` and show me the score.
-- All tools are in `docs/design-tools.md`.
+- The user decides. Show 3 numbered options as pictures, give your pick, then stop. Build only after "approved".
+- "Locked" parts are in docs/design-decisions.md. Never change them without asking.
+- One idea in one sentence. Whatever does not fit it stays out.
+- An element stays only if it answers a question. Nothing is shown twice.
+- Each colour has one meaning. One gold-type button per view: the next step.
+- Plain words. A title says what the view is for. What the numbers say goes under it.
+- No invented numbers. A sample view always carries a banner.
+- Movement: only transform and opacity, 160 ms for buttons, about 400 ms for pages, one special moment. With "reduce motion" nothing moves and nothing is missing.
+- Colours, fonts and sizes are variables at the top of the stylesheet. Styles of a special page start with its own class.
+- After every change look at pictures of EVERY page, phone and laptop, logged in and logged out.
+- Skills: Hallmark before building, genjutsu for movement, unslop-anything at the end. The others only when the user asks.
+- The way of working is in docs/design-playbook.md.
 
 ## The installed tools
 Use them by yourself whenever one fits the job. One tool for each job, never two for the same one. Tell me in a line which one you used and what it found. The team's rules above win over any tool's advice: no new library, no new framework.
 - Before changing shared code: Graphify, to see what depends on it.
 - A bug: mattpocock diagnosing-bugs. A new feature: tdd.
-- Every screen that is finished: emil interrupt-ui (fast clicks, Escape) and break-ui (very long and empty text), then unslop-anything.
+- Design work: only the three skills named under Design.
 - Before a push to live: ponytail-review.
 - Skip a tool when it would cost more than it finds.
 
