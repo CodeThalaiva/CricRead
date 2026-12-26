@@ -9,15 +9,15 @@ Built for the Sarvam Year-End Hackathon, in the Read More Books track.
 - **Play it:** _live link goes here_
 - **Watch it:** _video link goes here_
 
-![Between two pages, the stadium wakes up](docs/screens/04-cheer.png)
+![Between two pages, the stadium wakes up](docs/cheer.png)
 
 ## Run it on your laptop
 
 You need Python 3.11 or newer, and Chrome or Edge.
 
 ```
-git clone <this repo>
-cd book-cricket
+git clone https://github.com/CodeThalaiva/CricRead.git
+cd CricRead
 python start.py
 ```
 
@@ -56,4 +56,4 @@ Every call is in [`voice/sarvam.py`](voice/sarvam.py), one function for each job
 
 The stories *Band Haveli* and *2:17*, the drawings and the characters are our own. The commentators are not based on any real person.
 
-Fonts: Teko, Mukta, Literata, Tiro Devanagari Hindi, Caveat and Baloo 2, under the SIL Open Font License (`app/fonts/LICENSE.txt`). Page turns: GSAP, under its standard licence. The crowd's shouts were made with Kokoro, an open-source voice.
+Fonts: Geist, Literata, Anek, Mukta, Teko, Tiro Devanagari Hindi, Caveat and Baloo 2, under the SIL Open Font License (`app/fonts/LICENSE.txt`). Page turns: GSAP, under its standard licence. The crowd's shouts were made with Kokoro, an open-source voice.
