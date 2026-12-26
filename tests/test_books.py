@@ -50,6 +50,11 @@ def test_hindi_lines_have_no_letters_from_the_book():
     fake.S["line"] = "SPEAK: अरे श্শুর! क्या पन्ना था!\nSHOW: Are shashur! Kya panna tha!\nEN: What a page!"
     assert all("শ" not in p["line"]["speak"] for p in make_book.make_pages(make_book.leaves(STORY)[:3]))
 
+def test_a_ball_that_never_comes_does_not_hold_up_the_first_over(monkeypatch):
+    slow = time.time() + 3
+    monkeypatch.setattr(make_book, "BALL_WAIT", .2); monkeypatch.setattr(sarvam, "ball", lambda text: time.sleep(max(0, slow - time.time())) or "yorker")
+    pages = make_book.make_pages(make_book.leaves(STORY)); first = next(pages); assert time.time() < slow and first["next"]["ball"] == "length"
+
 def test_twice():
     seen = []
     def job(): seen.append(1); raise RuntimeError("no")
@@ -185,6 +190,15 @@ def test_uploads_that_fail(ground, monkeypatch):
 def test_when_the_rest_cannot_be_read_the_book_ends_early(ground, monkeypatch):
     def half(files, lang): yield 200, "\n\n".join([PROSE] * 2); raise RuntimeError("Document AI is down")
     monkeypatch.setattr(read_file, "read_parts", half); r = wait(add(b"x"))[0]; assert r["status"] == "ready" and r["note"] == routes.PART and r["leaves_ready"] == r["leaves_total"] >= 8 and not r["book"]["more"]
+
+def test_when_our_side_breaks_after_the_first_over_the_book_ends_early(ground, monkeypatch):
+    real = make_book.make_pages
+    def breaks(*a, **k):
+        for n, page in enumerate(real(*a, **k), 1):
+            yield page
+            if n == 7: raise RuntimeError("something new")
+    monkeypatch.setattr(make_book, "make_pages", breaks); r = wait(add(pdf(NOVEL)))[0]
+    assert r["status"] == "ready" and r["note"] == routes.PART and r["leaves_ready"] == r["leaves_total"] == 7 and not r["book"]["more"] and "next" not in r["book"]["pages"][-1]
 
 def test_a_textbook_may_go_on_and_the_language_box_can_be_wrong(ground):
     r = wait(add(("The sum of 24 + 36 = 60 and the value of x = 12 is given. " * 100).encode()))[0]; assert r["status"] == "ready" and r["note"] == read_file.TEXTBOOK

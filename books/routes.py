@@ -121,7 +121,10 @@ def prepare(j: dict, files: list[tuple[str, bytes]]):
         show(j, status="failed", note=str(e))
     except Exception:
         log.exception("could not prepare a book")
-        show(j, status="failed", note=OURS)
+        if len(j["pages"]) < 5:
+            return show(j, status="failed", note=OURS)
+        last = {k: v for k, v in j["pages"][-1].items() if k != "next"}      # they may already be batting, so the book ends here
+        show(j, status="ready", note=PART, total=len(j["pages"]), pages=[*j["pages"][:-1], last])
 
 @router.post("/uploads")
 def upload(request: Request, files: list[UploadFile] = File(), title: str = Form(""), lang: str = Form("en-IN")):

@@ -5,7 +5,7 @@
 One leaf is two page numbers, about 200 words, about one minute of reading. Five leaves are one over."""
 import argparse, json, logging, random, re, sys
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait as futures_wait
 from pathlib import Path
 from typing import Callable, Iterator
 from dotenv import load_dotenv
@@ -16,6 +16,7 @@ from voice import prompts, sarvam
 log = logging.getLogger("books")
 SAY = json.loads((sarvam.ROOT / "shared/lines.json").read_text(encoding="utf-8"))["say"]
 RUNS = {2: 2, 4: 4, 6: 6, 8: 1}
+BALL_WAIT = 4                                             # seconds. Prism takes half a second, but now and then it hangs, and a plain ball is better than a reader who waits
 
 def sentences(para: str) -> list[str]:
     out = []
@@ -148,11 +149,13 @@ def make_pages(parts: list[dict], first: int = 0, there: Callable[[int], bool] |
     """Yields finished pages in order. The first over is made all at once, because somebody is waiting for it. After that, one at a time.
     there(i) says if leaf i exists, and may wait until it has been read. pace() waits for a turn to call 105B, once the first over is done."""
     there, last_ask, i = there or (lambda i: i < len(parts)), -9, first
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(10) as pool:                   # five leaves at once, and room for five balls that hang
         while there(i):
             group = [k for k in range(i, 5 if i == 0 else i + 1) if there(k)]
             more = [there(k + 1) for k in group]
-            balls = list(pool.map(lambda k: sarvam.READY and there(k + 1) and twice(lambda: sarvam.ball(words_of(parts[k + 1]))) or "length", group))
+            asked = [pool.submit(lambda k: sarvam.READY and there(k + 1) and twice(lambda: sarvam.ball(words_of(parts[k + 1]))) or "length", k) for k in group]
+            done, _ = futures_wait(asked, timeout=BALL_WAIT)
+            balls = [a.result() if a in done else "length" for a in asked]
             jobs = []
             for k, m, ball in zip(group, more, balls):
                 ask = m and ball == "googly" and k - last_ask >= 4
