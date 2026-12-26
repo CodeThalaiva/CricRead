@@ -31,10 +31,10 @@
 
 ## The locked look: Big words
 
-Live on the landing page, `app/welcome/`. The other screens follow one by one, each by its owner, a picture first.
+On every screen since phase 1. The colours, type and buttons are in `app/core/base.css`, and every drawing is in `app/core/art.js`. Use those before you make your own. The pictures in `docs/screens` show the old look.
 
 - **One pen.** Everything is drawn: one dark line (ink), one quiet line (dim), white faces. A solid is a rounded outline with one crease inside it.
-- **The red ball is the only strong colour.** Red means the ball, and nothing else.
+- **Two strong colours, each with one job.** Green is the main button and links. Red is the ball, and what counts right now: the score, the digit, a wicket, the closed book. Every page has some of both, so that it never turns all green.
 - **The words are as big as the drawing.** Left side, large, short. One sentence under them at most.
 - **One filled green button per view.** The others are an outline.
 - **Reading stays silent and still.** The look never moves anything on the reading page.
@@ -47,7 +47,15 @@ Live on the landing page, `app/welcome/`. The other screens follow one by one, e
 | ink | `#0F2A1E` | words and the pen line |
 | dim | `#86A494` | the quiet line |
 | soft | `#4A6156` | small text |
-| green | `#0E5A3A` | the main button, links, the digit that counts |
-| red | `#C8162C` | the ball |
+| green | `#0E5A3A` | the main button, links, what is safe |
+| red | `#C8162C` | the ball, the score, the digit that counts, a wicket |
+
+| Piece | How |
+|---|---|
+| Big words | `class="big"`: at most one per screen, and it says what is happening |
+| The main button | `class="btn red"`. It is green. The name stayed because the automatic test presses it |
+| Another button | `class="btn"`, an outline. A small way out is `class="link"` |
+| A field to type in | `class="box"` |
+| The empty space at the sides | `var(--side)` |
 
 Type: Geist for everything, Anek for Indian scripts, Literata for the pages of a book.

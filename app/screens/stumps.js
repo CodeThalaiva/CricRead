@@ -10,54 +10,36 @@ export default function stumps(el, game) {
   el.innerHTML = `
   <div class="stumps-day">
     <style>
-      .stumps-day { display: flex; flex-wrap: wrap; background: #fff; color: var(--ink); }
-      .stumps-day .left { flex: 1 1 540px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 34px 56px 30px 72px; color: #fff; }
-      .stumps-day .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 28px; }
-      .stumps-day h1 { margin: 0; padding-top: 14px; font: 700 96px/.8 var(--title); }
-      .stumps-day .top p { margin: 6px 0 0; }
-      .stumps-day .score { background: var(--board); border-radius: 10px; font: 700 78px/.8 var(--title); padding: 20px 20px 6px; }
-      .stumps-day .ground { flex: 1; display: grid; place-items: center; }
-      .stumps-day .ground > div { width: min(100%, 580px, 100vh - 270px); }     /* the wheel shrinks on a small laptop, so nobody scrolls */
-      .stumps-day .left > p { margin: 0; }
-
-      .stumps-day .right { flex: 1 1 510px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 40px; padding: 34px 56px; }
-      .stumps-day h2 { margin: 0; font: 600 64px/1 var(--title); color: var(--stand); text-wrap: balance; overflow-wrap: anywhere; }
-      .stumps-day [data-en] { margin: 8px 0 0; font-size: 22px; color: var(--ink-soft); }
-      .stumps-day .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 3px solid var(--ink); padding-top: 26px; }
-      .stumps-day .numbers b { display: block; font: 700 104px/.8 var(--title); padding-top: 14px; }
-      .stumps-day .numbers span { display: block; line-height: 1.3; }
-      .stumps-day .out { margin: 0; padding-left: 16px; border-left: 6px solid var(--ball); font-size: 22px; font-weight: 600; }
-      .stumps-day .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
-      .stumps-day .buttons .btn:not(.red) { min-height: 58px; padding: 10px 28px; }
-
-      @media (max-height: 760px) {
-        .stumps-day .left { padding-top: 20px; padding-bottom: 20px; }
-        .stumps-day h1 { font-size: 80px; }
-        .stumps-day .score { font-size: 64px; }
-        .stumps-day .ground > div { width: min(100%, 580px, 100vh - 220px); }
-        .stumps-day .right { gap: 26px; padding-top: 20px; padding-bottom: 20px; }
-        .stumps-day h2 { font-size: 52px; }
-        .stumps-day .numbers { padding-top: 18px; }
-        .stumps-day .numbers b { font-size: 84px; }
-      }
+      .stumps-day { display: flex; flex-wrap: wrap; align-items: stretch; }
+      .stumps-day .left { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 34px 48px 28px var(--side); background: var(--field); border-right: var(--pen); }
+      .stumps-day .left p { margin: 0; color: var(--ink-soft); }
+      .stumps-day .ground { flex: 1; display: grid; place-items: center; } .stumps-day .ground > div { width: min(100%, 600px, 100vh - 170px); }     /* the wheel shrinks on a small laptop, so nobody scrolls */
+      .stumps-day .right { flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: min(34px, 3.6vh); padding: 34px var(--side) 34px 56px; }
+      .stumps-day .right > * { margin: 0; }
+      .stumps-day h2 { margin: 14px 0 0; font: 600 26px/1.3 var(--title); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+      .stumps-day [data-en] { margin: 4px 0 0; font-size: 18px; color: var(--ink-soft); }
+      .stumps-day .numbers { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 20px; border-top: var(--pen); padding-top: 22px; }
+      .stumps-day .numbers b { display: block; font: 600 min(76px, 9vh)/1 var(--title); letter-spacing: -.06em; } .stumps-day .numbers div:first-child b { color: var(--ball); }
+      .stumps-day .numbers span { display: block; max-width: 8em; line-height: 1.3; font-size: 16px; color: var(--ink-soft); }
+      .stumps-day .out { font-size: 19px; font-weight: 600; }
+      .stumps-day .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+      @media (max-width: 760px) { .stumps-day .left { order: 2; padding: 24px 20px; border: 0; border-top: var(--pen); } .stumps-day .right { flex-basis: 100%; padding: 28px 20px; } .stumps-day .numbers { grid-template-columns: 1fr 1fr; } .stumps-day .big { font-size: 19vw; } }
     </style>
-    <section class="left grass">
-      <div class="top">
-        <div><h1>Stumps!</h1><p>${art.esc(book.title)}, day ${days || 1}.${day.lastPage ? ` You stopped at page ${day.lastPage}.` : ""}</p></div>
-        <span class="score">${inn.runs}*</span>
-      </div>
+    <section class="left">
+      <p>${art.esc(book.title)}, day ${days || 1}.${day.lastPage ? ` You stopped at page ${day.lastPage}.` : ""}</p>
       <div class="ground"><div>${art.wheel(rules.wheel(inn))}</div></div>
       <p>Every line is a page you read. Today: ${some(day.runs, "run")} from ${some(day.pages, "page")}.</p>
     </section>
     <section class="right">
-      <div><h2 data-show></h2><p data-en></p></div>
+      <div><h1 class="big">Stumps!</h1><h2 data-show></h2><p data-en></p></div>
       <div class="numbers">
-        ${number(day.pages, "pages read today")}
+        ${number(inn.runs + "*", "your score")}
+        ${number(day.pages, "pages today")}
         ${number(day.runs, day.runs === 1 ? "run today" : "runs today")}
-        ${number(day.saved, day.saved === 1 ? "wicket ball survived today" : "wicket balls survived today")}
+        ${number(day.saved, day.saved === 1 ? "wicket ball survived" : "wicket balls survived")}
       </div>
       ${day.out ? `<p class="out">Out today, back tomorrow. Your page is safe.</p>` : ""}
-      <div class="buttons"><button type="button" class="btn red" data-home>Good night</button><button type="button" class="btn" data-more>Bat on</button></div>
+      <div class="buttons"><button type="button" class="btn red" data-home>Good night</button><button type="button" class="link" data-more>Bat on</button></div>
     </section>
   </div>`;
 

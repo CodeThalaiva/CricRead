@@ -2,25 +2,26 @@
    WORKS NOW: the hush, he asks and then the microphone opens by itself, typing, "I don't remember", the ball rolls in, the stumps answer one after another, and every result.
    Without a key the microphone stays shut: the stand-in can't hear, and would call every stump missed. */
 const css = `
-.wkt{height:100vh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(#070D0A,#10291A 60%,#0B1C12)}
-.wkt header{flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:8px 72px 0}.wkt header>*{flex:1 1 0;min-width:0}.wkt header>:nth-child(2){flex:2 1 0;text-align:center}.wkt header>:last-child{text-align:right}.wkt header b{font:600 30px/1 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wkt .field{flex:1;min-height:0;display:flex;gap:56px;padding:0 72px}
-.wkt .left{flex:1.1 1 0;min-width:0;max-width:calc((100vh - 230px)*1.2857);margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
-.wkt .signs{flex:none;height:132px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;padding:0 6px}
-.wkt .sign{background:#fff;color:var(--board);border-radius:8px;padding:13px 10px 8px;text-align:center}.wkt .sign b{display:block;font:600 min(30px,3.9vh)/1 var(--title)}.wkt .sign span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:16px;line-height:1.2;margin-top:3px}.wkt .sign span.tiny{font-size:14px;line-height:1.15;-webkit-line-clamp:5}
-.wkt .sign.safe,.wkt .sign.call,.wkt .sign.gone,.wkt .sign.none{text-align:left;padding:11px 12px 9px}.wkt .sign.safe{background:var(--grass);color:#fff}.wkt .sign.call{background:var(--sun)}.wkt .sign.gone{background:#B81A34;color:#fff}.wkt .sign.none{background:#4F6157;color:#fff}
+.wkt{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.wkt header{flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:8px var(--side) 0;color:var(--ink-soft)}.wkt header>*{flex:1 1 0;min-width:0}.wkt header>:nth-child(2){flex:2 1 0;text-align:center;color:var(--ink);font-weight:600}.wkt header>:last-child{text-align:right}.wkt header b{font:600 19px/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkt .field{flex:1;min-height:0;display:flex;flex-direction:row-reverse;gap:min(72px,5vw);padding:0 var(--side)}
+.wkt .left{flex:1 1 0;min-width:0;max-width:calc((100vh - 250px)*1.2857);margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:16px}
+.wkt .signs{flex:none;height:132px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px}
+.wkt .sign{background:var(--face);border:var(--pen);border-radius:12px;padding:12px 10px;text-align:center}.wkt .sign b{display:block;font:600 min(20px,2.7vh)/1.2 var(--title);letter-spacing:-.02em}.wkt .sign span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:15px;line-height:1.25;margin-top:3px}.wkt .sign span.tiny{font-size:13.5px;line-height:1.2;-webkit-line-clamp:5}
+.wkt .sign.safe,.wkt .sign.call,.wkt .sign.gone,.wkt .sign.none{text-align:left;padding:10px 12px}.wkt .sign.safe{background:var(--green);border-color:var(--green);color:#fff}.wkt .sign.call{border-style:dashed}.wkt .sign.none{background:none;border-color:var(--quiet);color:var(--ink-soft)}.wkt .sign.gone{border-color:var(--ball);color:var(--ball)}.wkt .sign.gone b{text-decoration:line-through}
 .wkt .pitch{flex:0 1 auto;min-height:0}
-.wkt .right{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:min(22px,2.4vh);padding-bottom:24px}.wkt .right>*{margin:0;min-width:0}
-.wkt h1{margin:0;font:600 min(84px,8.8vh)/.92 var(--title);text-wrap:balance}.wkt h1.long{font-size:min(62px,7vh)}.wkt .right p{margin:0;font-size:min(22px,3.1vh);line-height:1.3}
-.wkt h2{margin:0;font:700 min(160px,19vh)/.8 var(--title);padding-top:.08em;color:var(--sun)}.wkt h2.two{font-size:min(110px,14vh)}.wkt h2.red{color:#FF6B7B}
-.wkt .then{font:600 min(50px,6.6vh)/1 var(--title);text-wrap:balance}.wkt .right .then{font-size:min(50px,6.6vh);line-height:1}
-.wkt form{display:flex;flex-direction:column;gap:12px}.wkt input{border:0;border-radius:12px;padding:0 20px;min-height:58px;font-size:21px;color:var(--ink);width:100%}
-.wkt .row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.wkt .hear{display:flex;align-items:center;gap:22px;padding:9px}.wkt .hear strong{display:flex;align-items:center;gap:12px}
-.wkt .said b{font-size:min(27px,3.8vh);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.wkt .right{flex:1.15 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:min(24px,2.6vh);padding-bottom:24px}.wkt .right>*{margin:0;min-width:0}
+.wkt .ask{margin:0;font:600 min(7.4vw,13.5vh,108px)/.95 var(--title);letter-spacing:-.06em;text-wrap:balance}
+.wkt h1{margin:0;font:600 26px/1.3 var(--title);letter-spacing:-.02em}.wkt h1.long{font-size:21px}.wkt .right p:not(.ask){margin:0;font-size:min(18px,2.8vh);line-height:1.4;color:var(--ink-soft)}
+.wkt h2{margin:0;font:600 min(150px,19vh,10vw)/.9 var(--title);letter-spacing:-.06em}.wkt h2.two{font-size:min(100px,13vh,7vw)}.wkt h2.red{color:var(--ball)}
+.wkt .right .then{font:600 min(28px,4vh)/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+.wkt form{display:flex;flex-direction:column;gap:14px}.wkt input{border:0;border-radius:99px;padding:0 24px;min-height:56px;font-size:18px;background:var(--face);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);width:100%}
+.wkt .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.wkt .hear{display:flex;align-items:center;gap:18px}.wkt .hear strong{display:flex;align-items:center;gap:12px}
+.wkt .said b{font-size:min(23px,3.4vh);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .wkt .stump.gone{transform:rotate(var(--fall))}.wkt .stump.call{transform:rotate(3deg)}.wkt .bail.off{opacity:0}
-@media (max-width:820px){.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{padding:0}}
+@media (max-width:820px){.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{flex:none;padding:0}.wkt .ask{font-size:13vw}.wkt h2{font-size:19vw}.wkt h2.two{font-size:14vw}}
 @media (prefers-reduced-motion:no-preference){
-.wkt{animation:hush .9s ease-out}@keyframes hush{from{filter:brightness(.15)}}
+.wkt{animation:hush .6s ease-out}@keyframes hush{from{opacity:0}}
 .wkt .ball.now{transform-box:fill-box;transform-origin:center;animation:bowl .8s cubic-bezier(.5,0,.4,1)}@keyframes bowl{45%{transform:translate(60px,120px) scale(1.8)}75%{transform:translate(0,-12px) scale(.94) rotate(-300deg)}100%{transform:rotate(-360deg)}}
 .wkt .stump.gone.now{animation:fallen .5s cubic-bezier(.4,0,.5,1.5)}@keyframes fallen{from{transform:none}}
 .wkt .stump.call.now{animation:wobble 1.2s ease-in-out}@keyframes wobble{0%{transform:none}14%{transform:rotate(9deg)}32%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}66%{transform:rotate(-5deg)}82%{transform:rotate(6deg)}100%{transform:rotate(3deg)}}
@@ -58,10 +59,10 @@ export default function wicket(el, game) {
   function question() {
     head(game.inn.freeHit ? "Free hit. This ball can't get you out" : `Page ${leaf.page} ends in zero, so this ball can get you out`); draw();
     signs(three.map((s, i) => ({ ...s, call: before && before[i] !== "gone" ? before[i] : "", text: s.idea })));
-    right(`<div><h1 data-show></h1><p data-en style="margin-top:6px"></p></div>
-      <div class="hear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic()}</button><div role="status"><strong>Listening ${art.bars()}</strong>Say it your way, in any language</div></div>
+    right(`<p class="ask">${before ? "Try once more." : "What do you remember?"}</p><div><h1 data-show></h1><p data-en style="margin-top:6px"></p></div>
+      <div class="hear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic(30)}</button><div role="status"><strong>Listening ${art.bars()}</strong>Say it your way, in any language</div></div>
       <form data-form><label for="memory">${before ? "Only the white ones are left. What happened there?" : "The pages are shut. Say what you remember about each stump, in any language, or type it."}</label><input id="memory" maxlength="300" autocomplete="off">
-        <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="btn" data-blank>I don't remember</button></div></form>`);
+        <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
     $("[data-form]").onsubmit = e => { e.preventDefault(); const text = $("#memory").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#memory").focus(); };
     $("[data-blank]").onclick = () => { step(); game.sound.hush(.2); decide(three.map(() => "gone")); };
     $("[data-heard-all]").onclick = () => game.mic.done(); $("#memory").oninput = micOff; $("#memory").focus();
@@ -108,7 +109,7 @@ export default function wicket(el, game) {
     const mine = step(); head(what.kind === "bad_light" ? "This ball doesn't count" : again ? "The red ones are what you missed" : "What each stump was about");
     signs(three.map((s, i) => ({ ...s, call: calls[i], text: again && calls[i] === "gone" ? s.cue : s.idea }))); draw(what.kind === "bad_light" ? undefined : calls);
     right(`<h2 class="${what.kind === "out" ? "red" : ""}">${BIG}</h2><div><p class="then" data-line></p><p data-line-en style="margin-top:8px"></p></div>
-      <div class="row">${again ? `<button type="button" class="btn red" data-again>Take the review</button>` : `<button type="button" class="btn white" data-on style="font:600 30px/1 var(--title);padding:18px 28px 12px">${what.kind === "out" ? "Start a new innings here" : "Play on"}</button>`}</div>`);
+      <div class="row">${again ? `<button type="button" class="btn red" data-again>Take the review</button>` : `<button type="button" class="btn red" data-on>${what.kind === "out" ? "Start a new innings here" : "Play on"}</button>`}</div>`);
     say(line); game.sound.play({ safe: "roar", free_hit: "roar", review: "groan", out: "groan" }[what.kind] || "thud", .9);
     const button = $("[data-again]") || $("[data-on]"); button.focus();
     button.onclick = again ? () => { game.play("useReview"); before = calls; silent = 0; game.sound.hush(.3); question(); ask(game.line("wicket"), 300); } : () => game.go(next(what));

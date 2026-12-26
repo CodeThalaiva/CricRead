@@ -4,9 +4,9 @@
 export default function morning(el, game) {
   const { rules, art, inn, book } = game, line = game.line("morning");
   el.innerHTML = `
-  <div style="background:#DDF0F7;color:var(--board);padding:34px 72px;display:flex;flex-wrap:wrap;align-items:center;gap:34px 64px">
-    <div style="flex:1 1 420px;max-width:560px"><h1 style="margin:0;font:600 72px/.85 var(--title);color:var(--stand)">Good morning, ${art.esc(game.state.name || "Batter")}</h1><p>${art.esc(book.title)}, ${inn.runs} not out. Page ${game.leaf.page} is waiting.</p>${art.wheel(rules.wheel(inn), { faded: true })}</div>
-    <div style="flex:999 1 420px;min-width:0"><p style="font:600 60px/.96 var(--title);margin:0 0 20px">${art.esc(line.show)}</p><button type="button" class="btn red" data-start>Start the day</button></div>
+  <div style="padding:34px var(--side);display:flex;flex-wrap:wrap;align-items:center;gap:34px 72px">
+    <div style="flex:1 1 520px;min-width:0"><h1 class="big">Good morning, ${art.esc(game.state.name || "Batter")}</h1><p style="margin:22px 0 4px;font:600 26px/1.3 var(--title);letter-spacing:-.02em">${art.esc(line.show)}</p><p style="margin:0 0 30px;color:var(--ink-soft)">${art.esc(book.title)}, <b style="color:var(--ball)">${inn.runs} not out</b>. Page ${game.leaf.page} is waiting.</p><button type="button" class="btn red" data-start>Start the day</button></div>
+    <div style="flex:0 1 min(560px,76vh);min-width:0">${art.wheel(rules.wheel(inn), { faded: true })}</div>
   </div>`;
   el.querySelector("[data-start]").onclick = () => game.go("crease");
   game.sound.play("bell"); game.say(line);

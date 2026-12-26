@@ -1,43 +1,43 @@
 /* THE CREASE: where people read. OWNER: person 3. Picture: docs/screens/03-crease.png. Tasks: docs/5-MATCH.md
    WORKS NOW: one text size for the whole book, three papers, looking back, full screen, bars that fade while you read, one small warning for a page turned too fast, a leaf that turns in 3D, the live line asked for while they read, the twelfth man. Turns, scores, and asks for the stumps on a page ending in 0.
    Nothing here may move, make a sound or cover the text while someone is reading. */
-const PAPER = {
-  day: { paper: "#FDFDFB", ink: "#1B211E", soft: "#5E6963", edge: "#DEE2DF", edge2: "#C2C9C5", fold: "rgba(20,30,25,.13)", pen: "#1F4FA8" },
-  evening: { paper: "#F4E6C8", ink: "#33260F", soft: "#6E5B38", edge: "#DCC9A0", edge2: "#C4AF82", fold: "rgba(70,45,5,.18)", pen: "#1D4A86" },
-  night: { paper: "#1E2421", ink: "#D8D9D2", soft: "#9DA8A1", edge: "#2B332F", edge2: "#38423D", fold: "rgba(0,0,0,.42)", pen: "#9CC0FF" },
+const PAPER = {                                  // room is what is around the book, and say is the text on it
+  day: { paper: "#FFFFFF", ink: "#0F2A1E", soft: "#4A6156", edge: "#0F2A1E", edge2: "#86A494", fold: "rgba(15,42,30,.09)", pen: "#0E5A3A", hot: "#C8162C", room: "#E3EDE7", say: "#0F2A1E", hush: "#4A6156" },
+  evening: { paper: "#F4E6C8", ink: "#33260F", soft: "#6E5B38", edge: "#5B4A28", edge2: "#B8A37A", fold: "rgba(70,45,5,.16)", pen: "#7A3E0C", hot: "#B3142A", room: "#DDD3B8", say: "#33260F", hush: "#5E4E2F" },
+  night: { paper: "#15231C", ink: "#D5DDD8", soft: "#94A79D", edge: "#5C7468", edge2: "#34473D", fold: "rgba(0,0,0,.4)", pen: "#8FD0AE", hot: "#FF7F8C", room: "#0C1611", say: "#D5DDD8", hush: "#94A79D" },
 };
 const BIG = 26, SMALL = 17, TINY = 14;          // text sizes: the biggest, the smallest you can choose, and the smallest we go to on a tiny window so that nothing scrolls
 const css = `
-.crease{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--dim);color:#C3D1C9;font-size:17px;line-height:1.4}
+.crease{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
 .crease.still{cursor:none}.crease.still *{cursor:none!important}
-.crease header,.crease footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 72px;transition:opacity .5s}
+.crease header,.crease footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 var(--side);transition:opacity .5s}
 .crease.still header,.crease.still footer:not(:has(.note)){opacity:.33}.crease footer>*{transition:opacity .5s}.crease.still footer:has(.note)>:not(.middle){opacity:.33}
 .crease header{height:70px;padding-top:6px}.crease header h1,.crease header>span{flex:1 1 0;min-width:0}.crease header>span{text-align:right}
-.crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 30px/1 var(--title);color:#fff}
+.crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 20px/1.2 var(--title);letter-spacing:-.02em;color:var(--say)}
 .crease footer{height:90px;padding-bottom:16px}
-.crease .quick{position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:15px;line-height:17px;color:var(--sun);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.crease .quick.on{opacity:1;visibility:visible;transition:none}
-.crease button:not(.btn){border:0;background:none;padding:0;color:#DDE7E1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;white-space:nowrap}
+.crease .quick{position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:15px;line-height:17px;color:var(--say);font-weight:600;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.crease .quick.on{opacity:1;visibility:visible;transition:none}
+.crease button:not(.btn){border:0;background:none;padding:0;color:var(--say);display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;white-space:nowrap}
 .crease .middle{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.15;text-align:center}
 .crease .middle span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:4px}
-.crease .middle .btn{flex:none;max-width:190px;min-height:44px;max-height:52px;overflow:hidden;padding:4px 14px;font-size:16px;line-height:1.15}.crease .middle [aria-pressed=true]{background:#DDE7E1;border-color:#DDE7E1;color:var(--dim)}
+.crease .middle .btn{flex:none;max-width:190px;min-height:44px;max-height:52px;overflow:hidden;padding:4px 14px;font-size:16px;line-height:1.15}.crease .btn{background:none;color:var(--say);box-shadow:inset 0 0 0 2px var(--edge)}.crease .middle [aria-pressed=true]{background:var(--say);box-shadow:none;color:var(--room)}.crease .dots li{box-shadow:inset 0 0 0 2px var(--edge2)}.crease .dots .done{background:var(--pen);box-shadow:none;color:var(--paper)}.crease .dots .now{box-shadow:inset 0 0 0 3px var(--hot);color:var(--hot)}
 .crease .tools{display:flex;align-items:center;gap:18px}.crease .tools>div{display:flex}
-.crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid #8FA398}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--sun)}
+.crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge2)}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--say)}
 .crease button[data-size]{font-family:var(--book)}.crease button[data-size]:disabled{opacity:.35;cursor:default}
-.crease button[data-turn]{color:#fff;font-weight:600}.crease.old button[data-turn]{color:var(--sun)}
+.crease button[data-turn]{font-weight:600}.crease.old button[data-turn]{text-decoration:underline;text-underline-offset:6px}
 .crease main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 56px}
-.crease article{position:relative;width:100%;max-width:1304px;display:flex;background:var(--paper);color:var(--on-paper);border-radius:5px;box-shadow:5px 5px 0 -1px var(--edge),9px 9px 0 -2px var(--edge2),-5px 5px 0 -1px var(--edge),-9px 9px 0 -2px var(--edge2),0 26px 60px rgba(0,0,0,.45)}
+.crease article{position:relative;width:100%;max-width:1304px;display:flex;background:var(--paper);color:var(--on-paper);border-radius:5px;box-shadow:0 0 0 2px var(--edge),0 7px 0 0 var(--paper),0 7px 0 2px var(--edge2),0 13px 0 0 var(--paper),0 13px 0 2px var(--edge2)}
 .crease section{position:relative;--out:72px;--in:60px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:34px var(--in) 30px var(--out);background:linear-gradient(90deg,rgba(0,0,0,0) 88%,var(--fold))}
 .crease section+section{padding:34px var(--out) 30px var(--in);background:linear-gradient(270deg,rgba(0,0,0,0) 88%,var(--fold))}
 .crease .leaf{position:absolute;inset:0 0 0 50%;transform-origin:0 50%;transform-style:preserve-3d}.crease .leaf section{position:absolute;inset:0;background-color:var(--paper);backface-visibility:hidden}.crease .leaf section:first-child{transform:rotateY(180deg)}
 .crease .top{flex:none;height:38px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px;font-family:var(--book);color:var(--soft);white-space:nowrap}
-.crease .top b{flex:none;font-weight:400;font-size:27px}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:7px}.crease .no svg{position:absolute;left:-9px;top:-3px}
+.crease .top b{flex:none;font-weight:400;font-size:27px}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:1px}.crease .no span{color:var(--hot);font-weight:600}.crease .no svg{position:absolute;left:50%;top:100%;transform:translateX(-50%)}
 .crease .top em{overflow:hidden;text-overflow:ellipsis;font-style:normal}.crease .tag{flex:none;margin-right:auto;border:2px solid currentColor;border-radius:6px;padding:1px 9px;font:600 15px/1.4 var(--ui)}
 .crease .text{font-family:var(--book);font-size:var(--size);line-height:var(--line)}.crease .text p{margin:0;text-indent:1.5em}.crease .text p.first{text-indent:0}
 .crease [data-text]{flex:1;min-height:0;overflow:auto}
-.crease header,.crease footer,.crease .top{user-select:none}.crease .text ::selection,.crease .text::selection{background:#FFE27A;color:#1B211E}
+.crease header,.crease footer,.crease .top{user-select:none}.crease .text ::selection,.crease .text::selection{background:var(--edge2);color:var(--on-paper)}
 .crease button.help{position:absolute;left:50%;transform:translate(-50%,-50%);width:82px;padding:6px 3px;border-radius:9px;background:var(--pen);color:var(--paper);font:600 14px/1.15 var(--ui);white-space:normal}
 .crease .note{color:var(--pen);font:400 17px/1.35 var(--book);user-select:text}.crease .note b{font:600 .94em/1.35 var(--ui);margin-right:12px}.crease section .note{position:absolute;left:var(--out);right:var(--in);bottom:12px}.crease section+section .note{left:var(--in);right:var(--out)}
-.crease .middle .note{color:#9CC0FF;font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
+.crease .middle .note{color:var(--pen);font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
 .crease .ruler{position:absolute;left:0;top:0;visibility:hidden}
 @media (max-height:760px),(max-width:1340px){.crease footer{gap:18px}.crease .tools{gap:10px}.crease .middle{font-size:15px;line-height:1.15;gap:10px}.crease .middle .btn{max-width:136px;padding:4px 8px;font-size:15px}}
 @media (max-height:760px){.crease header{height:54px;padding-top:0}.crease footer{height:80px;padding-top:4px;padding-bottom:18px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:10px}}`;
@@ -50,7 +50,7 @@ let lit = "day";                                // the paper to go back to when 
 
 export default function crease(el, game) {
   const { rules, art, state } = game, leaf = game.leaf;
-  if (!leaf) { el.innerHTML = `<div style="background:var(--dim);display:grid;place-content:center;gap:20px;justify-items:center;text-align:center;padding:40px"><h1 style="margin:0;font:600 60px/1 var(--title)">The next over is still being prepared</h1><button type="button" class="btn">Back to the pavilion</button></div>`; el.querySelector("button").onclick = () => game.go("home"); return; }
+  if (!leaf) { el.innerHTML = `<div style="display:grid;place-content:center;gap:20px;justify-items:center;text-align:center;padding:40px"><h1 class="big">The next over is still being prepared</h1><button type="button" class="btn">Back to the pavilion</button></div>`; el.querySelector("button").onclick = () => game.go("home"); return; }
   const page = leaf.page, here = game.inn.i, to = page + 2, q = leaf.next?.ask ? leaf.next : null, mark = rules.toMark(game.inn, game.book);
   const id = `${state.current} ${page}`, opened = Date.now() - (spent.page === id ? spent.ms : 0);
   const next = rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Googly! " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
@@ -83,10 +83,10 @@ export default function crease(el, game) {
 
   /* ---------- the two pages ---------- */
   const paras = (list, first) => list.map((t, k) => `<p${first && !k ? ' class="first"' : ""}>${art.esc(t)}</p>`).join("");
-  const CIRCLE = `<svg width="33" height="40" viewBox="0 0 38 42" preserveAspectRatio="none" aria-hidden="true"><path d="M25 4 C9 1 3 13 4 23 C5 36 16 40 25 36 C36 31 37 14 27 7 C22 3 15 4 11 8" fill="none" stroke="#D4213D" stroke-width="2.600" stroke-linecap="round"/></svg>`;
+  const UNDER = art.ball(9);                     // the digit that counts is red, and a small ball lies under it
   function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
     if (!l) return ["<section></section>", "<section></section>"]; const no = String(l.page);
-    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : CIRCLE}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div><div class="text" data-text lang="${art.esc(game.book.lang)}">${paras(l.left, true)}</div></section>`,
+    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div><div class="text" data-text lang="${art.esc(game.book.lang)}">${paras(l.left, true)}</div></section>`,
       `<section><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" data-text lang="${art.esc(game.book.lang)}">${paras(l.right)}</div></section>`];
   }
   function draw() {

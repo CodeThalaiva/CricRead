@@ -2,46 +2,46 @@
    A school notebook riffles open: 46 is SIX, 130 is OUT, then the one new rule, then you write your name on the cover. Any key skips it. */
 export const sample = { id: "super-over", title: "2:17" };
 const CSS = `<style>
-.toss{position:relative;height:100vh;overflow:hidden;background:#C88D50}
+.toss{position:relative;height:100vh;overflow:hidden;background:var(--bg)}
 .toss .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px}
 .toss .stage>*{position:absolute}
 .toss .desk{inset:0;perspective:3000px}
 .toss .bk{position:absolute;left:360px;top:126px;width:1200px;height:800px;transform-style:preserve-3d}
 .toss .pg,.toss .lf,.toss .lf>div{position:absolute;top:0;width:600px;height:800px}
-.toss .pp{background:#FBFAF4;color:#1B211E;overflow:hidden}
-.toss .pp.l{box-shadow:inset -46px 0 46px -40px rgba(60,40,10,.4)}.toss .pp.r{box-shadow:inset 46px 0 46px -40px rgba(60,40,10,.4)}
-.toss .pp .n{position:absolute;top:30px;font:500 66px/1 var(--book);letter-spacing:4px}.toss .pp.l .n{left:54px}.toss .pp.r .n{right:54px}
-.toss .pp i{position:absolute;height:13px;border-radius:7px;background:#D3D7D1}
+.toss .pp{background:var(--face);box-shadow:inset 0 0 0 3px var(--ink);overflow:hidden}
+
+.toss .pp .n{position:absolute;top:30px;font:600 84px/1 var(--title);letter-spacing:-3px}.toss .pp.l .n{left:54px}.toss .pp.r .n{right:54px}
+.toss .pp i{position:absolute;height:4px;border-radius:2px;background:var(--quiet)}
 .toss .lf{left:600px;transform-origin:0 50%;transform-style:preserve-3d}
 .toss .lf>div{left:0;backface-visibility:hidden}.toss .lf>.b{transform:rotateY(180deg)}
-.toss .shout{font:700 330px/.8 var(--title);color:var(--sun);-webkit-text-stroke:26px var(--stand);paint-order:stroke fill;white-space:nowrap}
-.toss .cov{position:absolute;color:#241405;background:#B07C45;border-radius:4px 14px 14px 4px;box-shadow:0 24px 60px rgba(50,25,0,.45)}
-.toss .rule{inset:0;background:var(--board);display:grid;place-content:center;text-align:center;visibility:hidden}
+.toss .six{color:var(--ball)!important}
+.toss .shout{font:600 380px/.8 var(--title);letter-spacing:-.07em;color:var(--ink);-webkit-text-stroke:44px var(--bg);paint-order:stroke fill;white-space:nowrap}
+.toss .cov{position:absolute;background:var(--face);border:var(--pen);border-radius:4px 14px 14px 4px;box-shadow:9px 9px 0 -2px var(--face),9px 9px 0 0 var(--ink)}
+.toss .rule{inset:0;background:var(--bg);display:grid;place-content:center;text-align:center;visibility:hidden}
 .toss form{position:absolute;inset:0;display:none;place-items:center;overflow:auto;padding:24px}
-.toss .label{background:#FDFDFB;color:#1F3557;border:8px double #2F6FDE;border-radius:8px;padding:22px 34px 26px;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:10px 18px}
-.toss .label small{font:600 20px/1 var(--ui);color:#2459BE}
-.toss .label input{border:0;border-bottom:3px dotted #2F6FDE;background:none;color:#1F3557;font:700 48px/1.2 Caveat,cursive;width:100%;min-width:0;padding:0 4px}
-.toss .label b{font:700 44px/1.2 Caveat,cursive}
-.toss .skip{position:absolute;right:28px;bottom:24px;background:rgba(19,32,26,.86);border:0;color:#fff}
+.toss .label{border:1px solid var(--quiet);border-radius:8px;padding:22px 28px 24px;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:10px 18px}
+.toss .label small{font:600 18px/1 var(--ui);color:var(--ink-soft)}
+.toss .label input{border:0;border-bottom:3px solid var(--ball);outline:0!important;background:none;color:var(--ink);font:600 38px/1.3 var(--title);letter-spacing:-.03em;width:100%;min-width:0;padding:0 4px}
+.toss .label b{font:600 30px/1.3 var(--title);letter-spacing:-.03em}
+.toss .skip{position:absolute;right:28px;bottom:24px;z-index:3}
 </style>`;
 
 export default function toss(el, game) {
   const { state, art, note } = game, calm = matchMedia("(prefers-reduced-motion: reduce)").matches; let tl, gone = false, asked = false;
   const seed = s => () => (s = (s * 16807) % 2147483647) / 2147483647, q = seed(5);
   const print = (side, num) => { let h = `<div class="n">${num}</div>`, y = 150; for (let i = 0; i < 22; i++) { const end = i % 7 === 6; h += `<i style="left:${side === "l" ? 54 : 62}px;top:${y}px;width:${(end ? 190 + q() * 160 : 462 + q() * 22).toFixed(0)}px"></i>`; y += end ? 38 : 27; } return h; };
-  let grain = ""; for (let i = 0; i < 46; i++) { const y = i * 25 + q() * 14, a = q() * 14 - 7; grain += `<path d="M0 ${y.toFixed(0)} C500 ${(y + a * 2).toFixed(0)} 900 ${(y - a * 2).toFixed(0)} 1920 ${(y + a).toFixed(0)}" stroke="${q() < .5 ? "#B97C40" : "#D59C5F"}" stroke-width="${(1.5 + q() * 3).toFixed(1)}" opacity=".55"/>`; }
-  const ring = (cx, cy) => `<path class="pen" d="M${cx + 14} ${cy - 44} C${cx - 26} ${cy - 56} ${cx - 44} ${cy - 14} ${cx - 38} ${cy + 16} C${cx - 32} ${cy + 52} ${cx + 12} ${cy + 58} ${cx + 32} ${cy + 34} C${cx + 54} ${cy + 6} ${cx + 44} ${cy - 40} ${cx + 12} ${cy - 50} C${cx} ${cy - 53} ${cx - 16} ${cy - 50} ${cx - 26} ${cy - 40}" fill="none" stroke="#D4213D" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(${cx} 0) scale(.7 1) translate(${-cx} 0)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+  const ring = (cx, cy) => `<path class="pen" d="M${cx + 14} ${cy - 44} C${cx - 26} ${cy - 56} ${cx - 44} ${cy - 14} ${cx - 38} ${cy + 16} C${cx - 32} ${cy + 52} ${cx + 12} ${cy + 58} ${cx + 32} ${cy + 34} C${cx + 54} ${cy + 6} ${cx + 44} ${cy - 40} ${cx + 12} ${cy - 50} C${cx} ${cy - 53} ${cx - 16} ${cy - 50} ${cx - 26} ${cy - 40}" fill="none" stroke="#C8162C" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(${cx} 0) scale(.7 1) translate(${-cx} 0)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
   el.innerHTML = CSS + `<div class="toss"><div class="stage">
-      <svg viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="inset:0"><g fill="none">${grain}</g><path d="M0 358 H1920 M0 716 H1920" stroke="#8F5C2C" stroke-width="5"/><g fill="none" stroke="#9A6532" stroke-width="7" stroke-linecap="round"><path d="M96 560 V760 M136 560 V760 M176 560 V760 M88 552 H132 M140 552 H184"/><path d="M1716 640 l50 -96 M1766 544 l22 12 l-50 96 l-22 -12 M1727 646 l-22 42"/></g><text x="92" y="850" font-family="Caveat" font-weight="700" font-size="74" fill="#9A6532">8-B</text><text x="1668" y="800" font-family="Caveat" font-weight="700" font-size="74" fill="#9A6532">51*</text></svg>
+      <svg viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="inset:0"><path d="M0 700 H1920" stroke="#0F2A1E" stroke-width="3"/><path d="M0 742 H1920" stroke="#86A494" stroke-width="2"/></svg>
       <div class="desk"><div class="bk"></div><svg class="marks" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="position:absolute;inset:0">${ring(476, 192)}${ring(511, 192)}</svg></div>
-      <div class="shout six" style="left:900px;top:330px;visibility:hidden">SIX!</div><div class="shout out" style="left:850px;top:330px;color:#fff;-webkit-text-stroke-color:var(--ball);visibility:hidden">OUT!</div>
-      <div class="rule"><div style="font:600 70px/1 var(--title);color:var(--sun)">One new rule</div><div style="font:600 150px/.94 var(--title);margin-top:8px">A page scores only<br>if you read it.</div></div>
+      <div class="shout six" style="left:900px;top:330px;visibility:hidden">SIX!</div><div class="shout out" style="left:850px;top:330px;visibility:hidden">OUT!</div>
+      <div class="rule"><div style="font:600 54px/1 var(--title);letter-spacing:-.03em;color:var(--ball)">One new rule</div><div style="font:600 190px/.93 var(--title);letter-spacing:-.06em;margin-top:28px">A page scores only<br>if you read it.</div></div>
     </div>
     <form autocomplete="off"><div class="cov" style="position:relative;width:min(760px,100%);padding:54px clamp(20px,7vw,84px) 44px;display:flex;flex-direction:column;gap:26px">
       <div class="label"><small><label for="who">Name</label></small><input id="who" maxlength="16" required placeholder="write it here"><small>Subject</small><b>${art.esc(note.title || "Reading")}</b></div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px"><span id="boxname" style="font-weight:600">Your commentator</span><div role="group" aria-labelledby="boxname" style="display:flex;gap:8px">${[["sports", "Sports"], ["shayari", "Shayari"]].map(([k, t]) => `<button type="button" class="btn" data-box="${k}">${t}</button>`).join("")}</div></div>
       <p style="margin:0">Your browser may ask for the microphone. We listen only when you're asked something. Sarvam turns it into words, and we don't keep the recording. You can always type instead.</p>
-      <button class="btn red" style="align-self:flex-start">Walk out to bat</button><p data-hello aria-live="polite" style="margin:0;color:#fff;font:600 40px/1 var(--title);min-height:1em"></p>
+      <button class="btn red" style="align-self:flex-start">Walk out to bat</button><p data-hello aria-live="polite" style="margin:0;font:600 26px/1.2 var(--title);letter-spacing:-.02em;min-height:1.2em"></p>
     </div></form>
     <button type="button" class="btn skip">Skip</button></div>`;
   const $ = s => el.querySelector(s), stage = $(".stage"), form = $("form");
