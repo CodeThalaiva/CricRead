@@ -63,3 +63,52 @@ Useful addresses: `/?dev` shows a strip that opens any screen alone, with a samp
 - Small, plain code. No new library, folder or layer unless the step can't be done without it.
 - Words on screen: short, plain English or Hindi in Roman letters, no em dashes, sentence case. A button says what it does.
 - Build the steps in the order they're written. Don't start a Round 2 idea during Round 1.
+
+---
+
+# Rules for working on CricRead
+
+## Talking to me
+- Use short, simple English with examples. I am often on my phone.
+- Go one step at a time.
+- Tell me plainly what does not work.
+- Save tokens. No helper agents unless I ask.
+
+## Code
+- Test before you push.
+- For a bug, write the test first, then fix it.
+
+## Design
+- The user decides. Before any frontend code, show pictures: always my top 5, numbered, with your pick. Then stop. Write code only after "approved".
+- It must be innovative and look like the work of a real UI/UX designer. Never slop.
+- Don't ask what the playbook already answers. Go on to the next step and show pictures.
+- "Locked" parts are in docs/design-decisions.md. Never change them without asking.
+- One idea in one sentence. Whatever does not fit it stays out.
+- An element stays only if it answers a question. Nothing is shown twice.
+- Each colour has one meaning. One gold-type button per view: the next step.
+- Plain words. A title says what the view is for. What the numbers say goes under it.
+- No invented numbers. A sample view always carries a banner.
+- Movement: only transform and opacity, 160 ms for buttons, about 400 ms for pages, one special moment. With "reduce motion" nothing moves and nothing is missing.
+- Colours, fonts and sizes are variables at the top of the stylesheet. Styles of a special page start with its own class.
+- After every change look at pictures of EVERY page, phone and laptop, logged in and logged out.
+- Skills: Hallmark before building, genjutsu for movement, unslop-anything at the end. The others only when the user asks.
+- The way of working is in docs/design-playbook.md.
+
+## The installed tools
+Use them by yourself whenever one fits the job. One tool for each job, never two for the same one. Tell me in a line which one you used and what it found. The team's rules above win over any tool's advice: no new library, no new framework.
+- Before changing shared code: Graphify, to see what depends on it.
+- A bug: mattpocock diagnosing-bugs. A new feature: tdd.
+- Design work: only the three skills named under Design.
+- Before a push to live: ponytail-review.
+- Skip a tool when it would cost more than it finds.
+
+## GitHub
+- GitHub is the permanent copy. Push every finished piece to `main` once the tests pass.
+- Never force-push.
+- Every commit is by AnshDarji, as author and committer. No Claude name, co-author line, session link or signature in it.
+- Never put keys, passwords or `.env` into GitHub or the chat.
+
+## My laptop folder
+- Path: `C:\Users\ANSH DARJI\Documents\Projects\Sarvam_Read_Cricket`
+- Use it only for things that exist only there.
+- Ask me before you change anything in it.
