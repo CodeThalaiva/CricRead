@@ -1,6 +1,6 @@
 """The voice half against the free stand-in. No key, no credits."""
 import base64, re, socket, time
-import pytest
+import httpx, pytest
 from helpers import AUDIO, ROOT, book, calls, fake, quiet, send, web
 from voice import prompts as P, routes, sarvam
 
@@ -159,12 +159,29 @@ def test_a_lost_connection_is_tried_again_soon(monkeypatch):
     real, waits = socket.create_connection, []
     def lossy(where, timeout=None, **more):
         waits.append(timeout)
-        if len(waits) == 1: raise TimeoutError("lost on the way")
+        if len(waits) < 3: raise TimeoutError("lost on the way")
         return real(where, timeout, **more)
     sarvam._http._transport.close()                                               # so that the next call needs a new connection
     monkeypatch.setattr(socket, "create_connection", lossy)
-    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and waits == [1.5, 1.5]
-    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and len(waits) == 2, "it opened a new connection for the second call"
+    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and waits == [1.5, 1.5, 1.5]
+    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and len(waits) == 3, "it opened a new connection for the second call"
+
+def test_an_answer_that_never_comes_is_asked_for_again(monkeypatch):
+    """Without a judge the ball doesn't count, so one silent connection must not cost them the ball. Two in a row is bad light."""
+    real, lost, tries = httpx.HTTPTransport.handle_request, 1, []
+    class Half(httpx.SyncByteStream):
+        def __iter__(self): yield b'{"ans'; raise httpx.ReadTimeout("silent in the middle")
+    def silent(self, request):
+        tries.append(request.extensions["timeout"]["read"])
+        if len(tries) > lost: return real(self, request)
+        b"".join(request.stream)                                                  # the words or the recording have gone out already
+        return httpx.Response(200, stream=Half())
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", silent)
+    assert sarvam.umpire("kal padhunga")["verdict"] == "not_out" and tries == [6, 6]
+    tries.clear(); assert sarvam._hear(b"0" * 4000, "audio/webm", "transcribe", []).transcript and len(tries) == 2
+    tries.clear(); lost = 9
+    with pytest.raises(httpx.ReadTimeout): sarvam.umpire("kal padhunga")
+    assert len(tries) == 2
 
 def test_voice_is_paid_for_once_and_has_a_daily_limit(monkeypatch):
     for _ in range(3): send("say", key="chant", **C)
