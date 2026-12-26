@@ -25,6 +25,12 @@ export const newInnings = (book, day = "") => ({
 /* On a new date the day's count starts again. Call it when a book is opened. */
 export const newDay = (inn, day) => (inn.day === day ? inn : { ...inn, day, today: 0, target: OVER });
 
+/* The next morning comes once: on a new date, in a book they have started, until they have met the new ball or walked past it. */
+export const isMorning = inn => inn.shots.length > 0 && !inn.done && inn.shots.at(-1).day !== inn.day && inn.met !== inn.day;
+export const meet = inn => ({ ...inn, met: inn.day });
+/* The new ball: one thing from the last wicket page they have finished, { page, cue, idea }, or null. Never from a page they haven't read. */
+export function newBall(inn, book) { const leaf = book.pages.slice(0, inn.i).findLast(p => p.stumps?.length); return leaf ? { page: leaf.page, ...leaf.stumps[inn.i % leaf.stumps.length] } : null; }
+
 const step = (inn, book, shot, extra = {}) => {
   const last = inn.i >= book.pages.length - 1 && !book.more;       // more: an uploaded book that is still arriving
   return { ...inn, ...extra, shots: [...inn.shots, { ...shot, day: inn.day, no: inn.no }], today: inn.today + 1, i: last ? inn.i : inn.i + 1, done: last };

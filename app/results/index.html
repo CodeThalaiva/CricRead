@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Results | Book Cricket</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23D4213D'/><path d='M13 2q7 14 0 28M19 2q7 14 0 28' fill='none' stroke='white' stroke-width='1.500' stroke-dasharray='2 2'/></svg>">
+<link rel="stylesheet" href="/core/fonts.css"><link rel="stylesheet" href="/core/base.css">
+<style>
+/* What GET /api/stats has counted. Nothing here is typed in by hand. */
+.results header{display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 var(--side);border-bottom:1px solid var(--quiet)}
+.results main{padding:min(56px,6vh) var(--side) 40px;display:grid;gap:min(44px,5vh)}
+.results .rows{display:grid;gap:22px}.results .bar{display:grid;grid-template-columns:230px minmax(0,1fr) auto;align-items:center;gap:20px;font-weight:600}
+.results .bar i{display:block;height:44px;min-width:2px;border:var(--pen);background:var(--face)}.results .with i{background:var(--ball)}
+.results .bar b{font:600 56px/1 var(--title);letter-spacing:-.05em}.results .with b{color:var(--ball)}
+.results small{display:block;font-size:16px;font-weight:400;color:var(--ink-soft)}.results p{margin:0;font-size:20px;color:var(--ink-soft)}.results .quit{padding-top:26px;border-top:var(--pen);font:600 30px/1.3 var(--title);letter-spacing:-.03em;color:var(--ink)}
+@media (max-width:760px){.results .bar{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}.results .bar div{order:3;grid-column:1/-1}.results .bar b{font-size:44px}.results .quit{font-size:24px}}
+</style></head><body><div class="results"><header><a class="brand" href="/#home"></a><a class="btn red" style="min-height:46px" href="/#home">Start reading</a></header>
+<main><h1 class="big">Do people read more with cricket?</h1><section data-out aria-live="polite"><p>Counting.</p></section></main></div>
+<script type="module">
+import { brand } from "/core/art.js";
+import { api } from "/core/api.js";
+document.querySelector(".brand").innerHTML = brand; const out = document.querySelector("[data-out]"), people = n => `${n} ${n === 1 ? "reader" : "readers"}`;
+try {
+  const s = await api.stats(), a = s.cricket, b = s.quiet, most = Math.max(a?.pages_each || 0, b?.pages_each || 0, 1), few = Math.min(a?.people || 0, b?.people || 0) < 10;
+  const row = (x, name, cls) => `<div class="bar ${cls}"><span>${name}<small>${x ? people(x.people) : "Nobody yet"}</small></span><div><i style="width:${(x?.pages_each || 0) / most * 100}%"></i></div><b data-turns>${x ? x.pages_each : "-"}</b></div>`;
+  out.innerHTML = `<div class="rows"><p>Page turns for each reader</p>${row(a, "With cricket", "with")}${row(b, "Plain reading, no cricket", "")}</div>
+    <p class="quit" style="margin:34px 0 14px">${s.tried_to_quit ? `${people(s.tried_to_quit)} tried to stop. ${s.then_read_on} of them read on.` : "Nobody has tried to stop yet."}</p>
+    <p>${few ? "We need at least 10 readers in each row before this says anything. " : ""}Counted since our last update. No names are kept.</p>`;
+} catch { out.innerHTML = `<p data-turns>The counts aren't answering. Please refresh the page.</p>`; }
+</script></body></html>

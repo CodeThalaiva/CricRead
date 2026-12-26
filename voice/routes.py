@@ -157,6 +157,17 @@ def stumps(request: Request, data: str = Form(), audio: UploadFile | None = File
     return {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang),
             "stumps": [{**s.model_dump(), "p": p, "call": c} for s, p, c in zip(a.stumps, sure, sarvam.calls(sure))]}
 
+@router.post("/new_ball")
+def new_ball(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
+    """The next morning: one idea from the pages they have finished. Nobody can get out on it, so a close answer is enough."""
+    guard(request)
+    a = ask(data)
+    if len(a.stumps) != 1:
+        raise HTTPException(422, "new_ball needs exactly one stump")
+    said = answer(a, audio)
+    sure = sarvam.stumps(said["heard_en"] or said["heard"], [a.stumps[0].idea])
+    return {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), "held": sarvam.calls(sure)[0] != "gone"}
+
 @router.post("/meaning")
 def meaning(request: Request, data: str = Form()):
     guard(request)

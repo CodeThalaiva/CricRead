@@ -52,7 +52,7 @@ export default function home(el, game) {
       @media (max-width: 760px) { .home h1 { font-size: 13vw; } .home main { justify-content: flex-start; padding-top: 24px; } .home .invite { flex-basis: 100%; } .home [data-shelf] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px; } .home .hush { margin-left: 0; } .home .shelf h2 { margin-bottom: 54px; } .home .bring { left: 0; right: auto; top: 36px; } }
       @media (prefers-reduced-motion: reduce) { .home .lift, .home .about { transition: none; } }
     </style>
-    <header><a class="brand" href="/welcome/">${art.brand}</a><a class="link" href="/welcome/" style="display:inline-flex;align-items:center">How it works</a></header>
+    <header><a class="brand" href="/welcome/">${art.brand}</a><nav style="display:flex;gap:min(26px,4vw);white-space:nowrap"><a class="link" href="/welcome/" style="display:inline-flex;align-items:center">How it works</a><a class="link" href="/results/" style="display:inline-flex;align-items:center">Results</a></nav></header>
     <main>
     <div class="top">
       <section class="invite">
