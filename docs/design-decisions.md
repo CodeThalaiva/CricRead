@@ -1,0 +1,52 @@
+# Design decisions
+
+"Locked" is final. Never change it without asking. How we work: `docs/design-playbook.md`.
+
+| Date | What | Options shown | Chosen | Why, in the user's words | Status |
+|---|---|---|---|---|---|
+| 26 Dec | Umpire screen | 3: big screen, one floodlight, his notebook | One floodlight | "B" | approved before the playbook |
+| 26 Dec | Content: one question and one main button per screen | 1 list | The list below | "Yes" | approved |
+| 26 Dec | Three rules | none | See below | "Always show me a picture. Innovative, not slop. Always your top 5." | approved |
+| 26 Dec | The look of the whole website | Ten scroll ideas, five pen styles, six page ideas | Big words, drawn with one pen | "lets lock this theme and design throughout" | **locked** |
+
+## The three rules
+
+1. Always a picture first. Code only after it is approved.
+2. Innovative, like the work of a proper UI/UX designer. Never slop.
+3. Always the top 5 designs to choose from.
+
+## One question, one main button
+
+| Screen | Its question | Its main button |
+|---|---|---|
+| Home | What do I play? | Play a Super Over |
+| Toss | What are the rules? | Start |
+| Upload | Can I use my own book? | Roll the pitch |
+| Reading | What happens next? | Turn the page |
+| Cheer | What did I score? | Read on |
+| Umpire | Why are you leaving? | One more page |
+| Wicket ball | What do you remember? | That's what I remember |
+| End of the day | How did I do? | Good night |
+
+## The locked look: Big words
+
+Live on the landing page, `app/welcome/`. The other screens follow one by one, each by its owner, a picture first.
+
+- **One pen.** Everything is drawn: one dark line (ink), one quiet line (dim), white faces. A solid is a rounded outline with one crease inside it.
+- **The red ball is the only strong colour.** Red means the ball, and nothing else.
+- **The words are as big as the drawing.** Left side, large, short. One sentence under them at most.
+- **One filled green button per view.** The others are an outline.
+- **Reading stays silent and still.** The look never moves anything on the reading page.
+
+| Name | Colour | For |
+|---|---|---|
+| ground | `#E3EDE7` | the page |
+| field | `#CFE0D6` | the grass |
+| face | `#FFFFFF` | books, paper, the pitch |
+| ink | `#0F2A1E` | words and the pen line |
+| dim | `#86A494` | the quiet line |
+| soft | `#4A6156` | small text |
+| green | `#0E5A3A` | the main button, links, the digit that counts |
+| red | `#C8162C` | the ball |
+
+Type: Geist for everything, Anek for Indian scripts, Literata for the pages of a book.
