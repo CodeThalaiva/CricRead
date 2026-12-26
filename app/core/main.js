@@ -53,12 +53,25 @@ export const game = {
   /* an uploaded book arrives leaf by leaf. This saves it in the browser until it is complete, even while they are already reading. tell(status) is called every time. */
   async follow(id, tell = () => {}) {
     if (following.has(id)) return; following.add(id);
-    for (let fails = 0; fails < 5;) {
-      let u; try { u = await api.uploadStatus(id); fails = 0; } catch (e) { if (e.status === 404) { tell({ status: "failed", note: e.message }); break; } fails++; await wait(3000); continue; }
-      if (u.book) { await mybooks.put(u.book); if (game.book?.id === id) game.book = u.book; }
+    for (let fails = 0, found = 0; fails < 5;) {
+      let u; try { u = await api.uploadStatus(id); fails = 0; found = u.pages_found; } catch (e) {
+        if (e.status !== 404) { fails++; await wait(3000); continue; }
+        const b = await mybooks.get(id), some = b?.pages?.length >= 5;      // the server has restarted and forgot it. What we have is still a book, and it ends here
+        if (some) await game.arrived({ ...b, more: false });
+        tell(some ? { status: "ready", note: "Our server lost the rest of this book, so it ends early. Add it again to read all of it.", pages_found: found, leaves_ready: b.pages.length, leaves_total: b.pages.length, book: { ...b, more: false } } : { status: "failed", note: e.message }); break;
+      }
+      if (u.book) await game.arrived(u.book);
       tell(u); if (u.status === "ready" || u.status === "failed") { if (u.status === "ready") api.forgetUpload(id); break; } await wait(1500);
     }
     following.delete(id);
+  },
+
+  /* saves a newer copy of an uploaded book. A reader who had caught up gets the next page, or the end if there are no more. */
+  async arrived(book) {
+    await mybooks.put(book); if (game.book?.id !== book.id) return;
+    const waiting = !game.leaf; game.book = book; if (!waiting || !game.inn) return;
+    if (!game.leaf && !book.more) { Object.assign(game.inn, { i: book.pages.length - 1, done: true }); save(); }
+    if (game.leaf && document.body.dataset.screen === "crease") game.go(game.inn.done ? "finish" : "crease");
   },
 
   /* the animation library, for anything bigger than a CSS transition:  const gsap = await game.gsap() */
