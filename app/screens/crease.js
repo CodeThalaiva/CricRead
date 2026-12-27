@@ -22,7 +22,7 @@ const css = `
 .crease header,.crease footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 var(--side);transition:opacity .5s}
 .crease.still header,.crease.still footer:not(:has(.note)){opacity:.33}.crease footer>*{transition:opacity .5s}.crease.still footer:has(.note)>:not(.middle){opacity:.33}
 .crease header{height:70px;padding-top:6px}.crease header h1,.crease header>span{flex:1 1 0;min-width:0}.crease header>span{text-align:right}
-.crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 20px/1.2 var(--title);letter-spacing:-.02em;color:var(--say)}
+.crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:450 20px/1.2 var(--title);letter-spacing:-.02em;color:var(--say)}
 .crease footer{height:90px;padding-bottom:16px}
 .crease .quick{position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:15px;line-height:17px;color:var(--say);font-weight:600;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.crease .quick.on{opacity:1;visibility:visible;transition:none}
 .crease button:not(.btn){border:0;background:none;padding:0;color:var(--say);display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;white-space:nowrap}

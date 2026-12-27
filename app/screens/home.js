@@ -20,13 +20,13 @@ export default function home(el, game) {
       /* the big words and the main button, with the overnight score on the right */
       .home .top { display: flex; flex-wrap: wrap; gap: 28px 64px; align-items: center; justify-content: space-between; }
       .home .invite { flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
-      .home h1 { margin: 0; font: 500 min(10.4vw, 17vh, 150px)/.95 var(--title); letter-spacing: -.03em; text-wrap: balance; }
+      .home h1 { margin: 0; font: 450 min(10.4vw, 17vh, 150px)/.95 var(--title); letter-spacing: -.03em; text-wrap: balance; }
       .home .invite .tag { font: 500 min(5.4vw, 3.4vh, 29px)/1.25 var(--ui); letter-spacing: -.02em; color: var(--ink); }
-      .home .invite p { margin: 0; } .home .invite p:not(.tag) { font-size: 21px; color: var(--ink-soft); }
+      .home .invite p { margin: 0; } .home .invite p:not(.tag) { font-size: 19.5px; color: var(--ink-soft); }
       .home [hidden] { display: none !important; } .home .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; } .home .go span { color: var(--ink-soft); }
       .home [data-overnight] { flex: 0 1 430px; min-width: 0; background: var(--face); border: var(--pen); border-radius: 18px; padding: 24px 28px; display: flex; align-items: center; gap: 24px; }
       .home [data-overnight]:empty { display: none; }
-      .home .score { color: var(--ball); font: 500 76px/1 var(--title); letter-spacing: -.03em; }
+      .home .score { color: var(--ball); font: 450 76px/1 var(--title); letter-spacing: -.03em; }
       .home .night { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
       .home .night b { display: block; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; } .home .night span { color: var(--ink-soft); }
 
@@ -34,7 +34,7 @@ export default function home(el, game) {
       .home .art { flex: 0 1 470px; min-width: 0; } .home [data-overnight]:not(:empty) + .art { display: none; }
 
       /* the shelf: the books stand on one drawn board, and what they are is written under it */
-      .home .shelf { position: relative; } .home .shelf h2 { margin: 0 0 8px; font: 500 30px/1.2 var(--title); letter-spacing: -.03em; }
+      .home .shelf { position: relative; } .home .shelf h2 { margin: 0 0 8px; font: 450 30px/1.2 var(--title); letter-spacing: -.03em; }
       .home .bring { position: absolute; right: 0; top: -4px; color: var(--green); }
       .home .row { overflow: hidden; margin: 0 -10px; padding: 10px 10px 0; }
       .home [data-shelf] { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 24px 32px; align-items: end; min-height: min(200px, 22vh); }
@@ -53,7 +53,7 @@ export default function home(el, game) {
       .home [data-shelf] .off { position: absolute; z-index: 2; top: -9px; right: -9px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; } .home [data-shelf] .off svg { box-sizing: content-box; padding: 7px; border: var(--pen); border-radius: 50%; background: var(--face); }
       .home [data-shelf] .off:focus-visible { outline: 3px solid var(--ink); border-radius: 50%; }
       .home dialog { margin: auto; width: min(460px, calc(100% - 40px)); padding: 28px; border: var(--pen); border-radius: 18px; background: var(--face); color: var(--ink); } .home dialog::backdrop { background: rgba(15, 42, 30, .45); }
-      .home dialog h2 { margin: 0 0 8px; font: 500 28px/1.1 var(--title); letter-spacing: -.03em; } .home dialog p { margin: 0 0 20px; overflow-wrap: anywhere; }
+      .home dialog h2 { margin: 0 0 8px; font: 450 28px/1.1 var(--title); letter-spacing: -.03em; } .home dialog p { margin: 0 0 20px; overflow-wrap: anywhere; }
 
       /* the row at the bottom. The chosen commentator is the dark one */
       .home .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding-top: 18px; border-top: 1px solid var(--quiet); }
@@ -66,7 +66,7 @@ export default function home(el, game) {
       @media (max-height: 760px) and (min-width: 761px) { .home header { height: 52px; } .home h1 { font-size: 14vh; } .home .art { flex-basis: 236px; margin: -6px 0; } .home .invite { gap: 12px; } .home .invite p:not(.tag) { display: none; } .home .invite .tag { font-size: 20px; } .home main { gap: 14px; padding-top: 10px; padding-bottom: 10px; } .home .choices { padding-top: 12px; } .home .shelf h2 { margin: 0; font-size: 24px; } .home [data-shelf] { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 16px 24px; } .home .stand, .home .slot { max-width: 100px; } .home .what { margin-top: 6px; font-size: 14px; } .home .what b { font-size: 15px; } .home [data-overnight] { padding: 14px 20px; } .home .credit { display: none; } }
       /* a phone: one shelf that slides sideways, and the choices in rows of the same height */
       @media (max-width: 760px) {
-        .home header { height: 60px; gap: 12px; } .home header .link { font-size: 15.5px; } .home header .btn { max-width: 88px; padding: 0 14px; font-size: 15.5px; } .home header nav { gap: 14px !important; } .home h1 { font-size: 22.5vw; } .home .invite { flex-basis: 100%; gap: 16px; } .home .invite p:not(.tag) { font-size: 18px; line-height: 1.4; } .home .go { display: grid; gap: 8px; } .home .go span { text-align: center; font-size: 15px; }
+        .home header { height: 60px; gap: 12px; } .home header .link { font-size: 15.5px; } .home header .btn { max-width: 88px; padding: 0 14px; font-size: 15.5px; } .home header nav { gap: 14px !important; } .home h1 { font-size: 20.5vw; } .home .invite { flex-basis: 100%; gap: 16px; } .home .invite p:not(.tag) { font-size: 18px; line-height: 1.4; } .home .go { display: grid; gap: 8px; } .home .go span { text-align: center; font-size: 15px; }
         .home main { justify-content: flex-start; gap: 26px; padding-top: 26px; padding-bottom: 28px; } .home .top { gap: 14px; } .home .art { flex-basis: 100%; max-width: 330px; margin: 0 auto; }
         .home [data-overnight] { flex-basis: 100%; padding: 18px 20px; gap: 18px; } .home .score { font-size: 60px; }
         .home .shelf h2 { font-size: 26px; } .home .row { margin: 0 calc(-1 * var(--side)); padding: 6px 0 0; }

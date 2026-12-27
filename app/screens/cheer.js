@@ -18,12 +18,12 @@ const css = `
 .cheer .ground{position:relative;flex:1;padding:0 var(--side) 22px;display:flex;flex-direction:column;gap:16px;background:var(--field)}.cheer .ground>*{position:relative}
 .cheer .shot{flex:1;display:flex;align-items:center;gap:min(72px,5vw)}.cheer .page{flex:0 1 min(300px,38vh);margin-top:-110px;filter:drop-shadow(0 18px 22px rgba(15,42,30,.16))}
 .cheer .words{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding-top:18px}
-.cheer .words .hit{margin:0;color:var(--ball);font:500 min(150px,17vh,10.5vw)/.9 var(--title);letter-spacing:-.03em}
-.cheer h1{margin:0;font:500 38px/1.2 var(--title);letter-spacing:-.03em;text-wrap:balance}.cheer .words p{margin:0;font-size:20px;line-height:1.35;color:var(--ink-soft)}
-.cheer .free{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.cheer .free b{font:500 30px/1.1 var(--title);letter-spacing:-.03em;color:var(--green)}
+.cheer .words .hit{margin:0;color:var(--ball);font:450 min(150px,17vh,10.5vw)/.9 var(--title);letter-spacing:-.03em}
+.cheer h1{margin:0;font:450 38px/1.2 var(--title);letter-spacing:-.03em;text-wrap:balance}.cheer .words p{margin:0;font-size:20px;line-height:1.35;color:var(--ink-soft)}
+.cheer .free{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.cheer .free b{font:450 30px/1.1 var(--title);letter-spacing:-.03em;color:var(--green)}
 .cheer .who>div{display:flex;gap:6px}.cheer .who button{min-height:44px;padding:0 18px;font-size:16px}
 .cheer .board{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-top:16px;border-top:var(--pen)}
-.cheer .board>div{display:flex;align-items:baseline;gap:18px;font-size:19px;font-weight:600}.cheer .board .score{font:500 54px/1 var(--title);letter-spacing:-.03em}
+.cheer .board>div{display:flex;align-items:baseline;gap:18px;font-size:19px;font-weight:600}.cheer .board .score{font:450 54px/1 var(--title);letter-spacing:-.03em}
 .cheer .ball{position:absolute!important;pointer-events:none;opacity:0}.cheer .ball svg{display:block}
 .cheer.none .words .hit{color:var(--ink)}
 .cheer .lights{position:fixed;inset:0;z-index:9;background:var(--bg);pointer-events:none;animation:lights .5s ease-out both}@keyframes lights{to{opacity:0}}

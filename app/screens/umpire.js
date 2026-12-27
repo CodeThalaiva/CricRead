@@ -9,7 +9,7 @@ const css = `
 .room .words>*{margin:0;min-width:0;flex:none;overflow-wrap:break-word}
 .room .who{font:600 19px/1.4 var(--ui);letter-spacing:-.02em}.room .who h1{font:inherit;margin:0}.room .sign{margin-top:auto;color:var(--red);font-weight:600;font-size:22px}
 .room .heard{color:var(--soft);font-size:18px}.room .heard b{color:var(--ink);font-weight:600;font-size:21px;line-height:1.3}.room .heard b,.room [data-heard-en]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.room [data-heard-en]{-webkit-line-clamp:1}
-.room .big{font:500 min(8.2vw,15.5vh,124px)/.95 var(--title);letter-spacing:-.03em;text-wrap:balance}.room[data-door=shut] .big{font-size:min(7.4vw,13.5vh,112px)}.room[data-door=wide] .big{font-size:min(6.4vw,12vh,98px)}
+.room .big{font:450 min(8.2vw,15.5vh,124px)/.95 var(--title);letter-spacing:-.03em;text-wrap:balance}.room[data-door=shut] .big{font-size:min(7.4vw,13.5vh,112px)}.room[data-door=wide] .big{font-size:min(6.4vw,12vh,98px)}
 .room .line{font-size:26px;line-height:1.35;max-width:26em}.room .line.long{font-size:21px}.room .en{font-size:18px;line-height:1.4;color:var(--soft);max-width:34em}
 .room .foot{margin-top:auto;min-height:14vh;display:flex;flex-direction:column;justify-content:flex-end;gap:16px}.room .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
 .room form{flex:1 1 340px;max-width:560px;display:flex;align-items:center;height:56px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 24px}.room form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--field)}

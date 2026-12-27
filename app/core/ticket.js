@@ -14,11 +14,11 @@ export function rows(inn) {
 
 export async function ticket(game) {
   const { state, book, inn, art } = game, c = Object.assign(document.createElement("canvas"), { width: W * 2, height: H * 2 }), g = c.getContext("2d"), name = state.name || "Batter";
-  const TITLE = "Fraunces, Indic, serif", PLAIN = '"Wix Madefor Text", Indic, sans-serif', BOOKS = 'Literata, Kitab, "Tiro Devanagari Hindi", serif', words = name + book.title + book.author + "0123456789*W";
-  await Promise.all([`500 40px ${TITLE}`, `400 20px ${PLAIN}`, `600 20px ${PLAIN}`, `400 30px ${BOOKS}`].map(f => document.fonts.load(f, words))).catch(() => {});      // a canvas doesn't wait for a font by itself
+  const TITLE = "Funnel Display, Indic, sans-serif", PLAIN = '"Funnel Display", Indic, sans-serif', BOOKS = 'Literata, Kitab, "Tiro Devanagari Hindi", serif', words = name + book.title + book.author + "0123456789*W";
+  await Promise.all([`450 40px ${TITLE}`, `400 20px ${PLAIN}`, `600 20px ${PLAIN}`, `400 30px ${BOOKS}`].map(f => document.fonts.load(f, words))).catch(() => {});      // a canvas doesn't wait for a font by itself
   const draw = (svg, w, h) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}">${svg}</svg>`); });
   /* writes one line, smaller if it is too long, and cut only when it still doesn't fit */
-  const text = (s, x, y, size, { color = INK, most = 999, least = size, font = size > 26 ? TITLE : PLAIN, weight = font === TITLE ? 500 : 600, right = false, mid = false } = {}) => {
+  const text = (s, x, y, size, { color = INK, most = 999, least = size, font = size > 26 ? TITLE : PLAIN, weight = font === TITLE ? 450 : 600, right = false, mid = false } = {}) => {
     s = String(s); g.fillStyle = color; g.textAlign = mid ? "center" : right ? "right" : "left"; const set = () => { g.font = `${weight} ${size}px ${font}`; g.letterSpacing = size > 30 && font === TITLE ? `${-size * .03}px` : "0px"; return g.measureText(s).width; };
     while (set() > most && size > least) size--; if (set() > most) { const all = [...s]; do { all.pop(); s = all.join("").trim() + "…"; } while (all.length && set() > most); } g.fillText(s, x, y);
   };
