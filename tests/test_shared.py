@@ -115,6 +115,7 @@ def test_the_text_gets_four_steps_smaller_on_a_phone():
     with browser(390, 664) as page:
         page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("[data-text] p"); page.click("[data-aa]")
         size = lambda: page.evaluate("getComputedStyle(document.querySelector('[data-text] p')).fontSize"); seen = [size()]
+        align = lambda: page.evaluate("getComputedStyle(document.querySelector('[data-text]')).textAlign"); assert align() == "left"      # big letters on a narrow page
         while page.is_enabled("[data-size='-1']"): page.click("[data-size='-1']"); seen.append(size())
-        assert seen == ["21px", "19px", "17px", "15px", "13px"]
+        assert seen == ["21px", "19px", "17px", "15px", "13px"] and align() == "justify"
         page.click("[data-size='1']"); assert size() == "15px"
