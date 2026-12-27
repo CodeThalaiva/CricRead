@@ -58,7 +58,7 @@ def test_what_only_a_real_browser_shows():
         assert not page.mistakes, page.mistakes
 
 def test_the_reading_page_on_a_phone():
-    """Both pages are one long page there, with small margins, and the question stands under the text."""
+    """Both pages are one long page there, with small margins, and the question has a page of its own after them."""
     from browser import URL, browser
     with browser(390, 740) as page:
         page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
@@ -67,12 +67,16 @@ def test_the_reading_page_on_a_phone():
         no = lambda: page.inner_text(".top .no").strip(); words = page.evaluate("document.querySelector('[data-text]').textContent.replace(/\\s/g, '') === game.rules.textOf(game.leaf).replace(/\\s/g, '')"); assert words, "both pages, and every word of them"
         lines = page.evaluate("(() => { const a = document.querySelector('article').getBoundingClientRect(), t = document.querySelector('[data-text]'); return (a.bottom - t.getBoundingClientRect().top) / parseFloat(getComputedStyle(t).lineHeight); })()"); assert lines > 23 and boxes("[data-text]")[0][2] - boxes("[data-text]")[0][0] > 335, "a phone should show as much as it can"
         buttons = boxes(".crease footer button"); assert len(buttons) == 4 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 740 for b in buttons), "a button is outside the screen"
-        page.evaluate("document.querySelector('article').scrollTop = 1e6"); (_, _, _, foot), = boxes("article"); assert boxes(".after")[0][3] < foot and page.inner_text(".after .q") == "Who is ringing the bell?" and "can't get you out" in page.inner_text(".after [data-prize]")
-        page.click(".after [data-pick='1']"); assert "You guessed" in page.inner_text(".after [data-prize]") and page.evaluate("game.inn.guess[10]") == 1
+        page.evaluate("document.querySelector('article').scrollTop = 1e6"); (_, _, _, foot), = boxes("article"); said = page.inner_text(".after"); assert boxes(".after")[0][3] < foot and "This page gives you 1 run\n" in said and "Page 8 ends in 8" in said and "ball" not in said, "plain words, and all of them can be reached"
+        page.click("[data-turn]"); assert not page.is_visible("article") and page.inner_text(".card .q") == "Who is ringing the bell?", "the question has a page of its own"
+        right, wrong = boxes(".card [data-prize] i"); assert wrong[1] >= right[3] - 1 and right[3] - right[1] < 30, "right on one line, wrong on the line below it"
+        page.click(".card [data-pick='1']"); assert "You guessed" in page.inner_text(".card [data-prize]") and page.evaluate("game.inn.guess[10]") == 1
+        page.click("[data-back]"); assert page.is_visible("article") and no() == "8"
         page.click("[data-back]"); assert no() == "6" and page.is_visible("text=Already read"); page.click("[data-turn]"); assert no() == "8"
         page.click("[data-aa]"); buttons = boxes(".crease footer button"); assert len(buttons) == 16 and not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
         line = boxes("[data-text] p")[0]; page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note"); assert boxes("[data-text] p")[0] == line, "the text jumped"
-        page.click("[data-turn]"); assert page.is_visible(".quick.on"); page.click("[data-turn]"); page.wait_for_function("document.body.dataset.screen === 'cheer'")
+        page.click("[data-turn]"); assert page.is_visible(".card")
+        page.click("[data-turn]"); assert page.is_visible(".quick.on") and boxes(".card")[0][3] <= boxes(".quick")[0][1], "it covers the page"; page.click("[data-turn]"); page.wait_for_function("document.body.dataset.screen === 'cheer'")
         assert not page.mistakes, page.mistakes
 
 def test_a_phone_held_sideways():

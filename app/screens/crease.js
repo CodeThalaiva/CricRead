@@ -45,7 +45,7 @@ const css = `
 .crease .title{position:relative;z-index:1;flex:none;display:grid;justify-items:center;gap:4px;padding:0 0 1.1em;text-align:center;font-family:var(--book);color:var(--on-paper)}.crease .title b{font-weight:400;font-size:34px;line-height:1.2}.crease .title span{font-size:16px;color:var(--soft)}.crease .title i{display:block;width:44px;border-top:1.2px solid var(--edge2);margin-top:9px}.crease .title.plain svg{display:none}
 .crease .end{position:relative;z-index:1;flex:none;display:grid;justify-items:center;padding:22px 0 4px;color:var(--soft)}
 .crease .foot{position:relative;z-index:1;flex:none;height:22px;margin-top:10px;font:400 14.5px/22px var(--book);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crease .r>.foot{padding-right:34px}.crease section:has(>.note)>.foot{visibility:hidden}.crease .title .sofar{position:static!important;margin-top:14px;padding:0;font-size:16px;line-height:1.4;text-align:center;text-wrap:balance}.crease .title .sofar b{font-size:inherit}
-.crease .far,.crease .after{display:none}
+.crease .far,.crease .after,.crease .card{display:none}.crease [data-prize] i{font-style:normal}
 .crease .stack{position:absolute;top:4px;bottom:3px;background:repeating-linear-gradient(90deg,var(--edge2) 0 1.4px,var(--paper) 1.4px 4px);border:1.4px solid var(--edge);pointer-events:none}.crease .stack.l{right:100%;border-right:0;border-radius:4px 0 0 4px}.crease .stack.r{left:100%;border-left:0;border-radius:0 4px 4px 0}
 .crease button.corner{position:absolute!important;z-index:2;right:0;bottom:0;width:52px;height:52px;min-width:0!important}.crease .corner svg{position:absolute;right:0;bottom:0;display:block}
 .crease .guide{position:absolute;z-index:0;left:calc(var(--in) - 14px);right:calc(var(--in) - 14px);border-radius:5px;background:var(--edge2);opacity:.26;pointer-events:none}.crease section:not(.r) .guide{left:calc(var(--out) - 14px)}.crease .r .guide{right:calc(var(--out) - 14px)}
@@ -69,8 +69,10 @@ const css = `
 .crease{height:100svh!important}.crease header{height:44px}.crease header h1{font-size:18px}.crease header>div{zoom:.66!important}.crease main{padding:0 6px 7px}.crease article{border-radius:4px;box-shadow:0 0 0 1.5px var(--edge),0 5px 0 0 var(--paper),0 5px 0 1.5px var(--edge2)}
 .crease section{padding:8px 16px 0}.crease section+section{padding:0 16px 14px}.crease .r>.top,.crease .r>.text{display:none}.crease .top{height:34px;margin-bottom:12px}.crease .top b{font-size:23px}.crease .top em{font-size:14.5px}.crease .far{display:block}.crease .top .far{color:var(--soft)}.crease .top::before,.crease .top::after{display:none}
 .crease .title{padding-bottom:18px}.crease .title b{font-size:27px}.crease .title .sofar{font-size:15px;margin-top:8px}
-.crease .after{display:block;margin-top:22px;padding-top:16px;border-top:1.2px solid var(--edge2);text-align:center;font-size:15px;color:var(--soft)}.crease .after p{margin:0;text-wrap:balance}.crease .after .q{font:400 21px/1.3 var(--book);color:var(--on-paper)}.crease .after .q::before{content:"Guess what comes next";display:block;font:400 14.5px/1.6 var(--ui);color:var(--soft)}.crease .after div{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}.crease .after .btn{flex:1 1 130px;min-height:46px;padding:6px 14px;color:var(--on-paper);font-size:16px}.crease .after [aria-pressed=true]{background:var(--on-paper);box-shadow:none;color:var(--paper)}
-.crease .r>.foot{margin-top:14px;font-size:13.5px}.crease .end{padding:18px 0 0}.crease article::after{height:22px;margin-top:-8px}
+.crease .after{display:grid;gap:14px;margin-top:22px;padding-top:16px;border-top:1.2px solid var(--edge2);text-align:center;font-size:15px;line-height:1.4;color:var(--soft)}.crease .after p{margin:0;text-wrap:balance}.crease .after b{display:block;font-size:16px;font-weight:600;color:var(--on-paper);text-wrap:balance}
+.crease.asking article{display:none}.crease.asking .card{display:flex}.crease section.card{height:100%;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;overflow-y:auto;text-align:center;padding:20px 14px;background:var(--paper);border-radius:4px;box-shadow:0 0 0 1.5px var(--edge),0 5px 0 0 var(--paper),0 5px 0 1.5px var(--edge2)}
+.crease .card p{margin:0;color:var(--soft);font-size:16px;text-wrap:balance}.crease .card .q{font:400 29px/1.25 var(--book);color:var(--on-paper)}.crease .card div{display:grid;gap:10px;width:min(290px,100%);margin:10px 0}.crease .card .btn{min-height:52px;color:var(--on-paper)}.crease .card [aria-pressed=true]{background:var(--on-paper);box-shadow:none;color:var(--paper)}.crease .card [data-prize]{font-size:min(15.5px,4vw);line-height:1.6}.crease .card [data-prize] i{display:block}
+.crease:has(.quick.on) main{padding-bottom:32px}.crease .r>.foot{margin-top:14px;font-size:13.5px}.crease:not(.plain) .r>.foot{display:none}.crease .end{padding:18px 0 0}.crease article::after{height:22px;margin-top:-8px}
 .crease footer{padding:8px 14px calc(6px + env(safe-area-inset-bottom))}.crease .middle:not(:has(.note)):not(:has(.help)){display:none!important}.crease .middle .btn,.crease .middle small{display:none}.crease .arrows button{width:60px;min-height:44px}}`;
 
 /* These outlive the screen, because it is built again for every page. */
@@ -78,6 +80,9 @@ let spent = { page: "", ms: 0 };                // time already spent on this pa
 let fitted = { key: "", set: {} };            // which text sizes fit every leaf of this book in this window, and the line height for each: { 21: 1.74 }
 let asked = { key: "", soon: null };           // the live line for this page. Each one costs money, so coming back to the page doesn't ask again
 let lit = "day";                                // the paper to go back to when N turns the night off
+
+/* What the next pages bring, in plain words. A phone has room to say it. */
+const AHEAD = { length: "A calm part. The story moves along.", full_toss: "Something warm or funny.", yorker: "Danger is close.", bouncer: "A sudden shock.", slower: "It goes quiet. Something is being held back.", googly: "A twist. Something is not what it seems." };
 
 export default function crease(el, game) {
   const { rules, art, state } = game, leaf = game.leaf;
@@ -90,16 +95,16 @@ export default function crease(el, game) {
   const soon = run ? asked.soon : null;
   const latin = /^en/.test(game.book.lang), lang = latin ? "en" : game.book.lang;      // browsers know where to break an English word only when it is called "en"
   const minutes = list => Math.round(list.reduce((n, l) => n + rules.textOf(l).length, 0) / 1000 * 2) / 2, about = m => (m < 1 ? "half a minute" : m < 1.5 ? "a minute" : `${Math.round(m)} minutes`);      // a calm reader, about 180 words a minute
-  let at = here, warned = false, turned = false, gone = false, idle = 0, quick = 0, size = state.size, mouse = "";
+  let at = here, carded = false, warned = false, turned = false, gone = false, idle = 0, quick = 0, size = state.size, mouse = "";
 
   el.innerHTML = `<style>${css}</style>
-  <div class="crease">
+  <div class="crease${game.quiet ? " plain" : ""}">
     <header>
       <h1>${art.esc(state.name || "Batter")} ${game.inn.runs}*</h1>
       <div style="zoom:.86">${art.dots(game)}</div>
       <span>${mark ? `${mark.left} more for your ${mark.mark === 50 ? "fifty" : mark.mark}` : ""}</span>
     </header>
-    <main><article></article></main>
+    <main><article></article>${q ? `<section class="card" aria-label="Guess what comes next"><p>Guess what comes next</p><p class="q">${art.esc(q.ask)}</p><div>${q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("")}</div><p data-prize></p></section>` : ""}</main>
     <footer>
       <button type="button" data-leave><kbd>B</kbd> I want to stop</button>
       <div class="middle"><div class="told"><span data-next></span>${q ? `<small data-prize></small>` : ""}</div>${q ? q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" title="${art.esc(o)}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("") : ""}</div>
@@ -130,18 +135,25 @@ export default function crease(el, game) {
     if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = k === game.book.pages.length - 1 && !game.book.more;
     const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`, set = pour(k);
     return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em><b class="far">${l.page + 1}</b></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
-      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${q ? `<p class="q">${art.esc(q.ask)}</p><div>${q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("")}</div><p data-prize></p>` : `<p>${art.esc(next)}</p>`}</div>`}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
+      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${meaning()}</div>`}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
   }
   function draw() {
     const old = at < here; const all = Math.max(1, game.book.pages.length - 1), stack = (side, n) => (n ? `<div class="stack ${side}" style="width:${3 + n * 4}px"></div>` : "");
     article.innerHTML = sides(game.book.pages[at], old).join("") + stack("l", Math.ceil(at / all * 5)) + stack("r", Math.ceil((all - at) / all * 5)) + `<button type="button" class="corner" data-corner tabindex="-1" aria-hidden="true" title="Turn the page"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M41 -1V41H-1Z" fill="var(--room)"/><path d="M40 0L0 40Q4 22 2 6Q20 6 40 0Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.600" stroke-linejoin="round"/></svg></button>`; article.scrollTop = 0; $("[data-corner]").onclick = turn;
-    root.classList.toggle("old", old); $("[data-back]").disabled = !at;
+    root.classList.toggle("old", old); $("[data-back]").disabled = !at && !carded;
     $("[data-next]").textContent = old ? "You are looking back. It costs nothing." : next;
     prize(old);
     el.querySelectorAll("[data-pick]").forEach(b => { b.hidden = old; });
   }
+  /* under the text of a phone: what this page is worth, and what comes after it */
+  function meaning() {
+    const say = (title, text) => `<div><b>${title}</b><p>${text}</p></div>`, runs = game.inn.runs, today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), then = q ? "One quick question, before you turn the page." : AHEAD[leaf.next?.ball];
+    return (game.quiet ? "" : run ? say(`This page gives you ${run} run${run > 1 ? "s" : ""}`, `Page ${page} ends in ${page % 10}. If you skip it without reading, you get 0.`)
+      : say("Next, the umpire asks you 3 things from the story", game.inn.freeHit ? "You guessed right before, so you can't get out this time." : runs ? `Remember 2 of them and you keep your ${runs} run${runs > 1 ? "s" : ""}. If not, you can lose them.` : "Remember 2 of them and you stay in."))
+      + (then && (run || game.quiet) ? say(q ? "Next" : "Next in the story", then) : "") + (game.quiet ? "" : `<p>${today.length ? `${about(minutes(today)).replace(/^./, c => c.toUpperCase())} of reading left for today` : "Your reading for today is done"}</p>`);
+  }
   /* why we ask, and what they get for it */
-  function prize(old = at < here) { const mine = game.inn.guess[to]; for (const p of el.querySelectorAll("[data-prize]")) { p.hidden = old; p.textContent = mine === undefined ? "Right: the next wicket ball can't get you out. Wrong: you lose nothing." : `You guessed "${q.options[mine]}". Read the next page to find out.`; } }
+  function prize(old = at < here) { const mine = game.inn.guess[to]; for (const p of el.querySelectorAll("[data-prize]")) { p.hidden = old; p.innerHTML = mine === undefined ? "<i>Right: the next wicket ball can't get you out.</i> <i>Wrong: you lose nothing.</i>" : `You guessed "${art.esc(q.options[mine])}". Read the next page to find out.`; } }
 
   /* ---------- setting the type, as a printer does. The letters are the same on every page of a book ---------- */
   /* Both pages are one text. It fills the left page to its last line and runs on, in the middle of a sentence, to the right one. Then the lines move apart a little, until the last lines stand level at the foot. */
@@ -252,6 +264,9 @@ export default function crease(el, game) {
   function warn() { warned = true; const p = $(".quick"); p.textContent = "That was quick. Read it, or turn again for no run."; p.classList.add("on"); quick = setTimeout(calmDown, 5000); }
   function calmDown() { clearTimeout(quick); $(".quick").classList.remove("on"); }
   function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); fit(); wake(); }
+  /* On a phone the question has a page of its own, after the text */
+  function ask(on) { carded = on; calmDown(); noNote(); root.classList.toggle("asking", on); $("[data-back]").disabled = !at && !on; wake(); }
+  const back = () => (carded ? ask(false) : look(at - 1));
   /* Turns the leaf in a third of a second, with the next one already under it. The score has been saved before this starts. */
   function flip() {
     noNote(); let move; if (!calm) game.sound.play("page"); if (calm || small.matches) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
@@ -265,6 +280,7 @@ export default function crease(el, game) {
   function turn() {
     if (turned) return;                         // the next screen is still loading: a second press must not play the next page
     if (at < here) return look(at + 1);         // they were looking back: one page forward again
+    if (q && !carded && small.matches) return ask(true);
     const fast = rules.tooFast(leaf, Date.now() - opened);
     if (fast && !warned) return warn();
     turned = true; game.api.log("page", page); if (game.quiet) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
@@ -275,14 +291,14 @@ export default function crease(el, game) {
   const leave = () => turned || (rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 
-  $("[data-aa]").onclick = () => aa(!root.classList.contains("aa")); $("[data-guide]").onclick = guide; for (const k of ["face", "air"]) el.querySelectorAll(`[data-${k}]`).forEach(b => { b.onclick = () => type(k, b.dataset[k]); }); $("[data-back]").onclick = () => look(at - 1);      // on a phone these stay out of the way until they are asked for
+  $("[data-aa]").onclick = () => aa(!root.classList.contains("aa")); $("[data-guide]").onclick = guide; for (const k of ["face", "air"]) el.querySelectorAll(`[data-${k}]`).forEach(b => { b.onclick = () => type(k, b.dataset[k]); }); $("[data-back]").onclick = back;      // on a phone these stay out of the way until they are asked for
   $("[data-turn]").onclick = turn; $("[data-leave]").onclick = leave;
   el.querySelectorAll("[data-paper]").forEach(b => { b.onclick = () => paper(b.dataset.paper); });
   el.querySelectorAll("[data-size]").forEach(b => { b.onclick = () => resize(+b.dataset.size); });
-  root.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b || turned) return; game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x.dataset.pick === b.dataset.pick)); prize(); });      // it is there twice: in the bar of a laptop, and under the text of a phone
+  root.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b || turned) return; game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x.dataset.pick === b.dataset.pick)); prize(); });      // it is there twice: in the bar of a laptop, and on the card of a phone
   $("footer").addEventListener("click", e => { if (e.detail) document.activeElement?.blur(); });      // after a mouse click, Space turns the page again and doesn't press the same button
 
-  const KEYS = { arrowright: turn, " ": turn, arrowleft: () => look(at - 1), arrowup: () => state.guide && band(row - 1), arrowdown: () => state.guide && band(row + 1), g: guide, b: leave, f: full, n: () => paper(state.paper === "night" ? lit : "night"), "+": () => resize(1), "=": () => resize(1), "-": () => resize(-1), _: () => resize(-1) };
+  const KEYS = { arrowright: turn, " ": turn, arrowleft: back, arrowup: () => state.guide && band(row - 1), arrowdown: () => state.guide && band(row + 1), g: guide, b: leave, f: full, n: () => paper(state.paper === "night" ? lit : "night"), "+": () => resize(1), "=": () => resize(1), "-": () => resize(-1), _: () => resize(-1) };
   const keys = e => {
     const k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && k.startsWith("arrow")) || !Object.hasOwn(KEYS, k) || (k === " " && e.target.tagName === "BUTTON") || (/^arrow(up|down)$/.test(k) && !state.guide)) return;
     e.preventDefault(); if ((e.repeat && !/^arrow(up|down)$/.test(k)) || turned) return;   // a key held down is one press, or it would run through pages nobody has read
@@ -295,10 +311,10 @@ export default function crease(el, game) {
   /* a phone goes dark after half a minute without a touch, and a page takes longer */
   let awake; const stay = () => { if (document.visibilityState === "visible") navigator.wakeLock?.request("screen").then(l => { if (gone) l.release(); else awake = l; }, () => {}); }; stay(); document.addEventListener("visibilitychange", stay);
   if (!FACE[state.face] || (state.face === "clear" && !latin)) state.face = "book"; if (!AIR[state.air]) state.air = "normal"; marks();
-  paper(state.paper); draw(); fit(); wake(); if (small.matches && spent.page === id) article.scrollTop = spent.y || 0;      // back from the umpire, at the same line
+  paper(state.paper); draw(); fit(); wake(); if (small.matches && spent.page === id) { article.scrollTop = spent.y || 0; if (spent.carded) ask(true); }      // back from the umpire, at the same line
   if (document.fonts.status === "loading") {    // only the first time: measure again with the real letters, and show the text when it has its final size
     article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); article.style.visibility = ""; };
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(show); document.fonts.ready.then(show);
   }
-  return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened, y: article.scrollTop }; awake?.release().catch(() => {}); document.removeEventListener("visibilitychange", stay); clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };
+  return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened, y: carded ? spent.y : article.scrollTop, carded }; awake?.release().catch(() => {}); document.removeEventListener("visibilitychange", stay); clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };
 }
