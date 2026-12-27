@@ -62,3 +62,7 @@ On every screen since phase 1. The colours, type and buttons are in `app/core/ba
 | A phone | The main button fills its row. A rule for a low laptop must also say `min-width`, or it hits phones too: their window is only about 660 high |
 
 Type: Geist for everything, Anek for Indian scripts, Literata for the pages of a book.
+
+## The match ticket (locked, 27 December)
+
+A finished book becomes one picture to send to friends: a white ticket on red, with the name, the book, the score and the overs. `docs/screens/12-ticket.png` shows it, `app/core/ticket.js` draws it in the reader's browser. A book of more than three overs shows its fours, sixes and wicket balls instead. A phone shares it, a laptop saves it.

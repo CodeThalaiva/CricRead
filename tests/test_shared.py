@@ -130,3 +130,23 @@ def test_every_guess_can_be_read_whole():
             bad = page.evaluate("""async ids => { const out = []; let seen = 0; game.state.name = "Asha"; for (const id of ids) { await game.open(id); for (let i = 0; i < game.book.pages.length; i++) { if (!game.book.pages[i].next?.ask) continue; seen++; game.inn.i = i; await game.go("crease");
                 const f = document.querySelector(".crease footer").getBoundingClientRect(), b = document.querySelector("article").getBoundingClientRect(); for (const n of document.querySelectorAll(".told, .told *, footer [data-pick]")) { const r = n.getBoundingClientRect(); if (r.top < b.bottom + 15 || r.bottom > f.bottom || n.scrollHeight > n.clientHeight + 2 && n.tagName !== "SMALL") out.push(id + " " + i + " " + n.textContent.slice(0, 60)); } } } return [seen, out]; }""", [f.stem for f in (ROOT / "shared/books").glob("*.json")])
             assert bad[0] > 3 and bad[1] == [], bad
+
+def test_the_ticket_can_be_shared_and_saved():
+    """The picture is made in the browser. A phone opens its own share menu, a laptop saves a file, and a long name or a long book still fits."""
+    import io, struct
+    from browser import URL, browser
+    size = lambda png: struct.unpack(">II", png[16:24])
+    win = "async ([id, name]) => { game.state.name = name; await game.open(id); while (!game.inn.done) if (game.play('turn').kind === 'wicket_ball') game.play('wicket', ['safe', 'safe', 'safe']); game.go('finish'); }"
+    with browser(1280, 640) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate(win, ["idgah", "Asha"]); page.wait_for_selector("[data-share]:enabled")
+        assert page.inner_text("[data-share]") == "Save my ticket" and "39 not out" in page.get_attribute(".card canvas", "aria-label")
+        with page.expect_download() as got: page.click("[data-share]")
+        assert got.value.suggested_filename.endswith(".png") and size(open(got.value.path(), "rb").read(24)) == (1080, 1350) and "Saved" in page.inner_text("[data-share]")
+        rows = page.evaluate("async () => { const { rows } = await import('/core/ticket.js'); return [rows(game.inn), rows({ shots: Array.from({ length: 40 }, (_, k) => ({ page: k * 2 + 2, runs: [2, 4, 6, 1, 0][k % 5] })) })]; }")
+        assert [r[0] for r in rows[0]] == ["Over 1", "Over 2", "Over 3"] and [r[2] for r in rows[0]] == [13, 13, 13] and [[r[0], r[2]] for r in rows[1]] == [["Fours", 8], ["Sixes", 8], ["Wicket balls survived", 8]]
+        assert not page.mistakes, page.mistakes
+    with browser(390, 740) as page:
+        page.add_init_script("navigator.canShare = d => d.files[0].type === 'image/png'; navigator.share = async d => { window.sent = { text: d.text, name: d.files[0].name, size: d.files[0].size }; }; const m = matchMedia; window.matchMedia = q => q.includes('coarse') ? { matches: true, addEventListener() {} } : m.call(window, q);")
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate(win, ["super-over", "Venkatanarasimharajuvari"]); page.wait_for_selector("[data-share]:enabled"); assert page.inner_text("[data-share]") == "Share my ticket"
+        page.click("[data-share]"); sent = page.evaluate("window.sent"); assert "13*" in sent["text"] and "2:17" in sent["text"] and "http" in sent["text"] and sent["size"] > 20000
+        assert page.evaluate("document.documentElement.scrollWidth") <= 390 and not page.mistakes, page.mistakes
