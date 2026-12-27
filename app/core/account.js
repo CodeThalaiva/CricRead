@@ -26,7 +26,10 @@ export const saved = () => { const now = stored(); return !now || same(now, base
 const soon = ms => { clearTimeout(timer); timer = setTimeout(sync, ms); };
 
 /* Sends what is new, and fetches what another device has saved. One at a time. True when both sides are the same. */
-export function sync({ last = false, back = false } = {}) { clearTimeout(timer); return (running ||= both(last, back).finally(() => { running = null; })); }
+export function sync({ last = false, back = false } = {}) {
+  if (running) return running.then(ok => (saved() ? ok : sync({ last, back })));      // what is on its way may have left before the newest page was read
+  clearTimeout(timer); return (running = both(last, back).finally(() => { running = null; }));
+}
 async function both(last, back) { const ok = await talk(last, back); if (ok && !last && owner() && (books || screen.idle(back))) await shelf(owner()); return ok; }
 export const shelve = () => { books = true; soon(300); };
 async function talk(last, back) {

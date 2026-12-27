@@ -265,6 +265,15 @@ def test_the_demo_leaves_the_account_alone(device):
 def test_the_login_page_says_when_the_last_page_has_been_saved(device):
     page = device(); account(page, "register", fresh_name()); play(page, turns=2); page.evaluate("game.go('login')"); at(page, "login"); page.wait_for_selector("text=Your page and your score are saved to your account.", timeout=5000)
 
+def test_a_page_read_while_the_shelf_is_still_loading_is_saved_too(device):
+    page = device(); account(page, "register", fresh_name()); saved(page); page.wait_for_timeout(500); waiting, hold = [], [True]; page.route("**/api/account/books", lambda route: waiting.append(route) if hold else route.continue_())
+    page.evaluate("game.go('innings')"); at(page, "innings"); page.evaluate("game.go('home')"); at(page, "home")
+    for _ in range(50):
+        if waiting: break
+        page.wait_for_timeout(100)
+    assert waiting; play(page, turns=2); page.evaluate("game.go('login')"); at(page, "login"); page.wait_for_timeout(300); hold.clear(); [route.continue_() for route in waiting]
+    until(page, "game.api.load().then(r => r.data?.innings['super-over']?.i)", 2)
+
 def test_a_new_password(device):
     page, other, name = device(), device(), fresh_name(); account(page, "register", name); saved(page); account(other, "login", name); page.click("[data-login]"); at(page, "login"); page.click("[data-face=password]")
     page.fill("[name=password]", "not this one"); page.fill("[name=new]", "a new password"); page.keyboard.press("Enter"); page.wait_for_function("document.querySelector('.wrong').textContent"); assert page.inner_text(".wrong") == "That isn't your password."
