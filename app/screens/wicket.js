@@ -14,12 +14,15 @@ const css = `
 .wkt .ask{margin:0;font:600 min(7.4vw,13.5vh,108px)/.95 var(--title);letter-spacing:-.06em;text-wrap:balance}
 .wkt h1{margin:0;font:600 26px/1.3 var(--title);letter-spacing:-.02em}.wkt h1.long{font-size:21px}.wkt .right p:not(.ask){margin:0;font-size:min(18px,2.8vh);line-height:1.4;color:var(--ink-soft)}
 .wkt h2{margin:0;font:600 min(150px,19vh,10vw)/.9 var(--title);letter-spacing:-.06em}.wkt h2.two{font-size:min(100px,13vh,7vw)}.wkt h2.red{color:var(--ball)}
-.wkt .right .then{font:600 min(28px,4vh)/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+.wkt .right p.then{font:600 max(20px,min(28px,4vh))/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 .wkt form{display:flex;flex-direction:column;gap:14px}.wkt input{border:0;border-radius:99px;padding:0 24px;min-height:56px;font-size:18px;background:var(--face);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);width:100%}
 .wkt .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.wkt .hear{display:flex;align-items:center;gap:18px}.wkt .hear strong{display:flex;align-items:center;gap:12px}
-.wkt .said b{font-size:min(23px,3.4vh);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.wkt .said b{font-size:max(19px,min(23px,3.4vh));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .wkt .stump.gone{transform:rotate(var(--fall))}.wkt .stump.call{transform:rotate(3deg)}.wkt .bail.off{opacity:0}
-@media (max-width:820px),(max-height:480px){.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{flex:none;padding:0;gap:14px}.wkt .left{gap:12px}.wkt .signs{height:auto;min-height:0;align-items:stretch;gap:8px}.wkt .sign{display:grid;align-content:center;padding:10px 8px}.wkt .sign b{font-size:16px}.wkt .sign:is(.safe,.call,.gone,.none){align-content:start;padding:9px 10px}.wkt .pitch{width:100%;overflow:hidden}.wkt .pitch svg{height:min(22vh,170px)!important;width:100%}.wkt:has([data-form]) .pitch svg{height:min(17vh,150px)!important}.wkt:has([data-form]) [data-en]{display:none}.wkt form label{font-size:16px;line-height:1.35}.wkt h1,.wkt h1.long{font-size:19px}.wkt .right p:not(.ask){font-size:16px}.wkt form{gap:12px}.wkt .row{gap:6px 22px}.wkt header>:last-child{white-space:nowrap}.wkt header{background:none}.wkt .ask{font-size:min(12.4vw,64px)}.wkt h2{font-size:19vw}.wkt h2.two{font-size:14vw}}
+@media (max-width:820px),(max-height:480px){.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{flex:none;padding:0;gap:14px}.wkt .left{gap:12px}.wkt .signs{height:auto;min-height:0;align-items:stretch;gap:8px}.wkt .sign{display:grid;align-content:center;padding:10px 8px}.wkt .sign b{font-size:16px}.wkt .sign:is(.safe,.call,.gone,.none){align-content:start;padding:9px 10px}.wkt .pitch{width:100%;overflow:hidden}.wkt .pitch svg{height:min(22vh,170px)!important;width:100%}.wkt:has([data-form]) .pitch svg{height:min(17vh,150px)!important}.wkt:has([data-form]) [data-en]{display:none}.wkt form label{font-size:16px;line-height:1.35}.wkt h1,.wkt h1.long{font-size:19px}.wkt .right p:not(.ask):not(.then){font-size:16px}.wkt form{gap:12px}.wkt .row{gap:6px 22px}.wkt header>:last-child{white-space:nowrap}.wkt header{background:none}.wkt .ask{font-size:min(12.4vw,64px)}.wkt h2{font-size:min(19vw,24vh)}.wkt h2.two{font-size:min(14vw,20vh)}.wkt .hear:not([hidden])+form label{position:absolute;opacity:0;pointer-events:none}.wkt.typing :is(.pitch,.ask){display:none}}      /* typing: with the keyboard open, the three clues and the box have to fit in half a window */
+@media (max-width:820px) and (max-height:650px){.wkt header{padding:8px 20px}.wkt .field{gap:10px;padding-bottom:12px}.wkt .right{gap:10px}.wkt .ask{font-size:9vw}.wkt .pitch svg{height:15vh!important}.wkt h2{font-size:min(16vw,20vh)}}
+@media (max-width:820px) and (max-height:600px),(max-height:480px){.wkt label{position:absolute;opacity:0;pointer-events:none}}
+@media (max-height:480px){.wkt header{padding:6px 20px}.wkt header>:nth-child(2){order:0;flex:2 1 0;text-align:center}.wkt .left{display:contents}.wkt .signs{order:-1;width:100%;max-width:440px;margin:0 auto}.wkt .pitch{order:1}.wkt .ask{font-size:12vh}.wkt form{flex-direction:row;flex-wrap:wrap}.wkt input{flex:1 1 300px;width:auto}}
 @media (prefers-reduced-motion:no-preference){
 .wkt{animation:hush .6s ease-out}@keyframes hush{from{opacity:0}}
 .wkt .ball.now{transform-box:fill-box;transform-origin:center;animation:bowl .8s cubic-bezier(.5,0,.4,1)}@keyframes bowl{45%{transform:translate(60px,120px) scale(1.8)}75%{transform:translate(0,-12px) scale(.94) rotate(-300deg)}100%{transform:rotate(-360deg)}}
@@ -48,7 +51,7 @@ export default function wicket(el, game) {
     if (now >= 0) el.querySelectorAll(".bail").forEach((b, i) => b.classList.toggle("now", b.classList.contains("off") && !old[i]));
   }
   /* Every new thing that happens is a new turn. What an old one was still waiting for no longer counts. */
-  const micOff = () => { game.mic.stop(); const m = $("[data-mic]"); if (m) m.hidden = true; }, step = () => { micOff(); clearInterval(beat); return ++turnNo; };
+  const small = matchMedia("(pointer:coarse)").matches, typing = on => $(".wkt").classList.toggle("typing", on && small), micOff = () => { game.mic.stop(); const m = $("[data-mic]"); if (m) m.hidden = true; }, step = () => { typing(false); micOff(); clearInterval(beat); return ++turnNo; };
 
   /* ---------- he asks, they answer ---------- */
   const put = l => { $("[data-show]").textContent = l.show; $("[data-show]").className = l.show.length > 60 ? "long" : ""; $("[data-en]").textContent = l.en === l.show ? "" : l.en || ""; };
@@ -65,13 +68,14 @@ export default function wicket(el, game) {
         <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
     $("[data-form]").onsubmit = e => { e.preventDefault(); const text = $("#memory").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#memory").focus(); };
     $("[data-blank]").onclick = () => { step(); game.sound.hush(.2); decide(three.map(() => "gone")); };
-    $("[data-heard-all]").onclick = () => game.mic.done(); $("#memory").oninput = micOff; if (matchMedia("(pointer:fine)").matches) $("#memory").focus();      // on a phone the keyboard would jump over the question
+    $("[data-heard-all]").onclick = () => game.mic.done(); $("#memory").oninput = micOff; $("#memory").onfocus = () => typing(true); if (matchMedia("(pointer:fine)").matches) $("#memory").focus();      // on a phone the keyboard would jump over the question
   }
   async function listen() {
     if (!game.api.live || !game.mic.ok || $("#memory").value) return;
-    const mine = turnNo, old = () => gone || mine !== turnNo; let audio, spoke = false;
-    try { audio = await game.mic.listen({ quiet: 2500, onLevel: v => { spoke ||= v > .1; if (!old()) { $("[data-mic]").hidden = false; $(".bars").style.setProperty("--v", v); } } }); }      // they may stop to think between two stumps
+    const mine = turnNo, old = () => gone || mine !== turnNo; let audio, spoke = false; const nobody = setTimeout(() => spoke || old() || game.mic.done(), 15000);
+    try { audio = await game.mic.listen({ quiet: 4000, max: 27000, onLevel: v => { spoke ||= v > .1; if (!old()) { $("[data-mic]").hidden = false; $(".bars").style.setProperty("--v", v); } } }); }      // they may stop to think between two stumps. Sarvam takes 30 seconds at most
     catch { if (!old()) $("[data-mic]").hidden = true; return; }      // no microphone, they said no, or they would rather type
+    finally { clearTimeout(nobody); }
     if (!old()) spoke ? judge("", audio) : nothing();
   }
   /* He heard nothing. That is not an answer, so nothing is lost. After two times he waits for typing. */
