@@ -65,11 +65,11 @@ def test_the_reading_page_on_a_phone():
         page.evaluate("async () => { game.state.name = 'Asha'; await game.open('super-over'); for (let k = 0; k < 3; k++) game.play('turn'); game.go('crease'); }"); page.wait_for_selector("[data-pick]")
         boxes = lambda s: page.eval_on_selector_all(s, "all => all.map(n => n.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
         assert all(right - left > 300 for left, _, right, _ in boxes("[data-text]")), "the lines are too short to read"
-        shown = lambda: [b for b in boxes(".crease footer button") if b[2] > b[0]]; assert len(shown()) == 5; page.click("[data-aa]")      # paper, text size and looking back wait behind Aa
+        shown = lambda: [b for b in boxes(".crease footer button") if b[2] > b[0]]; assert len(shown()) == 6 and "can't get you out" in page.inner_text("[data-prize]"); page.click("[data-pick]"); assert "You guessed" in page.inner_text("[data-prize]"); page.click("[data-aa]")      # paper and letters wait behind Aa
         buttons = shown(); assert len(buttons) == 18 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 844 for b in buttons), "a button is outside the screen"
         assert not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
         page.evaluate("document.querySelector('article').scrollTop = 1e6"); assert boxes("[data-text] p")[-1][3] < boxes(".crease footer")[0][1], "the last line can't be reached"
-        page.click("[data-back]"); assert page.is_visible("text=Already read"); page.click("[data-turn]"); assert not page.is_visible("text=Already read"); page.click("[data-aa]"); assert len(shown()) == 5
+        page.click("[data-back]"); assert page.is_visible("text=Already read"); page.click("[data-turn]"); assert not page.is_visible("text=Already read"); page.click("[data-aa]"); assert len(shown()) == 6
         page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note")
         page.evaluate("async () => { await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("section .note"); line = boxes("[data-text] p")[0]
         page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note"); assert boxes("[data-text] p")[0] == line, "the text jumped"
@@ -119,3 +119,13 @@ def test_the_text_gets_four_steps_smaller_on_a_phone():
         while page.is_enabled("[data-size='-1']"): page.click("[data-size='-1']"); seen.append(size())
         assert seen == ["21px", "19px", "17px", "15px", "13px"] and align() == "justify"
         page.click("[data-size='1']"); assert size() == "15px"
+
+def test_every_guess_can_be_read_whole():
+    """The question, what they get for it and the two answers stand in the bar under the book, on a small laptop and on a phone."""
+    from browser import URL, browser
+    for w, h in ((1280, 640), (390, 664)):
+        with browser(w, h) as page:
+            page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
+            bad = page.evaluate("""async ids => { const out = []; let seen = 0; game.state.name = "Asha"; for (const id of ids) { await game.open(id); for (let i = 0; i < game.book.pages.length; i++) { if (!game.book.pages[i].next?.ask) continue; seen++; game.inn.i = i; await game.go("crease");
+                const f = document.querySelector(".crease footer").getBoundingClientRect(), b = document.querySelector("article").getBoundingClientRect(); for (const n of document.querySelectorAll(".told, .told *, [data-pick]")) { const r = n.getBoundingClientRect(); if (r.top < b.bottom + 15 || r.bottom > f.bottom || n.scrollHeight > n.clientHeight + 2 && n.tagName !== "SMALL") out.push(id + " " + i + " " + n.textContent.slice(0, 60)); } } } return [seen, out]; }""", [f.stem for f in (ROOT / "shared/books").glob("*.json")])
+            assert bad[0] > 3 and bad[1] == [], bad

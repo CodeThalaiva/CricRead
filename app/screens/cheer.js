@@ -53,7 +53,7 @@ export default function cheer(el, game) {
         <div class="words">
           <p class="hit">${HIT}</p>
           <div aria-live="polite"><h1 data-show></h1><p data-en style="margin-top:8px"></p></div>
-          ${note.guess === "right" ? `<div class="free"><b>Free hit!</b><p>You read the googly. The next wicket ball can't get you out.</p></div>` : ""}
+          ${note.guess === "right" ? `<div class="free"><b>You guessed right!</b><p>The next wicket ball can't get you out.</p></div>` : note.guess === "wrong" ? `<div class="free"><p>Your guess was wrong this time. You lose nothing.</p></div>` : ""}
           <div class="who"><div role="group" aria-label="Commentator"><button type="button" class="btn" data-box="sports">Sports</button><button type="button" class="btn" data-box="shayari">Shayari</button></div></div>
         </div>
       </div>

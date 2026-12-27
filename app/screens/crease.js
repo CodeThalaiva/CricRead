@@ -27,7 +27,8 @@ const css = `
 .crease .tools{display:flex;align-items:center;gap:18px}.crease .tools>div{display:flex}
 .crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge2)}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--say)}
 .crease button[data-size]{font-family:var(--book)}.crease :is(button[data-size],[data-back]):disabled{opacity:.35;cursor:default}
-.crease button[data-turn]{font-weight:600}.crease.old button[data-turn]{text-decoration:underline;text-underline-offset:6px}
+.crease .arrows{display:flex;gap:10px}.crease .arrows button{width:64px;min-height:48px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--say)}.crease .arrows [data-back]{box-shadow:inset 0 0 0 2px var(--edge2)}.crease [data-back] svg{transform:scaleX(-1)}
+.crease .told{display:grid;gap:3px;max-width:500px}.crease .told span{-webkit-line-clamp:2;padding-bottom:0}.crease .told span{color:var(--say);font-weight:600}.crease .told:not(:has(small)) span{color:inherit;font-weight:400}.crease .told small{font-size:14.5px;line-height:1.25}
 .crease main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 56px}
 .crease article{position:relative;width:min(100%,1320px,max(1090px,(100vh - 160px)*1.5));display:flex;background:var(--paper);color:var(--on-paper);border-radius:5px;box-shadow:0 0 0 2px var(--edge),0 7px 0 0 var(--paper),0 7px 0 2px var(--edge2),0 13px 0 0 var(--paper),0 13px 0 2px var(--edge2)}
 .crease section{isolation:isolate;position:relative;--out:66px;--in:56px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:34px var(--in) 30px var(--out);background:linear-gradient(90deg,rgba(0,0,0,0) 88%,var(--fold))}
@@ -54,16 +55,16 @@ const css = `
 .crease .middle .note{color:var(--pen);font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
 .crease .ruler{position:absolute;left:0;top:0;visibility:hidden}
 @media (max-height:760px),(max-width:1340px){.crease footer{gap:18px}.crease .tools{gap:10px}.crease .middle{font-size:15px;line-height:1.15;gap:10px}.crease .middle .btn{max-width:136px;padding:4px 8px;font-size:15px}}
-@media (max-height:760px) and (min-width:821px) {.crease header{height:54px;padding-top:0}.crease footer{height:80px;padding-top:4px;padding-bottom:18px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:12px}.crease article{width:min(100%,1190px)}.crease .foot{display:none}}
+@media (max-height:760px) and (min-width:821px) {.crease header{height:54px;padding-top:0}.crease footer{height:88px;padding-top:15px;padding-bottom:18px}.crease .middle .btn{min-height:44px;max-height:48px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:12px}.crease article{width:min(100%,1190px)}.crease .foot{display:none}}
 .crease.aa .middle{display:none}
 @media (max-width:820px),(max-height:480px){.crease.aa .middle{display:flex}#screen>.crease{min-height:0;height:100dvh}.crease header{height:54px;padding-top:0}.crease header>div{zoom:.74!important}.crease header>span{display:none}
 .crease main{padding:0 14px}.crease article{display:block;overflow-y:auto;overscroll-behavior:contain}.crease section,.crease section+section{padding:14px 20px;background:none}.crease .top{order:-2;height:42px;margin-bottom:18px}.crease section+section{padding-top:26px}.crease .stack,.crease .corner{display:none!important}.crease section:not(.r)>.foot{display:none}.crease .r>.foot{padding:0;text-align:center;margin-top:26px}.crease .title{padding-bottom:22px;order:-1}.crease .title b{font-size:30px}.crease .guide,.crease section .guide{left:8px!important;right:8px!important}
 .crease article::after{content:"";display:block;position:sticky;z-index:2;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper));pointer-events:none}.crease [data-text]{flex:none;overflow:visible;overflow-wrap:break-word}
 .crease section .note{position:static;order:-1;margin-bottom:18px}
 .crease footer{height:auto;flex-wrap:wrap;gap:0 12px;padding:22px var(--side) calc(10px + env(safe-area-inset-bottom))}.crease .tools{display:contents}
-.crease .text:not(:lang(en)){text-align:left}.crease .text.open:lang(en) p.first::first-letter{-webkit-initial-letter:2;initial-letter:2}.crease .set .word{flex:1 0 40%;justify-content:flex-start!important}.crease .set [data-back]{justify-content:flex-end!important}.crease.aa .set{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border-top:1.2px solid var(--edge2);margin-top:6px}.crease [data-turn]{margin-left:auto}.crease.old [data-leave]{display:none!important}.crease [data-turn] kbd{border-color:var(--say)}
+.crease .text:not(:lang(en)){text-align:left}.crease .text.open:lang(en) p.first::first-letter{-webkit-initial-letter:2;initial-letter:2}.crease .set .word{flex:1 0 40%;justify-content:flex-start!important}.crease.aa .set{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border-top:1.2px solid var(--edge2);margin-top:6px}.crease .arrows{margin-left:auto}
 .crease [data-leave] kbd{display:none}
-.crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>span{flex:1 0 100%}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px}.crease .quick{font-size:13px}}`;
+.crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>.told{flex:1 0 100%;max-width:none;text-wrap:balance}.crease .middle:has(small){padding-bottom:10px}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px}.crease .quick{font-size:13px}}`;
 
 /* These outlive the screen, because it is built again for every page. */
 let spent = { page: "", ms: 0 };                // time already spent on this page, so that a talk with the umpire doesn't start it again
@@ -76,7 +77,7 @@ export default function crease(el, game) {
   if (!leaf) { el.innerHTML = `<div style="display:grid;place-content:center;gap:20px;justify-items:center;text-align:center;padding:40px"><h1 class="big">The next over is still being prepared</h1><button type="button" class="btn">Back to the pavilion</button></div>`; el.querySelector("button").onclick = () => game.go("home"); return; }
   const page = leaf.page, here = game.inn.i, to = page + 2, q = leaf.next?.ask ? leaf.next : null, mark = rules.toMark(game.inn, game.book);
   const id = `${state.current} ${page}`, opened = Date.now() - (spent.page === id ? spent.ms : 0);
-  const next = rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Googly! " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
+  const next = rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Guess what comes next: " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
   const run = rules.runsFor(page), key = [id, game.inn.no, game.inn.runs, state.box, state.lang].join(" ");
   if (run && !game.quiet && asked.key !== key) asked = { key, soon: game.api.line({ ...game.ctx(), hit: run, runs: game.inn.runs + run, read: rules.textOf(leaf) }).catch(() => null) };      // no key, or not good enough: the prepared line plays
   const soon = run ? asked.soon : null;
@@ -94,18 +95,17 @@ export default function crease(el, game) {
     <main><article></article></main>
     <footer>
       <button type="button" data-leave><kbd>B</kbd> I want to stop</button>
-      <div class="middle"><span data-next></span>${q ? q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" title="${art.esc(o)}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("") : ""}</div>
+      <div class="middle"><div class="told"><span data-next></span>${q ? `<small data-prize></small>` : ""}</div>${q ? q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" title="${art.esc(o)}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("") : ""}</div>
       <div class="set">
         <div role="group" aria-label="Paper">${Object.keys(PAPER).map(k => `<button type="button" data-paper="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} paper" title="${k === "night" ? "Night, or press N" : k[0].toUpperCase() + k.slice(1)}"><i style="background:${PAPER[k].paper}"></i></button>`).join("")}</div>
         <div role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Smaller text" title="Smaller, or press -">A</button><button type="button" data-size="1" aria-label="Bigger text" title="Bigger, or press +" style="font-size:27px">A</button></div>
         <div role="group" aria-label="Letters">${Object.entries(FACE).filter(([k]) => k !== "clear" || latin).map(([k, [name]]) => `<button type="button" data-face="${k}" aria-label="${name}" title="${name}">Ag</button>`).join("")}</div>
         <div role="group" aria-label="Space between lines">${Object.entries(AIR).map(([k, [, gap]]) => `<button type="button" data-air="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} lines" title="${k[0].toUpperCase() + k.slice(1)} lines"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 ${12 - gap}H21M3 12H21M3 ${12 + gap}H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`).join("")}</div>
         <button type="button" class="word" data-guide title="Or press G. The up and down arrows move it">Line guide</button>
-        <button type="button" class="word" data-back title="Or press the left arrow">Look back</button>
       </div>
       <div class="tools">
         <button type="button" data-aa aria-expanded="false" aria-label="Paper, letters and other help with reading" title="Help with reading">Aa</button>
-        <button type="button" data-turn title="Right arrow or Space. The left arrow looks back."><span></span> <kbd>${art.arrow}</kbd></button>
+        <div class="arrows"><button type="button" data-back aria-label="Page before" title="Page before, or the left arrow key">${art.arrow}</button><button type="button" data-turn aria-label="Turn the page" title="Turn the page, or the right arrow key or Space">${art.arrow}</button></div>
       </div>
     </footer>
     <p class="quick" role="status"></p>
@@ -128,9 +128,11 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
     article.innerHTML = sides(game.book.pages[at], old).join("") + stack("l", Math.ceil(at / all * 5)) + stack("r", Math.ceil((all - at) / all * 5)) + `<button type="button" class="corner" data-corner tabindex="-1" aria-hidden="true" title="Turn the page"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M41 -1V41H-1Z" fill="var(--room)"/><path d="M40 0L0 40Q4 22 2 6Q20 6 40 0Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.600" stroke-linejoin="round"/></svg></button>`; article.scrollTop = 0; $("[data-corner]").onclick = turn;
     root.classList.toggle("old", old); $("[data-back]").disabled = !at;
     $("[data-next]").textContent = old ? "You are looking back. It costs nothing." : next;
-    $("[data-turn] span").textContent = old ? `Back to page ${page}` : "Turn the page";
+    prize(old);
     el.querySelectorAll("[data-pick]").forEach(b => { b.hidden = old; });
   }
+  /* why we ask, and what they get for it */
+  function prize(old = at < here) { const p = $("[data-prize]"), mine = game.inn.guess[to]; if (!p) return; p.hidden = old; p.textContent = mine === undefined ? "Right: the next wicket ball can't get you out. Wrong: you lose nothing." : `You guessed "${q.options[mine]}". Read the next page to find out.`; }
 
   /* ---------- the text size: the same on every page of a book ---------- */
   /* Lays out the whole book once, out of sight, keeps the fullest sides, and finds the line height that lets them fit at each size. */
@@ -234,7 +236,7 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   }
   function turn() {
     if (turned) return;                         // the next screen is still loading: a second press must not play the next page
-    if (at < here) return look(here);           // they were looking back: any forward key brings them here again
+    if (at < here) return look(at + 1);         // they were looking back: one page forward again
     const fast = rules.tooFast(leaf, Date.now() - opened);
     if (fast && !warned) return warn();
     turned = true; game.api.log("page", page); if (game.quiet) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
@@ -249,7 +251,7 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   $("[data-turn]").onclick = turn; $("[data-leave]").onclick = leave;
   el.querySelectorAll("[data-paper]").forEach(b => { b.onclick = () => paper(b.dataset.paper); });
   el.querySelectorAll("[data-size]").forEach(b => { b.onclick = () => resize(+b.dataset.size); });
-  el.querySelectorAll("[data-pick]").forEach(b => { b.onclick = () => { if (turned) return; game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x === b)); }; });
+  el.querySelectorAll("[data-pick]").forEach(b => { b.onclick = () => { if (turned) return; game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x === b)); prize(); }; });
   $("footer").addEventListener("click", e => { if (e.detail) document.activeElement?.blur(); });      // after a mouse click, Space turns the page again and doesn't press the same button
 
   const KEYS = { arrowright: turn, " ": turn, arrowleft: () => look(at - 1), arrowup: () => state.guide && band(row - 1), arrowdown: () => state.guide && band(row + 1), g: guide, b: leave, f: full, n: () => paper(state.paper === "night" ? lit : "night"), "+": () => resize(1), "=": () => resize(1), "-": () => resize(-1), _: () => resize(-1) };
