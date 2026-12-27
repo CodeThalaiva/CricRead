@@ -183,6 +183,15 @@ def test_an_answer_that_never_comes_is_asked_for_again(monkeypatch):
     with pytest.raises(httpx.ReadTimeout): sarvam.umpire("kal padhunga")
     assert len(tries) == 2
 
+def test_a_big_file_goes_out_in_small_pieces(monkeypatch):
+    """The time limit counts for each piece. As one piece, a scan of a megabyte never gets through a slow connection."""
+    real, pieces = httpx.HTTPTransport.handle_request, []
+    def look(self, request): pieces.extend(map(len, request.stream)); return real(self, request)
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", look)
+    sarvam._hear(b"0" * 300_000, "audio/webm", "transcribe", []); sarvam.scan("a.pdf", b"0" * 300_000, "en-IN")
+    assert sum(pieces) > 600_000 and max(pieces) <= 65_536
+    assert calls("parse")[0][1] == "hi-IN", "a Tamil photo with the form still on English is misread as en-IN"
+
 def test_voice_is_paid_for_once_and_has_a_daily_limit(monkeypatch):
     for _ in range(3): send("say", key="chant", **C)
     assert len(calls("tts")) == 1

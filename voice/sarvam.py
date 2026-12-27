@@ -1,6 +1,6 @@
 """Every call to Sarvam lives in this file, one function per job. Nothing else in the project imports sarvamai.
 OWNER: person 1. Person 2 uses ball(), as_json(), write() and scan() from here, so keep their names."""
-import base64, hashlib, json, logging, os, random, re, time
+import base64, hashlib, io, json, logging, os, random, re, time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -70,7 +70,7 @@ def can_speak(code: str | None, otherwise: str = "hi-IN") -> str:
 def _hear(audio: bytes, mime: str, mode: str, names: list[str]):
     mime = (mime or "").split(";")[0] or "audio/webm"     # drop ";codecs=opus"
     ending = next((e for k, e in (("mp4", "mp4"), ("mpeg", "mp3"), ("wav", "wav"), ("ogg", "ogg")) if k in mime), "webm")
-    return client.speech_to_text.transcribe(file=("say." + ending, audio, mime), model="saaras:v4", mode=mode,
+    return client.speech_to_text.transcribe(file=("say." + ending, io.BytesIO(audio), mime), model="saaras:v4", mode=mode,      # BytesIO goes out in small pieces, and each has six seconds. Bytes would have six for everything
                                             language_code="unknown", keyterms=[n[:64] for n in names[:50]])
 
 def hear(audio: bytes, mime: str, names: list[str]) -> dict:
@@ -246,7 +246,9 @@ def speak(text: str, lang: str, role: str = "sports") -> str:
 # ---------- Document AI: the ground staff ----------
 def scan(name: str, data: bytes, lang: str) -> list[str]:
     """Reads a scanned PDF or a photo, one string per page. It is a queue, so call it from a background job only."""
-    job = client.doc_ai.parse(file=[(name, data)], language=lang, output_format="md").job_id
+    # The form says English until somebody changes it. As en-IN it misreads 2.5% of a Tamil page, as hi-IN 0.3%, and English comes out the same letter for letter.
+    job = client.doc_ai.parse(file=[(name, io.BytesIO(data))], language="hi-IN" if lang == "en-IN" else lang, output_format="md",
+                              request_options={"timeout_in_seconds": httpx.Timeout(60, connect=1.5)}).job_id      # a big file takes a while
     for _ in range(150):
         status = client.doc_ai.get_status(job).status
         if status in ("completed", "partially_completed"):

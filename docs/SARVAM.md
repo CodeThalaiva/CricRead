@@ -115,12 +115,13 @@ client.text.identify_language(input="kal padhunga").language_code      # can be 
 **Read a scan or a photo (Document AI).** It's a queue, so use it only in a background job.
 
 ```python
-job = client.doc_ai.parse(file=[("page.pdf", data)], language="hi-IN", output_format="md").job_id
+job = client.doc_ai.parse(file=[("page.pdf", io.BytesIO(data))], language="hi-IN", output_format="md").job_id
 client.doc_ai.get_status(job).status     # wait for completed, partially_completed, failed or rejected
 client.doc_ai.get_results(job).documents[0].pages[0].blocks[0].text      # sort blocks by reading_order
 ```
 - **20 pages at a time.** `books/make_book.py` already cuts a long scan into parts.
-- Send the language. For English, send `en-IN`, because the default is for Indian languages.
+- Send the language, but never `en-IN`. `hi-IN` reads English just as well, and Tamil or Bengali much better. Our form says English until somebody changes it.
+- Send files as `io.BytesIO(data)`, recordings too. Plain bytes go out as one piece with one time limit, and then a megabyte never gets through a slow connection.
 - `output_format="md"`, not `markdown`.
 
 ## Practise without spending
