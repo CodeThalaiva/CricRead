@@ -19,7 +19,7 @@ const css = `
 .wkt .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.wkt .hear{display:flex;align-items:center;gap:18px}.wkt .hear strong{display:flex;align-items:center;gap:12px}
 .wkt .said b{font-size:min(23px,3.4vh);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .wkt .stump.gone{transform:rotate(var(--fall))}.wkt .stump.call{transform:rotate(3deg)}.wkt .bail.off{opacity:0}
-@media (max-width:820px){.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{flex:none;padding:0}.wkt .ask{font-size:13vw}.wkt h2{font-size:19vw}.wkt h2.two{font-size:14vw}}
+@media (max-width:820px),(max-height:480px){.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{flex:none;padding:0;gap:14px}.wkt .left{gap:12px}.wkt .signs{height:auto;min-height:0;align-items:stretch;gap:8px}.wkt .sign{display:grid;align-content:center;padding:10px 8px}.wkt .sign b{font-size:16px}.wkt .sign:is(.safe,.call,.gone,.none){align-content:start;padding:9px 10px}.wkt .pitch{width:100%;overflow:hidden}.wkt .pitch svg{height:min(22vh,170px)!important;width:100%}.wkt:has([data-form]) .pitch svg{height:min(17vh,150px)!important}.wkt:has([data-form]) [data-en]{display:none}.wkt form label{font-size:16px;line-height:1.35}.wkt h1,.wkt h1.long{font-size:19px}.wkt .right p:not(.ask){font-size:16px}.wkt form{gap:12px}.wkt .row{gap:6px 22px}.wkt header>:last-child{white-space:nowrap}.wkt header{background:none}.wkt .ask{font-size:min(12.4vw,64px)}.wkt h2{font-size:19vw}.wkt h2.two{font-size:14vw}}
 @media (prefers-reduced-motion:no-preference){
 .wkt{animation:hush .6s ease-out}@keyframes hush{from{opacity:0}}
 .wkt .ball.now{transform-box:fill-box;transform-origin:center;animation:bowl .8s cubic-bezier(.5,0,.4,1)}@keyframes bowl{45%{transform:translate(60px,120px) scale(1.8)}75%{transform:translate(0,-12px) scale(.94) rotate(-300deg)}100%{transform:rotate(-360deg)}}
@@ -65,7 +65,7 @@ export default function wicket(el, game) {
         <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
     $("[data-form]").onsubmit = e => { e.preventDefault(); const text = $("#memory").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#memory").focus(); };
     $("[data-blank]").onclick = () => { step(); game.sound.hush(.2); decide(three.map(() => "gone")); };
-    $("[data-heard-all]").onclick = () => game.mic.done(); $("#memory").oninput = micOff; $("#memory").focus();
+    $("[data-heard-all]").onclick = () => game.mic.done(); $("#memory").oninput = micOff; if (matchMedia("(pointer:fine)").matches) $("#memory").focus();      // on a phone the keyboard would jump over the question
   }
   async function listen() {
     if (!game.api.live || !game.mic.ok || $("#memory").value) return;

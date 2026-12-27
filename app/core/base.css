@@ -14,10 +14,12 @@
 html { background: var(--bg); }
 body { margin: 0; font: 400 18px/1.45 var(--ui); color: var(--ink); -webkit-font-smoothing: antialiased; }
 #screen { min-height: 100vh; outline: none; }
-#screen > * { min-height: 100vh; }
+#screen > * { min-height: 100vh; min-height: 100dvh; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+input:focus-visible, select:focus-visible { outline-color: var(--green); outline-offset: -3px; }
+select { appearance: none; background: var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230F2A1E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 7 7l5.500-5.500'/%3E%3C/svg%3E") no-repeat right 18px center !important; padding-right: 42px !important; text-overflow: ellipsis; }
 [hidden] { display: none !important; }
 .big { margin: 0; font: 600 min(8.2vw, 15.5vh, 124px)/.95 var(--title); letter-spacing: -.055em; text-wrap: balance; overflow-wrap: break-word; }
 @media (max-width: 760px) { .big { font-size: 13vw; } }
@@ -38,6 +40,13 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .said i { font-style: normal; color: var(--ink-soft); }
 
 /* the over: five dots. Use art.dots(game) */
+/* a pen line that ends a page: the stadium from outside. <div class="horizon">${art.horizon()}</div> as the last thing on a screen */
+.horizon { flex: none; overflow: hidden; pointer-events: none; } .horizon svg { display: block; width: min(100%, 1500px); margin: 0 auto; }
+
+@media (max-height: 760px) and (min-width: 761px) { .horizon svg { width: 76%; } }
+/* on a phone the main button fills its row, where a thumb finds it */
+@media (max-width: 760px) { .btn.red { flex: 1 1 auto; } .horizon svg { width: 156%; margin-left: -28%; } }
+
 .dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; font: 600 18px/1 var(--title); }
 .dots li { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--quiet); }
 .dots .done { background: var(--green); box-shadow: none; color: #fff; }

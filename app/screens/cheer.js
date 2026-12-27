@@ -24,13 +24,14 @@ const css = `
 .cheer .who>div{display:flex;gap:6px}.cheer .who button{min-height:44px;padding:0 18px;font-size:16px}
 .cheer .board{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-top:16px;border-top:var(--pen)}
 .cheer .board>div{display:flex;align-items:baseline;gap:18px;font-size:19px;font-weight:600}.cheer .board .score{font:600 54px/1 var(--title);letter-spacing:-.05em}
-.cheer .board .link{display:flex;align-items:center;gap:12px}
 .cheer .ball{position:absolute!important;pointer-events:none;opacity:0}.cheer .ball svg{display:block}
 .cheer.none .words .hit{color:var(--ink)}
 .cheer .lights{position:fixed;inset:0;z-index:9;background:var(--bg);pointer-events:none;animation:lights .5s ease-out both}@keyframes lights{to{opacity:0}}
 .cheer.s1 .jump{animation:none}.cheer.s2 .stand svg>g:nth-child(odd) .jump,.cheer.s4 .stand svg>g:nth-child(-n+50) .jump{animation:none}
-@media (max-height:760px){.cheer .stand{height:30vh}.cheer .page{margin-top:-70px}.cheer .ground{gap:10px;padding-bottom:12px}.cheer .words{gap:8px;padding-top:10px}.cheer .words p{font-size:17px}.cheer .board{padding-top:8px}.cheer .board .score{font-size:42px}}
-@media (max-width:760px){.cheer .stand{height:24vh}.cheer .words .hit{font-size:19vw}.cheer .shot{flex-direction:column;align-items:flex-start;gap:0}.cheer .page{flex:none;width:136px;margin-top:-64px}.cheer h1{font-size:25px}}
+@media (max-height:760px) and (min-width:761px) {.cheer .stand{height:30vh}.cheer .page{margin-top:-70px}.cheer .ground{gap:10px;padding-bottom:12px}.cheer .words{gap:8px;padding-top:10px}.cheer .words p{font-size:17px}.cheer .board{padding-top:8px}.cheer .board .score{font-size:42px}}
+@media (max-width:760px){.cheer .stand{height:23vh;height:23svh}.cheer .ground{gap:18px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.cheer .words p{font-size:17px}
+.cheer .shot{flex:1;display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px 20px;align-content:start}.cheer .page{width:112px;margin-top:-44px}.cheer .words{display:contents}.cheer .words>*{grid-column:1/-1}.cheer .words .hit{grid-area:1/2;align-self:end;font-size:min(19vw,84px);line-height:1}.cheer.smark .words .hit{font-size:min(16vw,72px)}
+.cheer .board{gap:14px 20px;padding-top:16px}.cheer .board>div{flex:1 0 100%;gap:14px;font-size:17px}.cheer .board .score{font-size:46px}.cheer .dots{gap:5px}.cheer .dots li{width:34px;height:34px;font-size:16px}.cheer .ball svg{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){.cheer .ball{display:none}}
 @media (prefers-reduced-motion:no-preference){
 .cheer.s1 .stand svg>g:nth-child(7n+3) .jump{animation:nod .8s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(4px)}}
@@ -59,7 +60,7 @@ export default function cheer(el, game) {
       <div class="board">
         <div><span class="score" data-score aria-label="${note.score}, not out">${calm ? note.score : from}*</span><span>${art.esc(state.name || "Batter")}${m ? `, ${m.left} more for your ${m.mark === 50 ? "fifty" : m.mark}` : ""}</span></div>
         ${art.dots(game, note.page)}
-        <button type="button" class="link" data-on>Read on ${art.arrow}</button>
+        <button type="button" class="btn red" data-on>Read on ${art.arrow}</button>
       </div>
     </div>
     <div class="lights"></div>

@@ -30,11 +30,12 @@ export default function pitch(el, game) {
     .pitch .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
     .pitch .drop b { font: 600 26px/1.2 var(--title); letter-spacing: -.03em; overflow-wrap: anywhere; }
     .pitch .box { margin-top: 6px; }
+    .pitch .fields { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; } .pitch form > .btn { justify-self: start; min-width: 190px; } .pitch:has([data-form-page][hidden]) .horizon { display: none; }
     .pitch .oops { margin: 0; padding: 14px 20px; border-radius: 14px; background: var(--face); border: var(--pen); font-weight: 600; }
     @keyframes deal { from { transform: translateY(-18px); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .pitch ol .in { animation: none; } }
-    @media (max-height: 760px) { .pitch header { height: 58px; } .pitch main { padding-top: 14px; padding-bottom: 14px; gap: 16px 56px; } .pitch h1 { font-size: 11vh; } .pitch ol li { min-height: 88px; padding: 8px 12px; } .pitch ol b { font-size: 38px; } .pitch .box { min-height: 48px; } }
-    @media (max-width: 760px) { .pitch h1 { font-size: 13vw; } .pitch ol { gap: 6px; } .pitch ol li { padding: 6px; font-size: 13px; } .pitch ol b { font-size: 32px; } .pitch .left { top: 6%; } }
+    @media (max-height:760px) and (min-width:761px) { .pitch header { height: 58px; } .pitch main { padding-top: 14px; padding-bottom: 14px; gap: 16px 56px; } .pitch h1 { font-size: 11vh; } .pitch ol li { min-height: 88px; padding: 8px 12px; } .pitch ol b { font-size: 38px; } .pitch .box { min-height: 48px; } }
+    @media (max-width: 760px) { .pitch header { height: 60px; } .pitch main { align-content: flex-start; padding-top: 24px; padding-bottom: 28px; gap: 26px; } .pitch .ground { height: 27vw; margin-top: 44px; } .pitch .ground .left { top: -32px; } .pitch .fields { grid-template-columns: 1fr; } .pitch form > .btn { justify-self: stretch; } .pitch h1 { font-size: 13vw; } .pitch ol { gap: 6px; } .pitch ol li { padding: 6px; font-size: 13px; } .pitch ol b { font-size: 32px; }  }
   </style>
   <div class="pitch">
     <header><span class="brand">${art.brand}</span><button type="button" class="link" data-home>Back to the shelf</button></header>
@@ -43,12 +44,12 @@ export default function pitch(el, game) {
       <h1>Read your own book</h1>
       <form data-form novalidate style="flex:999 1 560px;min-width:0;display:grid;gap:18px;align-content:start">
         <p class="oops" data-oops role="alert" hidden></p>
-        <label class="drop"><input type="file" name="files" multiple accept="${KINDS}" aria-describedby="kinds"><b data-chosen>Drop your book here, or click to choose</b><span class="soft" id="kinds">A PDF, EPUB, text file, or photos of the pages in order. Up to 25 MB.</span></label>
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+        <label class="drop"><input type="file" name="files" multiple accept="${KINDS}" aria-describedby="kinds">${art.pages()}<b data-chosen>${matchMedia("(pointer:fine)").matches ? "Drop your book here, or click to choose" : "Tap to choose your book"}</b><span class="soft" id="kinds">A PDF, EPUB, text file, or photos of the pages in order. Up to 25 MB.</span></label>
+        <div class="fields">
           <label>Name of the book<input class="box" name="title" maxlength="80" autocomplete="off"></label>
           <label>Its language<select class="box" name="lang">${Object.entries(api.speaks).map(([c, n]) => `<option value="${c}"${c === "en-IN" ? " selected" : ""}>${art.esc(n)}</option>`).join("")}</select></label>
         </div>
-        <button class="btn red" style="justify-self:start">Roll the pitch</button>
+        <button class="btn red">Roll the pitch</button>
       </form>
       <section style="flex:1 1 370px;min-width:0;display:grid;gap:16px;align-content:start">
         <h2>What plays well</h2>
@@ -68,6 +69,7 @@ export default function pitch(el, game) {
         <section style="flex:1 1 370px;min-width:0;display:grid;gap:16px;align-content:start"><h2 data-staff></h2><ul data-jobs></ul><p class="soft" style="padding-top:16px;border-top:1px solid var(--quiet)">Only you can see this book. It stays in your browser and is deleted from our server within a day.</p></section>
       </main>
     </div>
+    <div class="horizon">${art.horizon()}</div>
   </div>`;
   const $ = s => el.querySelector(s), form = $("[data-form]"), input = form.files, enough = () => u?.book && u.leaves_ready >= Math.min(5, u.leaves_total || 5);
 

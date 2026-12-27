@@ -28,9 +28,9 @@ const css = `
 .room .ball{position:absolute;left:22%;bottom:-3px;width:19%;transition:transform .7s cubic-bezier(.32,.72,0,1)}.room .ball svg{display:block;width:100%;overflow:visible}.room[data-door=shut] .ball{transform:translate(98%,42%) scale(1.35)}.room[data-door=wide] .ball{transform:translate(-190%,38%)}.room[data-door=quiet] :is(.ball,.plate){visibility:hidden}.room[data-door=quiet] .door{transform:perspective(2600px) rotateY(128deg);transition:none}
 .room[data-door=wide] .sign{color:var(--green)}
 .room.think .ball svg{animation:ump-roll .55s ease-in-out infinite alternate}@keyframes ump-roll{from{transform:translateX(-14%) rotate(-24deg)}to{transform:translateX(14%) rotate(24deg)}}
-@media (max-height:760px){.room{--floor:23vh}.room .words{gap:1.1vh;top:2.5vh;bottom:2.5vh}.room .line{font-size:21px}.room .line.long{font-size:17px}.room .en{font-size:15px}.room .heard{font-size:15px}.room .heard b{font-size:17px}.room .sign{font-size:18px}.room .foot{gap:10px;min-height:0}}
+@media (max-height:760px) and (min-width:761px) {.room{--floor:23vh}.room .words{gap:1.1vh;top:2.5vh;bottom:2.5vh}.room .line{font-size:21px}.room .line.long{font-size:17px}.room .en{font-size:15px}.room .heard{font-size:15px}.room .heard b{font-size:17px}.room .sign{font-size:18px}.room .foot{gap:10px;min-height:0}}
 @media (max-width:820px){.room{height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}.room .words{position:relative;left:0;width:auto;margin:0;top:0;bottom:0;flex:1;padding:16px 20px 20px;gap:12px}.room .sign{margin-top:4px;font-size:18px}.room .big,.room[data-door] .big{font-size:min(12.5vw,64px)}.room .line{font-size:20px}.room .line.long{font-size:17px}.room .en{font-size:16px}
- .room .exit{position:relative;right:0;bottom:0;order:-1;height:27vh;min-height:170px;margin:64px auto 0;flex:none}.room .floor{position:relative;bottom:0;order:-1;flex:none}.room .plate{font-size:15px;padding:4px 14px;bottom:calc(100% + 10px)}.room .door::after{width:9px;height:9px}.room .foot{min-height:0}.room .row{gap:12px 18px}.room .btn.main{padding:0 20px}.room .btn{font-size:16px}.room form{flex:1 1 100%;padding-left:18px}.room input{font-size:16px}.room[data-door=shut] .ball{transform:translate(98%,20%) scale(1.35)}}
+ .room .exit{position:relative;right:0;bottom:0;order:-1;height:27vh;min-height:170px;margin:66px auto 0;flex:none}.room .who{position:absolute;left:20px;bottom:calc(100% + 27vh + 24px);font-size:18px}.room .words{overflow:visible}.room .row .btn.main{flex:1 1 auto}.room .floor{position:relative;bottom:0;order:-1;flex:none}.room .plate{font-size:15px;padding:4px 14px;bottom:calc(100% + 10px)}.room .door::after{width:9px;height:9px}.room .foot{min-height:0}.room .row{gap:12px 18px}.room .btn.main{padding:0 20px}.room .btn{font-size:16px}.room form{flex:1 1 100%;padding-left:18px}.room input{font-size:16px}.room[data-door=shut] .ball{transform:translate(98%,20%) scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.room *{animation:none!important;transition:none!important}}`;
 const seam = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="49" fill="#C8162C"/><g transform="rotate(20)" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M-7-46V46M0-47V47M7-46V46"/></g></svg>`;
 export default function umpire(el, game) {
@@ -127,6 +127,6 @@ export default function umpire(el, game) {
   }
   choices();
   const keys = e => { if (e.key === "Escape") back(); }; addEventListener("keydown", keys);
-  put(open); speak(open, true); game.api.log("ask", game.leaf.page); $("#excuse").focus();
+  put(open); speak(open, true); game.api.log("ask", game.leaf.page); if (matchMedia("(pointer:fine)").matches) $("#excuse").focus();      // on a phone the keyboard would jump over the question
   return () => { gone = true; game.mic.stop(); clearInterval(beat); removeEventListener("keydown", keys); };
 }

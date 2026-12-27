@@ -8,9 +8,9 @@ const css = `
 .morning .say{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:min(22px,2.4vh)}.morning .say>*{margin:0;max-width:100%}
 .morning .soft{color:var(--ink-soft)}.morning .ask{font:600 28px/1.3 var(--title);letter-spacing:-.03em}.morning .ask em{font-style:normal;color:var(--ball)}
 .morning form{width:min(560px,100%);display:flex;flex-direction:column;gap:14px}.morning .row,.morning .hear{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
-.morning .wheel{flex:0 1 min(540px,68vh);min-width:0}.morning strong{display:flex;align-items:center;gap:12px}
-@media (max-height:760px){.morning header{height:56px}.morning .big{font-size:11.5vh}.morning .ask{font-size:23px}.morning main{padding:12px var(--side)}}
-@media (max-width:760px){.morning .title{display:none}.morning main{align-content:flex-start}.morning .say{flex-basis:100%}.morning .wheel{flex-basis:100%}}
+.morning .wheel{flex:0 1 clamp(260px,68vh,540px);min-width:0}.morning strong{display:flex;align-items:center;gap:12px}
+@media (max-height:760px) and (min-width:761px) {.morning header{height:56px}.morning .big{font-size:11.5vh}.morning .ask{font-size:23px}.morning main{padding:12px var(--side)}}
+@media (max-width:760px){.morning .title{display:none}.morning main{align-content:flex-start}.morning .say{flex-basis:100%}.morning header{height:60px}.morning main{gap:26px;padding-top:26px}.morning .say{gap:16px}.morning .ask{font-size:22px}.morning .say>.btn{align-self:stretch}.morning .wheel{flex-basis:100%;max-width:340px;margin:0 auto}}
 @media (prefers-reduced-motion:no-preference){.morning .wheel.bright{animation:wake .4s ease-out}@keyframes wake{from{opacity:.3}}}`;
 
 export default function morning(el, game) {
@@ -29,7 +29,7 @@ export default function morning(el, game) {
         <div class="row"><button class="btn red">That's what happened</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
     if (!ball) return begin();
     $("form").onsubmit = e => { e.preventDefault(); const text = $("#recall").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#recall").focus(); };
-    $("[data-blank]").onclick = () => { next(); result("missed"); }; $("[data-heard]").onclick = () => game.mic.done(); $("#recall").oninput = next; $("#recall").focus();
+    $("[data-blank]").onclick = () => { next(); result("missed"); }; $("[data-heard]").onclick = () => game.mic.done(); $("#recall").oninput = next; if (matchMedia("(pointer:fine)").matches) $("#recall").focus();
   }
   async function listen() {
     if (!ball || !game.api.live || !game.mic.ok || $("#recall")?.value !== "") return;

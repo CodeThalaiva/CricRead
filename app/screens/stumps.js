@@ -23,7 +23,7 @@ export default function stumps(el, game) {
       .stumps-day .numbers span { display: block; max-width: 8em; line-height: 1.3; font-size: 16px; color: var(--ink-soft); }
       .stumps-day .out { font-size: 19px; font-weight: 600; }
       .stumps-day .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
-      @media (max-width: 760px) { .stumps-day .left { order: 2; padding: 24px 20px; border: 0; border-top: var(--pen); } .stumps-day .right { flex-basis: 100%; padding: 28px 20px; } .stumps-day .numbers { grid-template-columns: 1fr 1fr; } .stumps-day .big { font-size: 19vw; } }
+      @media (max-width: 760px) { .stumps-day .left { order: 2; padding: 24px 20px; border: 0; border-top: var(--pen); } .stumps-day .right { flex-basis: 100%; padding: 28px 20px; gap: 24px; } .stumps-day h2 { font-size: 22px; margin-top: 10px; } .stumps-day .numbers > div { padding-bottom: 4px; } .stumps-day .numbers b { font-size: 60px; } .stumps-day .ground > div { width: min(100%, 420px); margin: 8px 0; } .stumps-day .numbers { grid-template-columns: 1fr 1fr; } .stumps-day .big { font-size: 19vw; } }
     </style>
     <section class="left">
       <p>${art.esc(book.title)}, day ${days || 1}.${day.lastPage ? ` You stopped at page ${day.lastPage}.` : ""}</p>
@@ -44,7 +44,8 @@ export default function stumps(el, game) {
   </div>`;
 
   const $ = s => el.querySelector(s);
-  const put = l => { $("[data-show]").textContent = l.show; $("[data-en]").textContent = l.en; $("[data-en]").hidden = !l.en; };   // runs again if the line arrives in another language
+  const put = l => { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); $("[data-show]").textContent = rest(l.show); $("[data-en]").textContent = rest(l.en);      // the big word is already there
+    $("[data-en]").hidden = !l.en; };   // runs again if the line arrives in another language
   put(line);
   $("[data-home]").onclick = () => game.go("home");
   $("[data-more]").onclick = () => game.go("crease");

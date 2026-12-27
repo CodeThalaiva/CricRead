@@ -23,7 +23,9 @@ const CSS = `<style>
 .toss .label small{font:600 18px/1 var(--ui);color:var(--ink-soft)}
 .toss .label input{border:0;border-bottom:3px solid var(--ball);outline:0!important;background:none;color:var(--ink);font:600 38px/1.3 var(--title);letter-spacing:-.03em;width:100%;min-width:0;padding:0 4px}
 .toss .label b{font:600 30px/1.3 var(--title);letter-spacing:-.03em}
-@media (max-width:480px){.toss .label{padding:18px 16px 20px;gap:10px 14px}.toss .label input,.toss .label b{font-size:22px}}
+@media (orientation:portrait){.toss .shout{left:600px!important}.toss .rule{inset:0 340px}.toss .rule>:first-child{font-size:64px!important}.toss .rule>:last-child{font-size:158px!important}.toss .rule br{display:none}.toss form{padding:20px 26px 28px 18px}}
+.toss .cov::before{content:"";position:absolute;inset:14px 14px 14px 26px;border:1.2px solid var(--quiet);border-radius:3px 8px 8px 3px;pointer-events:none}.toss .cov::after{content:"";position:absolute;left:13px;top:0;bottom:0;border-left:1.2px solid var(--quiet)}.toss .cov>*{position:relative;z-index:1}
+@media (max-width:480px){.toss form>.cov{padding:26px 20px 26px 32px!important;gap:22px!important}.toss .cov::before{display:none}.toss .cov .btn.red{align-self:stretch!important}.toss .label input{min-height:46px}.toss .label{padding:18px 16px 20px;gap:10px 14px}.toss .label input,.toss .label b{font-size:22px}}
 .toss .skip{position:absolute;right:28px;bottom:24px;z-index:3}
 </style>`;
 
@@ -46,7 +48,8 @@ export default function toss(el, game) {
     </div></form>
     <button type="button" class="btn skip">Skip</button></div>`;
   const $ = s => el.querySelector(s), stage = $(".stage"), form = $("form");
-  const fit = () => { stage.style.transform = `scale(${Math.max(innerWidth / 1920, innerHeight / 1080)})`; }; fit(); addEventListener("resize", fit);
+  /* upright, the whole notebook is in the picture */
+  const fit = () => { stage.style.transform = `scale(${innerWidth < innerHeight ? innerWidth / 1240 : Math.max(innerWidth / 1920, innerHeight / 1080)})`; }; fit(); addEventListener("resize", fit);
 
   /* the name, on the cover of the notebook */
   const pick = () => el.querySelectorAll("[data-box]").forEach(b => { const on = b.dataset.box === state.box; b.setAttribute("aria-pressed", on); b.classList.toggle("white", on); });

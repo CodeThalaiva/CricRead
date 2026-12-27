@@ -65,11 +65,24 @@ def test_the_reading_page_on_a_phone():
         page.evaluate("async () => { game.state.name = 'Asha'; await game.open('super-over'); for (let k = 0; k < 3; k++) game.play('turn'); game.go('crease'); }"); page.wait_for_selector("[data-pick]")
         boxes = lambda s: page.eval_on_selector_all(s, "all => all.map(n => n.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
         assert all(right - left > 300 for left, _, right, _ in boxes("[data-text]")), "the lines are too short to read"
-        buttons = boxes(".crease footer button"); assert len(buttons) == 9 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 844 for b in buttons), "a button is outside the screen"
+        shown = lambda: [b for b in boxes(".crease footer button") if b[2] > b[0]]; assert len(shown()) == 5; page.click("[data-aa]")      # paper, text size and looking back wait behind Aa
+        buttons = shown(); assert len(buttons) == 11 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 844 for b in buttons), "a button is outside the screen"
         assert not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
         page.evaluate("document.querySelector('article').scrollTop = 1e6"); assert boxes("[data-text] p")[-1][3] < boxes(".crease footer")[0][1], "the last line can't be reached"
+        page.click("[data-back]"); assert page.is_visible("text=Already read"); page.click("[data-turn]"); assert not page.is_visible("text=Already read"); page.click("[data-aa]"); assert len(shown()) == 5
         page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note")
         page.evaluate("async () => { await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("section .note"); line = boxes("[data-text] p")[0]
         page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note"); assert boxes("[data-text] p")[0] == line, "the text jumped"
         page.click("[data-turn]"); assert page.is_visible(".quick.on"); page.click("[data-turn]"); page.wait_for_function("document.body.dataset.screen === 'cheer'")
+        assert not page.mistakes, page.mistakes
+
+def test_a_phone_held_sideways():
+    """There is little height, so the pages scroll. The last line and the answer box must be within reach."""
+    from browser import URL, browser
+    with browser(844, 390) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
+        page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("[data-text] p"); page.evaluate("document.querySelector('article').scrollTop = 1e6")
+        assert page.evaluate("[...document.querySelectorAll('[data-text] p')].at(-1).getBoundingClientRect().bottom < document.querySelector('.crease footer').getBoundingClientRect().top")
+        page.evaluate("async () => { for (let k = 0; k < 4; k++) game.play('turn'); game.go('wicket'); }"); page.wait_for_selector("#memory")
+        assert page.evaluate("document.querySelector('.ask').getBoundingClientRect().top >= document.querySelector('.wkt header').getBoundingClientRect().bottom && document.documentElement.scrollHeight >= document.querySelector('[data-blank]').getBoundingClientRect().bottom")
         assert not page.mistakes, page.mistakes

@@ -26,19 +26,23 @@ export default function home(el, game) {
       .home .night { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
       .home .night b { display: block; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; } .home .night span { color: var(--ink-soft); }
 
-      /* the shelf: the books stand on one drawn line */
-      .home .shelf h2 { margin: 0 0 18px; font: 600 30px/1 var(--title); letter-spacing: -.04em; }
-      .home .shelf { position: relative; } .home .bring { position: absolute; right: 0; top: -10px; color: var(--green); }
-      .home .row { overflow: hidden; margin: 0 -10px; padding: 12px 10px 0; }
-      .home [data-shelf] { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 30px 32px; align-items: end; min-height: min(200px, 22vh); }
-      .home [data-shelf] button { position: relative; min-width: 0; width: 100%; max-width: 160px; border: 0; padding: 0 0 12px; background: none; color: inherit; text-align: left; }
-      .home [data-shelf] button::after { content: ""; position: absolute; bottom: 0; left: -100vw; width: 300vw; height: 12px; background: var(--face); border: solid var(--ink); border-width: 2px 0; pointer-events: none; }
+      /* the drawing on the right. Someone in the middle of a book sees their score there instead */
+      .home .art { flex: 0 1 470px; min-width: 0; } .home [data-overnight]:not(:empty) + .art { display: none; }
+
+      /* the shelf: the books stand on one drawn board, and what they are is written under it */
+      .home .shelf { position: relative; } .home .shelf h2 { margin: 0 0 8px; font: 600 30px/1.2 var(--title); letter-spacing: -.04em; }
+      .home .bring { position: absolute; right: 0; top: -4px; color: var(--green); }
+      .home .row { overflow: hidden; margin: 0 -10px; padding: 10px 10px 0; }
+      .home [data-shelf] { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 24px 32px; align-items: end; min-height: min(200px, 22vh); }
+      .home [data-shelf] button { min-width: 0; width: 100%; max-width: 152px; border: 0; padding: 0; background: none; color: inherit; text-align: left; }
+      .home .stand { display: block; position: relative; padding-bottom: 11px; }
+      .home .stand::after { content: ""; position: absolute; bottom: 0; left: -100vw; width: 300vw; height: 11px; background: var(--face); border: solid var(--ink); border-width: 2px 0; pointer-events: none; }
       .home [data-shelf] button:focus-visible { outline: none; } .home [data-shelf] button:focus-visible .lift { outline: 3px solid var(--ink); outline-offset: 4px; }
       .home .lift { display: block; position: relative; transition: transform .16s; }
-      .home .long { display: block; margin-bottom: 8px; font-size: 15px; line-height: 1.3; color: var(--ink-soft); }
+      .home .what { display: block; margin-top: 10px; font-size: 15px; line-height: 1.35; color: var(--ink-soft); } .home .what b { display: block; color: var(--ink); font-weight: 600; font-size: 16px; } .home .what > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .home .what span { display: block; }
       .home .about { position: absolute; left: 5px; right: 5px; bottom: 6px; padding: 8px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13.5px; line-height: 1.3; opacity: 0; transition: opacity .16s; }
-      .home [data-shelf] button:is(:hover, :focus-visible) .lift { transform: translateY(-7px); }
-      .home [data-shelf] button:is(:hover, :focus-visible) .about { opacity: 1; }
+      @media (hover: hover) { .home [data-shelf] button:hover .lift { transform: translateY(-7px); } .home [data-shelf] button:hover .about { opacity: 1; } }
+      .home [data-shelf] button:focus-visible .about { opacity: 1; }
 
       /* the row at the bottom. The chosen commentator is the dark one */
       .home .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding-top: 18px; border-top: 1px solid var(--quiet); }
@@ -48,8 +52,17 @@ export default function home(el, game) {
       .home .hush { margin-left: auto; color: var(--ink-soft); }
       .home .credit { color: var(--ink-soft); font-size: 15px; }
       .home [data-note] { padding: 14px 20px; border-radius: 14px; background: var(--face); border: var(--pen); font-weight: 600; } .home [data-note]:empty { display: none; }
-      @media (max-height: 760px) and (min-width: 761px) { .home header { height: 52px; } .home h1 { font-size: 10vh; } .home .invite p { display: none; } .home .long { font-size: 13px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .home .invite { gap: 12px; } .home .invite p { font-size: 18px; } .home main { gap: 12px; padding-top: 12px; padding-bottom: 8px; } .home .choices { padding-top: 12px; } .home .shelf h2 { margin-bottom: 8px; } .home [data-shelf] { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); } .home [data-shelf] button { max-width: 104px; } .home .credit { display: none; } }
-      @media (max-width: 760px) { .home h1 { font-size: 13vw; } .home main { justify-content: flex-start; padding-top: 24px; } .home .invite { flex-basis: 100%; } .home [data-shelf] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px; } .home .hush { margin-left: 0; } .home .shelf h2 { margin-bottom: 54px; } .home .bring { left: 0; right: auto; top: 36px; } }
+      @media (max-height: 760px) and (min-width: 761px) { .home header { height: 52px; } .home h1 { font-size: 9.6vh; } .home .art { flex-basis: 236px; margin: -6px 0; } .home .invite { gap: 12px; } .home .invite p { display: none; } .home main { gap: 14px; padding-top: 10px; padding-bottom: 10px; } .home .choices { padding-top: 12px; } .home .shelf h2 { margin: 0; font-size: 24px; } .home [data-shelf] { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 16px 24px; } .home .stand { max-width: 100px; } .home .what { margin-top: 6px; font-size: 14px; } .home .what b { font-size: 15px; } .home [data-overnight] { padding: 14px 20px; } .home .credit { display: none; } }
+      /* a phone: one shelf that slides sideways, and the choices in rows of the same height */
+      @media (max-width: 760px) {
+        .home header { height: 60px; gap: 12px; } .home header .link { font-size: 15.5px; } .home header nav { gap: 14px !important; } .home h1 { font-size: 13vw; } .home .invite { flex-basis: 100%; gap: 16px; } .home .invite p { font-size: 18px; line-height: 1.4; } .home .go { display: grid; gap: 8px; } .home .go span { text-align: center; font-size: 15px; }
+        .home main { justify-content: flex-start; gap: 26px; padding-top: 26px; padding-bottom: 28px; } .home .top { gap: 14px; } .home .art { flex-basis: 100%; max-width: 330px; margin: 0 auto; }
+        .home [data-overnight] { flex-basis: 100%; padding: 18px 20px; gap: 18px; } .home .score { font-size: 60px; }
+        .home .shelf h2 { font-size: 26px; } .home .row { margin: 0 calc(-1 * var(--side)); padding: 6px 0 0; }
+        .home [data-shelf] { display: flex; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: var(--side); padding: 8px var(--side) 6px; min-height: 236px; scrollbar-width: none; } .home [data-shelf]::-webkit-scrollbar { display: none; }
+        .home [data-shelf] button { flex: 0 0 146px; padding-right: 20px; scroll-snap-align: start; } .home .stand::after { left: calc(-1 * var(--side)); width: calc(100% + 2 * var(--side)); } .home .about { display: none; }
+        .home .choices { display: grid; gap: 12px; padding-top: 20px; } .home .pick { justify-content: space-between; } .home .two .btn, .home select { min-width: 96px; } .home select { min-width: 198px; } .home [data-mute] { justify-self: stretch; } .home .hush { margin: 0; font-size: 15px; }
+      }
       @media (prefers-reduced-motion: reduce) { .home .lift, .home .about { transition: none; } }
     </style>
     <header><a class="brand" href="/welcome/">${art.brand}</a><nav style="display:flex;gap:min(26px,4vw);white-space:nowrap"><a class="link" href="/welcome/" style="display:inline-flex;align-items:center">How it works</a><a class="link" href="/results/" style="display:inline-flex;align-items:center">Results</a></nav></header>
@@ -61,6 +74,7 @@ export default function home(el, game) {
         <div class="go"><button type="button" class="btn red" data-book="super-over" data-title="2:17">Play a Super Over</button> <span>Three minutes. One short mystery. No sign-up.</span></div>
       </section>
       <section data-overnight aria-label="Your overnight score"></section>
+      <div class="art">${art.bookpitch()}</div>
     </div>
     <p data-note aria-live="polite"></p>
     <section class="shelf">
@@ -83,10 +97,10 @@ export default function home(el, game) {
   /* one book on the shelf. b.title, b.author, b.about, b.lang ("hi-IN"), b.overs, b.minutes, and b.mine is true for the reader's own books. art.cover(b) draws its cover. */
   const some = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
   const language = code => api.speaks[code] || new Intl.DisplayNames(["en"], { type: "language" }).of(code.slice(0, 2));
-  const length = b => b.mine ? `Yours, ${some(b.overs, "over")}` : `${some(b.overs, "over")}, ${b.lang && b.lang !== "en-IN" ? `in ${language(b.lang)}` : some(b.minutes, "minute")}`;
+  const length = b => `${b.mine ? "Yours" : b.lang && b.lang !== "en-IN" ? language(b.lang) : "English"}, ${some(b.overs, "over")}`;
   const TALL = [186, 194, 172, 186, 200, 178, 190];       // slightly different heights, like real books
-  const book = (b, i) => `<button type="button" data-book="${art.esc(b.id)}" data-title="${art.esc(b.title)}"><span class="lift">
-    <span class="long">${length(b)}</span>${art.cover(b, TALL[i % TALL.length])}${b.about ? `<span class="about">${art.esc(b.about)}</span>` : ""}</span></button>`;
+  const book = (b, i) => `<button type="button" data-book="${art.esc(b.id)}" data-title="${art.esc(b.title)}"><span class="stand"><span class="lift">${art.cover(b, TALL[i % TALL.length])}${b.about ? `<span class="about">${art.esc(b.about)}</span>` : ""}</span></span>
+    <span class="what"><b>${art.esc(b.title)}</b><span>${length(b)}</span></span></button>`;
 
   /* the overnight score, only for a reader who is in the middle of a book. o.title, o.runs, o.page, and o.mark is null or { mark: 50, turns: 3, left: 11 }. */
   const count = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n;

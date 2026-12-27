@@ -57,5 +57,7 @@ On every screen since phase 1. The colours, type and buttons are in `app/core/ba
 | Another button | `class="btn"`, an outline. A small way out is `class="link"` |
 | A field to type in | `class="box"` |
 | The empty space at the sides | `var(--side)` |
+| A drawing | One pen drawing on a page, and only where the page would look empty: `art.bookpitch()` on home, `art.horizon()` as the last line, `art.pages()` for an upload, and one sign on every book cover (`SIGNS` in `art.js`) |
+| A phone | The main button fills its row. A rule for a low laptop must also say `min-width`, or it hits phones too: their window is only about 660 high |
 
 Type: Geist for everything, Anek for Indian scripts, Literata for the pages of a book.

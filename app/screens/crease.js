@@ -22,7 +22,7 @@ const css = `
 .crease .middle .btn{flex:none;max-width:190px;min-height:44px;max-height:52px;overflow:hidden;padding:4px 14px;font-size:16px;line-height:1.15}.crease .btn{background:none;color:var(--say);box-shadow:inset 0 0 0 2px var(--edge)}.crease .middle [aria-pressed=true]{background:var(--say);box-shadow:none;color:var(--room)}.crease .dots li{box-shadow:inset 0 0 0 2px var(--edge2)}.crease .dots .done{background:var(--pen);box-shadow:none;color:var(--paper)}.crease .dots .now{box-shadow:inset 0 0 0 3px var(--hot);color:var(--hot)}
 .crease .tools{display:flex;align-items:center;gap:18px}.crease .tools>div{display:flex}
 .crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge2)}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--say)}
-.crease button[data-size]{font-family:var(--book)}.crease button[data-size]:disabled{opacity:.35;cursor:default}
+.crease button[data-size]{font-family:var(--book)}.crease :is(button[data-size],[data-back]):disabled{opacity:.35;cursor:default}
 .crease button[data-turn]{font-weight:600}.crease.old button[data-turn]{text-decoration:underline;text-underline-offset:6px}
 .crease main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 56px}
 .crease article{position:relative;width:100%;max-width:1304px;display:flex;background:var(--paper);color:var(--on-paper);border-radius:5px;box-shadow:0 0 0 2px var(--edge),0 7px 0 0 var(--paper),0 7px 0 2px var(--edge2),0 13px 0 0 var(--paper),0 13px 0 2px var(--edge2)}
@@ -30,8 +30,9 @@ const css = `
 .crease section+section{padding:34px var(--out) 30px var(--in);background:linear-gradient(270deg,rgba(0,0,0,0) 88%,var(--fold))}
 .crease .leaf{position:absolute;inset:0 0 0 50%;transform-origin:0 50%;transform-style:preserve-3d}.crease .leaf section{position:absolute;inset:0;background-color:var(--paper);backface-visibility:hidden}.crease .leaf section:first-child{transform:rotateY(180deg)}
 .crease .top{flex:none;height:38px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px;font-family:var(--book);color:var(--soft);white-space:nowrap}
-.crease .top b{flex:none;font-weight:400;font-size:27px}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:1px}.crease .no span{color:var(--hot);font-weight:600}.crease .no svg{position:absolute;left:50%;top:100%;transform:translateX(-50%)}
+.crease .top b{flex:none;font-weight:400;font-size:27px}.crease .no svg{background:var(--paper);border-radius:50%;box-shadow:0 0 0 3px var(--paper)}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:1px}.crease .no span{color:var(--hot);font-weight:600}.crease .no svg{position:absolute;left:50%;top:100%;transform:translateX(-50%)}
 .crease .top em{overflow:hidden;text-overflow:ellipsis;font-style:normal}.crease .tag{flex:none;margin-right:auto;border:2px solid currentColor;border-radius:6px;padding:1px 9px;font:600 15px/1.4 var(--ui)}
+.crease .top{border-bottom:1.2px solid var(--edge2)}.crease [data-aa],.crease [data-back]{display:none!important}
 .crease .text{font-family:var(--book);font-size:var(--size);line-height:var(--line)}.crease .text p{margin:0;text-indent:1.5em}.crease .text p.first{text-indent:0}
 .crease [data-text]{flex:1;min-height:0;overflow:auto}
 .crease header,.crease footer,.crease .top{user-select:none}.crease .text ::selection,.crease .text::selection{background:var(--edge2);color:var(--on-paper)}
@@ -40,11 +41,13 @@ const css = `
 .crease .middle .note{color:var(--pen);font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
 .crease .ruler{position:absolute;left:0;top:0;visibility:hidden}
 @media (max-height:760px),(max-width:1340px){.crease footer{gap:18px}.crease .tools{gap:10px}.crease .middle{font-size:15px;line-height:1.15;gap:10px}.crease .middle .btn{max-width:136px;padding:4px 8px;font-size:15px}}
-@media (max-height:760px){.crease header{height:54px;padding-top:0}.crease footer{height:80px;padding-top:4px;padding-bottom:18px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:10px}}
-@media (max-width:820px){#screen>.crease{min-height:0;height:100dvh}.crease header{height:54px;padding-top:0}.crease header>div{zoom:.74!important}.crease header>span{display:none}
-.crease main{padding:0 14px}.crease article{display:block;overflow-y:auto;overscroll-behavior:contain}.crease section,.crease section+section{padding:14px 20px;background:none}.crease .top{order:-2;margin-bottom:10px}.crease [data-text]{flex:none;overflow:visible;overflow-wrap:break-word}
+@media (max-height:760px) and (min-width:821px) {.crease header{height:54px;padding-top:0}.crease footer{height:80px;padding-top:4px;padding-bottom:18px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:10px}}
+@media (max-width:820px),(max-height:480px){#screen>.crease{min-height:0;height:100dvh}.crease header{height:54px;padding-top:0}.crease header>div{zoom:.74!important}.crease header>span{display:none}
+.crease main{padding:0 14px}.crease article{display:block;overflow-y:auto;overscroll-behavior:contain}.crease section,.crease section+section{padding:14px 20px;background:none}.crease .top{order:-2;height:42px;margin-bottom:18px}.crease section+section{padding-top:26px}.crease article::after{content:"";display:block;position:sticky;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper));pointer-events:none}.crease [data-text]{flex:none;overflow:visible;overflow-wrap:break-word}
 .crease section .note{position:static;order:-1;margin-bottom:18px}
-.crease footer{height:auto;flex-wrap:wrap;gap:0 14px;padding:22px var(--side) 24px}.crease .tools{display:contents}.crease [aria-label=Paper]{order:-1}.crease [aria-label="Text size"]{order:-1;flex:1 0 calc(100% - 160px);justify-content:flex-end}.crease [data-leave] kbd{display:none}
+.crease footer{height:auto;flex-wrap:wrap;gap:0 12px;padding:22px var(--side) calc(10px + env(safe-area-inset-bottom))}.crease .tools{display:contents}
+.crease [data-aa]{display:flex!important;font:600 18px/1 var(--book)!important}.crease [data-aa][aria-expanded=true]{text-decoration:underline;text-underline-offset:6px}.crease:not(.aa) :is([aria-label=Paper],[aria-label="Text size"]){display:none}.crease [aria-label=Paper]{order:-1}.crease [aria-label="Text size"]{order:-1;margin-left:auto}.crease.aa [data-back]{display:flex!important;order:-1;font-size:16px}.crease [data-turn]{margin-left:auto}.crease.old [data-leave]{display:none!important}.crease [data-turn] kbd{border-color:var(--say)}
+.crease [data-leave] kbd{display:none}
 .crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>span{flex:1 0 100%}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px}.crease .quick{font-size:13px}}`;
 
 /* These outlive the screen, because it is built again for every page. */
@@ -78,12 +81,13 @@ export default function crease(el, game) {
       <div class="tools">
         <div role="group" aria-label="Paper">${Object.keys(PAPER).map(k => `<button type="button" data-paper="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} paper" title="${k === "night" ? "Night, or press N" : k[0].toUpperCase() + k.slice(1)}"><i style="background:${PAPER[k].paper}"></i></button>`).join("")}</div>
         <div role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Smaller text" title="Smaller, or press -">A</button><button type="button" data-size="1" aria-label="Bigger text" title="Bigger, or press +" style="font-size:27px">A</button></div>
+        <button type="button" data-aa aria-expanded="false" aria-label="Paper, text size and looking back">Aa</button><button type="button" data-back>Look back</button>
         <button type="button" data-turn title="Right arrow or Space. The left arrow looks back."><span></span> <kbd>${art.arrow}</kbd></button>
       </div>
     </footer>
     <p class="quick" role="status"></p>
   </div>`;
-  const small = matchMedia("(max-width:820px)");      // a phone: the two pages stand under each other, and the reader scrolls
+  const small = matchMedia("(max-width:820px),(max-height:480px)");      // a phone, upright or sideways: the two pages stand under each other, and the reader scrolls
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; import("./cheer.js").catch(() => {});      // so the stadium is there the moment the leaf lands
   const $ = s => el.querySelector(s), root = $(".crease"), article = $("article");
 
@@ -97,7 +101,7 @@ export default function crease(el, game) {
   }
   function draw() {
     const old = at < here; article.innerHTML = sides(game.book.pages[at], old).join(""); article.scrollTop = 0;
-    root.classList.toggle("old", old);
+    root.classList.toggle("old", old); $("[data-back]").disabled = !at;
     $("[data-next]").textContent = old ? "You are looking back. It costs nothing." : next;
     $("[data-turn] span").textContent = old ? `Back to page ${page}` : "Turn the page";
     el.querySelectorAll("[data-pick]").forEach(b => { b.hidden = old; });
@@ -197,6 +201,7 @@ export default function crease(el, game) {
   const leave = () => turned || (rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 
+  $("[data-aa]").onclick = e => e.currentTarget.setAttribute("aria-expanded", root.classList.toggle("aa")); $("[data-back]").onclick = () => look(at - 1);      // on a phone these stay out of the way until they are asked for
   $("[data-turn]").onclick = turn; $("[data-leave]").onclick = leave;
   el.querySelectorAll("[data-paper]").forEach(b => { b.onclick = () => paper(b.dataset.paper); });
   el.querySelectorAll("[data-size]").forEach(b => { b.onclick = () => resize(+b.dataset.size); });

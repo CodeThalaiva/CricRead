@@ -99,19 +99,61 @@ export function stumps(calls) {
 /* The heavy roller on the pitch. done: 0 to 1, how much of the pitch is ready. Call it again as the book gets ready, or move [data-go] and turn [data-wheel] yourself. */
 export function roller(done = 0) {
   const x = Math.round(1040 * done), to = 176 + x;
-  return `<svg viewBox="0 0 1440 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A heavy roller. ${Math.round(done * 100)}% of the pitch is ready" style="display:block;width:100%;height:100%"><path d="M0 288 H1440" stroke="${INK}" stroke-width="2.4"/><rect x="96" y="236" width="1248" height="52" fill="${FIELD}" stroke="${INK}" stroke-width="2"/><path d="M${Math.min(1330, to + 30)} 262 H1330" stroke="${QUIET}" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/><rect x="96" y="236" width="${to - 96}" height="52" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M150 236 V288 M166 236 V288" stroke="${INK}" stroke-width="2"/>
+  return `<svg viewBox="0 0 1440 330" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A heavy roller. ${Math.round(done * 100)}% of the pitch is ready" style="display:block;width:100%;height:100%;overflow:visible"><path d="M-2000 288 H3440" stroke="${INK}" stroke-width="2.4"/><rect x="96" y="236" width="1248" height="52" fill="${FIELD}" stroke="${INK}" stroke-width="2"/><path d="M${Math.min(1330, to + 30)} 262 H1330" stroke="${QUIET}" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/><rect x="96" y="236" width="${to - 96}" height="52" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M150 236 V288 M166 236 V288" stroke="${INK}" stroke-width="2"/>
     ${[106, 119, 132].map(v => `<rect x="${v}" y="142" width="8" height="112" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/>`).join("")}
     <g transform="translate(${x} 0)"><g data-go><path d="M176 170 L64 96 M64 96 L44 122" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 170 L64 96 M64 96 L44 122" fill="none" stroke="#fff" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="176" cy="170" r="80" fill="#fff" stroke="${INK}" stroke-width="2.6"/><circle cx="176" cy="170" r="66" fill="none" stroke="${QUIET}" stroke-width="2"/><g data-wheel style="transform-box:fill-box;transform-origin:center"><circle cx="176" cy="170" r="66" fill="none"/><path d="M176 104 V236 M110 170 H242" stroke="${QUIET}" stroke-width="2"/></g>${seam(176, 170, 15)}</g></g></svg>`;
 }
 
-/* A book's cover, with its title. b: a card from the shelf, or a book. tall: 172 to 200, so that books on a shelf aren't all the same height. on: this one is chosen. */
-const NAMES = { idgah: "ईदगाह", devdas: "দেবদাস", "ponniyin-selvan": "பொன்னியின் செல்வன்", kanyasulkam: "కన్యాశుల్కం", indulekha: "ഇന്ദുലേഖ", "shyamchi-aai": "श्यामची आई", kabuliwala: "কাবুলিওয়ালা" };      // the title in its own script
+/* A book's cover: its title, and one thing from its story, drawn with the same pen. b: a card from the shelf, or a book. tall: 172 to 200, so that books on a shelf aren't all the same height.
+   A new book: its title in its own script in NAMES (the lines, and a size that fits 100 wide), and its drawing in SIGNS, inside 90 by 90. */
+const NAMES = { idgah: [["ईदगाह"], 26], devdas: [["দেবদাস"], 26], "ponniyin-selvan": [["பொன்னியின்", "செல்வன்"], 13.8], kanyasulkam: [["కన్యాశుల్కం"], 19], indulekha: [["ഇന്ദുലേഖ"], 20], "shyamchi-aai": [["श्यामची", "आई"], 25], kabuliwala: [["কাবুলিওয়ালা"], 19] };
+const SIGNS = {
+  "super-over": `<path d="M31 8 H59 Q65 8 65 14 V76 Q65 82 59 82 H31 Q25 82 25 76 V14 Q25 8 31 8Z M25 20 H65 M25 68 H65 M41 75 H49"/><path d="M14 34 Q8 45 14 56 M76 34 Q82 45 76 56"/>`,
+  "band-haveli": `<path d="M18 84 V38 Q18 8 45 8 Q72 8 72 38 V84"/><path d="M26 84 V40 Q26 16 45 16 Q64 16 64 40 V84 M26 84 L48 76 V26 Q34 24 26 40 M8 84 H82"/><circle cx="43" cy="52" r="1.800"/>`,
+  devdas: `<path d="M48 6 L74 30 L44 62 L22 26Z M48 6 L44 62 M22 26 Q48 18 74 30 M44 62 Q34 70 44 76 T36 88"/><path d="M38 68 l-7 0 l4 6z M46 77 l8 -1 l-4 7z"/>`,
+  indulekha: `<path d="M56 12 A32 32 0 1 0 78 58 A26 26 0 0 1 56 12Z"/><path d="M72 18 V28 M67 23 H77 M80 38 V44 M77 41 H83"/>`,
+  kanyasulkam: `<path d="M14 66 A22 8 0 0 0 58 66 A22 8 0 0 0 14 66 V74 A22 8 0 0 0 58 74 V66 M14 54 V62 A22 8 0 0 0 58 62 V54 M14 54 A22 8 0 0 0 58 54 A22 8 0 0 0 14 54 M14 42 V50 A22 8 0 0 0 58 50 V42 M14 42 A22 8 0 0 0 58 42 A22 8 0 0 0 14 42"/><circle cx="66" cy="24" r="14"/><path d="M60 19 H72 M60 24 H72 M61 19 Q70 19 69 24 Q68 28 61 28 L69 33"/>`,
+  "ponniyin-selvan": `<path d="M22 46 A23 23 0 0 1 68 46 M45 8 V15 M17 19 L22 24 M73 19 L68 24 M6 46 H84 M10 58 q9 -7 18 0 t18 0 t18 0 t18 0 M4 70 q9 -7 18 0 t18 0 t18 0 t18 0 M14 82 q9 -7 18 0 t18 0 t18 0"/>`,
+  "shyamchi-aai": `<path d="M40 84 Q43 64 38 50 M52 84 Q48 64 54 50 M30 84 H62 M24 50 Q8 50 10 36 Q10 24 24 24 Q28 8 46 10 Q64 6 70 22 Q84 24 82 38 Q80 50 66 50Z M22 50 V72 M30 50 V66 M62 50 V68 M70 50 V74"/>`,
+  idgah: `<path d="M36 84 L42 22 Q45 10 48 22 L54 84 M42 22 Q45 34 48 22 M31 84 H37 M53 84 H59"/><path d="M76 10 A14 14 0 1 0 82 32 A11 11 0 0 1 76 10Z"/>`,
+  kabuliwala: `<path d="M32 26 Q8 52 18 78 Q45 88 72 78 Q82 52 58 26Z M32 26 Q45 32 58 26 M32 26 L26 12 Q36 18 45 11 Q54 18 64 12 L58 26 M34 44 Q30 58 34 70"/>`,
+  own: `<path d="M45 28 Q28 16 8 22 V72 Q28 66 45 78 Q62 66 82 72 V22 Q62 16 45 28 V78 M17 34 Q28 32 37 38 M17 45 Q28 43 37 49 M53 38 Q62 32 73 34 M53 49 Q62 43 73 45"/>`,
+};
 export function cover(b, tall = 186) {
-  const own = NAMES[b.id], red = b.id === "super-over" || b.cover === "door", ink = red ? "#fff" : INK, lines = [], max = own ? 10 : 11;
-  for (const w of String(own || b.title || "My book").split(/\s+/)) (lines.length && (lines.at(-1) + " " + w).length <= max ? lines[lines.length - 1] += " " + w : lines.push(w));
-  return `<svg viewBox="0 0 150 ${tall}" role="img" aria-label="${esc(b.title)}" style="display:block;width:100%;overflow:visible"><path d="M1.500 ${tall} V6 Q1.500 1.500 6 1.500 H141 Q148.500 1.500 148.500 9 V${tall}" fill="${red ? RED : "#fff"}" stroke="${INK}" stroke-width="2"/><path d="M12 1.500 V${tall} M22 ${tall} V13 H138 V${tall}" fill="none" stroke="${red ? "#F0A6AE" : QUIET}" stroke-width="1.200"/>
-    ${lines.slice(0, 3).map((l, i) => { const size = Math.min(own ? 24 : 23, (own ? 140 : 190) / Math.max(1, [...l].length)); return `<text x="31" y="${46 + i * 26}" font-family="Geist, Indic, sans-serif" font-weight="600" font-size="${size.toFixed(1)}" letter-spacing="-.4" fill="${ink}">${esc(l.length > 14 ? l.slice(0, 13) + "…" : l)}</text>`; }).join("")}${red ? `<circle cx="118" cy="${tall - 22}" r="8" fill="none" stroke="#fff" stroke-width="1.600"/><path d="M114 ${tall - 15} L122 ${tall - 29}" stroke="#fff" stroke-width="1.600"/>` : seam(118, tall - 22, 8)}</svg>`;
+  const red = b.id === "super-over" || b.id === "band-haveli", ink = red ? "#fff" : INK, line = red ? "#F3B4BB" : QUIET; let [lines, size] = NAMES[b.id] || [[]];
+  if (!size) {
+    for (const w of String(b.title || "My book").split(/\s+/)) (lines.length && (lines.at(-1) + " " + w).length <= 11 ? lines[lines.length - 1] += " " + w : lines.push(w));
+    lines = lines.slice(0, 3).map(l => (l.length > 14 ? l.slice(0, 13) + "…" : l)); size = Math.min(24, 178 / Math.max(...lines.map(l => [...l].length)));
+  }
+  return `<svg viewBox="0 0 150 ${tall}" role="img" aria-label="${esc(b.title)}" style="display:block;width:100%;overflow:visible"><path d="M1.500 ${tall} V6 Q1.500 1.500 6 1.500 H141 Q148.500 1.500 148.500 9 V${tall}" fill="${red ? RED : "#fff"}" stroke="${INK}" stroke-width="2"/><path d="M12 1.500 V${tall} M22 ${tall} V13 H138 V${tall}" fill="none" stroke="${line}" stroke-width="1.200"/>
+    ${lines.map((l, i) => `<text x="31" y="${(41 + i * size * 1.22).toFixed(1)}" font-family="Geist, Indic, sans-serif" font-weight="600" font-size="${size.toFixed(1)}" letter-spacing="-.3" fill="${ink}">${esc(l)}</text>`).join("")}
+    ${lines.length < 3 ? `<g transform="translate(42 ${tall - 92}) scale(.86)" fill="none" stroke="${ink}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g>` : ""}</svg>`;
 }
+
+/* The idea in one drawing: an open book is the pitch. Three stumps stand in its fold, and the ball is on its way. For the home page */
+export function bookpitch() {
+  const page = (s, k) => { const x = v => 260 + s * v, y = v => v + k; return `M${x(0)} ${y(246)} C${x(46)} ${y(222)} ${x(140)} ${y(216)} ${x(214)} ${y(232)} L${x(248)} ${y(306)} C${x(160)} ${y(288)} ${x(54)} ${y(294)} ${x(0)} ${y(322)}Z`; };
+  const row = (s, u, a, b) => { const p = v => { const w = 214 + 34 * u, x = v * w, bend = Math.sin(v * Math.PI * .8) * -17 + (1 - v) * (14 + 2 * u); return `${(260 + s * x).toFixed(1)} ${(232 + 74 * u + bend).toFixed(1)}`; }; return `M${p(a)} L${p((a * 2 + b) / 3)} L${p((a + b * 2) / 3)} L${p(b)}`; };
+  const stump = (x, h) => `<path d="M${x - 8} ${h} V92 Q${x - 8} 83 ${x} 83 Q${x + 8} 83 ${x + 8} 92 V${h}Z" fill="#fff"/><path d="M${x - 8} 116 H${x + 8} M${x - 8} 124 H${x + 8} M${x - 8} 132 H${x + 8}" stroke="${RED}"/><path d="M${x + 3} 142 V${h - 6}" stroke="${QUIET}" stroke-width="1.200"/>`;
+  return `<svg viewBox="0 0 520 356" role="img" aria-label="Three stumps stand in the fold of an open book, and a red ball rolls across the page" style="display:block;width:100%"><g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="260" cy="282" rx="256" ry="66" fill="${FIELD}"/><ellipse cx="260" cy="280" rx="238" ry="57" stroke-dasharray="6 9"/>
+    <path d="${page(-1, 13)} ${page(1, 13)}" fill="#fff" stroke="${QUIET}"/><path d="${page(-1, 6)} ${page(1, 6)}" fill="#fff" stroke="${QUIET}"/><path d="${page(-1, 0)} ${page(1, 0)}" fill="#fff"/>
+    <g stroke="${QUIET}" stroke-width="1.700">${[.2, .36, .52, .68, .84].map((u, i) => `<path d="${row(-1, u, .2, i === 4 ? .6 : .88)}"/>${i ? `<path d="${row(1, u, .2, i === 4 ? .5 : i === 2 ? .52 : .88)}"/>` : ""}`).join("")}</g>
+    ${stump(222, 247)}${stump(260, 262)}${stump(298, 247)}<path d="M218 74 H258 Q262 78 258 82 H218 Q214 78 218 74Z M262 74 H302 Q306 78 302 82 H262 Q258 78 262 74Z" fill="#fff"/>
+    <path d="M398 246 Q440 218 486 212" stroke="${RED}" stroke-width="1.700" stroke-dasharray="2 9"/></g>${seam(384, 252, 19)}</svg>`;
+}
+
+/* The stadium from outside, as the last line of a page */
+export function horizon() {
+  const rib = Array.from({ length: 35 }, (_, i) => { const u = i / 17 - 1, x = 720 + 420 * Math.sin(u * 1.45), top = 66 + 22 * Math.cos(u * 1.45) * .5, foot = 720 + 372 * Math.sin(u * 1.45); return `M${x.toFixed(1)} ${top.toFixed(1)} L${foot.toFixed(1)} 148`; }).join("");
+  const lamp = x => `<path d="M${x} 148 V30"/><path d="M${x - 19} 8 H${x + 19} V30 H${x - 19}Z" fill="#fff"/><path d="M${x - 9} 8 V30 M${x} 8 V30 M${x + 9} 8 V30 M${x - 19} 19 H${x + 19}" stroke="${QUIET}" stroke-width="1.200"/>`;
+  const r = random(11), trees = Array.from({ length: 30 }, (_, i) => { const x = i < 15 ? 20 + i * 18 + r() * 10 : 1150 + (i - 15) * 19 + r() * 10, s = 8 + r() * 9; return `<circle cx="${x.toFixed(0)}" cy="${(147 - s).toFixed(0)}" r="${s.toFixed(1)}"/>`; }).join("");
+  return `<svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="overflow:visible"><g fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#E3EDE7" stroke="${QUIET}" stroke-width="1.300">${trees}</g>${lamp(262)}${lamp(1178)}<path d="M300 66 Q720 24 1140 66 L1088 149 H352Z" fill="#fff"/><path d="M300 66 Q720 104 1140 66 M326 66 Q720 38 1114 66 Q720 92 326 66" /><path d="${rib}" stroke="${QUIET}" stroke-width="1.300"/><path d="M-2000 149 H3440"/></g></svg>`;
+}
+
+/* Loose pages, for the place where a reader drops their own book */
+export const pages = () => `<svg width="92" height="78" viewBox="0 0 92 78" aria-hidden="true"><g fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"><path d="M10 14 L48 4 L62 60 L24 70Z"/><path d="M30 10 H62 L74 22 V72 H30Z"/><path d="M62 10 V22 H74" fill="none"/></g><path d="M38 32 H66 M38 41 H66 M38 50 H56" stroke="${QUIET}" stroke-width="1.700" stroke-linecap="round"/>${seam(66, 62, 7)}</svg>`;
 
 /* Small shared pieces */
 export const mic = (size = 38) => `<svg width="${Math.round(size * .68)}" height="${size}" viewBox="0 0 26 38" aria-hidden="true"><rect x="7" y="1" width="12" height="21" rx="6" fill="#0F2A1E"/><path d="M2 17 a11 11 0 0 0 22 0 M13 28 v8 M6 36 h14" stroke="#0F2A1E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
