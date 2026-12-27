@@ -9,7 +9,8 @@ const PAPER = {                                  // room is what is around the b
   night: { paper: "#15231C", ink: "#D5DDD8", soft: "#94A79D", edge: "#5C7468", edge2: "#34473D", fold: "rgba(0,0,0,.4)", pen: "#8FD0AE", hot: "#FF7F8C", room: "#0C1611", say: "#D5DDD8", hush: "#94A79D" },
 };
 const FACE = { book: ["Book letters", "var(--book)"], plain: ["Plain letters", 'Geist,Anek,"Nirmala UI",sans-serif'], clear: ["Extra clear letters", "Atkinson,Geist,sans-serif"] };
-const AIR = { snug: [1.4, 1.5, 4], normal: [1.5, 1.7, 6], airy: [1.8, 2, 8.5] };      // the least height of a line on a laptop, its height on a phone, and how far apart the lines are in its drawing
+const AIR = { snug: [1.4, 1.38, 4], normal: [1.5, 1.52, 6], airy: [1.8, 1.8, 8.5] };      // the least height of a line on a laptop, its height on a phone, and how far apart the lines are in its drawing
+const PHONE = 16, TINY = 10;                    // on a phone: the size it starts with, and the smallest
 const BIG = 26, SMALL = 13, STEP = 2, EASY = 17, ROOMY = 25;          // text sizes: the biggest, the smallest, how much one press changes, the size from which the lines may come closer so that nothing scrolls, and the size a book starts with
 const css = `
 .crease{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
@@ -44,6 +45,7 @@ const css = `
 .crease .title{position:relative;z-index:1;flex:none;display:grid;justify-items:center;gap:4px;padding:0 0 1.1em;text-align:center;font-family:var(--book);color:var(--on-paper)}.crease .title b{font-weight:400;font-size:34px;line-height:1.2}.crease .title span{font-size:16px;color:var(--soft)}.crease .title i{display:block;width:44px;border-top:1.2px solid var(--edge2);margin-top:9px}.crease .title.plain svg{display:none}
 .crease .end{position:relative;z-index:1;flex:none;display:grid;justify-items:center;padding:22px 0 4px;color:var(--soft)}
 .crease .foot{position:relative;z-index:1;flex:none;height:22px;margin-top:10px;font:400 14.5px/22px var(--book);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crease .r>.foot{padding-right:34px}.crease section:has(>.note)>.foot{visibility:hidden}.crease .title .sofar{position:static!important;margin-top:14px;padding:0;font-size:16px;line-height:1.4;text-align:center;text-wrap:balance}.crease .title .sofar b{font-size:inherit}
+.crease .far,.crease .after{display:none}
 .crease .stack{position:absolute;top:4px;bottom:3px;background:repeating-linear-gradient(90deg,var(--edge2) 0 1.4px,var(--paper) 1.4px 4px);border:1.4px solid var(--edge);pointer-events:none}.crease .stack.l{right:100%;border-right:0;border-radius:4px 0 0 4px}.crease .stack.r{left:100%;border-left:0;border-radius:0 4px 4px 0}
 .crease button.corner{position:absolute!important;z-index:2;right:0;bottom:0;width:52px;height:52px;min-width:0!important}.crease .corner svg{position:absolute;right:0;bottom:0;display:block}
 .crease .guide{position:absolute;z-index:0;left:calc(var(--in) - 14px);right:calc(var(--in) - 14px);border-radius:5px;background:var(--edge2);opacity:.26;pointer-events:none}.crease section:not(.r) .guide{left:calc(var(--out) - 14px)}.crease .r .guide{right:calc(var(--out) - 14px)}
@@ -60,17 +62,16 @@ const css = `
 @media (max-width:820px),(max-height:480px){.crease.aa .middle{display:flex}#screen>.crease{min-height:0;height:100dvh}.crease header{height:54px;padding-top:0}.crease header>div{zoom:.74!important}.crease header>span{display:none}
 .crease main{padding:0 14px}.crease article{display:block;overflow-y:auto;overscroll-behavior:contain}.crease section,.crease section+section{padding:14px 20px;background:none}.crease .top{order:-2;height:42px;margin-bottom:18px}.crease section+section{padding-top:26px}.crease .stack,.crease .corner{display:none!important}.crease section:not(.r)>.foot{display:none}.crease .r>.foot{padding:0;text-align:center;margin-top:26px}.crease .title{padding-bottom:22px;order:-1}.crease .title b{font-size:30px}.crease .guide,.crease section .guide{left:8px!important;right:8px!important}
 .crease article::after{content:"";display:block;position:sticky;z-index:2;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper));pointer-events:none}.crease [data-text]{flex:none;overflow:visible;overflow-wrap:break-word}
-
 .crease footer{height:auto;flex-wrap:wrap;gap:0 12px;padding:22px var(--side) calc(10px + env(safe-area-inset-bottom))}.crease .tools{display:contents}
-.crease .text:not(:lang(en)){text-align:left}.crease .text.open:lang(en) p.first::first-letter{-webkit-initial-letter:2;initial-letter:2}.crease .set .word{flex:1 0 40%;justify-content:flex-start!important}.crease.aa .set{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border-top:1.2px solid var(--edge2);margin-top:6px}.crease .arrows{margin-left:auto}
+.crease .text.open:lang(en) p.first::first-letter{-webkit-initial-letter:2;initial-letter:2}.crease .set .word{flex:1 0 40%;justify-content:flex-start!important}.crease.aa .set{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border-top:1.2px solid var(--edge2);margin-top:6px}.crease .arrows{margin-left:auto}
 .crease [data-leave] kbd{display:none}
-.crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>.told{flex:1 0 100%;max-width:none;text-wrap:balance}.crease .middle:has(small){padding-bottom:10px}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px}.crease .quick{font-size:13px}
-.crease.paged{height:100svh!important}.paged article{display:flex;overflow:hidden;height:100%}.paged article::after{display:none}.paged section,.paged section+section{flex:1;padding:12px 20px 10px;display:flex}.paged section.r,.paged.second section:not(.r),.paged.asking article section{display:none}.paged.second section.r{display:flex}
-.paged [data-text]{flex:1;overflow:hidden}.paged .foot{display:none}.paged .title{padding-bottom:1em}.paged .title b{font-size:27px}.paged .title .sofar{font-size:15px;margin-top:10px}.paged .top{height:36px;margin-bottom:12px}.paged main{padding-bottom:13px}
-.paged footer{padding-top:10px}.paged .quick{bottom:calc(66px + env(safe-area-inset-bottom));background:var(--room);line-height:22px}.paged .middle{height:22px;flex-wrap:nowrap;overflow:hidden}.paged .middle .told small,.paged .middle .btn{display:none}.paged .middle .told span{display:block;white-space:nowrap;text-overflow:ellipsis;font-weight:400;color:inherit}.paged .middle:has(.note),.paged .middle:has(.help){height:auto}.paged.aa [data-text],.paged:has(.middle .note) [data-text]{overflow:auto}
-.measuring .set,.measuring .middle .note,.measuring .middle .help{display:none!important}
-.paged.asking article{display:none}.paged.asking .card{display:flex}.paged.asking .middle{visibility:hidden}}
-.crease .card{display:none;flex:1;max-width:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px!important;background:var(--paper)!important;border-radius:5px;box-shadow:0 0 0 2px var(--edge),0 7px 0 0 var(--paper),0 7px 0 2px var(--edge2),0 13px 0 0 var(--paper),0 13px 0 2px var(--edge2)}.crease .card p{margin:0;color:var(--soft);font-size:16px;text-wrap:balance}.crease .card .q{font:400 29px/1.25 var(--book);color:var(--on-paper)}.crease .card div{display:grid;gap:10px;width:min(280px,100%);margin:10px 0}.crease .card .btn{color:var(--on-paper);min-height:52px}.crease .card [aria-pressed=true]{background:var(--on-paper);color:var(--paper)}`;
+.crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>.told{flex:1 0 100%;max-width:none;text-wrap:balance}.crease .middle:has(small){padding-bottom:10px}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px}.crease .quick{font-size:13px;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--room);line-height:24px}
+.crease{height:100svh!important}.crease header{height:44px}.crease header h1{font-size:18px}.crease header>div{zoom:.66!important}.crease main{padding:0 6px 7px}.crease article{border-radius:4px;box-shadow:0 0 0 1.5px var(--edge),0 5px 0 0 var(--paper),0 5px 0 1.5px var(--edge2)}
+.crease section{padding:8px 16px 0}.crease section+section{padding:0 16px 14px}.crease .r>.top,.crease .r>.text{display:none}.crease .top{height:34px;margin-bottom:12px}.crease .top b{font-size:23px}.crease .top em{font-size:14.5px}.crease .far{display:block}.crease .top .far{color:var(--soft)}.crease .top::before,.crease .top::after{display:none}
+.crease .title{padding-bottom:18px}.crease .title b{font-size:27px}.crease .title .sofar{font-size:15px;margin-top:8px}
+.crease .after{display:block;margin-top:22px;padding-top:16px;border-top:1.2px solid var(--edge2);text-align:center;font-size:15px;color:var(--soft)}.crease .after p{margin:0;text-wrap:balance}.crease .after .q{font:400 21px/1.3 var(--book);color:var(--on-paper)}.crease .after .q::before{content:"Guess what comes next";display:block;font:400 14.5px/1.6 var(--ui);color:var(--soft)}.crease .after div{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}.crease .after .btn{flex:1 1 130px;min-height:46px;padding:6px 14px;color:var(--on-paper);font-size:16px}.crease .after [aria-pressed=true]{background:var(--on-paper);box-shadow:none;color:var(--paper)}
+.crease .r>.foot{margin-top:14px;font-size:13.5px}.crease .end{padding:18px 0 0}.crease article::after{height:22px;margin-top:-8px}
+.crease footer{padding:8px 14px calc(6px + env(safe-area-inset-bottom))}.crease .middle:not(:has(.note)):not(:has(.help)){display:none!important}.crease .middle .btn,.crease .middle small{display:none}.crease .arrows button{width:60px;min-height:44px}}`;
 
 /* These outlive the screen, because it is built again for every page. */
 let spent = { page: "", ms: 0 };                // time already spent on this page, so that a talk with the umpire doesn't start it again
@@ -98,7 +99,7 @@ export default function crease(el, game) {
       <div style="zoom:.86">${art.dots(game)}</div>
       <span>${mark ? `${mark.left} more for your ${mark.mark === 50 ? "fifty" : mark.mark}` : ""}</span>
     </header>
-    <main><article></article>${q ? `<section class="card" aria-label="Guess what comes next"><p class="ask">Guess what comes next</p><p class="q">${art.esc(q.ask)}</p><div>${q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("")}</div><p data-prize></p></section>` : ""}</main>
+    <main><article></article></main>
     <footer>
       <button type="button" data-leave><kbd>B</kbd> I want to stop</button>
       <div class="middle"><div class="told"><span data-next></span>${q ? `<small data-prize></small>` : ""}</div>${q ? q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" title="${art.esc(o)}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("") : ""}</div>
@@ -128,13 +129,13 @@ export default function crease(el, game) {
   function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
     if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = k === game.book.pages.length - 1 && !game.book.more;
     const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`, set = pour(k);
-    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
-      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
+    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em><b class="far">${l.page + 1}</b></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
+      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${q ? `<p class="q">${art.esc(q.ask)}</p><div>${q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("")}</div><p data-prize></p>` : `<p>${art.esc(next)}</p>`}</div>`}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
   }
   function draw() {
     const old = at < here; const all = Math.max(1, game.book.pages.length - 1), stack = (side, n) => (n ? `<div class="stack ${side}" style="width:${3 + n * 4}px"></div>` : "");
     article.innerHTML = sides(game.book.pages[at], old).join("") + stack("l", Math.ceil(at / all * 5)) + stack("r", Math.ceil((all - at) / all * 5)) + `<button type="button" class="corner" data-corner tabindex="-1" aria-hidden="true" title="Turn the page"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M41 -1V41H-1Z" fill="var(--room)"/><path d="M40 0L0 40Q4 22 2 6Q20 6 40 0Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.600" stroke-linejoin="round"/></svg></button>`; article.scrollTop = 0; $("[data-corner]").onclick = turn;
-    root.classList.toggle("old", old);
+    root.classList.toggle("old", old); $("[data-back]").disabled = !at;
     $("[data-next]").textContent = old ? "You are looking back. It costs nothing." : next;
     prize(old);
     el.querySelectorAll("[data-pick]").forEach(b => { b.hidden = old; });
@@ -144,21 +145,21 @@ export default function crease(el, game) {
 
   /* ---------- setting the type, as a printer does. The letters are the same on every page of a book ---------- */
   /* Both pages are one text. It fills the left page to its last line and runs on, in the middle of a sentence, to the right one. Then the lines move apart a little, until the last lines stand level at the foot. */
-  let paged = false, half = 0;                   // a phone shows the same two pages one after the other, each on a screen of its own. half: 0 left, 1 right, 2 the question
   let typed = false;                             // true once this screen has its letters. Before that nothing can be measured
-  const LEAST = 14, LOOSER = 1.24;                           // how far apart the lines may move to fill a page
+  const LOOSER = 1.24;                           // how far apart the lines may move to fill a page
   function rule(html, w, px, line) { const n = document.createElement("div"); n.className = "ruler text"; n.lang = lang; n.style.width = w + "px"; n.style.setProperty("--size", px + "px"); n.style.lineHeight = line + "px"; n.innerHTML = html; root.append(n); return n; }
   const flow = (l, k) => `<div class="text${k ? "" : " open"}" style="line-height:inherit">${whole(l).map((x, i) => para(x, i ? "" : "first")).join("")}</div>`;
   /* how many lines stand on the left and the right page when a leaf has n lines in all */
   function share(n, k) { const { h, head } = fitted; for (let right = Math.max(2, Math.floor(n / 2)); ; right++) { const line = h / right, left = k ? right : Math.floor((h - head) / line + .01); if (left + right >= n) return { left, right, line }; } }
   function measure(w, h) {
-    const tight = AIR[state.air][0], probe = rule(heading(), w, 21, 30); fitted.head = probe.offsetHeight; fitted.foot = parseFloat(getComputedStyle(probe.firstChild).paddingBottom); probe.remove(); fitted.biggest = SMALL; fitted.lines = {};
+    const tight = AIR[state.air][0], probe = rule(heading(), w, 21, 30); fitted.head = probe.offsetHeight; probe.remove(); fitted.biggest = SMALL; fitted.lines = {};
     const n = rule(game.book.pages.map(flow).join(""), w, BIG, 40);
     for (let px = BIG; px >= SMALL; px--) { n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, k) => share(Math.round(x.offsetHeight / 40), k).line >= least)) { fitted.biggest = px; break; } }
     n.remove();
   }
   function pour(k) {
-    const l = game.book.pages[k]; if ((small.matches && !paged) || !typed) return { left: paras(l, "left"), right: paras(l, "right") };
+    const l = game.book.pages[k]; if (small.matches) return { left: whole(l).map((x, i) => para(x, i ? "" : "first")).join(""), right: "" };      // a phone scrolls, so both pages are one long one
+    if (!typed) return { left: paras(l, "left"), right: paras(l, "right") };
     if (fitted.set[k]) return fitted.set[k];
     const { w, h, size } = fitted, n = rule(flow(l, k), w, size, 40), all = whole(l), ps = [...n.firstChild.children], s = share(Math.round(n.offsetHeight / 40), k), most = size * AIR[state.air][0] * LOOSER, left = [], right = [];
     let room = s.left; if (s.line > most) { s.line = most; const fits = Math.floor(h / most + .01); room = k ? Math.min(fits, s.left) : s.left; }
@@ -173,21 +174,17 @@ export default function crease(el, game) {
     n.remove(); return (fitted.set[k] = { left: left.join(""), right: right.join(""), line: s.line, pad: k ? 0 : Math.max(0, h - fitted.head - s.left * s.line) });
   }
   function fit() {
-    root.style.setProperty("--face", FACE[state.face][1]); const boxes = el.querySelectorAll("[data-text]"), title = $(".title"), end = $(".end"); if (end) end.hidden = true; if (title) title.hidden = true;
-    root.classList.add("paged", "measuring"); root.classList.toggle("second", false); const narrow = small.matches;      // nothing that comes and goes may change the letters
-    const w = boxes[0].clientWidth, h = boxes[0].clientHeight - 2, key = [state.current, game.book.pages.length, w, h, state.face, state.air].join(" "); if (title) title.hidden = false;
-    if (fitted.key !== key) { fitted = { key, w, h, set: {}, size: 0, biggest: BIG }; measure(w, h); }
-    const before = fitted.size, enough = !narrow || fitted.biggest >= LEAST; size = Math.min(state.sized ? state.size : narrow ? (enough ? 21 : 19) : ROOMY, narrow && (state.sized || !enough) ? BIG : fitted.biggest); if (before !== size) { fitted.size = size; fitted.set = {}; }
-    paged = narrow && enough && size <= fitted.biggest; root.classList.toggle("paged", paged); root.classList.remove("measuring");      // letters too big for one screen, or a phone held sideways: then the pages scroll
-    root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", narrow ? AIR[state.air][1] : AIR[state.air][0]); root.classList.toggle("ragged", w / size < 17);      // with so few words in a line, straight edges would tear holes
-    $("[data-size='1']").disabled = size >= (narrow ? BIG : fitted.biggest); $("[data-size='-1']").disabled = size <= SMALL;
-    typed = true; const s = pour(at); boxes[0].innerHTML = s.left; boxes[1].innerHTML = s.right; for (const b of boxes) b.style.lineHeight = s.line ? s.line + "px" : ""; if (title) title.style.paddingBottom = s.pad === undefined ? "" : s.pad + fitted.foot + "px";
-    if (end) { end.hidden = false; root.classList.toggle("second", paged); const b = boxes[1]; if ((!narrow || paged) && b.scrollHeight > b.clientHeight + 1) end.hidden = true; }      // only where the words leave room
-    show(); lines();
+    root.style.setProperty("--face", FACE[state.face][1]); const boxes = el.querySelectorAll("[data-text]"), title = $(".title"), end = $(".end"); if (end) end.hidden = true; if (title && !small.matches) title.hidden = true;
+    const w = boxes[0].clientWidth, h = small.matches ? 0 : boxes[0].clientHeight - 2, key = [state.current, game.book.pages.length, w, h, state.face, state.air].join(" "); if (title) title.hidden = false;
+    if (fitted.key !== key) { fitted = { key, w, h, set: {}, size: 0, biggest: BIG }; if (!small.matches) measure(w, h); }
+    const before = fitted.size; size = Math.min(state.sized ? state.size : small.matches ? PHONE : ROOMY, fitted.biggest); if (before !== size) { fitted.size = size; fitted.set = {}; }
+    root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", small.matches ? AIR[state.air][1] : AIR[state.air][0]); root.classList.toggle("ragged", w / size < 17);      // with so few words in a line, straight edges would tear holes
+    $("[data-size='1']").disabled = size >= fitted.biggest; $("[data-size='-1']").disabled = size <= (small.matches ? TINY : SMALL);
+    typed = true; const s = pour(at); boxes[0].innerHTML = s.left; boxes[1].innerHTML = s.right; for (const b of boxes) b.style.lineHeight = s.line ? s.line + "px" : ""; if (title) title.style.paddingBottom = s.pad === undefined ? "" : `calc(${s.pad}px + 1.1em)`;
+    if (end) { end.hidden = false; const b = boxes[1]; if (!small.matches && b.scrollHeight > b.clientHeight + 1) end.hidden = true; }      // only where the words leave room
+    lines();
   }
-  /* which of the two pages a phone shows */
-  function show() { if (half > 1 && (at < here || !q)) half = 1; root.classList.toggle("second", paged && half === 1); root.classList.toggle("asking", paged && half === 2); $("[data-back]").disabled = !at && !(paged && half); if (paged) article.scrollTop = 0; }
-  function resize(by) { const px = Math.max(SMALL, Math.min(size + by * STEP, small.matches ? BIG : fitted.biggest)); if (px === size) return; state.size = px; state.sized = true; game.save(); fit(); }
+  function resize(by) { const px = Math.max(small.matches ? TINY : SMALL, Math.min(size + by * STEP, fitted.biggest)); if (px === size) return; state.size = px; state.sized = true; game.save(); fit(); }
 
   /* ---------- the letters, the space between lines, and the guide ---------- */
   async function type(what, name) { state[what] = name; game.save(); marks(); if (what === "face") await document.fonts.load(`21px ${FACE[name][1].split(",")[0].replace("var(--book)", "Literata")}`, rules.textOf(leaf).slice(0, 40)).catch(() => {}); if (!gone) { fitted.key = ""; fit(); } }
@@ -254,7 +251,7 @@ export default function crease(el, game) {
   /* its own line under the bar, for five seconds. It covers nothing and moves nothing. */
   function warn() { warned = true; const p = $(".quick"); p.textContent = "That was quick. Read it, or turn again for no run."; p.classList.add("on"); quick = setTimeout(calmDown, 5000); }
   function calmDown() { clearTimeout(quick); $(".quick").classList.remove("on"); }
-  function look(k, side = 0) { if (k < 0 || k > here || k === at) return; at = k; half = side; calmDown(); noNote(); draw(); fit(); wake(); }
+  function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); fit(); wake(); }
   /* Turns the leaf in a third of a second, with the next one already under it. The score has been saved before this starts. */
   function flip() {
     noNote(); let move; if (!calm) game.sound.play("page"); if (calm || small.matches) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
@@ -267,7 +264,6 @@ export default function crease(el, game) {
   }
   function turn() {
     if (turned) return;                         // the next screen is still loading: a second press must not play the next page
-    if (paged && half < (at === here && q ? 2 : 1)) { half++; noNote(); show(); lines(); return wake(); }      // the other page of these two
     if (at < here) return look(at + 1);         // they were looking back: one page forward again
     const fast = rules.tooFast(leaf, Date.now() - opened);
     if (fast && !warned) return warn();
@@ -276,26 +272,22 @@ export default function crease(el, game) {
     if (what.kind === "wicket_ball") return game.go("wicket", { page });
     calmDown(); flip().then(() => { if (!gone) game.go("cheer", { ...what, line: leaf.line, soon }); });
   }
-  const back = () => { if (paged && half) { half--; noNote(); show(); lines(); wake(); } else look(at - 1, paged ? 1 : 0); };
   const leave = () => turned || (rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 
-  $("[data-aa]").onclick = () => aa(!root.classList.contains("aa")); $("[data-guide]").onclick = guide; for (const k of ["face", "air"]) el.querySelectorAll(`[data-${k}]`).forEach(b => { b.onclick = () => type(k, b.dataset[k]); }); $("[data-back]").onclick = back;      // on a phone these stay out of the way until they are asked for
+  $("[data-aa]").onclick = () => aa(!root.classList.contains("aa")); $("[data-guide]").onclick = guide; for (const k of ["face", "air"]) el.querySelectorAll(`[data-${k}]`).forEach(b => { b.onclick = () => type(k, b.dataset[k]); }); $("[data-back]").onclick = () => look(at - 1);      // on a phone these stay out of the way until they are asked for
   $("[data-turn]").onclick = turn; $("[data-leave]").onclick = leave;
   el.querySelectorAll("[data-paper]").forEach(b => { b.onclick = () => paper(b.dataset.paper); });
   el.querySelectorAll("[data-size]").forEach(b => { b.onclick = () => resize(+b.dataset.size); });
-  el.querySelectorAll("[data-pick]").forEach(b => { b.onclick = () => { if (turned) return; game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x.dataset.pick === b.dataset.pick)); prize(); }; });
+  root.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b || turned) return; game.play("guess", to, +b.dataset.pick); el.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x.dataset.pick === b.dataset.pick)); prize(); });      // it is there twice: in the bar of a laptop, and under the text of a phone
   $("footer").addEventListener("click", e => { if (e.detail) document.activeElement?.blur(); });      // after a mouse click, Space turns the page again and doesn't press the same button
 
-  const KEYS = { arrowright: turn, " ": turn, arrowleft: back, arrowup: () => state.guide && band(row - 1), arrowdown: () => state.guide && band(row + 1), g: guide, b: leave, f: full, n: () => paper(state.paper === "night" ? lit : "night"), "+": () => resize(1), "=": () => resize(1), "-": () => resize(-1), _: () => resize(-1) };
+  const KEYS = { arrowright: turn, " ": turn, arrowleft: () => look(at - 1), arrowup: () => state.guide && band(row - 1), arrowdown: () => state.guide && band(row + 1), g: guide, b: leave, f: full, n: () => paper(state.paper === "night" ? lit : "night"), "+": () => resize(1), "=": () => resize(1), "-": () => resize(-1), _: () => resize(-1) };
   const keys = e => {
     const k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && k.startsWith("arrow")) || !Object.hasOwn(KEYS, k) || (k === " " && e.target.tagName === "BUTTON") || (/^arrow(up|down)$/.test(k) && !state.guide)) return;
     e.preventDefault(); if ((e.repeat && !/^arrow(up|down)$/.test(k)) || turned) return;   // a key held down is one press, or it would run through pages nobody has read
     wake(); KEYS[k]();
   };
-  /* a finger that goes sideways turns the page, as in every book on a phone */
-  let from = null; article.addEventListener("touchstart", e => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, Date.now()] : null; }, { passive: true });
-  article.addEventListener("touchend", e => { if (!from || !getSelection().isCollapsed) return; const p = e.changedTouches[0], x = p.clientX - from[0], y = p.clientY - from[1]; if (Math.abs(x) > 50 && Math.abs(y) < 45 && Date.now() - from[2] < 700) x < 0 ? turn() : back(); from = null; }, { passive: true });
   const listen = { keydown: keys, resize: () => { noNote(); fit(); }, pointermove: moved, pointerdown: e => { point(e); wake(); }, focusin: wake };
   for (const [name, f] of Object.entries(listen)) addEventListener(name, f);
 
@@ -303,10 +295,10 @@ export default function crease(el, game) {
   /* a phone goes dark after half a minute without a touch, and a page takes longer */
   let awake; const stay = () => { if (document.visibilityState === "visible") navigator.wakeLock?.request("screen").then(l => { if (gone) l.release(); else awake = l; }, () => {}); }; stay(); document.addEventListener("visibilitychange", stay);
   if (!FACE[state.face] || (state.face === "clear" && !latin)) state.face = "book"; if (!AIR[state.air]) state.air = "normal"; marks();
-  paper(state.paper); draw(); fit(); wake(); if (small.matches && spent.page === id) { half = spent.half || 0; show(); if (!paged) article.scrollTop = spent.y || 0; }      // back from the umpire, at the same line
+  paper(state.paper); draw(); fit(); wake(); if (small.matches && spent.page === id) article.scrollTop = spent.y || 0;      // back from the umpire, at the same line
   if (document.fonts.status === "loading") {    // only the first time: measure again with the real letters, and show the text when it has its final size
     article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); article.style.visibility = ""; };
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(show); document.fonts.ready.then(show);
   }
-  return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened, y: article.scrollTop, half }; awake?.release().catch(() => {}); document.removeEventListener("visibilitychange", stay); clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };
+  return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened, y: article.scrollTop }; awake?.release().catch(() => {}); document.removeEventListener("visibilitychange", stay); clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };
 }
