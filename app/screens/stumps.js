@@ -1,53 +1,85 @@
-/* THE END OF THE DAY. OWNER: person 4. Picture: docs/screens/08-stumps.png. Tasks: docs/6-HOME.md
-   Left: the score and the wagon wheel. Right: the commentator's line and today's numbers. The presenter takes over the right half in round 2.
+/* THE END OF THE DAY. OWNER: person 4. The locked look: docs/screens/14-presenter.png
+   Left: the score and the wagon wheel. Right: the presenter, who asks up to three questions about today's pages. The last is always what happens next, and that guess is written on the next page, which is still empty.
+   The guess is kept in this browser only, with their own voice, and comes back the next morning. Nobody has to answer: Good night is always there.
    Keep the names data-home and data-more: the automatic test uses them. */
-export default function stumps(el, game) {
-  const { rules, art, inn, book } = game, day = rules.dayReport(inn), days = new Set(inn.shots.map(s => s.day)).size, line = game.line("stumps_day");
-  // day.pages, day.runs, day.saved (wicket balls survived), day.out (true or false), day.lastPage. days is how many different days they have played.
-  const some = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
-  const number = (n, words) => `<div><b>${n}</b><span>${words}</span></div>`;
+/* An open book, drawn once with Hairline's 3D lines. Its right page is empty */
+const BOOK = `<path d="M662.3 376.2L638.4 386.9L612.2 396.1L584.1 403.9L554.5 410L523.6 414.5L492 417.2L460 418.1L427.9 417.2L396.3 414.5L365.4 410L335.8 403.9L307.7 396.1L281.5 386.9L257.6 376.2L107.7 301.2L86.3 289.2L67.7 276.1L52.2 262.1L39.9 247.3L31 231.9L25.7 216L23.9 200L25.7 184L31 168.2L39.9 152.8L52.2 137.9L67.7 123.9L86.3 110.8L107.7 98.8L137.7 83.8L161.6 73.2L187.8 63.9L215.9 56.1L245.5 50L276.4 45.5L308 42.8L340 41.9L372.1 42.8L403.7 45.5L434.6 50L464.2 56.1L492.3 63.9L518.5 73.2L542.4 83.8L692.3 158.8L713.7 170.8L732.3 183.8L747.8 197.9L760.1 212.7L769 228.1L774.3 244L776.1 260L774.3 276L769 291.8L760.1 307.2L747.8 322.1L732.3 336.1L713.7 349.2L692.3 361.2Z" fill="#E3EDE7" stroke="#86A494" stroke-width="1.5"/><path d="M3.4 196.4L4.2 194.4L6.5 192.7L340 25.9L343.5 24.8L347.5 24.4L351.6 24.8L355 25.9L793.5 245.1L795.8 246.9L796.6 248.9L796.6 256.2L795.8 258.3L793.5 260L460 426.8L456.5 427.9L452.5 428.3L448.4 427.9L445 426.8L6.5 207.5L4.2 205.8L3.4 203.8Z" fill="#E3EDE7" stroke="#0F2A1E" stroke-width="2"/><path d="M235.1 280.3L219.6 260L204.1 249.3L188.5 240.9L173 233.9L157.5 227.7L141.9 221.8L126.4 216.2L110.9 210.6L95.4 205L79.8 199.2L64.3 193.2L48.8 186.9L33.3 179.4L17.7 171.6L17.7 196.4L235.1 305.1Z" fill="#fff" stroke="#0F2A1E" stroke-width="1.8"/><path d="M17.7 188.2L235.1 296.9" fill="none" stroke="#86A494" stroke-width="1"/><path d="M17.7 180.1L235.1 288.8" fill="none" stroke="#86A494" stroke-width="1"/><path d="M564.9 115.4L549.4 95.1L533.9 84.4L518.3 76L502.8 69L487.3 62.8L471.7 56.9L456.2 51.3L440.7 45.7L425.2 40.1L409.6 34.3L394.1 28.3L378.6 22L363.1 14.5L347.5 6.7L17.7 171.6L33.3 179.4L48.8 186.9L64.3 193.2L79.8 199.2L95.4 205L110.9 210.6L126.4 216.2L141.9 221.8L157.5 227.7L173 233.9L188.5 240.9L204.1 249.3L219.6 260L235.1 280.3Z" fill="#fff" stroke="#0F2A1E" stroke-width="2"/><path d="M493.8 107.3L470.5 94.9L447.2 85.1L423.9 76.3L400.6 67.9L377.3 59.4L354 50.6L330.7 41" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M465.9 121.2L442.6 108.8L419.3 99L396.1 90.3L372.8 81.9L349.5 73.4L326.2 64.5L302.9 54.9" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M438.1 135.1L414.8 122.8L391.5 112.9L368.2 104.2L344.9 95.8L321.6 87.3L298.3 78.4L275 68.8" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M410.2 149.1L395 140.6L379.8 133.5L364.6 127.2L349.4 121.4L334.1 115.9L318.9 110.4L303.7 104.9" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M382.4 163L359.1 150.6L335.8 140.8L312.5 132L289.2 123.6L265.9 115.1L242.6 106.3L219.3 96.7" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M354.5 176.9L331.2 164.5L307.9 154.7L284.6 146L261.4 137.6L238.1 129.1L214.8 120.2L191.5 110.6" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M326.7 190.8L303.4 178.4L280.1 168.6L256.8 159.9L233.5 151.5L210.2 143L186.9 134.1L163.7 124.5" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M298.8 204.8L283.6 196.3L268.4 189.2L253.2 182.9L238 177.1L222.7 171.6L207.5 166.1L192.3 160.6" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M271 218.7L247.7 206.3L224.4 196.5L201.1 187.7L177.8 179.3L154.5 170.8L131.2 162L108 152.4" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M243.1 232.6L219.8 220.2L196.5 210.4L173.3 201.7L150 193.3L126.7 184.8L103.4 175.9L80.1 166.3" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M782.3 248.9L452.5 413.8L452.5 389L782.3 224.1Z" fill="#fff" stroke="#0F2A1E" stroke-width="1.8"/><path d="M235.1 280.3L250.6 275.5L266.1 280.3L281.7 287.5L297.2 296L312.7 305.3L328.3 315L343.8 324.9L359.3 334.8L374.8 344.7L390.4 354.4L405.9 363.9L421.4 373.2L436.9 381.2L452.5 389L452.5 413.8L235.1 305.1Z" fill="#fff" stroke="#0F2A1E" stroke-width="1.8"/><path d="M452.5 405.6L235.1 296.9" fill="none" stroke="#86A494" stroke-width="1"/><path d="M452.5 397.4L235.1 288.8" fill="none" stroke="#86A494" stroke-width="1"/><path d="M564.9 115.4L580.4 110.6L596 115.4L611.5 122.6L627 131.1L642.5 140.4L658 150.1L673.6 160L689.1 169.9L704.6 179.8L720.2 189.5L735.7 199.1L751.2 208.3L766.7 216.3L782.3 224.1L452.5 389L436.9 381.2L421.4 373.2L405.9 363.9L390.4 354.4L374.8 344.7L359.3 334.8L343.8 324.9L328.3 315L312.7 305.3L297.2 296L281.7 287.5L266.1 280.3L250.6 275.5L235.1 280.3Z" fill="#fff" stroke="#0F2A1E" stroke-width="2"/><path d="M550.3 135.5L573.6 146.4L596.9 159.9L620.1 174.5L643.4 189.3L666.7 204.1L690 218.6L713.3 232.3" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M522.4 149.4L545.7 160.4L569 173.8L592.3 188.4L615.6 203.3L638.9 218.1L662.2 232.5L685.5 246.2" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M494.6 163.4L517.9 174.3L541.2 187.8L564.5 202.3L587.7 217.2L611 232L634.3 246.4L657.6 260.1" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M466.7 177.3L481.9 184L497.2 192.2L512.4 201.1L527.6 210.5L542.8 220.2L558 229.9L573.2 239.6" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M438.9 191.2L462.2 202.1L485.5 215.6L508.8 230.2L532 245.1L555.3 259.8L578.6 274.2L601.9 288" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M411 205.2L434.3 216.1L457.6 229.5L480.9 244.1L504.2 259L527.5 273.8L550.8 288.2L574.1 301.9" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M383.2 219.1L406.5 230L429.8 243.4L453.1 258L476.3 272.9L499.6 287.7L522.9 302.1L546.2 315.8" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M355.3 233L370.6 239.7L385.8 247.9L401 256.8L416.2 266.2L431.4 275.9L446.6 285.6L461.8 295.3" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M327.5 246.9L350.8 257.8L374.1 271.3L397.4 285.9L420.6 300.8L443.9 315.5L467.2 329.9L490.5 343.7" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M299.6 260.9L322.9 271.8L346.2 285.2L369.5 299.8L392.8 314.7L416.1 329.5L439.4 343.9L462.7 357.6" fill="none" stroke="#CFE0D6" stroke-width="1.5"/><path d="M572.4 123L759.8 221.8L460 371.7L272.6 272.9Z" fill="#fff" stroke="#0F2A1E" stroke-width="0"/><path d="M343.8 252.8L493.7 332.3" fill="none" stroke="#CFE0D6" stroke-width="1.8"/><path d="M313.8 267.8L463.7 347.3" fill="none" stroke="#CFE0D6" stroke-width="1.8"/>`;
+const css = `
+.stumps-day{display:flex;flex-wrap:wrap;align-items:stretch}
+.stumps-day .left{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:4vh 48px 3.4vh var(--side);background:var(--field);border-right:var(--pen)}.stumps-day .left>*{margin:0}.stumps-day .left>p{color:var(--ink-soft)}
+.stumps-day h1{font:600 min(6vw,10vh,76px)/1 var(--title);letter-spacing:-.055em}.stumps-day .ground{flex:1;display:grid;place-items:center}.stumps-day .ground>div{width:min(100%,540px,52vh)}
+.stumps-day .numbers{display:flex;flex-wrap:wrap;gap:4px 44px;padding-bottom:14px;border-bottom:1.3px solid var(--quiet)}.stumps-day .numbers div{display:flex;align-items:baseline;gap:12px}.stumps-day .numbers b{font:600 min(76px,9vh)/1 var(--title);letter-spacing:-.06em}.stumps-day .numbers div:first-child b{color:var(--ball)}.stumps-day .numbers span{font-size:17px;color:var(--ink-soft)}
+.stumps-day .right{order:1;flex:1.35 1 560px;min-width:0;display:flex;flex-direction:column;gap:min(14px,1.6vh);padding:4vh var(--side) 3.4vh 56px}.stumps-day .right>*{margin:0}.stumps-day .soft{color:var(--ink-soft)}
+.stumps-day h2{margin:0;font:600 min(5.2vw,9vh,70px)/1 var(--title);letter-spacing:-.05em;text-wrap:balance;overflow-wrap:anywhere}.stumps-day h2.long{font-size:min(3.2vw,5.6vh,42px);line-height:1.12;letter-spacing:-.035em}.stumps-day h2.very{font-size:min(2.6vw,4.4vh,33px);line-height:1.15;letter-spacing:-.03em}
+.stumps-day .page{flex:1 1 180px;min-height:0;padding-bottom:1.4vh;display:grid;place-items:center}.stumps-day .page svg{display:block;width:100%;height:100%;max-height:470px;overflow:visible}
+.stumps-day .talk{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.stumps-day .ear{display:flex;align-items:center;gap:14px;font-weight:600}.stumps-day .ear strong{display:flex;align-items:center;gap:12px}
+.stumps-day form{flex:1 1 320px;display:flex;align-items:center;height:54px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 24px}.stumps-day form input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;outline:0;color:var(--ink)}.stumps-day form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--field)}.stumps-day form input::placeholder{color:var(--ink-soft);opacity:1}.stumps-day form button{min-height:44px;padding:0 16px;border:0;background:none;font-weight:600;color:var(--ink)}
+.stumps-day .buttons{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+@media (max-height:760px) and (min-width:761px){.stumps-day .page{flex-basis:120px}.stumps-day .numbers span,.stumps-day .left>p{font-size:15px}}
+@media (max-width:760px){.stumps-day .right{order:0;flex-basis:100%;padding:24px 20px;gap:14px;min-height:78vh}.stumps-day .left{order:1;flex-basis:100%;padding:24px 20px;border:0;border-top:var(--pen)}.stumps-day h2{font-size:12vw}.stumps-day h2.long{font-size:7.4vw}.stumps-day h2.very{font-size:6vw}.stumps-day h1{font-size:12vw}.stumps-day .ground>div{width:min(100%,400px)}.stumps-day .page{flex:none}.stumps-day .page svg{height:auto}.stumps-day form{flex-basis:100%}.stumps-day form input{font-size:16px}.stumps-day .buttons .btn{flex:1 1 auto}}`;
 
-  el.innerHTML = `
-  <div class="stumps-day">
-    <style>
-      .stumps-day { display: flex; flex-wrap: wrap; align-items: stretch; }
-      .stumps-day .left { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 34px 48px 28px var(--side); background: var(--field); border-right: var(--pen); }
-      .stumps-day .left p { margin: 0; color: var(--ink-soft); }
-      .stumps-day .ground { flex: 1; display: grid; place-items: center; } .stumps-day .ground > div { width: min(100%, 600px, 100vh - 170px); }     /* the wheel shrinks on a small laptop, so nobody scrolls */
-      .stumps-day .right { flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: min(34px, 3.6vh); padding: 34px var(--side) 34px 56px; }
-      .stumps-day .right > * { margin: 0; }
-      .stumps-day h2 { margin: 14px 0 0; font: 600 26px/1.3 var(--title); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
-      .stumps-day [data-en] { margin: 4px 0 0; font-size: 18px; color: var(--ink-soft); }
-      .stumps-day .numbers { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 20px; border-top: var(--pen); padding-top: 22px; }
-      .stumps-day .numbers b { display: block; font: 600 min(76px, 9vh)/1 var(--title); letter-spacing: -.06em; } .stumps-day .numbers div:first-child b { color: var(--ball); }
-      .stumps-day .numbers span { display: block; max-width: 8em; line-height: 1.3; font-size: 16px; color: var(--ink-soft); }
-      .stumps-day .out { font-size: 19px; font-weight: 600; }
-      .stumps-day .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
-      @media (max-width: 760px) { .stumps-day .left { order: 2; padding: 24px 20px; border: 0; border-top: var(--pen); } .stumps-day .right { flex-basis: 100%; padding: 28px 20px; gap: 24px; } .stumps-day h2 { font-size: 22px; margin-top: 10px; } .stumps-day .numbers > div { padding-bottom: 4px; } .stumps-day .numbers b { font-size: 60px; } .stumps-day .ground > div { width: min(100%, 420px); margin: 8px 0; } .stumps-day .numbers { grid-template-columns: 1fr 1fr; } .stumps-day .big { font-size: 19vw; } }
-    </style>
-    <section class="left">
+export default function stumps(el, game) {
+  const { rules, art, inn, book, state } = game, day = rules.dayReport(inn), days = new Set(inn.shots.map(s => s.day)).size, mine = inn.shots.filter(s => s.day === inn.day);
+  // day.pages, day.runs, day.saved (wicket balls survived), day.out (true or false), day.lastPage. days is how many different days they have played.
+  const read = mine.map(s => book.pages.find(p => p.page === s.page)).filter(Boolean).map(rules.textOf).join("\n").slice(-6000), talk = !game.quiet && game.leaf && read, page = (day.lastPage || 1) + 1;
+  let round = 0, turn = 0, gone = false, silent = 0, said = "", guess = null;
+  el.innerHTML = `<div class="stumps-day"><style>${css}</style>
+    <section class="right" aria-live="polite">
+      <p class="soft" data-no></p><h2 data-big></h2><p class="soft" data-en style="font-size:19px"></p>
+      <div class="page"><svg viewBox="0 0 800 432" role="img" aria-label="An open book. Page ${page} is still empty">${BOOK}<g data-written transform="matrix(3.748 1.874 -3.748 1.874 527.400 160.900)"></g></svg></div>
+      <div class="talk"><div class="ear" data-mic hidden><button type="button" class="mic" data-done aria-label="I have finished speaking">${art.mic(26)}</button><strong role="status">Listening ${art.bars()}</strong></div>
+        <form hidden><input id="answer" maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${game.mic.ok ? "Say it in any language, or type it" : "Type it in any language"}"><button>Answer</button></form></div>
+      <div class="buttons"><button type="button" class="btn red" data-keep hidden>Keep it for tomorrow</button><button type="button" class="link" data-again hidden>Say it again</button><button type="button" class="btn" data-home>Good night</button><button type="button" class="link" data-more>Bat on</button></div>
+    </section>
+    <section class="left"><h1>Stumps!</h1>
       <p>${art.esc(book.title)}, day ${days || 1}.${day.lastPage ? ` You stopped at page ${day.lastPage}.` : ""}</p>
       <div class="ground"><div>${art.wheel(rules.wheel(inn))}</div></div>
-      <p>Every line is a page you read. Today: ${some(day.runs, "run")} from ${some(day.pages, "page")}.</p>
-    </section>
-    <section class="right">
-      <div><h1 class="big">Stumps!</h1><h2 data-show></h2><p data-en></p></div>
-      <div class="numbers">
-        ${number(inn.runs + "*", "your score")}
-        ${number(day.pages, "pages today")}
-        ${number(day.runs, day.runs === 1 ? "run today" : "runs today")}
-        ${number(day.saved, day.saved === 1 ? "wicket ball survived" : "wicket balls survived")}
-      </div>
-      ${day.out ? `<p class="out">Out today, back tomorrow. Your page is safe.</p>` : ""}
-      <div class="buttons"><button type="button" class="btn red" data-home>Good night</button><button type="button" class="link" data-more>Bat on</button></div>
-    </section>
-  </div>`;
+      <div class="numbers"><div><b>${inn.runs}*</b><span>your score</span></div><div><b>${day.pages}</b><span>pages today</span></div></div>
+      <p>${day.out ? "Out today, back tomorrow. Your page is safe." : day.saved ? `You survived ${day.saved === 1 ? "a wicket ball" : `${day.saved} wicket balls`} today.` : "Every line is a page you read."}</p>
+    </section></div>`;
+  const $ = s => el.querySelector(s), box = $("#answer"), big = (t, en = "", no = "") => { $("[data-big]").textContent = t; $("[data-big]").className = t.length > 90 ? "very" : t.length > 40 ? "long" : ""; $("[data-en]").textContent = en; $("[data-no]").textContent = no; };
+  const micOff = () => { game.mic.stop(); $("[data-mic]").hidden = true; }, next = () => { micOff(); return ++turn; };
+  const main = b => { for (const x of [$("[data-keep]"), $("[data-home]")]) x.classList.toggle("red", x === b); };      // one green button at a time
+  /* writes on the empty page */
+  function write(text, red) {
+    const lines = []; for (const w of String(text).split(/\s+/)) (lines.length && (lines.at(-1) + " " + w).length <= 13 ? lines[lines.length - 1] += " " + w : lines.push([...w].slice(0, 14).join(""))); const few = lines.slice(0, 5); if (lines.length > 5) few[4] += "…"; const size = few.length > 3 ? 5.8 : 7.2;
+    $("[data-written]").innerHTML = `<text font-family="Literata, Kitab, serif" font-size="5.400" fill="#4A6156">Page ${page}</text>` + few.map((l, i) => `<text y="${(12 + i * size * 1.25).toFixed(1)}" font-family="Literata, Kitab, 'Tiro Devanagari Hindi', serif" font-size="${size}" fill="${red ? "#C8162C" : "#0F2A1E"}">${art.esc(l)}</text>`).join("");
+  }
+  async function speak(line, listening) {
+    const me = next(), old = () => gone || me !== turn, l = await game.ready(line); if (old()) return; await game.sound.say(l); if (!old() && listening) listen();
+  }
+  async function listen() {
+    if (!game.mic.ok || box.value) return; const me = turn, old = () => gone || me !== turn; let audio, spoke = false; $(".bars").style.setProperty("--v", 0);
+    try { audio = await game.mic.listen({ quiet: 1800, onLevel: v => { spoke ||= v > .1; if (!old()) { $("[data-mic]").hidden = false; $(".bars").style.setProperty("--v", v); } } }); } catch { if (!old()) $("[data-mic]").hidden = true; return; }
+    if (!old()) spoke ? answer("", audio) : nothing();
+  }
+  /* no word was heard. That is not an answer, and after two times we wait for typing */
+  function nothing() { $("form").hidden = false; $("[data-no]").textContent = "I heard nothing. Say it again, or type it."; next(); if (++silent < 2) listen(); else box.focus(); }
+  function question(line) {
+    said = line.show; big(line.show, line.en === line.show ? "" : line.en || "", `Question ${round + 1} of 3`); $("form").hidden = false; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
+  }
+  async function answer(text, audio) {
+    const me = next(), n = round + 1; game.sound.hush(.2); $("form").hidden = true; big("Let me think.", "", text ? `You said: "${text}"` : ""); let r, quiet;
+    try { r = await game.api.presenter({ ...game.ctx(), round: n, read, text, before: said }, audio); } catch (e) { quiet = audio && e.status === 422; if (!quiet) console.error(e); }
+    if (gone || me !== turn) return; if (quiet) { big(said, "", ""); return nothing(); } if (!r) return cut();
+    if (r.verdict === "serious") { next(); const l = game.line("presenter_serious"); $(".page").style.visibility = "hidden"; $("[data-more]").hidden = true; game.sound.hush(1); main($("[data-home]")); return big("It's okay.", l.en || l.show); }      // no voice, no more questions
+    round = n; if (n < 3) return question(r.line);
+    guess = { page, text: r.heard, day: inn.day, audio: await sound64(audio) }; if (gone || me !== turn) return;
+    write(r.heard, true); big("We'll see tomorrow.", audio ? "Your guess waits on the next page. We keep your voice on this device only." : "Your guess waits on the next page."); $("[data-keep]").hidden = $("[data-again]").hidden = false; $("[data-more]").hidden = true; main($("[data-keep]")); speak(r.line);
+  }
+  const sound64 = blob => (!blob || blob.size > 400000 ? "" : new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ok(""); f.readAsDataURL(blob); }));
+  /* the line to the studio is gone. Nothing is lost, and they can go */
+  function cut() { next(); big("Good night!", "The line to the studio is gone. Your score and your page are safe."); main($("[data-home]")); }
 
-  const $ = s => el.querySelector(s);
-  const put = l => { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); $("[data-show]").textContent = rest(l.show); $("[data-en]").textContent = rest(l.en);      // the big word is already there
-    $("[data-en]").hidden = !l.en; };   // runs again if the line arrives in another language
-  put(line);
-  $("[data-home]").onclick = () => game.go("home");
-  $("[data-more]").onclick = () => game.go("crease");
-  game.sound.play("bell"); game.say(line, put);
+  $("form").onsubmit = e => { e.preventDefault(); const t = box.value.trim(); if (t) answer(t); else if (!$("[data-mic]").hidden) game.mic.done(); }; box.oninput = micOff; $("[data-done]").onclick = () => game.mic.done();
+  $("[data-keep]").onclick = () => { (state.guesses ||= {})[state.current] = guess; game.save(); game.go("home"); };
+  $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.line("presenter_next")); };
+  $("[data-home]").onclick = () => game.go("home"); $("[data-more]").onclick = () => game.go("crease");
+  write(""); game.sound.play("bell"); const day_line = game.line("stumps_day"); main(talk ? null : $("[data-home]"));
+  if (!talk) { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); big("Good night!", rest(day_line.en || day_line.show)); game.say(day_line); }
+  else {                                                 // he works out his first question while the commentator ends the day
+    big("One moment.", "The presenter has a question about today's pages."); const me = turn, first = game.api.presenter({ ...game.ctx(), round: 0, read }).catch(e => (console.error(e), null));
+    Promise.all([first, game.say(day_line)]).then(([r]) => { if (gone || me !== turn) return; r?.line ? question(r.line) : cut(); });
+  }
+  return () => { gone = true; game.mic.stop(); };
 }

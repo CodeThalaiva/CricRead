@@ -66,3 +66,9 @@ Type: Geist for everything, Anek for Indian scripts, Literata for the pages of a
 ## The match ticket (locked, 27 December)
 
 A finished book becomes one picture to send to friends: a white ticket on red, with the name, the book, the score and the overs. `docs/screens/12-ticket.png` shows it, `app/core/ticket.js` draws it in the reader's browser. A book of more than three overs shows its fours, sixes and wicket balls instead. A phone shares it, a laptop saves it.
+
+## The presenter and the radio (locked, 27 December)
+
+**The unwritten page** (`docs/screens/14-presenter.png`, `app/screens/stumps.js`): after the day's play, up to three questions about today's pages. The guess about tomorrow is written in red on the next page, which is still empty, and comes back the next morning. Good night is always there.
+
+**The record** (`docs/screens/13-radio.png`, `app/screens/radio.js`): the innings as a record, one line for every scoring page, white for what plays now. A list shows all five parts of the show. Below stand only facts that were counted, and nothing unkind.
