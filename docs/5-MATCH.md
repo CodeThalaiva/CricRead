@@ -1,5 +1,7 @@
 # Person 3: Match
 
+> **This was the plan for 25 and 26 December, and it's built.** What is left for you is in [TASKS-3-MATCH.md](TASKS-3-MATCH.md). The files you own and the traps below still count.
+
 **You make the part people spend their time in.** The reading page, the four seconds between two pages, and the wicket ball. If reading here isn't a pleasure, nothing else matters. If turning a page isn't a thrill, nobody turns the next one. About 11 hours with an AI.
 
 Read sections 2, 4.3, 4.4, 6, 7 and 13 of `docs/1-HANDOVER.md` first.

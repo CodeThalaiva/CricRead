@@ -1,5 +1,7 @@
 # Person 4: Home
 
+> **This was the plan for 25 and 26 December, and it's built.** What is left for you is in [TASKS-4-HOME.md](TASKS-4-HOME.md). The files you own and the traps below still count.
+
 **You make the first thing everyone sees.** The home page, and the page at the end of the day. When a judge opens our link, your page decides whether they click.
 
 It's the smallest part, about three hours, and you can do all of it by talking to Claude. **No server, no key, no microphone.** All the data and all the drawings are ready. You only decide how it looks. You can't break anybody else's work.

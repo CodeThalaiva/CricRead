@@ -436,21 +436,19 @@ An honest guess: four people finish Round 1 and about half of this list. So the 
 
 ## 13. How it looks and how it talks
 
-**The look** is a school notebook and a loud cricket ground, never a dark "AI" dashboard. Flat, bold drawings. Grass, maroon stands, white paper, a red ball.
+**The look** changed on 26 December, and it's locked. It's called Big words: a pale green ground, everything drawn with one dark line, white paper, a red ball, and words as big as the drawing. The rules are in `docs/design-decisions.md`, and the colours have names in `app/core/base.css`. The pictures in `docs/screens` still show the look before that.
 
 | | |
 |---|---|
-| Grass | `#2F7D38` and `#297030`, in stripes |
-| Stands, and the umpire's room | `#5A1F33`, dark `#3A1220` |
-| Scoreboards | `#13201A`, `#26382F` |
-| The red ball: main buttons, wickets | `#D4213D`, shadow `#8E1227` |
-| Yellow: what just happened, and the microphone | `#FFD23F` |
-| Paper and ink | `#FDFDFB`, `#1B211E` |
-| Big words and scores | Teko, 600 or 700 |
-| Everything else | Mukta |
+| Ground and grass | `#E3EDE7`, `#CFE0D6` |
+| Paper, books, the pitch | `#FFFFFF` |
+| Words and the pen line | `#0F2A1E`, the quiet line `#86A494`, small text `#4A6156` |
+| Green: the main button, links, what is safe | `#0E5A3A` |
+| Red: the ball, the score, the digit that counts, a wicket | `#C8162C` |
+| Big words and everything else | Geist, and Anek for Indian scripts |
 | The book itself | Literata, and Tiro Devanagari Hindi |
 
-They are ready as variables in `app/core/base.css` (`--grass`, `--stand`, `--board`, `--ball`, `--sun`, `--page`, `--title`, `--ui`, `--book`). One red button on a screen, for the main thing to do.
+One filled green button on a screen, for the main thing to do. Where this file says "the red button", it's that green one. In the code its class is still called `red`.
 
 **The words**
 
@@ -487,7 +485,7 @@ They are ready as variables in `app/core/base.css` (`--grass`, `--stand`, `--boa
 
 ## 15. What is ready, what isn't, and what nobody knows yet
 
-As of 27 December.
+As of 27 December. The same in more detail, with what is left for each person: `HANDOVER.md`.
 
 **Ready, and played from start to end in a real browser with the real Sarvam:** every screen, typed and spoken answers, the live lines, the next morning, and the seven books on the shelf. Uploads are real too: PDF, EPUB, text, scans and photos. Every screen also fits a phone. `python start.py test` checks the whole game without a key.
 

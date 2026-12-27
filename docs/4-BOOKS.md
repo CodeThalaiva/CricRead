@@ -1,5 +1,7 @@
 # Person 2: Books
 
+> **This was the plan for 25 and 26 December, and it's built.** What is left for you is in [TASKS-2-BOOKS.md](TASKS-2-BOOKS.md). The files you own and the traps below still count.
+
 **You make any book playable.** A reader drops in a PDF, an EPUB, a text file or photos, and a minute later the same game starts from that book. You also look after the shelf: the stories a stranger meets first. About 10 hours with an AI.
 
 Read sections 2, 6 and 8 of `docs/1-HANDOVER.md` first.

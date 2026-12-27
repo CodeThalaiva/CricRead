@@ -1,5 +1,7 @@
 # Person 1: Voice
 
+> **This was the plan for 25 and 26 December, and it's built.** What is left for you is in [TASKS-1-VOICE.md](TASKS-1-VOICE.md). The files you own and the traps below still count.
+
 **You make the stadium talk and listen.** The third umpire who argues in any Indian language, the two commentators, the judging of the stumps, and the live link. This is the part the judges will remember, and it's where Sarvam does its work. About 11 hours with an AI.
 
 Read sections 2, 5, 6, 7 and 10 of `docs/1-HANDOVER.md` first.
@@ -122,7 +124,7 @@ $("#excuse").oninput = () => { game.mic.stop(); $("[data-mic]").hidden = true; }
 2. Write a small script that prints how sure Prism is for each stump, next to what you would have decided.
 3. Set `SAFE` and `CLOSE` in `voice/sarvam.py` from what you see, and `STUMP_ASK` in the prompts.
 
-`python start.py -m voice.try_memories` does steps 2 and 3 with 120 typed answers about seven books. On 27 December nobody was wrongly out and nobody wrongly let off. The voice notes from step 1 are still missing.
+`python start.py -m voice.try_memories` does steps 2 and 3 with 120 typed answers about nine books. On 27 December nobody was wrongly out and nobody wrongly let off. The voice notes from step 1 are still missing.
 
 **Done when** nobody who read it feels cheated, and nobody gets through by saying "it was a story about a phone".
 
