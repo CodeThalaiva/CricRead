@@ -17,6 +17,8 @@ def browser(width=1440, height=900):
                 urllib.request.urlopen(URL + "api/health", timeout=1); break
             except OSError:
                 time.sleep(.25)
+        else:
+            raise RuntimeError("The game's own server did not start. Is another program using port 8124?")
         with sync_playwright() as p:
             for channel in ("chrome", "msedge", None):    # None is Playwright's own browser: python -m playwright install chromium
                 try:
@@ -33,3 +35,7 @@ def browser(width=1440, height=900):
             b.close()
     finally:
         server.terminate()
+        try:
+            server.wait(10)                               # or the next test finds the port still taken, and its server can't start
+        except subprocess.TimeoutExpired:
+            server.kill(); server.wait()
