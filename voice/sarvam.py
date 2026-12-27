@@ -156,13 +156,14 @@ def are_stated(ideas: list[str], pages: str) -> list[bool]:
     a = client.decisions.create(model="sarvam-prism", state={"pages": pages}, questions={f"s{i}": {"type": "noul", "instructions": P.STATED_ASK.format(idea=x)} for i, x in enumerate(ideas)}).answers
     return [a[f"s{i}"].noul >= 0.5 for i in range(len(ideas))]
 
-def is_fine(line: dict, read: str) -> bool:
-    """105B may already know a famous book, so check that the line stays on the page and is kind."""
+def is_fine(line: dict, read: str, leaving: str = "") -> bool:
+    """105B may already know a famous book, so check that the line stays on the page and is kind. leaving: the reason of somebody who may go. Then the line must also fit it."""
     if len(line["speak"]) > 260:
         return False
-    a = client.decisions.create(model="sarvam-prism", state={"has_read": read, "line": line["en"] or line["speak"]},
-                                questions={"ahead": {"type": "noul", "instructions": P.AHEAD_ASK}, "rude": {"type": "noul", "instructions": P.RUDE_ASK}}).answers
-    return a["ahead"].noul < 0.5 and a["rude"].noul < 0.4
+    a = client.decisions.create(model="sarvam-prism", state={"has_read": read, "line": line["en"] or line["speak"], **({"reader_said": leaving} if leaving else {})},
+                                questions={"ahead": {"type": "noul", "instructions": P.LEAVE_ASK if leaving else P.AHEAD_ASK}, "rude": {"type": "noul", "instructions": P.RUDE_ASK},
+                                           **({"odd": {"type": "noul", "instructions": P.FIT_ASK}} if leaving else {})}).answers
+    return a["ahead"].noul < 0.5 and a["rude"].noul < 0.4 and not (leaving and a["odd"].noul >= 0.5)
 
 
 # ---------- Sarvam 105B: the scriptwriter ----------
@@ -171,16 +172,21 @@ def write(prompt: str, lang: str, **facts) -> dict | None:
     show = "the same line in Roman letters" if lang == "hi-IN" else "the same line again"
     r = client.chat.completions(
         model="sarvam-105b-conversations", temperature=0.8, max_tokens=300,
-        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", **facts})}, {"role": "user", "content": "Your line, please."}])
-    got = dict(reversed(re.findall(r"^\W*(SPEAK|SHOW|EN)\W*:\s*(.+?(?:,\s*\n(?!\W*(?:SPEAK|SHOW|EN)\W*:).+)?)$", r.choices[0].message.content or "", flags=re.M)))      # it may write several tries, so keep the first
+        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", "bye": "", **facts})}, {"role": "user", "content": "Your line, please."}])
+    got = dict(reversed(re.findall(r"^\W*(SPEAK|SHOW|EN|BYE)\W*:\s*(.+?(?:,\s*\n(?!\W*(?:SPEAK|SHOW|EN|BYE)\W*:).+)?)$", r.choices[0].message.content or "", flags=re.M)))      # it may write several tries, so keep the first
     if "SPEAK" not in got:
         return None
     got = {k: " ".join(v.split()) for k, v in got.items()}              # the second half of a couplet sometimes comes on a line of its own
     line = {"speak": got["SPEAK"].strip(), "show": got.get("SHOW", got["SPEAK"]).strip(), "en": got.get("EN", "").strip()}
+    bye = got.get("BYE", "").strip(" .!?।\"'“”")
+    if bye and len(bye) <= 28 and not (lang in ("hi-IN", "en-IN") and re.search("[\u0900-\u0d7f]", bye)):      # it goes on a button, so it is short and readable, or it isn't there
+        line["bye"] = bye
     if lang not in ("hi-IN", "en-IN") and (not line["en"] or re.search("[\u0900-\u0d7f]", line["en"])):      # one time in four its English is half Tamil or Bengali, though the line itself is fine
         line["en"] = translate(line["speak"], "en-IN")
     roman = line["en"] + (line["show"] if lang == "hi-IN" else "")      # 105B sometimes writes these in an Indian script, and nobody could read them
     if re.search("[\u0900-\u0d7f]", roman) or lang == "hi-IN" and (not re.search("[\u0900-\u097f]", line["speak"]) or re.search("[\u0980-\u0d7f]", line["speak"])):      # Bulbul reads Roman Hindi badly, and a Bengali or Tamil book can leave its own letters in the Hindi
+        return None
+    if lang not in ("hi-IN", "mr-IN") and re.search("[\u0900-\u0963]", line["speak"]):      # now and then a Hindi word slips into Bengali or Tamil
         return None
     return line
 
