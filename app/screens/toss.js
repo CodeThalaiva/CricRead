@@ -23,6 +23,7 @@ const CSS = `<style>
 .toss .label small{font:600 18px/1 var(--ui);color:var(--ink-soft)}
 .toss .label input{border:0;border-bottom:3px solid var(--ball);outline:0!important;background:none;color:var(--ink);font:600 38px/1.3 var(--title);letter-spacing:-.03em;width:100%;min-width:0;padding:0 4px}
 .toss .label b{font:600 30px/1.3 var(--title);letter-spacing:-.03em}
+@media (max-width:480px){.toss .label{padding:18px 16px 20px;gap:10px 14px}.toss .label input,.toss .label b{font-size:22px}}
 .toss .skip{position:absolute;right:28px;bottom:24px;z-index:3}
 </style>`;
 
