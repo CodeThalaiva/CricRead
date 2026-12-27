@@ -1,3 +1,5 @@
+import { guess } from "./stumps.js";
+
 /* THE HOME PAGE: the pavilion. OWNER: person 4. Picture: docs/screens/01-home.png. Tasks: docs/6-HOME.md
    WORKS NOW: every button and choice works, in a plain layout.
    TO BUILD:  make it look like the picture. All the data you need is already in this file.
@@ -19,7 +21,7 @@ export default function home(el, game) {
       .home .invite { flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
       .home h1 { margin: 0; font: 600 min(6.6vw, 11.5vh, 100px)/.93 var(--title); letter-spacing: -.06em; text-wrap: balance; }
       .home .invite p { margin: 0; font-size: 21px; color: var(--ink-soft); }
-      .home .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; } .home .go span { color: var(--ink-soft); }
+      .home [hidden] { display: none !important; } .home .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; } .home .go span { color: var(--ink-soft); }
       .home [data-overnight] { flex: 0 1 430px; min-width: 0; background: var(--face); border: var(--pen); border-radius: 18px; padding: 24px 28px; display: flex; align-items: center; gap: 24px; }
       .home [data-overnight]:empty { display: none; }
       .home .score { color: var(--ball); font: 600 76px/1 var(--title); letter-spacing: -.06em; }
@@ -44,6 +46,13 @@ export default function home(el, game) {
       @media (hover: hover) { .home [data-shelf] button:hover .lift { transform: translateY(-7px); } .home [data-shelf] button:hover .about { opacity: 1; } }
       .home [data-shelf] button:focus-visible .about { opacity: 1; }
 
+      /* taking your own book off the shelf */
+      .home .slot { display: flex; position: relative; min-width: 0; width: 100%; max-width: 152px; }
+      .home [data-shelf] .off { position: absolute; z-index: 2; top: -9px; right: -9px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; } .home [data-shelf] .off svg { box-sizing: content-box; padding: 7px; border: var(--pen); border-radius: 50%; background: var(--face); }
+      .home [data-shelf] .off:focus-visible { outline: 3px solid var(--ink); border-radius: 50%; }
+      .home dialog { margin: auto; width: min(460px, calc(100% - 40px)); padding: 28px; border: var(--pen); border-radius: 18px; background: var(--face); color: var(--ink); } .home dialog::backdrop { background: rgba(15, 42, 30, .45); }
+      .home dialog h2 { margin: 0 0 8px; font: 600 28px/1.1 var(--title); letter-spacing: -.04em; } .home dialog p { margin: 0 0 20px; overflow-wrap: anywhere; }
+
       /* the row at the bottom. The chosen commentator is the dark one */
       .home .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding-top: 18px; border-top: 1px solid var(--quiet); }
       .home .pick { display: flex; align-items: center; gap: 12px; } .home .two { display: flex; gap: 6px; }
@@ -52,7 +61,7 @@ export default function home(el, game) {
       .home .hush { margin-left: auto; color: var(--ink-soft); }
       .home .credit { color: var(--ink-soft); font-size: 15px; }
       .home [data-note] { padding: 14px 20px; border-radius: 14px; background: var(--face); border: var(--pen); font-weight: 600; } .home [data-note]:empty { display: none; }
-      @media (max-height: 760px) and (min-width: 761px) { .home header { height: 52px; } .home h1 { font-size: 9.6vh; } .home .art { flex-basis: 236px; margin: -6px 0; } .home .invite { gap: 12px; } .home .invite p { display: none; } .home main { gap: 14px; padding-top: 10px; padding-bottom: 10px; } .home .choices { padding-top: 12px; } .home .shelf h2 { margin: 0; font-size: 24px; } .home [data-shelf] { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 16px 24px; } .home .stand { max-width: 100px; } .home .what { margin-top: 6px; font-size: 14px; } .home .what b { font-size: 15px; } .home [data-overnight] { padding: 14px 20px; } .home .credit { display: none; } }
+      @media (max-height: 760px) and (min-width: 761px) { .home header { height: 52px; } .home h1 { font-size: 9.6vh; } .home .art { flex-basis: 236px; margin: -6px 0; } .home .invite { gap: 12px; } .home .invite p { display: none; } .home main { gap: 14px; padding-top: 10px; padding-bottom: 10px; } .home .choices { padding-top: 12px; } .home .shelf h2 { margin: 0; font-size: 24px; } .home [data-shelf] { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 16px 24px; } .home .stand, .home .slot { max-width: 100px; } .home .what { margin-top: 6px; font-size: 14px; } .home .what b { font-size: 15px; } .home [data-overnight] { padding: 14px 20px; } .home .credit { display: none; } }
       /* a phone: one shelf that slides sideways, and the choices in rows of the same height */
       @media (max-width: 760px) {
         .home header { height: 60px; gap: 12px; } .home header .link { font-size: 15.5px; } .home header nav { gap: 14px !important; } .home h1 { font-size: 13vw; } .home .invite { flex-basis: 100%; gap: 16px; } .home .invite p { font-size: 18px; line-height: 1.4; } .home .go { display: grid; gap: 8px; } .home .go span { text-align: center; font-size: 15px; }
@@ -60,12 +69,12 @@ export default function home(el, game) {
         .home [data-overnight] { flex-basis: 100%; padding: 18px 20px; gap: 18px; } .home .score { font-size: 60px; }
         .home .shelf h2 { font-size: 26px; } .home .row { margin: 0 calc(-1 * var(--side)); padding: 6px 0 0; }
         .home [data-shelf] { display: flex; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: var(--side); padding: 8px var(--side) 6px; min-height: 236px; scrollbar-width: none; } .home [data-shelf]::-webkit-scrollbar { display: none; }
-        .home [data-shelf] button { flex: 0 0 146px; padding-right: 20px; scroll-snap-align: start; } .home .stand::after { left: calc(-1 * var(--side)); width: calc(100% + 2 * var(--side)); } .home .about { display: none; }
+        .home [data-shelf] button, .home .slot { flex: 0 0 146px; padding-right: 20px; scroll-snap-align: start; } .home .slot { padding: 0; } .home [data-shelf] .off { padding: 0; top: -8px; right: 11px; } .home .stand::after { left: calc(-1 * var(--side)); width: calc(100% + 2 * var(--side)); } .home .about { display: none; }
         .home .choices { display: grid; gap: 12px; padding-top: 20px; } .home .pick { justify-content: space-between; } .home .two .btn, .home select { min-width: 96px; } .home select { min-width: 198px; } .home [data-mute] { justify-self: stretch; } .home .hush { margin: 0; font-size: 15px; }
       }
       @media (prefers-reduced-motion: reduce) { .home .lift, .home .about { transition: none; } }
     </style>
-    <header><a class="brand" href="/welcome/">${art.brand}</a><nav style="display:flex;gap:min(26px,4vw);white-space:nowrap"><a class="link" href="/welcome/" style="display:inline-flex;align-items:center">How it works</a><a class="link" href="/results/" style="display:inline-flex;align-items:center">Results</a></nav></header>
+    <header><a class="brand" href="/welcome/">${art.brand}</a><nav style="display:flex;gap:min(26px,4vw);white-space:nowrap"><a class="link" href="/welcome/" style="display:inline-flex;align-items:center">How it works</a><a class="link" href="/results/" data-results hidden style="display:inline-flex;align-items:center">Results</a></nav></header>
     <main>
     <div class="top">
       <section class="invite">
@@ -91,6 +100,11 @@ export default function home(el, game) {
       <span class="hush">Reading is silent. The crowd speaks only between pages.</span>
     </div>
     <p class="credit">Voices, ears and judgement by Sarvam.</p>
+    <dialog data-ask aria-labelledby="ask-title">
+      <h2 id="ask-title">Take this book off the shelf?</h2>
+      <p><b data-ask-name></b> and its score will be gone from this browser. You can't undo this.</p>
+      <div class="go"><button type="button" class="btn red" data-keep>Keep the book</button><button type="button" class="btn" data-yes>Take it off</button></div>
+    </dialog>
     </main>
   </div>`;
 
@@ -101,6 +115,9 @@ export default function home(el, game) {
   const TALL = [186, 194, 172, 186, 200, 178, 190];       // slightly different heights, like real books
   const book = (b, i) => `<button type="button" data-book="${art.esc(b.id)}" data-title="${art.esc(b.title)}"><span class="stand"><span class="lift">${art.cover(b, TALL[i % TALL.length])}${b.about ? `<span class="about">${art.esc(b.about)}</span>` : ""}</span></span>
     <span class="what"><b>${art.esc(b.title)}</b><span>${length(b)}</span></span></button>`;
+
+  /* the reader's own books can be taken off the shelf again */
+  const own = (b, i) => `<div class="slot">${book(b, i)}<button type="button" class="off" data-off="${art.esc(b.id)}" data-name="${art.esc(b.title)}" aria-label="Take ${art.esc(b.title)} off the shelf" title="Take it off the shelf"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.500 1.500 L10.500 10.500 M10.500 1.500 L1.500 10.500" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`;
 
   /* the overnight score, only for a reader who is in the middle of a book. o.title, o.runs, o.page, and o.mark is null or { mark: 50, turns: 3, left: 11 }. */
   const count = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n;
@@ -116,15 +133,27 @@ export default function home(el, game) {
     if (!state.name) return game.go("toss", { id, title });
     try { await game.open(id); game.go("crease"); } catch (e) { $("[data-note]").textContent = e.message; }
   }
-  (async () => {
+  async function fill() {
     const ours = await api.books().catch(() => []), mine = (await game.mybooks.all()).map(b => ({ ...b, mine: true, leaves: b.pages.length, overs: Math.ceil(b.pages.length / 5), minutes: b.pages.length }));
-    if (!gone) $("[data-shelf]").innerHTML = [...ours, ...mine].map(book).join("");
+    if (gone) return; $("[data-shelf]").innerHTML = [...ours, ...mine].map((b, i) => (b.mine ? own : book)(b, i)).join("");
     const inn = game.inn, open = inn && !inn.closed && !inn.done && inn.shots.length ? await api.book(state.current).catch(() => null) : null;
     if (!gone && open?.pages[inn.i]) $("[data-overnight]").innerHTML = overnight({ id: state.current, title: open.title, runs: inn.runs, page: open.pages[inn.i].page, mark: rules.toMark(inn, open) });
-  })();
+  }
+  fill();
+  /* Results is worth a click only when ten people or more have read each way. Until then the link stays hidden, and it comes back by itself */
+  api.stats().then(s => { if (!gone && Math.min(s.cricket?.people || 0, s.quiet?.people || 0) >= 10) $("[data-results]").hidden = false; }).catch(() => {});
+  async function takeOff(id) {                           // the book, its score and the guess about it all go
+    $("[data-ask]").close(); await api.forgetUpload(id);     // first the server, or a book that is still arriving would come back
+    try { await game.mybooks.remove(id); } catch { return void ($("[data-note]").textContent = "The book is still there. Please try again."); }
+    guess.forget(id); delete state.innings[id]; delete state.cards[id]; if (state.current === id) state.current = ""; game.save();
+    if (!gone) { $("[data-overnight]").innerHTML = ""; await fill(); $("[data-bring]")?.focus({ preventScroll: true }); }
+  }
   el.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.book) play(b.dataset.book, b.dataset.title);
+    if (b.dataset.off) { $("[data-ask-name]").textContent = b.dataset.name; $("[data-yes]").dataset.yes = b.dataset.off; $("[data-ask]").showModal(); }
+    if ("keep" in b.dataset) $("[data-ask]").close();
+    if (b.dataset.yes) takeOff(b.dataset.yes);
     if ("bring" in b.dataset) game.go("pitch");
     if (b.dataset.box) { state.box = b.dataset.box; game.save(); show(); }
     if ("mute" in b.dataset) { state.mute = !state.mute; game.sound.mute(state.mute); game.save(); show(); }

@@ -1,12 +1,13 @@
 /* THE NEXT MORNING. It opens by itself on a new date, before the page (game.go in app/core/main.js).
    WORKS NOW: the faded wheel, and the new ball: one question about a finished page, by voice or typing. Right, and the wheel is bright again. Wrong costs nothing.
    Last night's guess comes back too, in their own voice (stumps.js keeps it). */
+import { guess } from "./stumps.js";
 const css = `
 .morning{display:flex;flex-direction:column;min-height:100vh}
 .morning header{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px;padding:0 var(--side);border-bottom:1px solid var(--quiet)}
 .morning main{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:30px 72px;padding:24px var(--side)}
 .morning .say{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:min(22px,2.4vh)}.morning .say>*{margin:0;max-width:100%}
-.morning .last{padding:12px 18px;border-left:4px solid var(--ball);background:var(--face);font-size:18px;overflow-wrap:anywhere}.morning .soft{color:var(--ink-soft)}.morning .ask{font:600 28px/1.3 var(--title);letter-spacing:-.03em}.morning .ask em{font-style:normal;color:var(--ball)}
+.morning [data-last]:empty{display:none}.morning .last{margin:0;padding:12px 18px;border-left:4px solid var(--ball);background:var(--face);font-size:18px;overflow-wrap:anywhere}.morning .soft{color:var(--ink-soft)}.morning .ask{font:600 28px/1.3 var(--title);letter-spacing:-.03em}.morning .ask em{font-style:normal;color:var(--ball)}
 .morning form{width:min(560px,100%);display:flex;flex-direction:column;gap:14px}.morning .row,.morning .hear{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
 .morning .wheel{flex:0 1 clamp(260px,68vh,540px);min-width:0}.morning strong{display:flex;align-items:center;gap:12px}
 @media (max-height:760px) and (min-width:761px) {.morning header{height:56px}.morning .big{font-size:11.5vh}.morning .ask{font-size:23px}.morning main{padding:12px var(--side)}}
@@ -14,7 +15,7 @@ const css = `
 @media (prefers-reduced-motion:no-preference){.morning .wheel.bright{animation:wake .4s ease-out}@keyframes wake{from{opacity:.3}}}`;
 
 export default function morning(el, game) {
-  const { rules, art, inn, book } = game, ball = rules.newBall(inn, book), shots = rules.wheel(inn), hello = game.line("morning"), kept = game.state.guesses?.[game.state.current], guess = kept?.page === game.leaf.page && kept.day !== inn.day ? kept : null, own = new Audio(); let gone = false, turn = 0;
+  const { rules, art, inn, book } = game, ball = rules.newBall(inn, book), shots = rules.wheel(inn), hello = game.line("morning"); let gone = false, turn = 0, own = null;
   el.innerHTML = `<style>${css}</style><div class="morning"><header><a class="brand" href="#home">${art.brand}</a><span class="soft" style="text-align:right"><span class="title">${art.esc(book.title)}, </span><b style="color:var(--ball)">${inn.runs} not out</b></span></header>
     <main><section class="say" aria-live="polite"></section><div class="wheel">${art.wheel(shots, { faded: true })}</div></main></div>`;
   const $ = s => el.querySelector(s), start = `<button type="button" class="btn red" data-start>Start reading page ${game.leaf.page}</button>`;
@@ -22,16 +23,21 @@ export default function morning(el, game) {
   const next = () => { game.mic.stop(); if ($("[data-mic]")) $("[data-mic]").hidden = true; return ++turn; };
 
   function question() {
-    $(".say").innerHTML = `<p style="font-weight:600">Good morning, ${art.esc(game.state.name || "Batter")}</p><h1 class="big">${ball ? "Remember last time?" : "Ready to read?"}</h1>` + (guess ? `<p class="last" data-guess>Last night you guessed: <b>"${art.esc(guess.text)}"</b> Page ${guess.page} will tell. ${guess.audio ? `<button type="button" class="link" data-own>Hear yourself</button>` : ""}</p>` : "") + (!ball ? start : `
+    $(".say").innerHTML = `<p style="font-weight:600">Good morning, ${art.esc(game.state.name || "Batter")}</p><h1 class="big">${ball ? "Remember last time?" : "Ready to read?"}</h1>` + `<div data-last></div>` + (!ball ? start : `
       <p class="ask">Page ${ball.page}: <em>${art.esc(ball.cue)}</em>. What happened?</p>
       <div class="hear" data-mic hidden><button type="button" class="mic" data-heard aria-label="I have finished speaking">${art.mic(30)}</button><strong role="status">Listening ${art.bars()}</strong></div>
       <form><label for="recall" class="soft" data-hint>${game.mic.ok ? "Say it in any language, or type it." : "Type it in any language."} A wrong answer costs nothing.</label><input id="recall" class="box" maxlength="300" autocomplete="off">
         <div class="row"><button class="btn red">That's what happened</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
-    if (guess?.audio) $("[data-own]").onclick = () => { next(); game.sound.hush(.2); own.src = guess.audio; own.play().catch(() => {}); };
     if (!ball) return begin();
     $("form").onsubmit = e => { e.preventDefault(); const text = $("#recall").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#recall").focus(); };
     $("[data-blank]").onclick = () => { next(); result("missed"); }; $("[data-heard]").onclick = () => game.mic.done(); $("#recall").oninput = next; if (matchMedia("(pointer:fine)").matches) $("#recall").focus();
   }
+  /* what they thought last night, if they haven't read that page yet. In their own voice, when they spoke */
+  guess.get(book.id).then(g => {
+    if (gone || !$("[data-last]") || g?.page !== game.leaf.page || g.day === inn.day) return;
+    $("[data-last]").innerHTML = `<p class="last" data-guess>Last night you guessed: <b>"${art.esc(g.text)}"</b> Page ${g.page} will tell. ${g.audio ? `<button type="button" class="link" data-own>Hear yourself</button>` : ""}</p>`;
+    if (g.audio) $("[data-own]").onclick = () => { next(); game.sound.hush(.2); own?.stop(); own = guess.hear(g.audio); };
+  });
   async function listen() {
     if (!ball || !game.api.live || !game.mic.ok || $("#recall")?.value !== "") return;
     const mine = turn, old = () => gone || mine !== turn; let audio, spoke = false;
@@ -54,5 +60,5 @@ export default function morning(el, game) {
     game.ready(line).then(l => { if (!gone && mine === turn) { show(l); game.sound.say(l); } });
   }
   question(); game.sound.play("bell"); const first = turn; game.say(hello).then(() => { if (!gone && first === turn) listen(); });      // the microphone opens when he has finished
-  return () => { gone = true; own.pause(); game.mic.stop(); };
+  return () => { gone = true; own?.stop(); game.mic.stop(); };
 }
