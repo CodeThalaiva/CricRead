@@ -29,6 +29,8 @@ def main():
         page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "kal padhunga"); page.keyboard.press("Enter"); page.wait_for_selector("#excuse:visible"); say("a weak excuse is not out, and he asks again")
         page.fill("#excuse", "mujhe neend aa rahi hai"); page.keyboard.press("Enter"); page.get_by_role("button", name="I can read one more").click(); arrive("crease"); assert runs() == 11; say("a good reason is retired hurt, and the score is safe")
 
+        judged = lambda text: page.evaluate("text => import('/core/fake.js').then(m => m.fake.stumps({ text, stumps: ['Kites', 'The drawing', 'Bhulo'].map(cue => ({ cue, idea: 'he wanted to fly kites' })) })).then(r => r.stumps[0].call, () => 'bad light')", text)
+        assert [judged(t) for t in ("patang udana tha", "பட்டம் விட ஆசை", "he slept all day")] == ["bad light", "bad light", "gone"]; say("without a key, an answer in a language the stand-in can't read is bad light, never a wicket")
         read(); turn(); arrive("wicket"); page.fill("#memory", "no idea at all"); page.keyboard.press("Enter"); page.click("[data-again]"); say("three wrong stumps give a review")
         page.fill("#memory", "his own number, and he dropped the phone in the river"); page.keyboard.press("Enter"); page.click("[data-on]"); arrive("finish"); assert runs() == 11; say("two stumps standing is not out, and the book is finished")
 
