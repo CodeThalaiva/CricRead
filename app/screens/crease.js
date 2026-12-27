@@ -1,20 +1,23 @@
 /* THE CREASE: where people read. OWNER: person 3. Picture: docs/screens/03-crease.png. Tasks: docs/5-MATCH.md
    WORKS NOW: one text size for the whole book, three papers, looking back, full screen, bars that fade while you read, one small warning for a page turned too fast, a leaf that turns in 3D, the live line asked for while they read, the twelfth man, and on a phone both pages under each other. Turns, scores, and asks for the stumps on a page ending in 0.
-   IT IS A BOOK: a page as wide as a real one, straight edges on both sides, a first page with its title, a page stack that shows how far they are, and a corner to turn.
+   IT IS A BOOK: a page as wide as a real one, straight edges on both sides, a first page with its title, page edges that show how far they are, and a corner to turn. It lies on a dark desk under a lamp, the same by day, in the evening and at night. core/book.js draws all of that.
    TO READ BETTER, all behind Aa: paper, text size, three kinds of letters, the space between lines, and a guide for one line at a time. The screen stays awake, and a phone keeps the place on the page.
    PLAIN: with /?quiet it is the same page without any cricket, so that we can compare. Nothing on it may give the game away: no score, balls, stumps, umpire or "run".
    Nothing here may move, make a sound or cover the text while someone is reading. */
-const PAPER = {                                  // room is what is around the book, and say is the text on it
-  day: { paper: "#FFFFFF", ink: "#0F2A1E", soft: "#4A6156", edge: "#0F2A1E", edge2: "#86A494", fold: "rgba(15,42,30,.09)", pen: "#0E5A3A", hot: "#C8162C", room: "#E3EDE7", say: "#0F2A1E", hush: "#4A6156" },
-  evening: { paper: "#F4E6C8", ink: "#33260F", soft: "#6E5B38", edge: "#5B4A28", edge2: "#B8A37A", fold: "rgba(70,45,5,.16)", pen: "#7A3E0C", hot: "#B3142A", room: "#DDD3B8", say: "#33260F", hush: "#5E4E2F" },
-  night: { paper: "#15231C", ink: "#D5DDD8", soft: "#94A79D", edge: "#5C7468", edge2: "#34473D", fold: "rgba(0,0,0,.4)", pen: "#8FD0AE", hot: "#FF7F8C", room: "#0C1611", say: "#D5DDD8", hush: "#94A79D" },
+import { drawBook, loaded, ready } from "../core/book.js";
+const PAPER = {                                  // only the paper and the ink change. edge2 is the thin lines, and dot is how the button for it looks
+  day: { paper: "#FDFBF4", ink: "#13241C", soft: "#485A50", edge2: "#A9B8AD", pen: "#0E5A3A", hot: "#C8162C", dot: "#FDFBF4" },
+  evening: { paper: "#F7EAD0", ink: "#2C1F0C", soft: "#544219", edge2: "#B39A6B", pen: "#7A3E0C", hot: "#B3142A", dot: "#EBCF95" },
+  night: { paper: "#F0E0C0", ink: "#241606", soft: "#3D290B", edge2: "#A18352", pen: "#6B3208", hot: "#A3101F", dot: "radial-gradient(#F0DDB4 22%,#2A1F1A 62%)" },
 };
 const FACE = { book: ["Book letters", "var(--book)"], plain: ["Plain letters", 'Geist,Anek,"Nirmala UI",sans-serif'], clear: ["Extra clear letters", "Atkinson,Geist,sans-serif"] };
 const AIR = { snug: [1.4, 1.38, 4], normal: [1.5, 1.52, 6], airy: [1.8, 1.8, 8.5] };      // the least height of a line on a laptop, its height on a phone, and how far apart the lines are in its drawing
 const PHONE = 16, TINY = 10;                    // on a phone: the size it starts with, and the smallest
 const BIG = 26, SMALL = 13, STEP = 2, EASY = 17, ROOMY = 25;          // text sizes: the biggest, the smallest, how much one press changes, the size from which the lines may come closer so that nothing scrolls, and the size a book starts with
 const css = `
-.crease{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
+.crease{--room:#0D0A0C;--say:#F0DBB0;--hush:#CDB68C;--edge:#B79F78;position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
+.crease .bed{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.crease header,.crease main,.crease footer{position:relative;z-index:1}.crease :focus-visible{outline-color:var(--say)}.crease article :focus-visible,.crease .card :focus-visible{outline-color:var(--on-paper)}.crease kbd{border-color:var(--edge)}
+.crease.bare :is(article,.card,.leaf section){background:var(--paper)}
 .crease.still{cursor:none}.crease.still *{cursor:none!important}
 .crease header,.crease footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 var(--side);transition:opacity .5s}
 .crease.still header,.crease.still footer:not(:has(.note)){opacity:.33}.crease footer>*{transition:opacity .5s}.crease.still footer:has(.note)>:not(.middle){opacity:.33}
@@ -25,19 +28,19 @@ const css = `
 .crease button:not(.btn){border:0;background:none;padding:0;color:var(--say);display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;white-space:nowrap}
 .crease .middle{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.15;text-align:center}
 .crease .middle span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:4px}
-.crease .middle .btn{flex:none;max-width:190px;min-height:44px;max-height:52px;overflow:hidden;padding:4px 14px;font-size:16px;line-height:1.15}.crease .btn{background:none;color:var(--say);box-shadow:inset 0 0 0 2px var(--edge)}.crease .middle [aria-pressed=true]{background:var(--say);box-shadow:none;color:var(--room)}.crease .dots li{box-shadow:inset 0 0 0 2px var(--edge2)}.crease .dots .done{background:var(--pen);box-shadow:none;color:var(--paper)}.crease .dots .now{box-shadow:inset 0 0 0 3px var(--hot);color:var(--hot)}
+.crease .middle .btn{flex:none;max-width:190px;min-height:44px;max-height:52px;overflow:hidden;padding:4px 14px;font-size:16px;line-height:1.15}.crease .btn{background:none;color:var(--say);box-shadow:inset 0 0 0 2px var(--edge)}.crease .middle [aria-pressed=true]{background:var(--say);box-shadow:none;color:var(--room)}.crease .dots li{box-shadow:inset 0 0 0 2px var(--edge)}.crease .dots .done{background:var(--hush);box-shadow:none;color:var(--room)}.crease .dots .now{box-shadow:inset 0 0 0 3px #FF7F7A;color:#FF7F7A}
 .crease .tools{display:flex;align-items:center;gap:18px}.crease .tools>div{display:flex}
-.crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge2)}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--say)}
+.crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge)}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--say)}
 .crease button[data-size]{font-family:var(--book)}.crease :is(button[data-size],[data-back]):disabled{opacity:.35;cursor:default}
-.crease .arrows{display:flex;gap:10px}.crease .arrows button{width:64px;min-height:48px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--say)}.crease .arrows [data-back]{box-shadow:inset 0 0 0 2px var(--edge2)}.crease [data-back] svg{transform:scaleX(-1)}
+.crease .arrows{display:flex;gap:10px}.crease .arrows button{width:64px;min-height:48px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--say)}.crease .arrows [data-back]{box-shadow:inset 0 0 0 2px var(--edge)}.crease [data-back] svg{transform:scaleX(-1)}
 .crease .told{display:grid;gap:3px;max-width:560px}.crease .told span{-webkit-line-clamp:2;padding-bottom:0}.crease .told span{color:var(--say);font-weight:600}.crease .told:not(:has(small)) span{color:inherit;font-weight:400}.crease .told small{font-size:14.5px;line-height:1.25}
-.crease main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 56px}
-.crease article{position:relative;width:min(100%,1320px,max(1090px,(100vh - 160px)*1.5));display:flex;background:var(--paper);color:var(--on-paper);border-radius:5px;box-shadow:0 0 0 2px var(--edge),0 7px 0 0 var(--paper),0 7px 0 2px var(--edge2),0 13px 0 0 var(--paper),0 13px 0 2px var(--edge2)}
-.crease section{isolation:isolate;position:relative;--out:66px;--in:56px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:34px var(--in) 30px var(--out);background:linear-gradient(90deg,rgba(0,0,0,0) 88%,var(--fold))}
-.crease section+section{padding:34px var(--out) 30px var(--in);background:linear-gradient(270deg,rgba(0,0,0,0) 88%,var(--fold))}
-.crease .leaf{z-index:3;position:absolute;inset:0 0 0 50%;transform-origin:0 50%;transform-style:preserve-3d}.crease .leaf section{position:absolute;inset:0;background-color:var(--paper);backface-visibility:hidden}.crease .leaf section:first-child{transform:rotateY(180deg)}
+.crease main{flex:1;min-height:0;display:flex;justify-content:center;padding:6px 56px 30px}
+.crease article{position:relative;width:min(100%,1320px,max(1090px,(100vh - 160px)*1.5));display:flex;color:var(--on-paper)}
+.crease section{isolation:isolate;position:relative;--out:66px;--in:56px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:34px var(--in) 30px var(--out)}
+.crease section+section{padding:34px var(--out) 30px var(--in)}
+.crease .leaf{z-index:3;position:absolute;inset:0 0 0 50%;transform-origin:0 50%;transform-style:preserve-3d}.crease .leaf section{position:absolute;inset:0;backface-visibility:hidden}.crease .leaf canvas{position:absolute;z-index:-1;left:0;top:-26px;width:100%;height:calc(100% + 52px)}.crease .leaf section:first-child{transform:rotateY(180deg)}
 .crease .top{position:relative;z-index:1;flex:none;height:38px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px;font-family:var(--book);color:var(--soft);white-space:nowrap}
-.crease .top b{flex:none;font-weight:400;font-size:27px}.crease .no svg{background:var(--paper);border-radius:50%;box-shadow:0 0 0 3px var(--paper)}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:1px}.crease .no span{color:var(--hot);font-weight:600}.crease .no svg{position:absolute;left:50%;top:100%;transform:translateX(-50%)}
+.crease .top b{flex:none;font-weight:400;font-size:27px}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:1px}.crease .no span{color:var(--hot);font-weight:600}.crease .no svg{position:absolute;left:50%;top:100%;transform:translateX(-50%)}
 .crease .top em{flex:1;min-width:0;text-align:center;font-size:16px;overflow:hidden;text-overflow:ellipsis;font-style:normal}.crease .top::before,.crease .top::after{content:"";width:34px;flex:none}.crease section:not(.r)>.top::before,.crease .r>.top::after{display:none}.crease .top:has(.tag)::after{display:none}.crease .tag{flex:none;margin-right:auto;border:2px solid currentColor;border-radius:6px;padding:1px 9px;font:600 15px/1.4 var(--ui)}
 .crease .top{border-bottom:1.2px solid var(--edge2)}.crease [data-aa]{font:600 19px/1 var(--book)!important}.crease [data-aa][aria-expanded=true]{text-decoration:underline;text-underline-offset:6px}
 .crease .text{position:relative;z-index:1;font-family:var(--face,var(--book));font-size:var(--size);line-height:var(--line);text-align:justify;hyphens:auto;hyphenate-limit-chars:7 3 3;font-kerning:normal;font-variant-numeric:oldstyle-nums}.crease .text p{margin:0;text-indent:1.4em}.crease .text p.first{text-indent:0}.crease .text p.over{text-align-last:justify}.crease.ragged .text p.over,.crease .text:is(:lang(ta),:lang(te),:lang(ml),:lang(kn)) p.over{text-align-last:auto}
@@ -47,33 +50,32 @@ const css = `
 .crease .end{position:relative;z-index:1;flex:none;display:grid;justify-items:center;padding:22px 0 4px;color:var(--soft)}
 .crease .foot{position:relative;z-index:1;flex:none;height:22px;margin-top:10px;font:400 14.5px/22px var(--book);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crease .r>.foot{padding-right:34px}.crease section:has(>.note)>.foot{visibility:hidden}.crease .title .sofar{position:static!important;margin-top:14px;padding:0;font-size:16px;line-height:1.4;text-align:center;text-wrap:balance}.crease .title .sofar b{font-size:inherit}
 .crease .far,.crease .after,.crease .card{display:none}.crease [data-prize] i{font-style:normal}
-.crease .stack{position:absolute;top:4px;bottom:3px;background:repeating-linear-gradient(90deg,var(--edge2) 0 1.4px,var(--paper) 1.4px 4px);border:1.4px solid var(--edge);pointer-events:none}.crease .stack.l{right:100%;border-right:0;border-radius:4px 0 0 4px}.crease .stack.r{left:100%;border-left:0;border-radius:0 4px 4px 0}
-.crease button.corner{position:absolute!important;z-index:2;right:0;bottom:0;width:52px;height:52px;min-width:0!important}.crease .corner svg{position:absolute;right:0;bottom:0;display:block}
+.crease button.corner{position:absolute!important;z-index:2;right:0;bottom:0;width:52px;height:52px;min-width:0!important}
 .crease .guide{position:absolute;z-index:0;left:calc(var(--in) - 14px);right:calc(var(--in) - 14px);border-radius:5px;background:var(--edge2);opacity:.26;pointer-events:none}.crease section:not(.r) .guide{left:calc(var(--out) - 14px)}.crease .r .guide{right:calc(var(--out) - 14px)}
 .crease .set{display:none;align-items:center;justify-content:center;gap:0 22px;flex:1}.crease .set>div{display:flex}.crease.aa .set{display:flex}.crease .set button:not(.word){min-width:42px}.crease .set [data-face]{font-size:21px}.crease .set [data-guide][aria-pressed=true]{text-decoration:underline;text-decoration-thickness:2.4px;text-underline-offset:7px}.crease .set :is([data-face],[data-air])[aria-pressed=true]{box-shadow:inset 0 -2.4px 0 var(--say)}.crease .set [data-face=book]{font-family:var(--book)}.crease .set [data-face=plain]{font-family:Geist,Anek,sans-serif}.crease .set [data-face=clear]{font-family:Atkinson,sans-serif}.crease .word{font-size:16px}
 .crease [data-text]{flex:1;min-height:0;overflow:hidden}
 .crease header,.crease footer,.crease .top{user-select:none}.crease .text ::selection,.crease .text::selection{background:var(--edge2);color:var(--on-paper)}
 .crease button.help{position:absolute;left:50%;transform:translate(-50%,-50%);width:82px;padding:6px 3px;border-radius:9px;background:var(--pen);color:var(--paper);font:600 14px/1.15 var(--ui);white-space:normal}
 .crease .note{color:var(--pen);font:400 17px/1.35 var(--book);user-select:text}.crease .note b{font:600 .94em/1.35 var(--ui);margin-right:12px}.crease section .note{position:absolute;left:var(--out);right:var(--in);bottom:12px}.crease section+section .note{left:var(--in);right:var(--out)}
-.crease .middle .note{color:var(--pen);font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
+.crease .middle .note{color:var(--say);font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
 .crease .ruler{position:absolute;left:0;top:0;visibility:hidden}
 @media (max-height:760px),(max-width:1340px){.crease footer{gap:18px}.crease .tools{gap:10px}.crease .middle{font-size:15px;line-height:1.15;gap:10px}.crease .middle .btn{max-width:136px;padding:4px 8px;font-size:15px}}
 @media (max-height:760px) and (min-width:821px) {.crease header{height:54px;padding-top:0}.crease footer{height:88px;padding-top:15px;padding-bottom:18px}.crease .middle .btn{min-height:44px;max-height:48px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:12px}.crease article{width:min(100%,1190px)}.crease .foot{display:none}}
 .crease.aa .middle{display:none}
 @media (max-width:820px),(max-height:480px){.crease.aa .middle{display:flex}#screen>.crease{min-height:0;height:100dvh}.crease header{height:54px;padding-top:0}.crease header>div{zoom:.74!important}.crease header>span{display:none}
-.crease main{padding:0 14px}.crease article{display:block;overflow-y:auto;overscroll-behavior:contain}.crease section,.crease section+section{padding:14px 20px;background:none}.crease .top{order:-2;height:42px;margin-bottom:18px}.crease section+section{padding-top:26px}.crease .stack,.crease .corner{display:none!important}.crease section:not(.r)>.foot{display:none}.crease .r>.foot{padding:0;text-align:center;margin-top:26px}.crease .title{padding-bottom:22px;order:-1}.crease .title b{font-size:30px}.crease .guide,.crease section .guide{left:8px!important;right:8px!important}
-.crease article::after{content:"";display:block;position:sticky;z-index:2;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper));pointer-events:none}.crease [data-text]{flex:none;overflow:visible;overflow-wrap:break-word}
+.crease main{padding:0 14px}.crease article{display:block;overflow-y:auto;overscroll-behavior:contain}.crease section,.crease section+section{padding:14px 20px}.crease .top{order:-2;height:42px;margin-bottom:18px}.crease section+section{padding-top:26px}.crease .corner{display:none!important}.crease section:not(.r)>.foot{display:none}.crease .r>.foot{padding:0;text-align:center;margin-top:26px}.crease .title{padding-bottom:22px;order:-1}.crease .title b{font-size:30px}.crease .guide,.crease section .guide{left:8px!important;right:8px!important}
+.crease article{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}.crease [data-text]{flex:none;overflow:visible;overflow-wrap:break-word}
 .crease footer{height:auto;flex-wrap:wrap;gap:0 12px;padding:22px var(--side) calc(10px + env(safe-area-inset-bottom))}.crease .tools{display:contents}
-.crease .text.open:lang(en) p.first::first-letter{-webkit-initial-letter:2;initial-letter:2}.crease .set .word{flex:1 0 40%;justify-content:flex-start!important}.crease.aa .set{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border-top:1.2px solid var(--edge2);margin-top:6px}.crease .arrows{margin-left:auto}
+.crease .text.open:lang(en) p.first::first-letter{-webkit-initial-letter:2;initial-letter:2}.crease .set .word{flex:1 0 40%;justify-content:flex-start!important}.crease.aa .set{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border-top:1.2px solid var(--edge);margin-top:6px}.crease .arrows{margin-left:auto}
 .crease [data-leave] kbd{display:none}
-.crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>.told{flex:1 0 100%;max-width:none;text-wrap:balance}.crease .middle:has(small){padding-bottom:10px}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px}.crease .quick{font-size:13px;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--room);line-height:24px}
-.crease{height:100svh!important}.crease header{height:44px}.crease header h1{font-size:18px}.crease header>div{zoom:.66!important}.crease main{padding:0 6px 7px}.crease article{border-radius:4px;box-shadow:0 0 0 1.5px var(--edge),0 5px 0 0 var(--paper),0 5px 0 1.5px var(--edge2)}
+.crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>.told{flex:1 0 100%;max-width:none;text-wrap:balance}.crease .middle:has(small){padding-bottom:10px}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px;background:var(--say);color:var(--room)}.crease .quick{font-size:13px;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--room);line-height:24px}
+.crease{height:100svh!important}.crease header{height:44px}.crease header h1{font-size:18px}.crease header>div{zoom:.66!important}.crease main{padding:4px 8px 12px}
 .crease section{padding:8px 16px 0}.crease section+section{padding:0 16px 14px}.crease .r>.top,.crease .r>.text{display:none}.crease .top{height:34px;margin-bottom:12px}.crease .top b{font-size:23px}.crease .top em{font-size:14.5px}.crease .far{display:block}.crease .top .far{color:var(--soft)}.crease .top::before,.crease .top::after{display:none}
 .crease .title{padding-bottom:18px}.crease .title b{font-size:27px}.crease .title .sofar{font-size:15px;margin-top:8px}
 .crease .after{display:grid;gap:14px;margin-top:22px;padding-top:16px;border-top:1.2px solid var(--edge2);text-align:center;font-size:15px;line-height:1.4;color:var(--soft)}.crease .after p{margin:0;text-wrap:balance}.crease .after b{display:block;font-size:16px;font-weight:600;color:var(--on-paper);text-wrap:balance}
-.crease.asking article{display:none}.crease.asking .card{display:flex}.crease section.card{height:100%;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;overflow-y:auto;text-align:center;padding:20px 14px;background:var(--paper);border-radius:4px;box-shadow:0 0 0 1.5px var(--edge),0 5px 0 0 var(--paper),0 5px 0 1.5px var(--edge2)}
-.crease .card p{margin:0;color:var(--soft);font-size:16px;text-wrap:balance}.crease .card .q{font:400 29px/1.25 var(--book);color:var(--on-paper)}.crease .card div{display:grid;gap:10px;width:min(290px,100%);margin:10px 0}.crease .card .btn{min-height:52px;color:var(--on-paper)}.crease .card [aria-pressed=true]{background:var(--on-paper);box-shadow:none;color:var(--paper)}.crease .card [data-prize]{font-size:min(15.5px,4vw);line-height:1.6}.crease .card [data-prize] i{display:block}
-.crease:has(.quick.on) main{padding-bottom:32px}.crease .r>.foot{margin-top:14px;font-size:13.5px}.crease:not(.plain) .r>.foot{display:none}.crease .end{padding:18px 0 0}.crease article::after{height:22px;margin-top:-8px}
+.crease.asking article{display:none}.crease.asking .card{display:flex}.crease section.card{height:100%;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;overflow-y:auto;text-align:center;padding:20px 14px}
+.crease .card p{margin:0;color:var(--soft);font-size:16px;text-wrap:balance}.crease .card .q{font:400 29px/1.25 var(--book);color:var(--on-paper)}.crease .card div{display:grid;gap:10px;width:min(290px,100%);margin:10px 0}.crease .card .btn{min-height:52px;color:var(--on-paper);box-shadow:inset 0 0 0 2px var(--soft)}.crease .card [aria-pressed=true]{background:var(--on-paper);box-shadow:none;color:var(--paper)}.crease .card [data-prize]{font-size:min(15.5px,4vw);line-height:1.6}.crease .card [data-prize] i{display:block}
+.crease:has(.quick.on) main{padding-bottom:32px}.crease .r>.foot{margin-top:14px;font-size:13.5px}.crease:not(.plain) .r>.foot{display:none}.crease .end{padding:18px 0 0}.crease section+section{padding-bottom:28px}
 .crease footer{padding:8px 14px calc(6px + env(safe-area-inset-bottom))}.crease .middle:not(:has(.note)):not(:has(.help)){display:none!important}.crease .middle .btn,.crease .middle small{display:none}.crease .arrows button{width:60px;min-height:44px}}`;
 
 /* These outlive the screen, because it is built again for every page. */
@@ -99,7 +101,7 @@ export default function crease(el, game) {
   let at = here, carded = false, warned = false, turned = false, gone = false, idle = 0, quick = 0, size = state.size, mouse = "";
 
   el.innerHTML = `<style>${css}</style>
-  <div class="crease${plain ? " plain" : ""}">
+  <div class="crease${plain ? " plain" : ""}"><canvas class="bed" aria-hidden="true"></canvas>
     <header>
       <h1>${plain ? art.esc(state.name) : `${art.esc(state.name || "Batter")} ${game.inn.runs}*`}</h1>
       ${plain ? "" : `<div style="zoom:.86">${art.dots(game)}</div>`}
@@ -110,7 +112,7 @@ export default function crease(el, game) {
       <button type="button" data-leave><kbd>B</kbd> I want to stop</button>
       <div class="middle"><div class="told"><span data-next></span>${q ? `<small data-prize></small>` : ""}</div>${q ? q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" title="${art.esc(o)}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("") : ""}</div>
       <div class="set">
-        <div role="group" aria-label="Paper">${Object.keys(PAPER).map(k => `<button type="button" data-paper="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} paper" title="${k === "night" ? "Night, or press N" : k[0].toUpperCase() + k.slice(1)}"><i style="background:${PAPER[k].paper}"></i></button>`).join("")}</div>
+        <div role="group" aria-label="Paper">${Object.keys(PAPER).map(k => `<button type="button" data-paper="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} paper" title="${k === "night" ? "Night, or press N" : k[0].toUpperCase() + k.slice(1)}"><i style="background:${PAPER[k].dot}"></i></button>`).join("")}</div>
         <div role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Smaller text" title="Smaller, or press -">A</button><button type="button" data-size="1" aria-label="Bigger text" title="Bigger, or press +" style="font-size:27px">A</button></div>
         <div role="group" aria-label="Letters">${Object.entries(FACE).filter(([k]) => k !== "clear" || latin).map(([k, [name]]) => `<button type="button" data-face="${k}" aria-label="${name}" title="${name}">Ag</button>`).join("")}</div>
         <div role="group" aria-label="Space between lines">${Object.entries(AIR).map(([k, [, , gap]]) => `<button type="button" data-air="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} lines" title="${k[0].toUpperCase() + k.slice(1)} lines"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 ${12 - gap}H21M3 12H21M3 ${12 + gap}H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`).join("")}</div>
@@ -140,12 +142,18 @@ export default function crease(el, game) {
       `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${meaning()}</div>`}${foot(plain ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
   }
   function draw() {
-    const old = at < here; const all = Math.max(1, game.book.pages.length - 1), stack = (side, n) => (n ? `<div class="stack ${side}" style="width:${3 + n * 4}px"></div>` : "");
-    article.innerHTML = sides(game.book.pages[at], old).join("") + stack("l", Math.ceil(at / all * 5)) + stack("r", Math.ceil((all - at) / all * 5)) + `<button type="button" class="corner" data-corner tabindex="-1" aria-hidden="true" title="Turn the page"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M41 -1V41H-1Z" fill="var(--room)"/><path d="M40 0L0 40Q4 22 2 6Q20 6 40 0Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.600" stroke-linejoin="round"/></svg></button>`; article.scrollTop = 0; $("[data-corner]").onclick = turn;
+    const old = at < here;
+    article.innerHTML = sides(game.book.pages[at], old).join("") + `<button type="button" class="corner" data-corner tabindex="-1" aria-hidden="true" title="Turn the page"></button>`; article.scrollTop = 0; $("[data-corner]").onclick = turn;
     root.classList.toggle("old", old); $("[data-back]").disabled = !at && !carded;
     $("[data-next]").textContent = old ? "You are looking back." + (plain ? "" : " It costs nothing.") : next;
     prize(old);
     el.querySelectorAll("[data-pick]").forEach(b => { b.hidden = old; });
+  }
+  /* the book under the words. It is drawn again only when something about it has changed: the page, the paper, the window */
+  let drawn = "", cut = null;
+  function bed(again) {
+    if (gone) return; const where = carded ? $(".card") : article, r = where.getBoundingClientRect(), key = [innerWidth, innerHeight, devicePixelRatio, r.left, r.top, r.width, r.height, at, state.paper].join(" "); if (!r.width || (key === drawn && !again)) return;
+    drawn = key; try { cut = drawBook($(".bed"), where, { name: state.paper, paper: PAPER[state.paper].paper, read: at / Math.max(1, game.book.pages.length - 1), one: small.matches }); } catch (e) { console.warn(e); cut = () => ""; root.classList.add("bare"); }      // an old browser that can't draw it gets plain paper
   }
   /* under the text of a phone: what this page is worth, and what comes after it */
   function meaning() {
@@ -197,7 +205,7 @@ export default function crease(el, game) {
     $("[data-size='1']").disabled = size >= fitted.biggest; $("[data-size='-1']").disabled = size <= (small.matches ? TINY : SMALL);
     typed = true; const s = pour(at); boxes[0].innerHTML = s.left; boxes[1].innerHTML = s.right; for (const b of boxes) b.style.lineHeight = s.line ? s.line + "px" : ""; if (title) title.style.paddingBottom = s.pad === undefined ? "" : `calc(${s.pad}px + 1.1em)`;
     if (end) { end.hidden = false; const b = boxes[1]; if (!small.matches && b.scrollHeight > b.clientHeight + 1) end.hidden = true; }      // only where the words leave room
-    lines();
+    lines(); bed();
   }
   function resize(by) { const px = Math.max(small.matches ? TINY : SMALL, Math.min(size + by * STEP, fitted.biggest)); if (px === size) return; state.size = px; state.sized = true; game.save(); fit(); }
 
@@ -220,7 +228,7 @@ export default function crease(el, game) {
     if (!PAPER[name]) name = "day"; if (name !== "night") lit = name;
     const { ink, ...rest } = PAPER[name]; root.style.setProperty("--on-paper", ink); for (const [k, v] of Object.entries(rest)) root.style.setProperty("--" + k, v);
     el.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paper === name));
-    if (state.paper !== name) { state.paper = name; game.save(); }
+    if (state.paper !== name) { state.paper = name; game.save(); } bed();
   }
 
   /* ---------- the twelfth man: select a word or a line, and he writes what it means at the foot of the page ---------- */
@@ -275,7 +283,7 @@ export default function crease(el, game) {
     noNote(); let move; if (!calm) game.sound.play("page"); if (calm || small.matches) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
     else {
       const [left, right] = sides(game.book.pages[here + 1]), front = $("article > .r"); article.style.perspective = "2600px";
-      front.insertAdjacentHTML("afterend", right + `<div class="leaf">${left}</div>`); const leafNode = $(".leaf"); leafNode.append(front);
+      front.insertAdjacentHTML("afterend", right + `<div class="leaf">${left}</div>`); const leafNode = $(".leaf"); leafNode.append(front); leafNode.firstChild.append(cut(-1)); front.append(cut(1));
       move = leafNode.animate({ transform: ["rotateY(0deg)", "rotateY(-180deg)"] }, { duration: 340, easing: "cubic-bezier(.45,.05,.5,.95)", fill: "forwards" });
     }
     return Promise.race([move.finished, new Promise(r => setTimeout(r, 700))]).catch(() => {});
@@ -316,9 +324,10 @@ export default function crease(el, game) {
   let awake; const stay = () => { if (document.visibilityState === "visible") navigator.wakeLock?.request("screen").then(l => { if (gone) l.release(); else awake = l; }, () => {}); }; stay(); document.addEventListener("visibilitychange", stay);
   if (!FACE[state.face] || (state.face === "clear" && !latin)) state.face = "book"; if (!AIR[state.air]) state.air = "normal"; marks();
   paper(state.paper); draw(); fit(); wake(); if (small.matches && spent.page === id) { article.scrollTop = spent.y || 0; if (spent.carded) ask(true); }      // back from the umpire, at the same line
+  const sized = new ResizeObserver(() => bed()); sized.observe(article); if (!ready) loaded.then(() => bed(true));      // on a phone the page gets shorter while a warning stands under it
   if (document.fonts.status === "loading") {    // only the first time: measure again with the real letters, and show the text when it has its final size
     article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); article.style.visibility = ""; };
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(show); document.fonts.ready.then(show);
   }
-  return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened, y: carded ? spent.y : article.scrollTop, carded }; awake?.release().catch(() => {}); document.removeEventListener("visibilitychange", stay); clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };
+  return () => { gone = true; sized.disconnect(); spent = { page: id, ms: turned ? 0 : Date.now() - opened, y: carded ? spent.y : article.scrollTop, carded }; awake?.release().catch(() => {}); document.removeEventListener("visibilitychange", stay); clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };
 }

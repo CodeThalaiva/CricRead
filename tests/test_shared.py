@@ -121,6 +121,20 @@ def test_the_text_size_on_a_phone():
         while page.is_enabled("[data-size='-1']"): page.click("[data-size='-1']"); seen.append(size())
         assert seen == ["16px", "14px", "12px", "10px"]
 
+def test_the_book_lies_on_the_same_desk_in_every_light():
+    """Day, evening and night change the paper and nothing around it, and everything on the paper can be read, on a laptop and on a phone."""
+    from browser import URL, browser
+    for w, h in ((1440, 900), (1280, 640), (390, 740)):
+        with browser(w, h) as page:
+            page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
+            page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); game.inn.i = 1; await game.go('crease'); await (await import('/core/book.js')).loaded; }"); page.wait_for_selector("[data-text] p"); page.wait_for_timeout(300)
+            desk, papers, weak = page.evaluate("""() => { const c = document.querySelector(".bed"), g = c.getContext("2d"), k = c.width / c.clientWidth, desk = new Set(), papers = new Set(), weak = [], a = document.querySelector("article").getBoundingClientRect();
+                const light = v => { const f = v.map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, dot = (x, y) => [...g.getImageData(x * k, y * k, 1, 1).data].slice(0, 3);
+                for (const name of ["day", "evening", "night"]) { document.querySelector(`[data-paper=${name}]`).click(); desk.add([[3, 3], [innerWidth - 4, 20], [innerWidth / 3, innerHeight - 4]].map(p => dot(...p)).join()); papers.add(dot(a.left + a.width / 4, a.top + a.height / 2).join());
+                    for (const n of document.querySelectorAll(".text p, .top em, .top b, .foot")) { const r = n.getBoundingClientRect(), ink = light(getComputedStyle(n).color.match(/\\d+/g).slice(0, 3).map(Number)); if (!r.width || r.bottom > a.bottom) continue; for (let i = 0; i <= 8; i++) { const under = light(dot(r.left + (r.width - 1) * i / 8, (r.top + r.bottom) / 2)), much = (Math.max(under, ink) + .05) / (Math.min(under, ink) + .05); if (much < 4.5) weak.push([name, n.textContent.slice(0, 20), much]); } } }
+                return [desk.size, papers.size, weak]; }""")
+            assert desk == 1 and papers == 3 and weak == [], (w, desk, papers, weak[:4])
+
 def test_every_guess_can_be_read_whole():
     """The question, what they get for it and the two answers stand in the bar under the book, on a small laptop. A phone has a card for it."""
     from browser import URL, browser
@@ -190,9 +204,9 @@ def test_the_demo():
         page.goto(URL + "?fake#home"); page.click("[data-demo]"); page.wait_for_selector("[data-stop]"); before = page.evaluate("localStorage.getItem('book-cricket')"); inside = page.frame_locator("iframe")
         assert page.locator("[data-stop]").count() == 10; page.click("[data-play]"); page.click("[data-n='26']"); assert "It is 6" in page.inner_text(".after"); page.click(".after .btn"); page.click(".card .btn")
         for _ in range(2): inside.locator("[data-turn]").click()
-        page.wait_for_selector(".strip p:has-text('Too fast')"); page.wait_for_timeout(2600); inside.locator("[data-turn]").click(); page.wait_for_selector(".strip p:has-text('2 runs')"); page.click("[data-map]")
-        page.click("[data-stop='5']"); page.click(".card .btn"); page.fill(".ump input", "<b>homework</b>"); page.keyboard.press("Enter"); page.wait_for_selector("[data-next]:visible"); assert "<b>homework</b>" in page.inner_text(".bubble h1") and "Not out" in page.inner_text(".bubble")
+        page.wait_for_selector(".strip p:has-text('Too fast')"); page.wait_for_timeout(3500); inside.locator("[data-turn]").click(); page.wait_for_selector(".strip p:has-text('2 runs')"); page.click("[data-map]")
+        page.click("[data-stop='5']"); page.click(".card .btn"); page.wait_for_timeout(5000); assert page.is_visible(".ump input"), "the cheer they left must not take them away"; page.fill(".ump input", "<b>homework</b>"); page.keyboard.press("Enter"); page.wait_for_selector("[data-next]:visible"); assert "<b>homework</b>" in page.inner_text(".bubble h1") and "Not out" in page.inner_text(".bubble")
         page.fill(".ump input", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_selector("text=It's okay. Go."); assert not page.is_visible(".ump input") and not page.is_visible(".strip"), "no joke and no persuading"; page.click("text=Go on"); page.wait_for_selector("[data-stop='5']"); assert page.locator("li.done").count() == 5, "one stop alone ends on the map"
-        page.click("[data-stop='8']"); page.wait_for_timeout(300); inside.locator("[data-turn]").wait_for(); page.wait_for_timeout(2900); inside.locator("[data-turn]").click(); page.click(".card .btn"); page.click("[data-no]"); page.wait_for_selector("text=Think of these"); page.fill(".end input", "no idea"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Out!')")
+        page.click("[data-stop='8']"); page.wait_for_timeout(300); inside.locator("[data-turn]").wait_for(); page.wait_for_timeout(3500); inside.locator("[data-turn]").click(); page.click(".card .btn"); page.click("[data-no]"); page.wait_for_selector("text=Think of these"); page.fill(".end input", "no idea"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Out!')")
         page.click(".end .btn"); page.fill(".end input", "a basket full of lost cricket balls"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Not out!')"); page.click(".end .btn"); page.wait_for_selector("[data-stop='8']")
         page.click("[data-stop='9']"); page.click(".card .btn"); page.wait_for_selector("[data-dare]:enabled"); assert "13 runs" in page.inner_text(".won"); assert page.evaluate("localStorage.getItem('book-cricket')") == before; assert not page.mistakes, page.mistakes
