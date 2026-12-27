@@ -24,7 +24,7 @@ Never change what the calls in books/routes.py return. Three other people build 
 
 - `books/make_book.py`: text into leaves of about 200 words without ever cutting a sentence, then the ball, the prepared line, three stumps on every tenth page number, and a question for some googlies. `make_pages()` hands over one finished leaf at a time, so a reader can start early.
 - `books/check_book.py`: finds mistakes in a book file.
-- `books/routes.py`: the shelf. **Uploads are a stand-in:** whatever you send becomes *Band Haveli*, a few leaves a second.
+- `books/routes.py`: the shelf. **Uploads are real since the 26th:** the first over opens after a few seconds, and the rest follows while they read.
 - `app/screens/pitch.js`: a plain page that uploads, waits and starts the game. `game.follow()` collects the book and saves it in the browser, even after they start batting.
 - Two stories: `super-over.json` (called *2:17*) and `band-haveli.json`.
 

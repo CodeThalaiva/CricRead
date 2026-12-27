@@ -22,10 +22,10 @@ Never print, commit or paste the Sarvam key.
 
 ## What already works
 
-- Every Sarvam call is written, one function for each job, in `voice/sarvam.py`. It has only met a stand-in, never the real Sarvam.
+- Every Sarvam call is written, one function for each job, in `voice/sarvam.py`. `python start.py -m voice.try_it` calls each of them once with the real key.
 - The server side of the umpire, the stumps, the live line, the prepared lines and the twelfth man, in `voice/routes.py`.
 - The umpire screen works by typing, with every verdict, two rounds and walking off.
-- 39 checks that are yours: `python start.py -m pytest -q tests/test_voice.py`
+- 66 checks that are yours: `python start.py -m pytest -q tests/test_voice.py`
 
 ---
 

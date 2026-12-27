@@ -487,21 +487,25 @@ They are ready as variables in `app/core/base.css` (`--grass`, `--stand`, `--boa
 
 ## 15. What is ready, what isn't, and what nobody knows yet
 
-**Ready and tested by us on a stand-in, not on the real Sarvam:** the rules, saving, the server and all its calls, the leaf splitter, both stories, the prepared lines, the toss, the drawings, the sounds, and an automatic play-through of the whole game from the first click to the last page.
+As of 27 December.
 
-**Works in a plain form, waiting for its owner:** home, the crease, between pages, the umpire (typed), the wicket ball (typed), stumps, the upload page. Everything is connected, so the game can already be played from start to end.
+**Ready, and played from start to end in a real browser with the real Sarvam:** every screen, typed and spoken answers, the live lines, the next morning, and the seven books on the shelf. Uploads are real too: PDF, EPUB, text, scans and photos. Every screen also fits a phone. `python start.py test` checks the whole game without a key.
 
-**A stand-in, not real yet:** uploads. Whatever you upload "becomes" Band Haveli, in the right shape and with the right timing, so that the page can be built.
+**How fast it is, measured on a laptop in India:** the umpire and the stumps answer in 1 to 2.5 seconds. An uploaded book opens after 4 to 6 seconds, a scan or photos after 10 to 17, and the rest of the pages follow within about two minutes.
 
-**Not started:** everything in section 12, except simple versions of the morning and the finish.
+**Not on the shelf yet:** *Idgah* and *Kabuliwala*. Somebody has to read every line first, and then set `checked` to `true`.
+
+**Not started:** everything in section 12, except more books, the next morning and phone sizes.
 
 **Nobody knows yet**
 
-- How good and how fast the real Sarvam is in this game. That's person 1's first job.
+- Whether it understands real people with real microphones. So far it has only heard sentences spoken by Bulbul.
+- How it feels on a real phone. We only tried phone sizes in Chrome on a laptop, and never an iPhone.
+- Whether photos of a real printed book work as well as our own test pages.
 - Whether the voices we picked by name sound right.
 - Whether 0.45 and 0.30 are also the right numbers for a stump when people speak. They are measured on 120 typed answers.
-- How long a real book takes to prepare.
-- The Hindi rhymes and the Tamil line need a native speaker's ear.
+- How the live link holds up when several people play at once.
+- The Hindi rhymes and the regional books need a native speaker's ear.
 
 ---
 
