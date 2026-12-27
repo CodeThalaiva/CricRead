@@ -100,3 +100,12 @@ def test_the_reading_page_is_a_book():
         for book in ("band-haveli", "idgah", "ponniyin-selvan", "indulekha"):
             for face, air in (("book", "normal"), ("plain", "airy"), ("book", "snug")): assert page.evaluate(lost, [book, face, air]) == [], (book, face, air)
         assert not page.mistakes, page.mistakes
+
+def test_the_line_guide_on_the_first_page_of_a_phone():
+    """A title, a note and a big letter stand above and beside the first line there."""
+    from browser import URL, browser
+    with browser(390, 664) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("async () => { game.state.name = 'Asha'; game.state.guide = true; await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector(".guide"); page.wait_for_timeout(300)
+        for face in ("book", "clear"):
+            page.evaluate("f => document.querySelector(`[data-face=${f}]`).click()", face); page.wait_for_timeout(300)
+            assert page.evaluate("(() => { const g = document.querySelector('.guide').getBoundingClientRect(), r = document.createRange(), p = document.querySelector('[data-text] p').firstChild; r.setStart(p, 6); r.setEnd(p, 9); const w = r.getBoundingClientRect(); return g.top <= w.top && g.bottom >= w.bottom; })()"), face

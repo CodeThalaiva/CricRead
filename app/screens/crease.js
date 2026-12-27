@@ -161,7 +161,7 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   let rows = [], row = 0;
   function lines() {
     rows = []; el.querySelector(".guide")?.remove(); if (!state.guide) return;
-    for (const box of el.querySelectorAll("[data-text]")) for (const p of box.children) { const r = document.createRange(), top = box.parentElement.getBoundingClientRect().top; r.selectNodeContents(p); for (const q of r.getClientRects()) { const y = q.top - top, l = rows.at(-1); if (l?.side === box.parentElement && Math.abs(l.y - y) < q.height * .6) l.h = Math.max(l.h, q.height); else rows.push({ side: box.parentElement, y, h: q.height }); } }
+    for (const box of el.querySelectorAll("[data-text]")) for (const p of box.children) { const r = document.createRange(), top = box.parentElement.getBoundingClientRect().top; r.selectNodeContents(p); if (latin && p.matches(".open > .first")) r.setStart(p.firstChild, 2); for (const q of r.getClientRects()) { const y = q.top - top, l = rows.at(-1); if (l?.side === box.parentElement && Math.abs(l.y - y) < q.height * .6) l.h = Math.max(l.h, q.height); else rows.push({ side: box.parentElement, y, h: q.height }); } }
     row = Math.min(row, rows.length - 1); band();
   }
   function band(to = row) { if (!rows[to]) return; row = to; const g = el.querySelector(".guide") || Object.assign(document.createElement("div"), { className: "guide" }), l = rows[to], more = 4; if (g.parentElement !== l.side) l.side.append(g); g.style.top = l.y - more + "px"; g.style.height = l.h + 2 * more + "px"; if (small.matches) { const y = l.side.offsetTop + l.y; if (y < article.scrollTop + 20 || y > article.scrollTop + article.clientHeight - 90) article.scrollTop = y - 60; } }
@@ -210,7 +210,7 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   }
 
   /* A book can start in the middle of its story. What happened before stands at the foot of its first page. */
-  function before() { if (!here && at === here && game.book.so_far && !article.querySelector(".note")) note($("section"), "", game.book.so_far, "So far"); }
+  function before() { if (!here && at === here && game.book.so_far && !article.querySelector(".note")) note($("section"), "", game.book.so_far, "So far"); lines(); }
 
   /* ---------- it gets out of the way: two seconds without a movement ---------- */
   function wake() { clearTimeout(idle); root.classList.remove("still"); idle = setTimeout(() => { if (at === here) root.classList.add("still"); }, 2000); }
