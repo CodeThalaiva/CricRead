@@ -226,7 +226,7 @@ export default function demo(el, game) {
   $("[data-map]").onclick = map; $("[data-skip]").onclick = () => (at ? done() : start(1));
   const born = Date.now(); (function look() {            // until the website in the frame is ready
     if (gone) return; const w = frame.contentWindow; if (!w?.game?.demo?.ready) { if (Date.now() - born > 20000) return console.error("The demo's website did not open."); return setTimeout(look, 60); }
-    g = w.game; g.document = w.document; g.real = g.go; g.go = route;
+    g = w.game; g.document = w.document; g.real = g.go; g.go = (...to) => { if (!frame.hidden) return route(...to); };      // a cheer that was left through the map still ends, and must not take them away from the next stop
   })();
   map();
   return () => { gone = true; turn++; clearInterval(timer); try { g?.sound.hush(.1); g?.mic.stop(); } catch {} };
