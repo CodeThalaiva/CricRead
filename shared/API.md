@@ -90,6 +90,30 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 | `POST /api/new_ball` | `api.newBall(ctx, audio)`, the next morning. Same form as `stumps`. Send `stumps`: one `{cue, idea}` from `game.rules.newBall(inn, book)`, and `text` or `audio`. Comes back: `heard`, `heard_en`, `lang`, `lang_name`, `held` (true or false) |
 | `GET /api/stats` | Shown at `/results/`. Pages read per person with the cricket and without it (`?quiet`), and how many people read on after trying to quit |
 
+**Accounts.** Nobody needs one to play. `api.user` is the username, or null for a guest. Screens never call these: they use `game.account`, from `app/core/account.js`. These calls take JSON, not a form. The login is a cookie that the page can't read. In `accounts.py`, tested in `tests/test_accounts.py`.
+
+| Call | What it does |
+|---|---|
+| `POST /api/account/register` | Send `{username, password}`. Comes back: `{username, code}`. `code` is the recovery code, and it is shown only this once |
+| `POST /api/account/login` | Send `{username, password}`. Comes back: `{username}` |
+| `POST /api/account/recover` | Send `{username, code, password}` with the new password. Comes back: `{username, code}` with a new code. Every other device is logged out |
+| `POST /api/account/logout` | `{username: null}` |
+| `POST /api/account/password` | Send `{password, new}`. Comes back: `{ok}`. Every other device is logged out, and the recovery code stays the same |
+| `POST /api/account/delete` | Send `{password}`. Deletes the account, its save, its books and its logins for good. Comes back: `{username: null}` |
+| `GET /api/account/me` | `{username}`, null for a guest |
+| `GET /api/account/save` | `{version, data}`. `data` is the whole `game.state`, or null when nothing has been saved |
+| `PUT /api/account/save` | Send `{version, data}` with the version you last saw. Comes back: `{version}`. 409 means another device has saved since: get it, join the two, send again |
+| `GET /api/account/books` | `{ids}`: the books this reader added |
+| `GET`, `PUT` and `DELETE /api/account/books/<id>` | One of them: the whole book, as in section 4. `PUT` takes 4 MB at most, and 20 books for each account |
+
+When it goes wrong, `detail` is a sentence for the reader: 400 (a name or password we can't take), 401 (they don't match, or the login has run out), 403 (the password they typed again is wrong), 409 (the name is taken), 413 (more than an account can hold), 429 (too many tries) or 503 (the database is down, and the game carries on). Accounts are kept in the Postgres at `DATABASE_URL`, or in the file `accounts.db` on a laptop.
+
+**How saving works.** The copy in the browser always comes first, so reading never waits. About a second after `game.save()`, `account.js` sends it to the account. What another device saved comes in only on the home and login pages, or when the reader comes back to an open tab. If two devices both changed the same innings, the one that has gone further wins, and finished innings are always added together. Logging out deletes the account's copy from the browser. A book they added goes to the account once it is complete, and each of their other devices fetches it. Voice guesses, and a book that is too big or still arriving, are on one device only, so logging out warns first and then deletes them. `game.state.gone` lists the books they took off the shelf, so that no other device brings one back.
+
+What a guest played moves into a new account, or joins an account they already have, when they leave the box ticked. Where the two differ, the account's own settings win, and the innings that has gone further. `game.go("login", { save: true })` opens the page that way.
+
+`game.state.finished` holds every innings that has ended, by its id: the innings itself with `book, title, author, leaves` and `at`. `save()` fills it, so no screen has to. To remove a reader's own book, call `game.forget(id)`.
+
 ## 4. A book: `shared/books/<id>.json`
 
 ```json
@@ -130,7 +154,8 @@ Check every book with `python start.py -m books.check_book <id>`.
 
 | | |
 |---|---|
-| `game.go("cheer", note)` | Moves to another screen. The next screen finds `note` in `game.note` |
+| `game.go("cheer", note)` | Moves to another screen. The next screen finds `note` in `game.note`. The browser's Back then returns to the screen before. With `{ instead: true }` in the note it skips the one they are leaving |
+| The menu | `core/menu.js` puts it into the `<header>` of every main page by itself. A screen needs no menu, logo or "Back to the shelf" of its own |
 | `game.play("turn", {fast})` | **The only way to change a score.** Returns `what` happened. Others: `game.play("guess", page, 0 or 1)`, `game.play("wicket", calls)`, `game.play("useReview")`, `game.play("badLight")`, `game.play("leave", how)`, `game.play("shortDay")` |
 | `game.open(id)` | Opens a book and its innings. Then `game.go("crease")` |
 | `game.book`, `game.inn`, `game.leaf` | The open book, this reader's innings, and the leaf on screen |

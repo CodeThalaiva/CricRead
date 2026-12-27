@@ -1,6 +1,6 @@
 """Plays the whole game in a real browser, with the stand-in instead of Sarvam. It is part of:   python start.py test
 It presses the data-... names in the screens (data-turn, data-on, data-leave and so on), so keep those names when you redo a screen."""
-import sys, tempfile
+import sys, tempfile, time
 from pathlib import Path
 from browser import URL, browser
 
@@ -52,6 +52,12 @@ def main():
         page.evaluate("s => { s.innings['band-haveli'].shots.push({ page: 30, runs: 0, day: '2020-01-01' }); s.innings['band-haveli'].i = 5; s.innings['band-haveli'].day = '2020-01-01'; game.save(); }", page.evaluate_handle("game.state"))
         page.click("[data-shelf] [data-book=band-haveli]"); arrive("morning"); score = runs(); page.click("[data-blank]"); page.wait_for_selector("[data-result=missed]"); page.click("[data-start]"); arrive("crease"); assert runs() == score; say("the next morning asks one question, and a wrong answer costs nothing")
         page.evaluate("delete game.inn.met; game.save()"); page.reload(); arrive("morning"); page.fill("#recall", "she found an eleventh door, the room was empty, the voice was a tape"); page.keyboard.press("Enter"); page.wait_for_selector("[data-result=held]"); page.click("[data-start]"); arrive("crease"); page.reload(); arrive("crease"); say("a right answer brings the wheel back, and it asks only once a day")
+        name = f"asha{int(time.time())}"; page.goto(URL + "?fake"); arrive("home"); page.click("[data-login]"); arrive("login"); page.click("[data-face=register]")
+        page.fill("[name=username]", name); page.fill("[name=password]", "chauka chhakka"); page.keyboard.press("Enter"); page.wait_for_selector(".login .code"); code = page.inner_text(".login .code"); page.click("[data-kept]"); arrive("home")
+        page.reload(); arrive("home"); assert page.inner_text("[data-login]") == name; page.wait_for_selector("[data-shelf] [data-book^=my-]"); page.click("[data-login]"); arrive("login"); page.click("[data-innings]"); arrive("innings"); assert page.query_selector(".tk"); page.evaluate("game.go('login')"); arrive("login"); page.click("[data-out]"); page.wait_for_selector("[data-send=login]"); assert not page.evaluate("game.mybooks.all()"); say("a new account takes the guest's things along, also the book they added, and stays logged in after a refresh")
+        page.click("[data-face=recover]"); page.fill("[name=username]", name); page.fill("[name=code]", code); page.fill("[name=password]", "a new password"); page.keyboard.press("Enter"); page.wait_for_selector(".login .code"); page.click("[data-kept]"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book^=my-]"); say("the recovery code sets a new password, and their own book is back on the shelf")
+        page.click("[data-login]"); page.click("[data-out]"); page.click("[data-guest]"); page.wait_for_url("**/welcome/?tour"); page.click("header a"); arrive("toss"); assert not page.evaluate("Object.keys(game.state.innings).length"); say("nothing is left after logging out, and a new guest gets the tour: how it works, then the toss")
+
         page.goto(URL + "results/"); page.wait_for_selector("[data-turns]"); say("the results page shows what the server counted")
         assert not page.mistakes, page.mistakes
     print("The whole game works.")

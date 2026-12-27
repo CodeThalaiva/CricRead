@@ -2,11 +2,11 @@
    Left: the score and the wagon wheel. Right: the presenter, who asks up to three questions about today's pages. The last is always what happens next, and that guess is written on the next page, which is still empty.
    The guess is kept in this browser only, with their own voice, and comes back the next morning. Nobody has to answer: Good night is always there.
    Keep the names data-home and data-more: the automatic test uses them. */
-import { isSample } from "../core/state.js";
+import { isSample, mine as drawer } from "../core/state.js";
 
 /* The reader's last guess for each book: { id, day, page, text, audio }. It stays in this browser. The next morning reads it:
    import { guess } from "./stumps.js"   await guess.get(book.id)   guess.hear(audio) plays it and returns { done, stop } */
-const open = () => new Promise((yes, no) => { const r = indexedDB.open("book-cricket-guess", 1); r.onupgradeneeded = () => r.result.createObjectStore("guesses", { keyPath: "id" }); r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
+const open = () => new Promise((yes, no) => { const r = indexedDB.open(drawer("book-cricket-guess"), 1); r.onupgradeneeded = () => r.result.createObjectStore("guesses", { keyPath: "id" }); r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
 const run = async (mode, job) => { const db = await open(); try { return await new Promise((yes, no) => { const t = db.transaction("guesses", mode), r = job(t.objectStore("guesses")); t.oncomplete = () => yes(r.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); } };
 export const guess = {
   keep: g => run("readwrite", s => s.put(g)),

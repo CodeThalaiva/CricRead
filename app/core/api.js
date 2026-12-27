@@ -11,15 +11,30 @@ function send(path, data, audio, ms = 20000) {
   const form = new FormData(); form.append("data", JSON.stringify(data)); if (audio) form.append("audio", audio, "say");
   return fetch("/api/" + path, { method: "POST", body: form, signal: AbortSignal.timeout(ms) }).then(read);
 }
+function json(method, what, data, last, ms = 20000) {
+  const body = JSON.stringify(data), keepalive = !!last && body.length < 20000;      // a browser refuses a bigger one
+  return fetch("/api/account/" + what, { method, headers: { "Content-Type": "application/json" }, body, keepalive, signal: AbortSignal.timeout(ms) }).then(read);
+}
 let visitor = "me"; try { visitor = localStorage.getItem("visitor") || Math.random().toString(36).slice(2, 12); localStorage.setItem("visitor", visitor); } catch {}
 
 export const api = {
   live: false,                                           // true when the real Sarvam is answering
   speaks: { "hi-IN": "Hindi", "en-IN": "English" },      // languages for the commentary, from the server
+  user: null,                                            // the username, once they are logged in. Null for a guest
   async start() { if (params.has("fake")) return; try { const h = await get("/api/health"); api.live = h.ok; api.speaks = h.speaks; } catch {} },
 
+  /* accounts. Only core/account.js uses these. what: "register", "login", "recover" (each with { username, password, code }), "logout", "password" ({ password, new }) or "delete" ({ password }) */
+  me: () => get("/api/account/me"),
+  account: (what, data) => json("POST", what, data),
+  load: () => get("/api/account/save"),                  // { version, data }
+  store: (version, data, last) => json("PUT", "save", { version, data }, last),      // last: the page is closing, so the browser finishes it alone
+  myBooks: () => get("/api/account/books"),               // { ids }: the added books that the account has
+  myBook: id => get("/api/account/books/" + id),
+  keepBook: book => json("PUT", "books/" + book.id, book, false, 120000),      // a long book on a slow line
+  dropBook: id => json("DELETE", "books/" + id),
+
   books: () => get("/api/books"),                        // the shelf: [{ id, title, author, lang, about, cover, leaves, overs, minutes }]
-  book: async id => (id.startsWith("my-") ? mybooks.get(id) : get("/api/books/" + id)),
+  book: async id => (id.startsWith("my-") ? (await mybooks.get(id)) || (api.user ? api.myBook(id) : null) : get("/api/books/" + id)),      // one added on another device may still be on its way here
   upload(files, title, lang) { const f = new FormData(); [...files].forEach(x => f.append("files", x, x.name)); f.append("title", title); f.append("lang", lang); f.append("visitor", visitor); return fetch("/api/uploads", { method: "POST", body: f }).then(read); },
   uploadStatus: (id, have = 0) => get(`/api/uploads/${id}?have=${have}`),      // have: how many leaves are here already. They don't come again
   forgetUpload: id => fetch("/api/uploads/" + id, { method: "DELETE" }).catch(() => {}),

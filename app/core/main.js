@@ -2,19 +2,67 @@
    A screen is one file in app/screens:   export default function name(el, game) { el.innerHTML = `...`; ...; return () => { tidy up } }
    Nobody should need to edit this file. If you think you do, tell the other three first. */
 import * as rules from "./rules.js";
-import { state, save, reset, today, useSample, isSample } from "./state.js";
+import { state, save, forget, reset, today, newId, owner, useSample, isSample } from "./state.js";
 import { api } from "./api.js";
+import * as account from "./account.js";
 import { sound } from "./sound.js";
 import { mic } from "./mic.js";
 import * as mybooks from "./mybooks.js";
 import * as art from "./art.js";
+import { menu, nameIt } from "./menu.js";
 
-const SCREENS = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
+const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
 const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
-let stop = null, ticket = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
+let stop = null, ticket = 0, here = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- the way back ----------
+   The browser's Back goes to the page before. trail is every stop up to this one, and each entry in the browser's history remembers its own.
+   A book with its toss, cheers, wicket balls and umpire is one stop, so nobody can go back to a ball that has already been bowled. */
+const stopOf = name => (["toss", "crease", "cheer", "umpire", "wicket", "stumps", "morning"].includes(name) ? "book" : name);
+let trail = history.state?.trail || [], hop = null, settled = () => {}, aim = null; const spot = {};      // hop: we moved in the history ourselves, so the next popstate is ours
+try { if (history.state) Object.assign(spot, JSON.parse(sessionStorage.getItem("cricread-spot"))); } catch {}      // after a refresh, or back from another page
+history.scrollRestoration = "manual";                    // the browser would scroll before the page is drawn
+const place = () => aim || ({ y: scrollY, x: box.querySelector("[data-shelf]")?.scrollLeft || 0 });
+/* Back to where they had scrolled. The books come a moment later, so it is done again until they touch the page */
+function settle({ y = 0, x = 0 } = {}) {
+  const put = () => { scrollTo(0, y); const shelf = box.querySelector("[data-shelf]"); if (shelf) shelf.scrollLeft = x; }; settled(); put(); if (!y && !x) return; aim = { y, x };
+  const late = new MutationObserver(put), events = ["wheel", "touchstart", "pointerdown", "keydown"], end = () => { aim = null; late.disconnect(); clearTimeout(timer); events.forEach(e => removeEventListener(e, end)); }, timer = setTimeout(end, 3000);
+  late.observe(box, { childList: true, subtree: true }); events.forEach(e => addEventListener(e, end, { passive: true })); settled = end;
+}
+/* The pages of the website come up softly under the menu. Never the page of a book: that is still from the first moment */
+const SOFT = ["home", "login", "innings", "pitch", "finish", "radio", "demo"];
+function soften() { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) box.querySelectorAll(":scope > div > :not(header, style)").forEach(part => part.animate({ opacity: [0, 1] }, { duration: 180, easing: "ease-out" })); }
+/* writes a move into the browser's history */
+async function mark(name, known, instead) {
+  const stop = stopOf(name), put = how => history[how]({ trail, name, book: state.current }, "", "#" + name);
+  if (game.demo) return history.replaceState(null, "", "#" + name);      // the frame of the demo must not fill the history of the page around it
+  if (known || !history.state) { const old = history.state?.trail; trail = old ? [...old.slice(0, -1), stop] : [...trail, stop]; return put("replaceState"); }      // the entry is already there
+  if (trail.at(-1) === stop) return put("replaceState");
+  if (trail.at(-1) !== "book" && !instead) { trail = [...trail, stop]; return put("pushState"); }
+  trail = trail.slice(0, -1);                            // a book they have left, or a login that is done, is not a place to go back to
+  if (trail.at(-1) === stop) await new Promise(ok => { hop = ok; history.back(); setTimeout(ok, 500); }).then(() => { hop = null; }); else trail = [...trail, stop];
+  put("replaceState");
+}
+/* Back in the middle of a book is the same as the button on that screen, so the umpire still asks and no run is lost or won */
+const HOLD = {
+  crease: () => (box.querySelector("[data-leave]") || box.querySelector("button"))?.click(),
+  cheer: () => box.querySelector("[data-on]")?.click(),
+  umpire: () => game.go("crease"),
+  wicket() {
+    const on = box.querySelector("[data-on]"), inn = game.inn; if (on) return on.click();
+    if (box.querySelector("[data-again]")) game.play("useReview");      // they get the ball again, and that is what a review costs
+    game.go(inn.done ? "finish" : game.leaf?.page !== game.note.page && rules.dayDone(inn) && inn.today === inn.target ? "stumps" : "crease");
+  },
+};
+/* what an old entry can still show: a book that is open, or the ticket of the book they have just finished */
+async function still(name, id) {
+  if (isSample()) return stopOf(name) === "book" ? "crease" : name;
+  const inn = game.inn, over = stopOf(name) !== "book"; if (!inn || inn.closed || over !== !!inn.done || (over && id !== state.current)) return "home";
+  try { if (!over) await game.open(state.current); else if (game.book?.id !== id) game.book = await api.book(id); return over ? name : "crease"; } catch { return "home"; }
+}
 
 export const game = {
-  state, save, reset, today, rules, api, sound, mic, mybooks, art,
+  state, save, forget, reset, today, rules, api, account, sound, mic, mybooks, art,
   quiet: query.has("quiet"),                             // ?quiet is the same book with no cricket, to compare against
   demo: query.has("demo") ? {} : null,                   // the website inside the frame of screens/demo.js: a sample book, and nothing is saved, counted or uploaded
   lines: null,                                           // shared/lines.json
@@ -27,7 +75,7 @@ export const game = {
   async open(id) {
     const book = await api.book(id); if (!book?.pages?.length) throw new Error("That book isn't here any more.");
     game.book = book; state.current = id; state.cards[id] = { id, title: book.title, author: book.author, cover: book.cover, leaves: book.pages.length };
-    const old = state.innings[id]; state.innings[id] = old && !old.closed && !old.done ? rules.newDay(old, today()) : rules.newInnings(book, today()); save();
+    const old = state.innings[id]; state.innings[id] = old && !old.closed && !old.done ? rules.newDay(old, today()) : { ...rules.newInnings(book, today()), id: newId() }; save();
     if (book.more) game.follow(id);                       // the rest of an uploaded book is still on its way
   },
   /* the only way to change a score:  const what = game.play("turn", { fast })  or  game.play("wicket", ["safe", "call", "gone"])  */
@@ -53,15 +101,17 @@ export const game = {
 
   /* an uploaded book arrives leaf by leaf. This saves it in the browser until it is complete, even while they are already reading. tell(status) is called every time. */
   async follow(id, tell = () => {}) {
-    if (following.has(id)) return; following.add(id);
+    if (following.has(id)) return; following.add(id); const whose = owner();      // after they log in or out, this book is no longer ours to fetch
     for (let fails = 0, found = 0; fails < 5 || game.book?.id === id;) {      // someone who is reading it gets the rest, however long the internet is gone
       const mine = (await mybooks.get(id).catch(() => null))?.pages || [], have = Math.max(0, mine.length - 1);      // the last one is sent again, because it can still change
       let u; try { u = await api.uploadStatus(id, have); fails = 0; found = u.pages_found; } catch (e) {
         if (e.status !== 404) { await wait(fails++ < 5 ? 3000 : 15000); continue; }
+        if (owner() !== whose) break;
         const b = await mybooks.get(id), some = b?.pages?.length >= 5;      // the server has restarted and forgot it. What we have is still a book, and it ends here
         if (some) await game.arrived({ ...b, more: false });
         tell(some ? { status: "ready", note: "Our server lost the rest of this book, so it ends early. Add it again to read all of it.", pages_found: found, leaves_ready: b.pages.length, leaves_total: b.pages.length, book: { ...b, more: false } } : { status: "failed", note: e.message }); break;
       }
+      if (owner() !== whose) break;
       if (u.book) { u.book.pages = [...mine.slice(0, have), ...u.book.pages]; await game.arrived(u.book); }
       tell(u); if (u.status === "ready" || u.status === "failed") { if (u.status === "ready") api.forgetUpload(id); break; }
       await wait(u.leaves_ready < 5 || (game.book?.id === id && !game.leaf) ? 1500 : 5000);      // slower once they are reading
@@ -71,7 +121,7 @@ export const game = {
 
   /* saves a newer copy of an uploaded book. A reader who had caught up gets the next page, or the end if there are no more. */
   async arrived(book) {
-    await mybooks.put(book); if (game.book?.id !== book.id) return;
+    await mybooks.put(book); if (!book.more) account.shelve(); if (game.book?.id !== book.id) return;
     const waiting = !game.leaf; game.book = book; if (!waiting || !game.inn) return;
     if (!game.leaf && !book.more) { Object.assign(game.inn, { i: book.pages.length - 1, done: true }); save(); }
     if (game.leaf && document.body.dataset.screen === "crease") game.go(game.inn.done ? "finish" : "crease");
@@ -80,21 +130,26 @@ export const game = {
   /* the animation library, for anything bigger than a CSS transition:  const gsap = await game.gsap() */
   gsap: () => (window.gsap ? Promise.resolve(window.gsap) : new Promise((yes, no) => { const s = document.createElement("script"); s.src = "/vendor/gsap.min.js"; s.onload = () => yes(window.gsap); s.onerror = no; document.head.append(s); })),
 
-  /* moves to another screen. note is anything the next screen needs to know. */
-  async go(name, note = {}, direct = false) {             // direct: it was opened by its address, not by the game
+  /* moves to another screen. note is anything the next screen needs to know. { instead: true } means Back must not return to the screen they are on now. */
+  async go(name, note = {}, direct = false, back = false) {      // direct: it was opened by its address, not by the game. back: with the browser's Back or Forward
     const wake = () => name === "crease" && !game.quiet && game.book && game.inn && rules.isMorning(game.inn);      // on a new day the morning comes before the page
-    const mine = ++ticket; if (!SCREENS.includes(name)) name = "home"; if (!direct && wake()) name = "morning";
+    const mine = ++ticket; if (!SCREENS.includes(name)) name = "home";
+    if (direct && !query.has("dev") && game.inn?.done && ["finish", "radio"].includes(name)) { direct = false; back = true; note = { back: true }; }      // a refresh on the last page shows their own ticket again
+    if (back && NEED_A_BOOK.concat("toss").includes(name)) { name = await still(name, history.state?.book ?? state.current); if (mine !== ticket) return; }
+    if (!direct && wake()) name = "morning";
     let screen; try { screen = await import(`../screens/${name}.js`); } catch (e) { return trouble(`The ${name} screen has a mistake in it, so it can't open.`, e); }
     if (direct && NEED_A_BOOK.includes(name)) {
       const real = !isSample() && game.inn && !game.inn.done && !game.inn.closed && (await game.open(state.current).then(() => true, () => false));
       if (!real || (name !== "crease" && query.has("dev"))) await sample(name); else if (name !== "crease" || wake()) return game.go("crease");      // a refresh in the middle of a cheer goes back to the page
     }
-    if (mine !== ticket) return;
+    if (mine !== ticket) return; const was = document.body.dataset.screen; if (was) spot[was] = place();
+    await mark(name, direct || back, note.instead); if (mine !== ticket) return;
     try { stop?.(); } catch (e) { console.error(e); } stop = null; mic.stop(); if (name === "crease") sound.hush(.5);     // reading is silent
     game.note = direct && screen.sample ? { ...screen.sample } : note;     // a screen opened alone uses its own sample
-    box.replaceChildren(); document.body.dataset.screen = name; if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+    box.replaceChildren(); document.body.dataset.screen = name;
     try { stop = screen.default(box, game) || null; } catch (e) { return trouble(`The ${name} screen has a mistake in it.`, e); }
-    scrollTo(0, 0); if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); dev?.();
+    menu(box, name, game); if (was && was !== name && SOFT.includes(name)) soften();
+    here = mine; settle(back || direct || name === "home" ? spot[name] : undefined); if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); dev?.(); if (name === "home") account.sync();
   },
 };
 
@@ -116,18 +171,37 @@ async function demo() {
 }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2", demo: "round 2" };
+const OWNER = { home: "4", login: "3", innings: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2", demo: "round 2" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;
   d.querySelector("button").onclick = () => { reset(); location.href = "/?dev"; };
 };
 
-addEventListener("hashchange", () => game.go(location.hash.slice(1), {}, true));
+/* What another device has saved may come onto the screen only here, where nobody is reading. here !== ticket: they have just pressed something */
+const quietly = {
+  idle: back => isSample() || (here === ticket && ["home", "login", undefined, back ? "crease" : ""].includes(document.body.dataset.screen)),
+  changed(shelf) {                                       // shelf: only a book they added on another device has arrived
+    sound.mute(state.mute); const at = document.body.dataset.screen; if (!here || here !== ticket || isSample()) return;
+    if (at === "home") game.go("home");
+    if (at === "crease" && !shelf) { const id = game.book.id, inn = state.innings[id]; if (!inn || inn.done || inn.closed) game.go("home"); else game.open(id).then(() => game.go("crease"), () => game.go("home")); }
+  },
+  left() { game.book = null; sound.mute(state.mute); nameIt(box, api.user); },
+};
+
+addEventListener("hashchange", () => history.state || game.go(location.hash.slice(1), {}, true));      // a link or a typed address. With a state it was Back or Forward
+addEventListener("click", e => { if (e.target.closest?.('a[href="#home"]') && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); game.go("home"); } });      // the logo
+addEventListener("popstate", e => {
+  if (hop) { const ours = hop; hop = null; return ours(); }
+  if (!e.state?.trail) return; const far = trail.length - e.state.trail.length, now = document.body.dataset.screen;
+  if (far && HOLD[now]) { hop = HOLD[now]; return history.go(far); }      // first stay where we are, then do what that screen does
+  game.go(e.state.name, { back: true }, false, true);
+});
+addEventListener("pagehide", () => { if (!game.demo) try { sessionStorage.setItem("cricread-spot", JSON.stringify({ ...spot, [document.body.dataset.screen]: place() })); } catch {} });
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => sound.start(), { once: true });
 window.game = game;                                      // so you can look at it in the browser's console
 (async () => {
-  try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start()]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
+  try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start(), game.demo || account.start(quietly)]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
   mic.ok &&= api.live;                                   // the stand-in can't hear, so without a key everybody types
   if (game.demo) return demo();
   sound.mute(state.mute); game.go(location.hash.slice(1) || "home", {}, true);

@@ -127,4 +127,7 @@ async function fill() {
 
 let stitches = ''; for (let i = 0; i < 17; i++) { const y = 9 + i * 5.1; stitches += `M41.5 ${y}h2.6M55.9 ${y}h2.6M48.6 ${y}h2.8` } $('#stitch').setAttribute('d', stitches)
 $('#pages').innerHTML = NUM.map(n => `<div class="pg"><div class="in"><p>${STORY}</p></div><div class="no" aria-label="Page ${n}">${String(n)[0]}<b>${n % 10}</b></div></div>`).join('')
-fresh(); Promise.all([fill(), document.fonts.ready]).then(() => { fresh(); document.body.dataset.ready = '' })
+/* ?tour is the first stop of a guest's tour: it starts by itself, and every Start reading goes on to the toss. Touching anything stops it, as always */
+const tour = new URLSearchParams(location.search).has('tour'); if (tour) for (const a of $$('a[href="/#home"]')) { a.href = '/#toss'; a.textContent = 'Play a Super Over' }
+function begin() { if (!tour || still || scrollY > 10) return; const soon = setTimeout(play, 1600); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, () => clearTimeout(soon), { once: true, passive: true }) }
+fresh(); Promise.all([fill(), document.fonts.ready]).then(() => { fresh(); document.body.dataset.ready = ''; begin() })

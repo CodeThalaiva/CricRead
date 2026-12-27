@@ -120,6 +120,10 @@ The first thing a judge sees. In this order: the stands, the title, one sentence
 - A new reader who picks any book goes through the toss first. A reader we know goes straight to the page.
 - **Done when** a stranger clicks the red button within five seconds, and a returning reader is back on their page in one click.
 
+### The guest's tour
+
+**Play as guest** on the login page starts it for a new guest: how it works (`/welcome/?tour`, which plays by itself until someone touches it), the toss, the Super Over, and then the last page offers to save the innings to an account. **Try the demo** on home is the quick way in, and saves nothing. The offer is the main button once, after a guest's first finished book. After that it is a small link.
+
 ### 4.2 The toss (`toss.js`, already done)
 
 The notebook, six, out, the new rule, the name. It also asks for the microphone here, at a calm moment, so the browser's question doesn't spoil the umpire's. It takes the reader to the page.
@@ -263,7 +267,7 @@ You drop in a PDF, an EPUB, a text file or photos of pages. Two groundsmen roll 
 | Works badly with | Textbooks full of tables, formulas and diagrams. We say so before the upload |
 | Limits | 25 MB, one book at a time, and the first 300 leaves (about 60,000 words) of a longer book |
 | Target | Under 20 seconds to the first over when the file has real text in it |
-| Privacy | Only you can see it. It lives in your browser. There are no accounts |
+| Privacy | Only you can see it. A guest's book lives in their browser. With an account it is saved there too, for every device, until they take it off the shelf or delete the account |
 | Rights | The page says: upload only books you're allowed to use. The shelf has only our own stories and books that are out of copyright in India |
 
 **The shelf.** Ready now: *2:17* (the Super Over) and *Band Haveli* (two overs, and it begins at page 22 with 26 runs on the board, so that the fifty comes in one sitting). To add: Premchand's *Idgah* in Hindi first, then Poe's *The Tell-Tale Heart*, W. W. Jacobs's *The Monkey's Paw* and Conan Doyle's *The Speckled Band*. A person reads every line of a book before it goes on the shelf.
@@ -272,7 +276,7 @@ You drop in a PDF, an EPUB, a text file or photos of pages. Two groundsmen roll 
 
 ## 9. How it's built
 
-Plain HTML, CSS and JavaScript in the browser, with no framework and no build step. Python with FastAPI on the server. No accounts, no logins and no database to set up. Everything about a reader lives in their own browser. The server only keeps a small count of pages read, with no names.
+Plain HTML, CSS and JavaScript in the browser, with no framework and no build step. Python with FastAPI on the server. An account is optional: a username, a password and a recovery code, with no email. On a laptop there is no database to set up. Everything a reader has read and scored lives in their own browser. For someone who is logged in, their settings, scores and pages are also saved to their account, and so are the books they added, so that another device carries on from there. Voice recordings are not. They can change the password, or delete the account and everything in it, on the login page. The server also keeps a small count of pages read, with no names.
 
 ```
 Browser                                          Server (FastAPI)                     Sarvam
@@ -291,7 +295,7 @@ CLAUDE.md             the rules every AI follows here
 app/
   index.html          one page. The screens appear inside it
   core/               shared by everyone, finished: rules, state, api, fake, mic, sound, art, main, base.css, fonts.css
-  screens/            home toss pitch crease cheer umpire wicket stumps morning finish
+  screens/            home login innings toss pitch crease cheer umpire wicket stumps morning finish radio
   sounds/ fonts/ vendor/
 voice/                routes.py (the calls), sarvam.py (every Sarvam call), prompts.py (every word we tell the models),
                       try_it.py (tests the key), prepare.py (records fixed lines early)
@@ -515,7 +519,7 @@ Please don't suggest these again. We've been through them.
 2. **The full text, always.** No summaries and no shortened versions.
 3. **No chatbot beside the book.** The umpire speaks when you leave, the presenter at stumps. That's all.
 4. **No points besides runs.** No coins, levels, badges or streak counters. No betting.
-5. **No accounts.** A name is enough.
+5. **Nobody needs an account.** A guest plays with a name only. An account is optional (changed on 27 December).
 6. **Laptop first.**
 7. **Our own characters.** No real players, teams, leagues or commentators, and nobody's famous lines.
 8. **You can always leave.** He asks twice.
