@@ -26,16 +26,15 @@
     "He stood on the road with his torch pointed at his own shoes, and he talked to the gate instead of to her. He had known her when she was six. He did not say so.",
     "“Ten doors, beti,” he said. “All on one corridor. I have counted them every night for twelve years. Exactly ten.”",
     "“Why count them?” said Tara.",
-    "He did not answer that.",
-    "He gave her a lamp, because the wires had gone in the fire and nobody had ever put them back. Then he gave her a key. It was brass, and heavier than it looked, and someone had tied a red thread through the ring."
+    "He did not answer that."
    ],
    "right": [
+    "He gave her a lamp, because the wires had gone in the fire and nobody had ever put them back. Then he gave her a key. It was brass, and heavier than it looked, and someone had tied a red thread through the ring.",
     "“What does it open?”",
     "“Nothing,” he said. “I have tried.”",
     "He looked up at the sky, which was still a little blue at one edge.",
     "“Be back before nine, beti. Before nine, I can hear you if you shout.”",
-    "One. Two. Three. The key would not turn in any of them. Tara counted aloud, the way the watchman must have counted, and her own voice came back from the far end of the corridor a little later than it should have.",
-    "Four was the music room. Five had been her grandmother's, and it still smelled of camphor."
+    "One. Two. Three. The key would not turn in any of them."
    ],
    "line": {
     "show": "Do run! Chowkidar kehta hai das darwaze. Dekhte hain!",
@@ -49,19 +48,20 @@
   {
    "page": 24,
    "left": [
-    "At six the lamp began to smoke, and she stopped to trim it.",
+    "Tara counted aloud, the way the watchman must have counted, and her own voice came back from the far end of the corridor a little later than it should have.",
+    "Four was the music room. Five had been her grandmother's, and it still smelled of camphor. At six the lamp began to smoke, and she stopped to trim it.",
     "Seven. Eight. Nine. Ten.",
     "She stood with her back against the tenth door and looked at the brass key in her palm, at the red thread tied through it. Ten doors, he had said. He had counted them for twelve years. Exactly ten.",
-    "Then her lamp found the place where the corridor should have ended. It did not end.",
-    "There was no wall. There was a gap no wider than her shoulders, and past it the air was colder and smelled of rain that had fallen a long time ago. She held the lamp out as far as her arm would go."
+    "Then her lamp found the place where the corridor should have ended. It did not end."
    ],
    "right": [
+    "There was no wall. There was a gap no wider than her shoulders, and past it the air was colder and smelled of rain that had fallen a long time ago. She held the lamp out as far as her arm would go.",
     "Three steps went down into the dark.",
     "She thought of the watchman at the gate, and of his face when he told her the number. He had not been looking at her when he said it. He had been looking at the key.",
     "Behind her, very softly, the tenth door settled in its frame.",
     "Tara put her foot on the first step.",
     "The lamp went out on the third step.",
-    "Tara did not scream. She stood with one hand on the cold wall and listened to her own breathing until it slowed. Then she put out the other hand, into the dark, and felt wood."
+    "Tara did not scream. She stood with one hand on the cold wall and listened to her own breathing until it slowed."
    ],
    "on": [
     "left"
@@ -78,17 +78,17 @@
   {
    "page": 26,
    "left": [
+    "Then she put out the other hand, into the dark, and felt wood.",
     "It was smooth, and warmer than the wall. Her fingers found a frame, a hinge, a keyhole.",
     "An eleventh door.",
     "She put her ear to it.",
     "At first there was nothing. Then, on the other side, very close, someone was breathing.",
     "In. Out. In.",
     "She held her own breath, to be sure. The breathing on the other side went on.",
-    "“Tara,” said a voice. “You are late.”",
-    "She knew that voice. She had heard it every night of her childhood, through the wall, reading aloud long after she was meant to be asleep."
+    "“Tara,” said a voice. “You are late.”"
    ],
    "right": [
-    "She had heard it every night until the night of the fire.",
+    "She knew that voice. She had heard it every night of her childhood, through the wall, reading aloud long after she was meant to be asleep. She had heard it every night until the night of the fire.",
     "“Baba?”",
     "Nobody answered. The red thread on the key had begun to come loose, and she wound it back around the brass, twice, because her hands wanted something to do.",
     "The voice did not come again.",
@@ -98,7 +98,7 @@
     "From the inside."
    ],
    "on": [
-    "right"
+    "left"
    ],
    "line": {
     "show": "Chhakka! Chaabi uthi bhi nahi, aur taala andar se khul gaya!",

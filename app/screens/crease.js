@@ -9,7 +9,7 @@ const PAPER = {                                  // room is what is around the b
   night: { paper: "#15231C", ink: "#D5DDD8", soft: "#94A79D", edge: "#5C7468", edge2: "#34473D", fold: "rgba(0,0,0,.4)", pen: "#8FD0AE", hot: "#FF7F8C", room: "#0C1611", say: "#D5DDD8", hush: "#94A79D" },
 };
 const FACE = { book: ["Book letters", "var(--book)"], plain: ["Plain letters", 'Geist,Anek,"Nirmala UI",sans-serif'], clear: ["Extra clear letters", "Atkinson,Geist,sans-serif"] };
-const AIR = { snug: [[1.5, 1.42], 4], normal: [[1.72, 1.6, 1.5], 6], airy: [[2, 1.88], 8.5] };      // the line heights to try, and how far apart the lines are in its drawing
+const AIR = { snug: [1.4, 1.5, 4], normal: [1.5, 1.7, 6], airy: [1.8, 2, 8.5] };      // the least height of a line on a laptop, its height on a phone, and how far apart the lines are in its drawing
 const BIG = 26, SMALL = 13, STEP = 2, EASY = 17, ROOMY = 25;          // text sizes: the biggest, the smallest, how much one press changes, the size from which the lines may come closer so that nothing scrolls, and the size a book starts with
 const css = `
 .crease{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
@@ -38,17 +38,17 @@ const css = `
 .crease .top b{flex:none;font-weight:400;font-size:27px}.crease .no svg{background:var(--paper);border-radius:50%;box-shadow:0 0 0 3px var(--paper)}.crease .top .no{color:var(--on-paper)}.crease .no span{position:relative;margin-left:1px}.crease .no span{color:var(--hot);font-weight:600}.crease .no svg{position:absolute;left:50%;top:100%;transform:translateX(-50%)}
 .crease .top em{flex:1;min-width:0;text-align:center;font-size:16px;overflow:hidden;text-overflow:ellipsis;font-style:normal}.crease .top::before,.crease .top::after{content:"";width:34px;flex:none}.crease section:not(.r)>.top::before,.crease .r>.top::after{display:none}.crease .top:has(.tag)::after{display:none}.crease .tag{flex:none;margin-right:auto;border:2px solid currentColor;border-radius:6px;padding:1px 9px;font:600 15px/1.4 var(--ui)}
 .crease .top{border-bottom:1.2px solid var(--edge2)}.crease [data-aa]{font:600 19px/1 var(--book)!important}.crease [data-aa][aria-expanded=true]{text-decoration:underline;text-underline-offset:6px}
-.crease .text{position:relative;z-index:1;font-family:var(--face,var(--book));font-size:var(--size);line-height:var(--line);text-align:justify;hyphens:auto;hyphenate-limit-chars:7 3 3;font-kerning:normal;font-variant-numeric:oldstyle-nums}.crease .text p{margin:0;text-indent:1.4em}.crease .text p.first{text-indent:0}
+.crease .text{position:relative;z-index:1;font-family:var(--face,var(--book));font-size:var(--size);line-height:var(--line);text-align:justify;hyphens:auto;hyphenate-limit-chars:7 3 3;font-kerning:normal;font-variant-numeric:oldstyle-nums}.crease .text p{margin:0;text-indent:1.4em}.crease .text p.first{text-indent:0}.crease .text p.over{text-align-last:justify}.crease.ragged .text p.over,.crease .text:is(:lang(ta),:lang(te),:lang(ml),:lang(kn)) p.over{text-align-last:auto}
 .crease.ragged .text{text-align:left}.crease .text:is(:lang(ta),:lang(te),:lang(ml),:lang(kn)){text-align:left}.crease .text:lang(mr){--book:Literata,"Kitab Marathi",Georgia,serif}      /* these words are long, and straight edges would tear holes in the lines */
 .crease .text.open:lang(en) p.first::first-letter{-webkit-initial-letter:3;initial-letter:3;margin-right:.09em;font-weight:400}
-.crease .title{position:relative;z-index:1;flex:none;display:grid;justify-items:center;gap:4px;padding:0 0 22px;text-align:center;font-family:var(--book);color:var(--on-paper)}.crease .title b{font-weight:400;font-size:34px;line-height:1.2}.crease .title span{font-size:16px;color:var(--soft)}.crease .title i{display:block;width:44px;border-top:1.2px solid var(--edge2);margin-top:9px}.crease .title.plain svg{display:none}
+.crease .title{position:relative;z-index:1;flex:none;display:grid;justify-items:center;gap:4px;padding:0 0 1.1em;text-align:center;font-family:var(--book);color:var(--on-paper)}.crease .title b{font-weight:400;font-size:34px;line-height:1.2}.crease .title span{font-size:16px;color:var(--soft)}.crease .title i{display:block;width:44px;border-top:1.2px solid var(--edge2);margin-top:9px}.crease .title.plain svg{display:none}
 .crease .end{position:relative;z-index:1;flex:none;display:grid;justify-items:center;padding:22px 0 4px;color:var(--soft)}
-.crease .foot{position:relative;z-index:1;flex:none;height:22px;margin-top:10px;font:400 14.5px/22px var(--book);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crease .r>.foot{padding-right:34px}.crease section:has(.note)>.foot{visibility:hidden}
+.crease .foot{position:relative;z-index:1;flex:none;height:22px;margin-top:10px;font:400 14.5px/22px var(--book);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crease .r>.foot{padding-right:34px}.crease section:has(>.note)>.foot{visibility:hidden}.crease .title .sofar{position:static!important;margin-top:14px;padding:0;font-size:16px;line-height:1.4;text-align:center;text-wrap:balance}.crease .title .sofar b{font-size:inherit}
 .crease .stack{position:absolute;top:4px;bottom:3px;background:repeating-linear-gradient(90deg,var(--edge2) 0 1.4px,var(--paper) 1.4px 4px);border:1.4px solid var(--edge);pointer-events:none}.crease .stack.l{right:100%;border-right:0;border-radius:4px 0 0 4px}.crease .stack.r{left:100%;border-left:0;border-radius:0 4px 4px 0}
 .crease button.corner{position:absolute!important;z-index:2;right:0;bottom:0;width:52px;height:52px;min-width:0!important}.crease .corner svg{position:absolute;right:0;bottom:0;display:block}
 .crease .guide{position:absolute;z-index:0;left:calc(var(--in) - 14px);right:calc(var(--in) - 14px);border-radius:5px;background:var(--edge2);opacity:.26;pointer-events:none}.crease section:not(.r) .guide{left:calc(var(--out) - 14px)}.crease .r .guide{right:calc(var(--out) - 14px)}
 .crease .set{display:none;align-items:center;justify-content:center;gap:0 22px;flex:1}.crease .set>div{display:flex}.crease.aa .set{display:flex}.crease .set button:not(.word){min-width:42px}.crease .set [data-face]{font-size:21px}.crease .set [data-guide][aria-pressed=true]{text-decoration:underline;text-decoration-thickness:2.4px;text-underline-offset:7px}.crease .set :is([data-face],[data-air])[aria-pressed=true]{box-shadow:inset 0 -2.4px 0 var(--say)}.crease .set [data-face=book]{font-family:var(--book)}.crease .set [data-face=plain]{font-family:Geist,Anek,sans-serif}.crease .set [data-face=clear]{font-family:Atkinson,sans-serif}.crease .word{font-size:16px}
-.crease [data-text]{flex:1;min-height:0;overflow:auto}
+.crease [data-text]{flex:1;min-height:0;overflow:hidden}
 .crease header,.crease footer,.crease .top{user-select:none}.crease .text ::selection,.crease .text::selection{background:var(--edge2);color:var(--on-paper)}
 .crease button.help{position:absolute;left:50%;transform:translate(-50%,-50%);width:82px;padding:6px 3px;border-radius:9px;background:var(--pen);color:var(--paper);font:600 14px/1.15 var(--ui);white-space:normal}
 .crease .note{color:var(--pen);font:400 17px/1.35 var(--book);user-select:text}.crease .note b{font:600 .94em/1.35 var(--ui);margin-right:12px}.crease section .note{position:absolute;left:var(--out);right:var(--in);bottom:12px}.crease section+section .note{left:var(--in);right:var(--out)}
@@ -68,7 +68,7 @@ const css = `
 
 /* These outlive the screen, because it is built again for every page. */
 let spent = { page: "", ms: 0 };                // time already spent on this page, so that a talk with the umpire doesn't start it again
-let fitted = { key: "", lines: {} };            // which text sizes fit every leaf of this book in this window, and the line height for each: { 21: 1.74 }
+let fitted = { key: "", set: {} };            // which text sizes fit every leaf of this book in this window, and the line height for each: { 21: 1.74 }
 let asked = { key: "", soon: null };           // the live line for this page. Each one costs money, so coming back to the page doesn't ask again
 let lit = "day";                                // the paper to go back to when N turns the night off
 
@@ -100,7 +100,7 @@ export default function crease(el, game) {
         <div role="group" aria-label="Paper">${Object.keys(PAPER).map(k => `<button type="button" data-paper="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} paper" title="${k === "night" ? "Night, or press N" : k[0].toUpperCase() + k.slice(1)}"><i style="background:${PAPER[k].paper}"></i></button>`).join("")}</div>
         <div role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Smaller text" title="Smaller, or press -">A</button><button type="button" data-size="1" aria-label="Bigger text" title="Bigger, or press +" style="font-size:27px">A</button></div>
         <div role="group" aria-label="Letters">${Object.entries(FACE).filter(([k]) => k !== "clear" || latin).map(([k, [name]]) => `<button type="button" data-face="${k}" aria-label="${name}" title="${name}">Ag</button>`).join("")}</div>
-        <div role="group" aria-label="Space between lines">${Object.entries(AIR).map(([k, [, gap]]) => `<button type="button" data-air="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} lines" title="${k[0].toUpperCase() + k.slice(1)} lines"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 ${12 - gap}H21M3 12H21M3 ${12 + gap}H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`).join("")}</div>
+        <div role="group" aria-label="Space between lines">${Object.entries(AIR).map(([k, [, , gap]]) => `<button type="button" data-air="${k}" aria-label="${k[0].toUpperCase() + k.slice(1)} lines" title="${k[0].toUpperCase() + k.slice(1)} lines"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 ${12 - gap}H21M3 12H21M3 ${12 + gap}H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`).join("")}</div>
         <button type="button" class="word" data-guide title="Or press G. The up and down arrows move it">Line guide</button>
       </div>
       <div class="tools">
@@ -115,13 +115,15 @@ export default function crease(el, game) {
   const $ = s => el.querySelector(s), root = $(".crease"), article = $("article");
 
   /* ---------- the two pages ---------- */
-  const paras = (l, side) => l[side].map((t, k) => `<p${!k && (side === "left" || l.on?.includes("right")) ? ' class="first"' : ""}>${art.esc(t)}</p>`).join("");
+  const para = (text, cls = "") => `<p${cls ? ` class="${cls}"` : ""}>${art.esc(text)}</p>`, paras = (l, side) => l[side].map((x, k) => para(x, !k && (side === "left" || l.on?.includes("right")) ? "first" : "")).join("");
+  const whole = l => (l.on?.includes("right") ? [...l.left.slice(0, -1), l.left.at(-1) + " " + l.right[0], ...l.right.slice(1)] : [...l.left, ...l.right]);      // both pages as one text
+  const heading = () => `<div class="title">${art.sign(game.book, 46)}<b>${art.esc(game.book.title)}</b><span>${art.esc(game.book.author)}</span><i></i>${game.book.so_far ? `<div class="note sofar"><b>So far</b>${art.esc(game.book.so_far)}</div>` : ""}</div>`;
   const UNDER = art.ball(9);                     // the digit that counts is red, and a small ball lies under it
   function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
-if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = k === game.book.pages.length - 1 && !game.book.more;
-    const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`;
-    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div>${first ? `<div class="title">${art.sign(game.book, 46)}<b>${art.esc(game.book.title)}</b><span>${art.esc(game.book.author)}</span><i></i></div>` : ""}<div class="text${first ? " open" : ""}" ${text}>${paras(l, "left")}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
-      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${paras(l, "right")}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
+    if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = k === game.book.pages.length - 1 && !game.book.more;
+    const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`, set = pour(k);
+    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
+      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
   }
   function draw() {
     const old = at < here; const all = Math.max(1, game.book.pages.length - 1), stack = (side, n) => (n ? `<div class="stack ${side}" style="width:${3 + n * 4}px"></div>` : "");
@@ -134,27 +136,47 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   /* why we ask, and what they get for it */
   function prize(old = at < here) { const p = $("[data-prize]"), mine = game.inn.guess[to]; if (!p) return; p.hidden = old; p.textContent = mine === undefined ? "Right: the next wicket ball can't get you out. Wrong: you lose nothing." : `You guessed "${q.options[mine]}". Read the next page to find out.`; }
 
-  /* ---------- the text size: the same on every page of a book ---------- */
-  /* Lays out the whole book once, out of sight, keeps the fullest sides, and finds the line height that lets them fit at each size. */
+  /* ---------- setting the type, as a printer does. The letters are the same on every page of a book ---------- */
+  /* Both pages are one text. It fills the left page to its last line and runs on, in the middle of a sentence, to the right one. Then the lines move apart a little, until the last lines stand level at the foot. */
+  let typed = false;                             // true once this screen has its letters. Before that nothing can be measured
+  const LOOSER = 1.24;                           // how far apart the lines may move to fill a page
+  function rule(html, w, px, line) { const n = document.createElement("div"); n.className = "ruler text"; n.lang = lang; n.style.width = w + "px"; n.style.setProperty("--size", px + "px"); n.style.lineHeight = line + "px"; n.innerHTML = html; root.append(n); return n; }
+  const flow = (l, k) => `<div class="text${k ? "" : " open"}" style="line-height:inherit">${whole(l).map((x, i) => para(x, i ? "" : "first")).join("")}</div>`;
+  /* how many lines stand on the left and the right page when a leaf has n lines in all */
+  function share(n, k) { const { h, head } = fitted; for (let right = Math.max(2, Math.floor(n / 2)); ; right++) { const line = h / right, left = k ? right : Math.floor((h - head) / line + .01); if (left + right >= n) return { left, right, line }; } }
   function measure(w, h) {
-    const ruler = document.createElement("div"), lines = {}, set = (px, line) => { ruler.style.setProperty("--size", px + "px"); ruler.style.setProperty("--line", line); };
-    ruler.className = "ruler text"; ruler.lang = lang; ruler.style.width = w + "px"; set(21, 1.74);
-    ruler.innerHTML = game.book.pages.map((l, k) => `<div class="text${k ? "" : " open"}">${paras(l, "left")}</div><div>${paras(l, "right")}</div>`).join(""); root.append(ruler);
-    const fullest = [...ruler.children].map(n => [n.offsetHeight, n]).sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]); ruler.replaceChildren(...fullest);
-    for (let px = BIG; px >= SMALL; px--) for (const line of px > EASY ? AIR[state.air][0] : [...AIR[state.air][0], 1.6, 1.5, 1.42]) { set(px, line); if (fullest.every(n => n.offsetHeight < h)) { lines[px] = line; break; } }
-    ruler.remove(); return lines;
+    const tight = AIR[state.air][0], probe = rule(heading(), w, 21, 30); fitted.head = probe.offsetHeight; probe.remove(); fitted.biggest = SMALL; fitted.lines = {};
+    const n = rule(game.book.pages.map(flow).join(""), w, BIG, 40);
+    for (let px = BIG; px >= SMALL; px--) { n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, k) => share(Math.round(x.offsetHeight / 40), k).line >= least)) { fitted.biggest = px; break; } }
+    n.remove();
+  }
+  function pour(k) {
+    const l = game.book.pages[k]; if (small.matches || !typed) return { left: paras(l, "left"), right: paras(l, "right") };
+    if (fitted.set[k]) return fitted.set[k];
+    const { w, h, size } = fitted, n = rule(flow(l, k), w, size, 40), all = whole(l), ps = [...n.firstChild.children], s = share(Math.round(n.offsetHeight / 40), k), most = size * AIR[state.air][0] * LOOSER, left = [], right = [];
+    let room = s.left; if (s.line > most) { s.line = most; const fits = Math.floor(h / most + .01); room = k ? Math.min(fits, s.left) : s.left; }
+    ps.forEach((p, i) => {
+      const lines = Math.round(p.offsetHeight / 40), cls = i ? "" : "first", text = all[i];
+      if (lines <= room) { left.push(para(text, cls)); room -= lines; return; } if (!room) { right.push(para(text, right.length || !i ? cls : cls)); return; }
+      const node = p.firstChild, top = p.getBoundingClientRect().top, range = document.createRange(), line = at => { range.setStart(node, at); range.setEnd(node, at + 1); const q = range.getClientRects(); return Math.floor((q[q.length - 1].top - top) / 40); };
+      let a = Math.min(3, text.length - 1), z = text.length - 1; while (a < z) { const m = (a + z) >> 1; line(m) >= room ? (z = m) : (a = m + 1); }
+      while (a > 1 && /[\p{M}\u200c\u200d]/u.test(text[a])) a--;      // never between a letter and its sign
+      const cut = /\p{L}/u.test(text[a]) && /[\p{L}\p{M}]/u.test(text[a - 1]); left.push(para(text.slice(0, a).trimEnd() + (cut ? "-" : ""), (cls + " over").trim())); right.push(para(text.slice(a).trimStart(), "first")); room = 0;
+    });
+    n.remove(); return (fitted.set[k] = { left: left.join(""), right: right.join(""), line: s.line, pad: k ? 0 : Math.max(0, h - fitted.head - s.left * s.line) });
   }
   function fit() {
-    root.style.setProperty("--face", FACE[state.face][1]); const title = $(".title"); if (title) title.hidden = true; const box = $("[data-text]"), high = small.matches ? Infinity : box.clientHeight, key = [state.current, game.book.pages.length, box.clientWidth, high, state.face, state.air].join(" ");
-    if (fitted.key !== key) fitted = { key, lines: measure(box.clientWidth, high) };
-    const biggest = Math.max(SMALL, ...Object.keys(fitted.lines)); size = Math.min(state.sized ? state.size : small.matches ? 21 : ROOMY, biggest);
-    root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", fitted.lines[size] || 1.42); root.classList.toggle("ragged", box.clientWidth / size < 17);      // with so few words in a line, straight edges would tear holes
-    $("[data-size='1']").disabled = size >= biggest; $("[data-size='-1']").disabled = size <= SMALL;
-    const over = () => [...el.querySelectorAll("[data-text]")].some(n => n.scrollHeight > n.clientHeight + 1);
-    if (title) { title.hidden = false; title.classList.remove("plain"); const full = () => over() || (game.book.so_far && title.nextElementSibling.lastElementChild.getBoundingClientRect().bottom > title.nextElementSibling.getBoundingClientRect().bottom - 58); if (!small.matches && full()) { title.classList.add("plain"); if (full()) title.hidden = true; } } const end = $(".end"); if (end) { end.hidden = false; if (!small.matches && over()) end.hidden = true; }      // only where the words leave room
+    root.style.setProperty("--face", FACE[state.face][1]); const boxes = el.querySelectorAll("[data-text]"), title = $(".title"), end = $(".end"); if (end) end.hidden = true; if (title && !small.matches) title.hidden = true;
+    const w = boxes[0].clientWidth, h = small.matches ? 0 : boxes[0].clientHeight - 2, key = [state.current, game.book.pages.length, w, h, state.face, state.air].join(" "); if (title) title.hidden = false;
+    if (fitted.key !== key) { fitted = { key, w, h, set: {}, size: 0, biggest: BIG }; if (!small.matches) measure(w, h); }
+    const before = fitted.size; size = Math.min(state.sized ? state.size : small.matches ? 21 : ROOMY, fitted.biggest); if (before !== size) { fitted.size = size; fitted.set = {}; }
+    root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", small.matches ? AIR[state.air][1] : AIR[state.air][0]); root.classList.toggle("ragged", w / size < 17);      // with so few words in a line, straight edges would tear holes
+    $("[data-size='1']").disabled = size >= fitted.biggest; $("[data-size='-1']").disabled = size <= SMALL;
+    typed = true; const s = pour(at); boxes[0].innerHTML = s.left; boxes[1].innerHTML = s.right; for (const b of boxes) b.style.lineHeight = s.line ? s.line + "px" : ""; if (title) title.style.paddingBottom = s.pad === undefined ? "" : `calc(${s.pad}px + 1.1em)`;
+    if (end) { end.hidden = false; const b = boxes[1]; if (!small.matches && b.scrollHeight > b.clientHeight + 1) end.hidden = true; }      // only where the words leave room
     lines();
   }
-  function resize(by) { const px = Math.max(SMALL, Math.min(size + by * STEP, Math.max(SMALL, ...Object.keys(fitted.lines)))); if (px === size) return; state.size = px; state.sized = true; game.save(); fit(); }
+  function resize(by) { const px = Math.max(SMALL, Math.min(size + by * STEP, fitted.biggest)); if (px === size) return; state.size = px; state.sized = true; game.save(); fit(); }
 
   /* ---------- the letters, the space between lines, and the guide ---------- */
   async function type(what, name) { state[what] = name; game.save(); marks(); if (what === "face") await document.fonts.load(`21px ${FACE[name][1].split(",")[0].replace("var(--book)", "Literata")}`, rules.textOf(leaf).slice(0, 40)).catch(() => {}); if (!gone) { fitted.key = ""; fit(); } }
@@ -181,7 +203,7 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   /* ---------- the twelfth man: select a word or a line, and he writes what it means at the foot of the page ---------- */
   let helpTimer = 0, asking = 0; const HELP = 300;      // the most letters he explains at once
   function noHelp() { clearTimeout(helpTimer); el.querySelector(".help")?.remove(); }
-  function wipe() { el.querySelectorAll(small.matches ? ".middle .note" : ".note").forEach(n => n.remove()); }      // on a phone "So far" stands above the text, and the text must not jump
+  function wipe() { el.querySelectorAll(".note:not(.sofar)").forEach(n => n.remove()); }      // on a phone "So far" stands above the text, and the text must not jump
   function noNote() { asking++; noHelp(); wipe(); }
   /* The button stands in the fold between the pages, as high as the words, so that it covers nothing. A phone has no fold, so there it stands in the bar. */
   function offer() {
@@ -201,9 +223,9 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   }
   /* At the foot of this page if there is room under the text, or of the other page, or else in the dark bar. Never over the text. */
   function note(side, name, text, who = "Twelfth man") {
-    wipe(); if (who !== "So far" && !small.matches) aa(false);      // his answer may need the bar
+    wipe(); if (!small.matches) aa(false);      // his answer may need the bar
     const n = document.createElement("div"), sides = [...article.querySelectorAll("section")]; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = `<b>${who}</b>${art.esc(name + text)}`;
-    if (small.matches) return (who === "So far" ? sides[0] : $(".middle")).append(n);      // the foot of the page may be out of sight
+    if (small.matches) return $(".middle").append(n);      // the foot of the page may be out of sight
     for (const s of [side, ...sides.filter(x => x !== side)]) {
       s.append(n); const end = s.querySelector("[data-text]").lastElementChild?.getBoundingClientRect().bottom || 0;
       for (const px of [17, 16, 15]) { n.style.fontSize = px + "px"; if (n.getBoundingClientRect().top >= end + 6) return; }
@@ -211,8 +233,6 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
     n.style.fontSize = ""; $(".middle").append(n); for (let px = 15; px > 11 && n.offsetHeight > $("footer").clientHeight - 24; px--) n.style.fontSize = px - 1 + "px";
   }
 
-  /* A book can start in the middle of its story. What happened before stands at the foot of its first page. */
-  function before() { if (!here && at === here && game.book.so_far && !article.querySelector(".note")) note($("section"), "", game.book.so_far, "So far"); lines(); }
 
   /* ---------- it gets out of the way: two seconds without a movement ---------- */
   function wake() { clearTimeout(idle); root.classList.remove("still"); idle = setTimeout(() => { if (at === here) root.classList.add("still"); }, 2000); }
@@ -223,7 +243,7 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   /* its own line under the bar, for five seconds. It covers nothing and moves nothing. */
   function warn() { warned = true; const p = $(".quick"); p.textContent = "That was quick. Read it, or turn again for no run."; p.classList.add("on"); quick = setTimeout(calmDown, 5000); }
   function calmDown() { clearTimeout(quick); $(".quick").classList.remove("on"); }
-  function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); before(); wake(); }
+  function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); fit(); wake(); }
   /* Turns the leaf in a third of a second, with the next one already under it. The score has been saved before this starts. */
   function flip() {
     noNote(); let move; if (!calm) game.sound.play("page"); if (calm || small.matches) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
@@ -260,16 +280,16 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
     e.preventDefault(); if ((e.repeat && !/^arrow(up|down)$/.test(k)) || turned) return;   // a key held down is one press, or it would run through pages nobody has read
     wake(); KEYS[k]();
   };
-  const listen = { keydown: keys, resize: () => { noNote(); fit(); before(); }, pointermove: moved, pointerdown: e => { point(e); wake(); }, focusin: wake };
+  const listen = { keydown: keys, resize: () => { noNote(); fit(); }, pointermove: moved, pointerdown: e => { point(e); wake(); }, focusin: wake };
   for (const [name, f] of Object.entries(listen)) addEventListener(name, f);
 
   document.addEventListener("selectionchange", picked);
   /* a phone goes dark after half a minute without a touch, and a page takes longer */
   let awake; const stay = () => { if (document.visibilityState === "visible") navigator.wakeLock?.request("screen").then(l => { if (gone) l.release(); else awake = l; }, () => {}); }; stay(); document.addEventListener("visibilitychange", stay);
   if (!FACE[state.face] || (state.face === "clear" && !latin)) state.face = "book"; if (!AIR[state.air]) state.air = "normal"; marks();
-  paper(state.paper); draw(); fit(); before(); wake(); if (small.matches && spent.page === id) article.scrollTop = spent.y || 0;      // back from the umpire, at the same line
+  paper(state.paper); draw(); fit(); wake(); if (small.matches && spent.page === id) article.scrollTop = spent.y || 0;      // back from the umpire, at the same line
   if (document.fonts.status === "loading") {    // only the first time: measure again with the real letters, and show the text when it has its final size
-    article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); before(); article.style.visibility = ""; };
+    article.style.visibility = "hidden"; const show = () => { if (gone) return; fitted.key = ""; fit(); article.style.visibility = ""; };
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(show); document.fonts.ready.then(show);
   }
   return () => { gone = true; spent = { page: id, ms: turned ? 0 : Date.now() - opened, y: article.scrollTop }; awake?.release().catch(() => {}); document.removeEventListener("visibilitychange", stay); clearTimeout(idle); clearTimeout(quick); clearTimeout(helpTimer); document.removeEventListener("selectionchange", picked); for (const [name, f] of Object.entries(listen)) removeEventListener(name, f); };

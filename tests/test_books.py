@@ -210,8 +210,8 @@ def test_without_a_key_it_is_still_a_playable_book(ground, monkeypatch):
     assert r["status"] == "ready" and r["book"]["pages"][0]["line"]["speak"] and fake.CALLS == []
 
 def test_every_page_of_a_book_is_about_equally_full():
-    """The letters are as big as the fullest page allows, so one full page makes all the short ones look empty. Counted in lines, because talk is full of short ones."""
+    """The letters are as big as the fullest pages allow, so one full pair of pages makes all the others look empty. Counted in lines, because talk is full of short ones."""
     for f in (ROOT / "shared/books").glob("*.json"):
         b = book(f.stem); wide = {"en": 44, "hi": 46, "bn": 48, "mr": 45, "ta": 36, "ml": 33, "te": 34}[b["lang"][:2]]
-        full = [sum(-(-len(t) // wide) for t in p[side]) for p in b["pages"] for side in ("left", "right")]
-        assert min(full) >= .55 * max(full) and sum(full) / len(full) >= .75 * max(full), (f.stem, full)
+        full = [sum(-(-len(t) // wide) for t in p["left"] + p["right"]) for p in b["pages"]][1:]      # the first one shares its page with the title
+        assert min(full) >= .7 * max(full), (f.stem, full)

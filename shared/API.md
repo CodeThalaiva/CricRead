@@ -107,7 +107,7 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 | `cover` | A drawing in `COVERS` in `app/core/art.js`: `door`, `phone`, `tongs`, `heart`, `paw`, `snake` or `plain` |
 | `start` | The first page number and the runs already on the board. Most books start at page 2 with 0 |
 | `names` | Up to 50 |
-| `pages[]` | One leaf each: `page` is the left page number, always even and going up by two. `left` and `right` are lists of paragraphs, about 100 words a side, and every side of a book about equally full. No sentence is ever cut, and a paragraph may run on |
+| `pages[]` | One leaf each: `page` is the left page number, always even and going up by two. `left` and `right` are lists of paragraphs, together up to 2,000 letters, and about the same amount on every leaf. On a laptop the reading page treats both as one text and fills them to the last line, so only the end of a leaf has to be the end of a sentence |
 | `on` | The sides that start in the middle of a paragraph: `["left", "right"]`, one of them, or missing |
 | `line` | The prepared commentary for finishing this leaf. Not on pages ending in 0 |
 | `stumps` | Only on pages ending in 0. Exactly three `{cue, idea}` about the last five leaves. The cue must not give the idea away |

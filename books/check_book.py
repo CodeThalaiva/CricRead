@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BALLS = json.loads((ROOT / "shared/lines.json").read_text(encoding="utf-8"))["balls"]
 HINDI = re.compile(r"[\u0900-\u097F]")
-MOST = 800        # letters on one side of the book. More than this doesn't fit a 1440 by 900 laptop at the normal size.
+MOST = 2000       # letters on both sides together. The reading page fills both to the last line, and with more than this the letters get too small.
 
 def problems(b: dict) -> list[str]:
     out = [f"{k} is missing" for k in ("id", "title", "author", "lang", "start", "pages") if not b.get(k)]
@@ -25,11 +25,11 @@ def problems(b: dict) -> list[str]:
         for side in ("left", "right"):
             if not p.get(side) or not all(t.strip() for t in p[side]):
                 say(f"the {side} page is empty")
-            elif sum(len(t) for t in p[side]) > MOST:
-                say(f"the {side} page has {sum(len(t) for t in p[side])} letters, more than {MOST} may not fit")
+        if sum(len(t) for t in p.get("left", []) + p.get("right", [])) > MOST:
+            say(f"more than {MOST} letters on two pages")
         words = sum(len(t.split()) for t in p.get("left", []) + p.get("right", []))
-        if not 40 <= words <= 280:
-            say(f"{words} words, aim for about 200")
+        if not 40 <= words <= 400:
+            say(f"{words} words, aim for 200 to 350")
         if n % 10 == 0:
             s = p.get("stumps", [])
             if len(s) != 3:
