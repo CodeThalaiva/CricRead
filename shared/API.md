@@ -30,7 +30,7 @@ All are `POST /api/<name>` with a form. The form has one field, `data`, which is
 | `umpire` | `api.umpire(ctx, audio)` | `round`: 1 or 2. `before`: what they said in round 1. `near`: `{mark, turns, runs}` or null. `read`: `game.finished()` | see below |
 | `stumps` | `api.stumps(ctx, audio)` | `stumps`: three of `{cue, idea}` | see below |
 | `presenter` | `api.presenter(ctx, audio)` | The talk after the day's play. `round`: 0 for his first question, then 1, 2 and 3 with what they answered. `read`: today's finished pages, the last 6,000 letters. `text` or `audio` from round 1 on | `heard`, `heard_en`, `lang`, `lang_name`, `verdict` and `line`: his next question, or good night after round 3. The third question is always "What do you think happens next?" When `verdict` is `serious` there is no `line`: show `presenter_serious` and nothing else |
-| `meaning` | `api.meaning(ctx)` | `read`: the words to explain, 1,000 letters at most | `text` |
+| `meaning` | `api.meaning(ctx)` | `read`: the words to explain, 1,000 letters at most. For an English book and an English reader also `explain: true` and `text`, the words around them | `text` |
 
 - `show` is what we print (Hindi in Roman letters), `speak` is what the voice reads (Hindi in its own script), `en` is the English meaning.
 - `audio` is an MP3 in base64. It can be missing. Then the browser's own voice reads the line, and `sound.say(line)` already does that.

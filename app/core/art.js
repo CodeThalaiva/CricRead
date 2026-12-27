@@ -3,7 +3,7 @@
    Pictures of each one in use are in docs/screens. */
 import { over } from "./rules.js";
 const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const INK = "#0F2A1E", QUIET = "#86A494", FIELD = "#CFE0D6", GREEN = "#0E5A3A", RED = "#C8162C", FONT = "Geist, Indic, system-ui, sans-serif";
+const INK = "#0F2A1E", QUIET = "#86A494", FIELD = "#CFE0D6", GREEN = "#0E5A3A", RED = "#C8162C", FONT = "Wix Madefor Text, Indic, sans-serif";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export { esc };                                          // use it on anything a reader or a file typed: ${art.esc(book.title)}
 
@@ -128,7 +128,7 @@ export function cover(b, tall = 186) {
     lines = lines.slice(0, 3).map(l => (l.length > 14 ? l.slice(0, 13) + "…" : l)); size = Math.min(24, 178 / Math.max(...lines.map(l => [...l].length)));
   }
   return `<svg viewBox="0 0 150 ${tall}" role="img" aria-label="${esc(b.title)}" style="display:block;width:100%;overflow:visible"><path d="M1.500 ${tall} V6 Q1.500 1.500 6 1.500 H141 Q148.500 1.500 148.500 9 V${tall}" fill="${red ? RED : "#fff"}" stroke="${INK}" stroke-width="2"/><path d="M12 1.500 V${tall} M22 ${tall} V13 H138 V${tall}" fill="none" stroke="${line}" stroke-width="1.200"/>
-    ${lines.map((l, i) => `<text x="31" y="${(41 + i * size * 1.22).toFixed(1)}" font-family="Geist, Indic, sans-serif" font-weight="600" font-size="${size.toFixed(1)}" letter-spacing="-.3" fill="${ink}">${esc(l)}</text>`).join("")}
+    ${lines.map((l, i) => `<text x="31" y="${(41 + i * size * 1.22).toFixed(1)}" font-family="Wix Madefor Text, Indic, sans-serif" font-weight="600" font-size="${size.toFixed(1)}" letter-spacing="-.3" fill="${ink}">${esc(l)}</text>`).join("")}
     ${lines.length < 3 ? `<g transform="translate(42 ${tall - 92}) scale(.86)" fill="none" stroke="${ink}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g>` : ""}</svg>`;
 }
 
@@ -165,6 +165,6 @@ export const dots = (game, just) => `<ol class="dots" aria-label="This over">${o
 export const radio = () => `<svg width="190" height="150" viewBox="0 0 190 150" role="img" aria-label="An old transistor radio" style="flex: none"><path d="M150 40 L182 4" stroke="#C3CBC6" stroke-width="4" stroke-linecap="round"/><circle cx="183" cy="4" r="4" fill="#C3CBC6"/><path d="M40 38 Q40 22 56 22 H124 Q140 22 140 38" fill="none" stroke="#C79B4B" stroke-width="7"/><rect x="4" y="36" width="176" height="110" rx="12" fill="#D4213D"/><rect x="14" y="46" width="92" height="90" rx="7" fill="#8E1227"/><path d="M24 58 H96 M24 70 H96 M24 82 H96 M24 94 H96 M24 106 H96 M24 118 H96" stroke="#F0B9C1" stroke-width="4" stroke-linecap="round"/><rect x="114" y="48" width="58" height="28" rx="4" fill="#FFF2C9"/><path d="M120 62 H166 M126 56 V68 M136 58 V66 M146 58 V66 M158 56 V68" stroke="#13201A" stroke-width="2"/><path d="M140 51 V73" stroke="#D4213D" stroke-width="3.500"/><circle cx="129" cy="106" r="13" fill="#FFD23F"/><circle cx="158" cy="106" r="13" fill="#FFD23F"/><path d="M129 106 L136 98 M158 106 L152 96" stroke="#13201A" stroke-width="4" stroke-linecap="round"/></svg>`;
 export const sun = () => `<svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true" style="flex: none"><circle cx="46" cy="46" r="23" fill="#FFC21A"/><path d="M46 6 V15 M46 77 V86 M6 46 H15 M77 46 H86 M17.700 17.700 L24 24 M68 68 L74.300 74.300 M17.700 74.300 L24 68 M68 24 L74.300 17.700" stroke="#FFC21A" stroke-width="7" stroke-linecap="round"/></svg>`;
 export const ball = (size = 66) => `<svg width="${size}" height="${size}" viewBox="0 0 66 66" aria-hidden="true" style="flex: none">${seam(33, 33, 32)}</svg>`;
-export const brand = `<svg width="24" height="24" viewBox="0 0 66 66" aria-hidden="true">${seam(33, 33, 32)}</svg>Book Cricket`;      // the ball and the name, for class="brand"
+export const brand = `<svg width="24" height="24" viewBox="0 0 66 66" aria-hidden="true">${seam(33, 33, 32)}</svg>CricRead`;      // the ball and the name, for class="brand"
 /* A voice recording, drawn as bars. levels: numbers from 0 to 1. played: 0 to 1, how much is red. */
 export const wave = (levels, played = 0) => `<svg viewBox="0 0 ${levels.length * 10} 70" preserveAspectRatio="none" aria-hidden="true" style="flex:1;min-width:0;height:70px">${levels.map((v, i) => { const h = 6 + v * 60; return `<rect x="${i * 10}" y="${(35 - h / 2).toFixed(1)}" width="5" height="${h.toFixed(1)}" rx="2.500" fill="${i / levels.length < played ? GREEN : QUIET}"/>`; }).join("")}</svg>`;

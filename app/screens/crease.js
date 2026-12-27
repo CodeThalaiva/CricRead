@@ -19,7 +19,7 @@ const css = `
 .crease header,.crease footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 var(--side);transition:opacity .5s}
 .crease.still header,.crease.still footer:not(:has(.note)){opacity:.33}.crease footer>*{transition:opacity .5s}.crease.still footer:has(.note)>:not(.middle){opacity:.33}
 .crease header{height:70px;padding-top:6px}.crease header h1,.crease header>span{flex:1 1 0;min-width:0}.crease header>span{text-align:right}
-.crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 20px/1.2 var(--title);letter-spacing:-.02em;color:var(--say)}
+.crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 20px/1.2 var(--title);letter-spacing:-.02em;color:var(--say)}
 .crease footer{height:90px;padding-bottom:16px}
 .crease .quick{position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:15px;line-height:17px;color:var(--say);font-weight:600;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.crease .quick.on{opacity:1;visibility:visible;transition:none}
 .crease button:not(.btn){border:0;background:none;padding:0;color:var(--say);display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;white-space:nowrap}
@@ -92,7 +92,7 @@ export default function crease(el, game) {
   const id = `${state.current} ${page}`, opened = Date.now() - (spent.page === id ? spent.ms : 0);
   const next = plain ? "" : rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Guess what comes next: " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
   const run = rules.runsFor(page), key = [id, game.inn.no, game.inn.runs, state.box, state.lang].join(" ");
-  if (run && !plain && asked.key !== key) asked = { key, soon: game.api.line({ ...game.ctx(), hit: run, runs: game.inn.runs + run, read: rules.textOf(leaf) }).catch(() => null) };      // no key, or not good enough: the prepared line plays
+  if (run && !plain && !game.demo && asked.key !== key) asked = { key, soon: game.api.line({ ...game.ctx(), hit: run, runs: game.inn.runs + run, read: rules.textOf(leaf) }).catch(() => null) };      // no key, or not good enough: the prepared line plays
   const soon = run ? asked.soon : null;
   const latin = /^en/.test(game.book.lang), lang = latin ? "en" : game.book.lang;      // browsers know where to break an English word only when it is called "en"
   const minutes = list => Math.round(list.reduce((n, l) => n + rules.textOf(l).length, 0) / 1000 * 2) / 2, about = m => (m < 1 ? "half a minute" : m < 1.5 ? "a minute" : `${Math.round(m)} minutes`);      // a calm reader, about 180 words a minute
@@ -133,7 +133,7 @@ export default function crease(el, game) {
   const heading = () => `<div class="title">${art.sign(game.book, 46)}<b>${art.esc(game.book.title)}</b><span>${art.esc(game.book.author)}</span><i></i>${game.book.so_far ? `<div class="note sofar"><b>So far</b>${art.esc(game.book.so_far)}</div>` : ""}</div>`;
   const digit = (no, old) => (plain ? no : `${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : art.ball(9)}</span>`);      // the digit that counts is red, and a small ball lies under it
   function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
-    if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = !plain && k === game.book.pages.length - 1 && !game.book.more;      // last: three small stumps stand under the last words
+    if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k && !game.demo, last = !plain && k === game.book.pages.length - 1 && !game.book.more;      // last: three small stumps stand under the last words
    
     const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`, set = pour(k);
     return [`<section><div class="top"><b class="no">${digit(no, old)}</b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em><b class="far">${l.page + 1}</b></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
@@ -159,6 +159,7 @@ export default function crease(el, game) {
 
   /* ---------- setting the type, as a printer does. The letters are the same on every page of a book ---------- */
   /* Both pages are one text. It fills the left page to its last line and runs on, in the middle of a sentence, to the right one. Then the lines move apart a little, until the last lines stand level at the foot. */
+  const most = game.demo ? 42 : BIG;             // the demo's pages are short, so their letters are big
   let typed = false;                             // true once this screen has its letters. Before that nothing can be measured
   const LOOSER = 1.24;                           // how far apart the lines may move to fill a page
   function rule(html, w, px, line) { const n = document.createElement("div"); n.className = "ruler text"; n.lang = lang; n.style.width = w + "px"; n.style.setProperty("--size", px + "px"); n.style.lineHeight = line + "px"; n.innerHTML = html; root.append(n); return n; }
@@ -167,8 +168,8 @@ export default function crease(el, game) {
   function share(n, k) { const { h, head } = fitted; for (let right = Math.max(2, Math.floor(n / 2)); ; right++) { const line = h / right, left = k ? right : Math.floor((h - head) / line + .01); if (left + right >= n) return { left, right, line }; } }
   function measure(w, h) {
     const tight = AIR[state.air][0], probe = rule(heading(), w, 21, 30); fitted.head = probe.offsetHeight; probe.remove(); fitted.biggest = SMALL; fitted.lines = {};
-    const n = rule(game.book.pages.map(flow).join(""), w, BIG, 40);
-    for (let px = BIG; px >= SMALL; px--) { n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, k) => share(Math.round(x.offsetHeight / 40), k).line >= least)) { fitted.biggest = px; break; } }
+    const n = rule(game.book.pages.map(flow).join(""), w, most, 40);
+    for (let px = most; px >= SMALL; px--) { n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, k) => share(Math.round(x.offsetHeight / 40), k).line >= least)) { fitted.biggest = px; break; } }
     n.remove();
   }
   function pour(k) {
@@ -180,7 +181,7 @@ export default function crease(el, game) {
     ps.forEach((p, i) => {
       const lines = Math.round(p.offsetHeight / 40), cls = i ? "" : "first", text = all[i];
       if (lines <= room) { left.push(para(text, cls)); room -= lines; return; } if (!room) { right.push(para(text, right.length || !i ? cls : cls)); return; }
-      const node = p.firstChild, top = p.getBoundingClientRect().top, range = document.createRange(), line = at => { range.setStart(node, at); range.setEnd(node, at + 1); const q = range.getClientRects(); return Math.floor((q[q.length - 1].top - top) / 40); };
+      const node = p.firstChild, top = p.getBoundingClientRect().top, range = document.createRange(), line = at => { range.setStart(node, at); range.setEnd(node, at + 1); const q = range.getClientRects(); const c = q[q.length - 1]; return Math.floor(((c.top + c.bottom) / 2 - top) / 40); };      // the middle of the letter: big letters are taller than their line
       let a = Math.min(3, text.length - 1), z = text.length - 1; while (a < z) { const m = (a + z) >> 1; line(m) >= room ? (z = m) : (a = m + 1); }
       while (a > 1 && /[\p{M}\u200c\u200d]/u.test(text[a])) a--;      // never between a letter and its sign
       const cut = /\p{L}/u.test(text[a]) && /[\p{L}\p{M}]/u.test(text[a - 1]); left.push(para(text.slice(0, a).trimEnd() + (cut ? "-" : ""), (cls + " over").trim())); right.push(para(text.slice(a).trimStart(), "first")); room = 0;
@@ -190,8 +191,8 @@ export default function crease(el, game) {
   function fit() {
     root.style.setProperty("--face", FACE[state.face][1]); const boxes = el.querySelectorAll("[data-text]"), title = $(".title"), end = $(".end"); if (end) end.hidden = true; if (title && !small.matches) title.hidden = true;
     const w = boxes[0].clientWidth, h = small.matches ? 0 : boxes[0].clientHeight - 2, key = [state.current, game.book.pages.length, w, h, state.face, state.air].join(" "); if (title) title.hidden = false;
-    if (fitted.key !== key) { fitted = { key, w, h, set: {}, size: 0, biggest: BIG }; if (!small.matches) measure(w, h); }
-    const before = fitted.size; size = Math.min(state.sized ? state.size : small.matches ? PHONE : ROOMY, fitted.biggest); if (before !== size) { fitted.size = size; fitted.set = {}; }
+    if (fitted.key !== key) { fitted = { key, w, h, set: {}, size: 0, biggest: most }; if (!small.matches) measure(w, h); }
+    const before = fitted.size; size = Math.min(state.sized ? state.size : small.matches ? (game.demo ? 21 : PHONE) : (game.demo ? most : ROOMY), fitted.biggest); if (before !== size) { fitted.size = size; fitted.set = {}; }
     root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", small.matches ? AIR[state.air][1] : AIR[state.air][0]); root.classList.toggle("ragged", w / size < 17);      // with so few words in a line, straight edges would tear holes
     $("[data-size='1']").disabled = size >= fitted.biggest; $("[data-size='-1']").disabled = size <= (small.matches ? TINY : SMALL);
     typed = true; const s = pour(at); boxes[0].innerHTML = s.left; boxes[1].innerHTML = s.right; for (const b of boxes) b.style.lineHeight = s.line ? s.line + "px" : ""; if (title) title.style.paddingBottom = s.pad === undefined ? "" : `calc(${s.pad}px + 1.1em)`;
@@ -239,8 +240,8 @@ export default function crease(el, game) {
   }
   const picked = () => { clearTimeout(helpTimer); if (getSelection().isCollapsed) noHelp(); else helpTimer = setTimeout(offer, 250); };
   async function explain(words, side) {
-    noNote(); const mine = asking, name = words.length > 34 ? words.slice(0, 30).trim() + "..." : words, own = game.book.lang === state.lang; note(side, "", plain ? "One moment" : "On his way");
-    let text; try { ({ text } = await game.api.meaning({ ...game.ctx(), lang: own ? (state.lang === "hi-IN" ? "en-IN" : "hi-IN") : state.lang, read: words })); } catch (e) { console.warn(e); }      // the same language would explain nothing
+    noNote(); const mine = asking, name = words.length > 34 ? words.slice(0, 30).trim() + "..." : words, own = game.book.lang === state.lang, simple = own && state.lang === "en-IN", all = rules.textOf(leaf), from = Math.max(0, all.indexOf(words) - 140); note(side, "", plain ? "One moment" : "On his way");
+    let text; try { ({ text } = await game.api.meaning({ ...game.ctx(), lang: own && !simple ? "en-IN" : state.lang, read: words, ...(simple ? { explain: true, text: all.slice(from, from + 290) } : {}) })); } catch (e) { console.warn(e); }      // the same language would explain nothing, so an English reader gets simple words, and everybody else the translation
     if (gone || mine !== asking) return; text ? note(side, name + ": ", text) : note(side, "", plain ? "That didn't work. Try again." : "The twelfth man didn't hear you. Try again.");
   }
   /* At the foot of this page if there is room under the text, or of the other page, or else in the dark bar. Never over the text. */

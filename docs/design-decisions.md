@@ -61,7 +61,7 @@ On every screen since phase 1. The colours, type and buttons are in `app/core/ba
 | The reading page | It is a book: a page as wide as a real one, straight edges on both sides (not for long-worded scripts), both pages filled to the last line as one text that runs on from left to right, last lines level, a book face for every script, a title and a big first letter on the first page, a page stack that shows how far they are, the time in the lower corners, and a corner to turn. A phone joins both pages into one long one that scrolls, with small margins and slim bars, so that it shows as much as it can, and under the text it says in plain words what the page is worth and what comes next. The question has a page of its own. Everything that helps with reading waits behind Aa |
 | A phone | The main button fills its row. A rule for a low laptop must also say `min-width`, or it hits phones too: their window is only about 660 high |
 
-Type: Geist for everything, Anek for Indian scripts, Literata for the pages of a book.
+Type (changed 27 December, the user picked number 3 of five): Fraunces for big words, titles and scores, Wix Madefor Text for everything else, Anek for Indian scripts, Literata for the pages of a book. The numbers on pages and on the crowd's cards are Wix Madefor, because the 4 of Fraunces is hard to read when it is big. The name of the website is CricRead, in one word.
 
 ## The match ticket (locked, 27 December)
 
@@ -72,3 +72,11 @@ A finished book becomes one picture to send to friends: a white ticket on red, w
 **The unwritten page** (`docs/screens/14-presenter.png`, `app/screens/stumps.js`): after the day's play, up to three questions about today's pages. The guess about tomorrow is written in red on the next page, which is still empty, and comes back the next morning. Good night is always there.
 
 **The record** (`docs/screens/13-radio.png`, `app/screens/radio.js`): the innings as a record, one line for every scoring page, white for what plays now. A list shows all five parts of the show. Below stand only facts that were counted, and nothing unkind.
+
+## The demo (locked, 27 December)
+
+`docs/screens/15-demo.png`, `app/screens/demo.js`, story in `shared/demo.json`. It took the place of "Play a Super Over" on the home page. The full story 2:17 stays on the shelf.
+
+One short story, two days, about six minutes, 13 runs. A map with ten stops, one warm-up question, and before every stop a card with two answers: What is this? What do you do? A strip below says what to do now, how long it still takes, and has Map and Skip. It covers nothing. A stop opened from the map ends on the map again.
+
+Most of it is the real website in a frame, with a sample book. Nothing is saved, counted or uploaded. Three things are only like this in the demo: the umpire has a face, the last ball asks one question (one thing remembered is enough, and nobody stays out), and the next day comes at once.

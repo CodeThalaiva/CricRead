@@ -31,6 +31,7 @@ class Ask(BaseModel):
     read: str = Field("", max_length=6000)                # only what the reader has finished. Never the page after it.
     names: list[str] = []
     text: str = Field("", max_length=300)                 # a typed answer
+    explain: bool = False                                 # meaning: an English book for someone who reads English
     hit: int = 0; key: str = ""; line: Line | None = None
     round: int = 1; before: str = Field("", max_length=300); near: Near | None = None
     stumps: list[Stump] = Field([], max_length=3)
@@ -215,6 +216,8 @@ def meaning(request: Request, data: str = Form()):
     a = ask(data)
     if not a.read.strip():
         raise HTTPException(422, "meaning needs read: the words to explain")
+    if a.lang == "en-IN" and a.explain:
+        return {"text": sarvam.explain(a.read.strip()[:300], a.text)}
     return {"text": sarvam.translate(a.read.strip()[:1000], a.lang)}
 
 

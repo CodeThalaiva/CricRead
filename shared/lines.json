@@ -481,9 +481,9 @@
   "reel_open": {
    "sports": [
     {
-     "show": "Yeh hai Book Cricket radio! {n} ki paari khatm, {r} par naabaad. Suniye, kya kya hua!",
-     "speak": "ये है Book Cricket रेडियो! {n} की पारी ख़त्म, {r} पर नाबाद। सुनिए, क्या क्या हुआ!",
-     "en": "This is Book Cricket radio! {n}'s innings is over, {r} not out. Here is what happened!"
+     "show": "Yeh hai CricRead radio! {n} ki paari khatm, {r} par naabaad. Suniye, kya kya hua!",
+     "speak": "ये है क्रिक रीड रेडियो! {n} की पारी ख़त्म, {r} पर नाबाद। सुनिए, क्या क्या हुआ!",
+     "en": "This is CricRead radio! {n}'s innings is over, {r} not out. Here is what happened!"
     }
    ]
   },

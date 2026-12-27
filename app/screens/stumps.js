@@ -23,10 +23,10 @@ const BOOK = `<path d="M662.3 376.2L638.4 386.9L612.2 396.1L584.1 403.9L554.5 41
 const css = `
 .stumps-day{display:flex;flex-wrap:wrap;align-items:stretch}
 .stumps-day .left{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:4vh 48px 3.4vh var(--side);background:var(--field);border-right:var(--pen)}.stumps-day .left>*{margin:0}.stumps-day .left>p{color:var(--ink-soft)}
-.stumps-day h1{font:600 min(6vw,10vh,76px)/1 var(--title);letter-spacing:-.055em}.stumps-day .ground{flex:1;display:grid;place-items:center}.stumps-day .ground>div{width:min(100%,540px,52vh)}
-.stumps-day .numbers{display:flex;flex-wrap:wrap;gap:4px 44px;padding-bottom:14px;border-bottom:1.3px solid var(--quiet)}.stumps-day .numbers div{display:flex;align-items:baseline;gap:12px}.stumps-day .numbers b{font:600 min(76px,9vh)/1 var(--title);letter-spacing:-.06em}.stumps-day .numbers div:first-child b{color:var(--ball)}.stumps-day .numbers span{font-size:17px;color:var(--ink-soft)}
+.stumps-day h1{font:500 min(6vw,10vh,76px)/1 var(--title);letter-spacing:-.03em}.stumps-day .ground{flex:1;display:grid;place-items:center}.stumps-day .ground>div{width:min(100%,540px,52vh)}
+.stumps-day .numbers{display:flex;flex-wrap:wrap;gap:4px 44px;padding-bottom:14px;border-bottom:1.3px solid var(--quiet)}.stumps-day .numbers div{display:flex;align-items:baseline;gap:12px}.stumps-day .numbers b{font:500 min(76px,9vh)/1 var(--title);letter-spacing:-.03em}.stumps-day .numbers div:first-child b{color:var(--ball)}.stumps-day .numbers span{font-size:17px;color:var(--ink-soft)}
 .stumps-day .right{order:1;flex:1.35 1 560px;min-width:0;display:flex;flex-direction:column;gap:min(14px,1.6vh);padding:4vh var(--side) 3.4vh 56px}.stumps-day .right>*{margin:0}.stumps-day .soft{color:var(--ink-soft)}
-.stumps-day h2{margin:0;font:600 min(5.2vw,9vh,70px)/1 var(--title);letter-spacing:-.05em;text-wrap:balance;overflow-wrap:anywhere}.stumps-day h2.long{font-size:min(3.2vw,5.6vh,42px);line-height:1.12;letter-spacing:-.035em}.stumps-day h2.very{font-size:min(2.6vw,4.4vh,33px);line-height:1.15;letter-spacing:-.03em}
+.stumps-day h2{margin:0;font:500 min(5.2vw,9vh,70px)/1 var(--title);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}.stumps-day h2.long{font-size:min(3.2vw,5.6vh,42px);line-height:1.12;letter-spacing:-.035em}.stumps-day h2.very{font-size:min(2.6vw,4.4vh,33px);line-height:1.15;letter-spacing:-.03em}
 .stumps-day .page{flex:1 1 180px;min-height:0;padding-bottom:1.4vh;display:grid;place-items:center}.stumps-day .page svg{display:block;width:100%;height:100%;max-height:470px;overflow:visible}
 .stumps-day .talk{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.stumps-day .ear{display:flex;align-items:center;gap:14px;font-weight:600}.stumps-day .ear strong{display:flex;align-items:center;gap:12px}
 .stumps-day form{flex:1 1 320px;display:flex;align-items:center;height:54px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 24px}.stumps-day form input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;outline:0;color:var(--ink)}.stumps-day form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--field)}.stumps-day form input::placeholder{color:var(--ink-soft);opacity:1}.stumps-day form button{min-height:44px;padding:0 16px;border:0;background:none;font-weight:600;color:var(--ink)}
@@ -72,7 +72,7 @@ export default function stumps(el, game) {
   /* no word was heard. That is not an answer, and after two times we wait for typing */
   function nothing() { $("form").hidden = false; $("[data-no]").textContent = "I heard nothing. Say it again, or type it."; next(); if (++silent < 2) listen(); else box.focus(); }
   function question(line) {
-    said = line.show; big(line.show, line.en === line.show ? "" : line.en || "", `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
+    said = line.show; big(line.show, line.en === line.show ? "" : line.en || "", game.demo ? "" : `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
   }
   async function answer(text, audio) {
     const me = next(), n = round + 1; game.sound.hush(.2); $("form").hidden = $("[data-skip]").hidden = true; big("Let me think.", "", text ? `You said: "${text}"` : ""); let r, quiet;
@@ -87,13 +87,14 @@ export default function stumps(el, game) {
   function cut() { next(); big("Good night!", "The line to the studio is gone. Your score and your page are safe."); main($("[data-home]")); }
 
   $("form").onsubmit = e => { e.preventDefault(); const t = box.value.trim(); if (t) answer(t); else if (!$("[data-mic]").hidden) game.mic.done(); }; box.oninput = micOff; $("[data-done]").onclick = () => game.mic.done();
-  $("[data-keep]").onclick = async () => { const b = $("[data-keep]"); b.disabled = true; if (!isSample()) try { await guess.keep(last); } catch (e) { console.warn(e); $("[data-en]").textContent = "This browser couldn't keep it for tomorrow. Your score is safe."; b.hidden = true; return main($("[data-home]")); } if (!gone) game.go("home"); };
+  $("[data-keep]").onclick = async () => { const b = $("[data-keep]"); b.disabled = true; if (game.demo) game.demo.guess = last; if (!isSample()) try { await guess.keep(last); } catch (e) { console.warn(e); $("[data-en]").textContent = "This browser couldn't keep it for tomorrow. Your score is safe."; b.hidden = true; return main($("[data-home]")); } if (!gone) game.go("home"); };
   $("[data-hear]").onclick = () => { next(); game.sound.hush(.1); playing = guess.hear(last.audio); };
   $("[data-skip]").onclick = () => { round++; question(game.line(round === 1 ? "presenter_second" : "presenter_next")); };
-  $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = $("[data-hear]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.line("presenter_next")); };
+  $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = $("[data-hear]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.demo?.ask || game.line("presenter_next")); };
   $("[data-home]").onclick = () => game.go("home"); $("[data-more]").onclick = () => game.go("crease");
   write(""); game.sound.play("bell"); const day_line = game.line("stumps_day"); main(talk ? null : $("[data-home]"));
-  if (!talk) { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); big("Good night!", rest(day_line.en || day_line.show)); game.say(day_line); }
+  if (game.demo) { round = 2; question(game.demo.ask); }      // one question is enough there
+  else if (!talk) { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); big("Good night!", rest(day_line.en || day_line.show)); game.say(day_line); }
   else {                                                 // he works out his first question while the commentator ends the day
     big("One moment.", "The presenter has a question about today's pages."); const me = turn, first = game.api.presenter({ ...game.ctx(), round: 0, read }).catch(e => (console.error(e), null));
     Promise.all([first, game.say(day_line)]).then(([r]) => { if (gone || me !== turn) return; r?.line ? question(r.line) : cut(); });

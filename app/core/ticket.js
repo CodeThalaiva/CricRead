@@ -14,12 +14,12 @@ export function rows(inn) {
 
 export async function ticket(game) {
   const { state, book, inn, art } = game, c = Object.assign(document.createElement("canvas"), { width: W * 2, height: H * 2 }), g = c.getContext("2d"), name = state.name || "Batter";
-  const TITLE = "Geist, Indic, sans-serif", BOOKS = 'Literata, Kitab, "Tiro Devanagari Hindi", serif', words = name + book.title + book.author + "0123456789*W";
-  await Promise.all([`600 40px ${TITLE}`, `400 20px ${TITLE}`, `400 30px ${BOOKS}`].map(f => document.fonts.load(f, words))).catch(() => {});      // a canvas doesn't wait for a font by itself
+  const TITLE = "Fraunces, Indic, serif", PLAIN = '"Wix Madefor Text", Indic, sans-serif', BOOKS = 'Literata, Kitab, "Tiro Devanagari Hindi", serif', words = name + book.title + book.author + "0123456789*W";
+  await Promise.all([`500 40px ${TITLE}`, `400 20px ${PLAIN}`, `600 20px ${PLAIN}`, `400 30px ${BOOKS}`].map(f => document.fonts.load(f, words))).catch(() => {});      // a canvas doesn't wait for a font by itself
   const draw = (svg, w, h) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}">${svg}</svg>`); });
   /* writes one line, smaller if it is too long, and cut only when it still doesn't fit */
-  const text = (s, x, y, size, { color = INK, most = 999, least = size, weight = 600, font = TITLE, right = false, mid = false } = {}) => {
-    s = String(s); g.fillStyle = color; g.textAlign = mid ? "center" : right ? "right" : "left"; const set = () => { g.font = `${weight} ${size}px ${font}`; g.letterSpacing = size > 30 && font === TITLE ? `${-size * .05}px` : "0px"; return g.measureText(s).width; };
+  const text = (s, x, y, size, { color = INK, most = 999, least = size, font = size > 26 ? TITLE : PLAIN, weight = font === TITLE ? 500 : 600, right = false, mid = false } = {}) => {
+    s = String(s); g.fillStyle = color; g.textAlign = mid ? "center" : right ? "right" : "left"; const set = () => { g.font = `${weight} ${size}px ${font}`; g.letterSpacing = size > 30 && font === TITLE ? `${-size * .03}px` : "0px"; return g.measureText(s).width; };
     while (set() > most && size > least) size--; if (set() > most) { const all = [...s]; do { all.pop(); s = all.join("").trim() + "…"; } while (all.length && set() > most); } g.fillText(s, x, y);
   };
   g.scale(2, 2); g.fillStyle = RED; g.fillRect(0, 0, W, H);
@@ -35,6 +35,17 @@ export async function ticket(game) {
     if (k < 2) { g.strokeStyle = QUIET; g.lineWidth = 1.3; g.beginPath(); g.moveTo(60, Y + 11); g.lineTo(480, Y + 11); g.stroke(); }
   });
   g.drawImage(await draw(art.ball(20).replace("<svg ", '<svg x="0" y="0" '), 20, 20), 36, 631, 20, 20);
-  g.strokeStyle = "#fff"; g.lineWidth = 1.6; g.beginPath(); g.arc(46, 641, 9.6, 0, 7); g.stroke(); text("Book Cricket", 62, 646, 15.5, { color: "#fff" }); text(location.host, 504, 646, 14.5, { right: true, color: "#FBDDE0", weight: 400, most: 300 });
+  g.strokeStyle = "#fff"; g.lineWidth = 1.6; g.beginPath(); g.arc(46, 641, 9.6, 0, 7); g.stroke(); text("CricRead", 62, 646, 15.5, { color: "#fff" }); text(location.host, 504, 646, 14.5, { right: true, color: "#FBDDE0", weight: 400, most: 300 });
   c.setAttribute("role", "img"); c.setAttribute("aria-label", `Your match ticket: ${name}, ${inn.runs} not out, ${book.title}, ${inn.shots.length * 2} pages`); return c;
+}
+
+/* The button that sends the ticket: a phone's own share menu, and on a laptop a saved picture. It is ready before they press, because a share menu only opens straight after a tap. */
+export async function passOn(canvas, { inn, book }, button, dare = "") {
+  const png = await new Promise(ok => canvas.toBlob(ok, "image/png")); if (!png) return; let back = 0;
+  const file = new File([png], "cricread-ticket.png", { type: "image/png" }), phone = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] }), rest = () => { button.textContent = dare || (phone ? "Share my ticket" : "Save my ticket"); };
+  function save() { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); button.textContent = "Saved as a picture"; clearTimeout(back); back = setTimeout(rest, 4000); }
+  rest(); button.disabled = false; button.onclick = async () => {
+    if (!phone) return save();
+    try { await navigator.share({ files: [file], text: `I scored ${inn.runs}* reading ${book.title}. Can you beat it? ${location.origin}` }); } catch (e) { if (e.name !== "AbortError") save(); }      // they closed the menu, or this browser can't after all
+  };
 }

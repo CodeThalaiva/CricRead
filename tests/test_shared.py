@@ -15,7 +15,7 @@ def test_prepared_lines():
             assert len(l["show"].split()) <= 20 and not re.search(r"\{n\}[^.!?]*\b(raha|rahi|gaya|gayi|aaya|aayi)\b", l["show"]), (key, l)
 
 def test_pages_are_served_and_the_key_is_not():
-    assert "Book cricket" in web.get("/").text and web.get("/shared/lines.json").status_code == 200
+    assert "CricRead" in web.get("/").text and web.get("/shared/lines.json").status_code == 200
     assert web.get("/core/main.js").headers["content-type"].startswith("text/javascript")          # or the browser refuses to run it
     assert all(web.get(u).status_code == 404 for u in ("/.env", "/shared/../.env", "/voice/sarvam.py", "/main.py"))
 
@@ -181,3 +181,18 @@ def test_the_innings_on_radio():
         page.click("[data-play]"); assert page.inner_text("[data-play]") == "Play on"; page.wait_for_timeout(2800); assert page.get_attribute("li.now button", "data-part") == "1", "a pause waits"
         page.click("[data-part='4']"); page.wait_for_function("document.querySelector('[data-play]').textContent === 'Play again'", timeout=20000)
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight"); page.click("[data-ticket]"); page.wait_for_function("document.body.dataset.screen === 'finish'"); assert not page.mistakes, page.mistakes
+
+def test_the_demo():
+    """One stop alone, a page turned too fast, the last ball with its hint, a sad reason, and nothing of it in the reader's own memory."""
+    from browser import URL, browser
+    book = json.loads((ROOT / "shared/demo.json").read_text(encoding="utf-8")); assert [p["page"] for p in book["pages"]] == [2, 4, 6, 8, 10] and len(book["pages"][-1]["stumps"]) == 3 and web.get("/api/books/demo").status_code == 404, "it is not on the shelf"
+    with browser(1280, 640) as page:
+        page.goto(URL + "?fake#home"); page.click("[data-demo]"); page.wait_for_selector("[data-stop]"); before = page.evaluate("localStorage.getItem('book-cricket')"); inside = page.frame_locator("iframe")
+        assert page.locator("[data-stop]").count() == 10; page.click("[data-play]"); page.click("[data-n='26']"); assert "It is 6" in page.inner_text(".after"); page.click(".after .btn"); page.click(".card .btn")
+        for _ in range(2): inside.locator("[data-turn]").click()
+        page.wait_for_selector(".strip p:has-text('Too fast')"); page.wait_for_timeout(2600); inside.locator("[data-turn]").click(); page.wait_for_selector(".strip p:has-text('2 runs')"); page.click("[data-map]")
+        page.click("[data-stop='5']"); page.click(".card .btn"); page.fill(".ump input", "<b>homework</b>"); page.keyboard.press("Enter"); page.wait_for_selector("[data-next]:visible"); assert "<b>homework</b>" in page.inner_text(".bubble h1") and "Not out" in page.inner_text(".bubble")
+        page.fill(".ump input", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_selector("text=It's okay. Go."); assert not page.is_visible(".ump input") and not page.is_visible(".strip"), "no joke and no persuading"; page.click("text=Go on"); page.wait_for_selector("[data-stop='5']"); assert page.locator("li.done").count() == 5, "one stop alone ends on the map"
+        page.click("[data-stop='8']"); page.wait_for_timeout(300); inside.locator("[data-turn]").wait_for(); page.wait_for_timeout(2900); inside.locator("[data-turn]").click(); page.click(".card .btn"); page.click("[data-no]"); page.wait_for_selector("text=Think of these"); page.fill(".end input", "no idea"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Out!')")
+        page.click(".end .btn"); page.fill(".end input", "a basket full of lost cricket balls"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Not out!')"); page.click(".end .btn"); page.wait_for_selector("[data-stop='8']")
+        page.click("[data-stop='9']"); page.click(".card .btn"); page.wait_for_selector("[data-dare]:enabled"); assert "13 runs" in page.inner_text(".won"); assert page.evaluate("localStorage.getItem('book-cricket')") == before; assert not page.mistakes, page.mistakes

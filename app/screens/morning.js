@@ -7,7 +7,7 @@ const css = `
 .morning header{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px;padding:0 var(--side);border-bottom:1px solid var(--quiet)}
 .morning main{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:30px 72px;padding:24px var(--side)}
 .morning .say{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:min(22px,2.4vh)}.morning .say>*{margin:0;max-width:100%}
-.morning [data-last]:empty{display:none}.morning .last{margin:0;padding:12px 18px;border-left:4px solid var(--ball);background:var(--face);font-size:18px;overflow-wrap:anywhere}.morning .soft{color:var(--ink-soft)}.morning .ask{font:600 28px/1.3 var(--title);letter-spacing:-.03em}.morning .ask em{font-style:normal;color:var(--ball)}
+.morning [data-last]:empty{display:none}.morning .last{margin:0;padding:12px 18px;border-left:4px solid var(--ball);background:var(--face);font-size:18px;overflow-wrap:anywhere}.morning .soft{color:var(--ink-soft)}.morning .ask{font:500 28px/1.3 var(--title);letter-spacing:-.03em}.morning .ask em{font-style:normal;color:var(--ball)}
 .morning form{width:min(560px,100%);display:flex;flex-direction:column;gap:14px}.morning .row,.morning .hear{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
 .morning .wheel{flex:0 1 clamp(260px,68vh,540px);min-width:0}.morning strong{display:flex;align-items:center;gap:12px}
 @media (max-height:760px) and (min-width:761px) {.morning header{height:56px}.morning .big{font-size:11.5vh}.morning .ask{font-size:23px}.morning main{padding:12px var(--side)}}
@@ -33,7 +33,7 @@ export default function morning(el, game) {
     $("[data-blank]").onclick = () => { next(); result("missed"); }; $("[data-heard]").onclick = () => game.mic.done(); $("#recall").oninput = next; if (matchMedia("(pointer:fine)").matches) $("#recall").focus();
   }
   /* what they thought last night, if they haven't read that page yet. In their own voice, when they spoke */
-  guess.get(book.id).then(g => {
+  (game.demo ? Promise.resolve(game.demo.guess) : guess.get(book.id)).then(g => {
     if (gone || !$("[data-last]") || g?.page !== game.leaf.page || g.day === inn.day) return;
     $("[data-last]").innerHTML = `<p class="last" data-guess>Last night you guessed: <b>"${art.esc(g.text)}"</b> Page ${g.page} will tell. ${g.audio ? `<button type="button" class="link" data-own>Hear yourself</button>` : ""}</p>`;
     if (g.audio) $("[data-own]").onclick = () => { next(); game.sound.hush(.2); own?.stop(); own = guess.hear(g.audio); };

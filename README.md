@@ -1,6 +1,6 @@
-# Book Cricket
+# CricRead
 
-**Book cricket, but you have to read the page.** A reading website for people who start books and never finish them.
+**Reading made interesting, using the theme of cricket.** A reading website for people who start books and never finish them.
 
 In the classroom game, you open a book anywhere and the last digit of the page number is your score. Nobody ever reads the book. Here, a page scores only after you've read it. A Hindi commentator calls every page, three stumps test what you remember, and if you try to quit, the third umpire asks you why, in any Indian language, and argues with you.
 

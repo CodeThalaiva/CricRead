@@ -217,6 +217,15 @@ def translate(text: str, lang: str) -> str:
     r = client.text.translate(input=text[:1000], source_language_code="auto", target_language_code=lang, model="mayura:v1", mode="modern-colloquial")
     return r.translated_text
 
+@lru_cache(maxsize=4000)
+def explain(words: str, sentence: str) -> str:
+    """An English book for someone who reads English: a translation would explain nothing, so 105B says it in simple words. The words themselves again are no answer."""
+    try:
+        got = as_json(P.MEANING, f"WORDS: {words}\nWHERE THEY STAND: {sentence}", {"meaning": "the meaning in simple English, at most 12 words"})["meaning"].strip().rstrip(".")
+    except Exception as e:
+        logging.warning("explain: %s", e); got = ""
+    return got if got and got.lower() != words.lower() else translate(words, "hi-IN")
+
 def localise(line: dict, lang: str) -> dict:
     """The prepared lines are written in Hindi and English. Other languages come from Mayura."""
     if lang == "hi-IN" or not line["en"]:

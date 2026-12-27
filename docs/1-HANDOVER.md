@@ -1,4 +1,4 @@
-# Book Cricket: the whole project in one file
+# CricRead: the whole project in one file
 
 > Written on 25 December 2026, evening. **This is the one file to trust.** It replaces every earlier plan, including `book-cricket-final-plan.md`, `book-cricket-context.md` and Naksha. Give it to any AI before it helps you. It contains everything that AI needs to know about what we're building, why, and how.
 
@@ -26,7 +26,7 @@
 
 ## 1. The project in one minute
 
-**Book cricket, but you have to read the page.**
+**CricRead: reading made interesting, using the theme of cricket.**
 
 Book cricket is a game Indian students play at the back of the class. You open a textbook anywhere, and the last digit of the page number is your score. 2, 4 and 6 are runs, 8 counts as 1, and 0 means you're out. Nobody ever reads the book.
 
@@ -91,11 +91,11 @@ So every ten page numbers are worth exactly **13 runs and one wicket ball**. Tha
 
 ## 3. One reader, from the first visit to the last page
 
-**Minute 0.** Asha opens the link. She sees a stand full of people, the title "Book cricket, but you have to read", and one big red button: **Play a Super Over**.
+**Minute 0.** Asha opens the link. She sees a stand full of people, the title "CricRead", and one big button: **Try the demo**. It is a six-minute tour of everything, in one tiny story (`demo.js`, `shared/demo.json`, see `design-decisions.md`).
 
 **The toss, 13 seconds.** A school notebook riffles open on a wooden desk. Page 46. A red pen circles the 6. **SIX!** It riffles again. Page 130. **OUT!** Then one line: "One new rule. A page scores only if you read it." She writes her name on the notebook's cover and picks a commentator. Any key skips to the name.
 
-**The Super Over, 5 minutes.** A complete mystery in five leaves, called *2:17*. Page 2 is two runs, page 4 is a four, page 6 is a six, page 8 is a single and asks you to guess a twist, and page 10 is a wicket ball. While she reads, it's dark and silent. Each time she turns, the crowd jumps up and the commentator shouts something about *this* page. At the end three stumps ask her what happened. She talks, two stay up. "Not out!"
+**The first book, 5 minutes.** It stands on the shelf. A complete mystery in five leaves, called *2:17*. Page 2 is two runs, page 4 is a four, page 6 is a six, page 8 is a single and asks you to guess a twist, and page 10 is a wicket ball. While she reads, it's dark and silent. Each time she turns, the crowd jumps up and the commentator shouts something about *this* page. At the end three stumps ask her what happened. She talks, two stay up. "Not out!"
 
 **She picks a real book.** After six minutes she wants to stop. She presses **B**. The stadium goes dark. The third umpire asks: "Ruko. Kyun jaana hai?" Her microphone is already listening. She says "kal padhungi yaar". He says: "Kal? Tara ka haath darwaze par hai. Ek panna. Bas ek!" She laughs, and reads one more page.
 
@@ -113,7 +113,7 @@ Each screen is one file in `app/screens`. Each has a picture in `docs/screens`, 
 
 ### 4.1 Home: the pavilion (`home.js`, person 4)
 
-The first thing a judge sees. In this order: the stands, the title, one sentence, the red button **Play a Super Over**, the overnight score of a returning reader with **Resume innings**, the shelf of books, and the settings.
+The first thing a judge sees. In this order: the stands, the title, one sentence, the main button **Try the demo**, the overnight score of a returning reader with **Resume innings**, the shelf of books, and the settings.
 
 - The shelf shows a cover for every book, with its length in overs and minutes. Our books come first, then the reader's own. The last slot is always **Bring your own book**.
 - Settings: commentator (Sports or Shayari), language of the commentary (11), and sound on or off. Under them, one small line: "Voices, ears and judgement by Sarvam."

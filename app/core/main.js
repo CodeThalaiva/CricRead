@@ -9,13 +9,14 @@ import { mic } from "./mic.js";
 import * as mybooks from "./mybooks.js";
 import * as art from "./art.js";
 
-const SCREENS = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
+const SCREENS = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
 const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
 let stop = null, ticket = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
 export const game = {
   state, save, reset, today, rules, api, sound, mic, mybooks, art,
   quiet: query.has("quiet"),                             // ?quiet is the same book with no cricket, to compare against
+  demo: query.has("demo") ? {} : null,                   // the website inside the frame of screens/demo.js: a sample book, and nothing is saved, counted or uploaded
   lines: null,                                           // shared/lines.json
   book: null,                                            // the open book
   note: {},                                              // what the last screen passed on: game.go("cheer", { runs: 4 }) gives game.note.runs
@@ -105,8 +106,17 @@ async function sample(name) {
 
 function trouble(text, e) { console.error(e); box.innerHTML = `<div style="padding:80px;font:600 22px/1.6 Mukta,sans-serif"><p>${text}</p><pre style="white-space:pre-wrap;font:16px/1.6 monospace;background:#fff;color:#8E1227;padding:20px;border-radius:10px"></pre><p><a href="#home">Back to the home page</a></p></div>`; box.querySelector("pre").textContent = e.stack || e; }
 
+/* /?demo: the demo steers this page from outside. Uploading is played, not done */
+async function demo() {
+  useSample(); const sampleBook = await fetch("/shared/demo.json").then(r => r.json()), copy = () => structuredClone(sampleBook);
+  Object.assign(state, { lang: "en-IN", paper: "day", sized: false, face: "book", air: "normal", guide: false, current: "" }); state.name = ""; delete state.innings.demo;
+  api.log = () => {}; api.book = async () => copy(); api.upload = async () => ({ id: "demo" });
+  game.follow = async (id, tell) => { const all = copy(), n = all.pages.length; for (let k = 0; k <= n; k++) { await wait(k ? 650 : 900); tell({ status: k === n ? "ready" : "preparing", note: "", pages_found: n * 2, leaves_ready: k, leaves_total: n, book: k ? { ...all, pages: all.pages.slice(0, k), more: k < n } : null }); } };
+  game.demo.ask = { ...sampleBook.ask, key: "presenter_next", lang: "en-IN" }; game.demo.last = { ...sampleBook.last, key: "why", lang: "en-IN" }; game.demo.ready = true;
+}
+
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2" };
+const OWNER = { home: "4", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2", demo: "round 2" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;
@@ -119,5 +129,6 @@ window.game = game;                                      // so you can look at i
 (async () => {
   try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start()]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
   mic.ok &&= api.live;                                   // the stand-in can't hear, so without a key everybody types
+  if (game.demo) return demo();
   sound.mute(state.mute); game.go(location.hash.slice(1) || "home", {}, true);
 })();

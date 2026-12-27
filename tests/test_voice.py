@@ -174,6 +174,7 @@ def test_a_guess_never_reaches_someone_with_a_serious_reason():
 def test_twelfth_man():
     assert send("meaning", **{**C, "read": "She stopped to trim it."}).json()["text"] == "[hi-IN] She stopped to trim it."
     assert send("meaning", **{**C, "read": " "}).status_code == 422
+    r = send("meaning", text="a mischievous smile came to her face", explain=True, **{**C, "lang": "en-IN", "read": "mischievous"}).json(); assert r["text"] and "[" not in r["text"] and "ten-year-old" in calls("chat")[-1][2], "an English reader of an English book gets simple words, not the same word again"
 
 def test_an_outage_is_never_a_pass():
     fake.S["down"] = True

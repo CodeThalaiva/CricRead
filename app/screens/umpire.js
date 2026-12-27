@@ -4,18 +4,17 @@
    He asks, and only when he has finished speaking the microphone opens by itself. Typing and the buttons work the whole time.
    ONE THING MOVES at a time: the ball while he decides, the door when he has decided, the bars while you talk. */
 const css = `
-@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(/welcome/fonts/geist.woff2) format('woff2')}
-.room{--bg:#E3EDE7;--field:#CFE0D6;--ink:#0F2A1E;--quiet:#86A494;--soft:#4A6156;--green:#0E5A3A;--red:#C8162C;--floor:21vh;position:relative;height:100vh;min-height:600px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,var(--ui)}
+.room{--bg:#E3EDE7;--field:#CFE0D6;--ink:#0F2A1E;--quiet:#86A494;--soft:#4A6156;--green:#0E5A3A;--red:#C8162C;--floor:21vh;position:relative;height:100vh;min-height:600px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--ui)}
 .room .words{position:absolute;z-index:2;left:max(4.4vw,calc(50vw - 660px));width:min(54vw,800px);top:4vh;bottom:4vh;display:flex;flex-direction:column;gap:1.8vh;overflow-y:auto;padding:0 8px 8px;margin:0 -8px}
 .room .words>*{margin:0;min-width:0;flex:none;overflow-wrap:break-word}
-.room .who{font:600 19px/1.4 Geist,var(--ui);letter-spacing:-.02em}.room .who h1{font:inherit;margin:0}.room .sign{margin-top:auto;color:var(--red);font-weight:600;font-size:22px}
+.room .who{font:600 19px/1.4 var(--ui);letter-spacing:-.02em}.room .who h1{font:inherit;margin:0}.room .sign{margin-top:auto;color:var(--red);font-weight:600;font-size:22px}
 .room .heard{color:var(--soft);font-size:18px}.room .heard b{color:var(--ink);font-weight:600;font-size:21px;line-height:1.3}.room .heard b,.room [data-heard-en]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.room [data-heard-en]{-webkit-line-clamp:1}
-.room .big{font:600 min(8.2vw,15.5vh,124px)/.95 Geist,var(--ui);letter-spacing:-.055em;text-wrap:balance}.room[data-door=shut] .big{font-size:min(7.4vw,13.5vh,112px)}.room[data-door=wide] .big{font-size:min(6.4vw,12vh,98px)}
+.room .big{font:500 min(8.2vw,15.5vh,124px)/.95 var(--title);letter-spacing:-.03em;text-wrap:balance}.room[data-door=shut] .big{font-size:min(7.4vw,13.5vh,112px)}.room[data-door=wide] .big{font-size:min(6.4vw,12vh,98px)}
 .room .line{font-size:26px;line-height:1.35;max-width:26em}.room .line.long{font-size:21px}.room .en{font-size:18px;line-height:1.4;color:var(--soft);max-width:34em}
 .room .foot{margin-top:auto;min-height:14vh;display:flex;flex-direction:column;justify-content:flex-end;gap:16px}.room .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
 .room form{flex:1 1 340px;max-width:560px;display:flex;align-items:center;height:56px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 24px}.room form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--field)}
 .room input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;font-size:18px;color:var(--ink);outline:0}.room input::placeholder{color:var(--soft);opacity:1}
-.room .btn{min-height:44px;border:0;border-radius:0;box-shadow:none;padding:0;background:none;color:var(--ink);font:600 17px/1.2 Geist,var(--ui);text-decoration:underline;text-decoration-thickness:1.6px;text-underline-offset:6px}.room form .btn{padding:0 16px;text-decoration:none}
+.room .btn{min-height:44px;border:0;border-radius:0;box-shadow:none;padding:0;background:none;color:var(--ink);font:600 17px/1.2 var(--ui);text-decoration:underline;text-decoration-thickness:1.6px;text-underline-offset:6px}.room form .btn{padding:0 16px;text-decoration:none}
 .room .btn.main{min-height:54px;padding:0 28px;border-radius:99px;background:var(--green);color:#fff;text-decoration:none;transition:transform .16s}.room .btn.main:active{transform:translateY(2px)}
 .room :is(button,a):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .room .ear{display:flex;align-items:center;gap:16px;font-weight:600}.room .ear .mic{width:56px;height:56px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}.room .ear strong{display:flex;align-items:center;gap:12px}.room .bars i{background:var(--ink)}

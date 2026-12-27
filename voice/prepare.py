@@ -28,6 +28,9 @@ def wanted() -> dict[str, tuple[str, str, str]]:
         for page in book["pages"] if book.get("checked") else []:      # the shelf shows only checked books
             if page.get("line"):
                 add(page["line"], ["sports", "shayari"])
+    demo = json.loads((sarvam.ROOT / "shared/demo.json").read_text(encoding="utf-8"))      # the demo speaks English only
+    for role, line in [("sports", p["line"]) for p in demo["pages"] if p.get("line")] + [("presenter", demo["ask"]), ("umpire", demo["last"])]:
+        voice = sarvam.voice_for("en-IN", role); out[sarvam.key(voice, line["en"])] = (voice, "en-IN", line["en"])
     return out
 
 def main():

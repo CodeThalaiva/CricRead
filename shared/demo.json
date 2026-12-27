@@ -1,0 +1,136 @@
+{
+ "id": "demo",
+ "checked": false,
+ "title": "The Scariest Lady",
+ "author": "An original story by our team",
+ "lang": "en-IN",
+ "about": "The tiny book of the demo. It is not on the shelf.",
+ "cover": "plain",
+ "start": {
+  "page": 2,
+  "runs": 0
+ },
+ "so_far": "",
+ "names": [
+  "Gappu",
+  "Mrs. Pinto"
+ ],
+ "ask": {
+  "show": "What will the lady do now?",
+  "speak": "The day is over. What do you think: what will the lady do now?",
+  "en": "The day is over. What do you think: what will the lady do now?"
+ },
+ "last": {
+  "show": "What do you remember?",
+  "speak": "This is the last ball. What do you remember?",
+  "en": "This is the last ball. What do you remember?"
+ },
+ "pages": [
+  {
+   "page": 2,
+   "left": [
+    "Gappu hit the ball so hard that it flew over the wall.",
+    "“Oh no,” said his friends. It was their only ball."
+   ],
+   "right": [
+    "It had landed in the garden of Mrs. Pinto, the scariest lady in the street.",
+    "Nobody ever came back from there with a ball."
+   ],
+   "line": {
+    "show": "Two runs! And the ball is in the scariest garden in the street!",
+    "speak": "Two runs! And the ball is in the scariest garden in the street!",
+    "en": "Two runs! And the ball is in the scariest garden in the street!"
+   },
+   "next": {
+    "ball": "slower"
+   }
+  },
+  {
+   "page": 4,
+   "left": [
+    "Gappu climbed over the wall. The garden was dark and very quiet.",
+    "By the door stood a big basket with a cloth on it."
+   ],
+   "right": [
+    "Something was hiding under the cloth. Something round.",
+    "Gappu put out his hand and pulled the cloth away."
+   ],
+   "line": {
+    "show": "Four! He has opened the basket. What has he found?",
+    "speak": "Four! He has opened the basket. What has he found?",
+    "en": "Four! He has opened the basket. What has he found?"
+   },
+   "next": {
+    "ball": "googly",
+    "ask": "What is in the basket?",
+    "options": [
+     "A sleeping cat",
+     "A hundred lost balls"
+    ],
+    "right": 1
+   }
+  },
+  {
+   "page": 6,
+   "left": [
+    "Cricket balls! Red ones, green ones, even a flat one. So this was where all the lost balls went.",
+    "“Thief!” said a voice."
+   ],
+   "right": [
+    "Mrs. Pinto stood behind him with a walking stick.",
+    "She picked up a red ball. Then a mischievous smile came to her face."
+   ],
+   "line": {
+    "show": "Six! A basket of lost balls, and Mrs. Pinto is right behind him!",
+    "speak": "Six! A basket of lost balls, and Mrs. Pinto is right behind him!",
+    "en": "Six! A basket of lost balls, and Mrs. Pinto is right behind him!"
+   },
+   "next": {
+    "ball": "bouncer"
+   }
+  },
+  {
+   "page": 8,
+   "left": [
+    "“Can you bat?” asked Mrs. Pinto. “Then stand there.”",
+    "She dropped her stick. She took six slow steps."
+   ],
+   "right": [
+    "Clack! The ball hit the middle stump before Gappu could blink.",
+    "“Out,” said Mrs. Pinto, and for the first time in years, she laughed."
+   ],
+   "line": {
+    "show": "One run! Mrs. Pinto can bowl! The middle stump is gone!",
+    "speak": "One run! Mrs. Pinto can bowl! The middle stump is gone!",
+    "en": "One run! Mrs. Pinto can bowl! The middle stump is gone!"
+   },
+   "next": {
+    "ball": "slower"
+   }
+  },
+  {
+   "page": 10,
+   "left": [
+    "“When I was young, I once took ten wickets in one match,” she said. “Nobody here has ever asked me about it.”"
+   ],
+   "right": [
+    "She gave him the whole basket.",
+    "“Come back tomorrow,” said Mrs. Pinto. “And bring your friends. You all need practice.”"
+   ],
+   "stumps": [
+    {
+     "cue": "The basket",
+     "idea": "it was full of lost cricket balls"
+    },
+    {
+     "cue": "Her ball",
+     "idea": "Mrs. Pinto bowled Gappu out"
+    },
+    {
+     "cue": "When she was young",
+     "idea": "she took ten wickets in one match"
+    }
+   ]
+  }
+ ]
+}

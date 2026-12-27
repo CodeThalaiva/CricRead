@@ -6,8 +6,8 @@
   --green: #0E5A3A; --ball: #C8162C;                                /* green: the main button and links. Red: the ball, and what counts right now: the score, the digit, a wicket */
   --pen: 2px solid var(--ink);                                      /* the outline of every solid thing */
   --side: max(clamp(20px, 4.4vw, 64px), calc(50vw - 660px));        /* the empty space on the left and the right */
-  --title: Geist, Indic, "Nirmala UI", system-ui, sans-serif;       /* big words, scores */
-  --ui: Geist, Mukta, Indic, "Nirmala UI", system-ui, sans-serif;   /* everything else */
+  --title: Fraunces, Indic, "Nirmala UI", Georgia, serif;              /* big words, scores */
+  --ui: "Wix Madefor Text", Mukta, Indic, "Nirmala UI", system-ui, sans-serif;   /* everything else */
   --book: Literata, Kitab, "Tiro Devanagari Hindi", Georgia, serif;        /* the book itself */
 }
 * { box-sizing: border-box; }
@@ -21,7 +21,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 input:focus-visible, select:focus-visible { outline-color: var(--green); outline-offset: -3px; }
 select { appearance: none; background: var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230F2A1E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 7 7l5.500-5.500'/%3E%3C/svg%3E") no-repeat right 18px center !important; padding-right: 42px !important; text-overflow: ellipsis; }
 [hidden] { display: none !important; }
-.big { margin: 0; font: 600 min(8.2vw, 15.5vh, 124px)/.95 var(--title); letter-spacing: -.055em; text-wrap: balance; overflow-wrap: break-word; }
+.big { margin: 0; font: 500 min(8.2vw, 15.5vh, 124px)/.95 var(--title); letter-spacing: -.03em; text-wrap: balance; overflow-wrap: break-word; }
 @media (max-width: 760px) { .big { font-size: 13vw; } }
 .brand { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font: 600 18px/1.3 var(--ui); letter-spacing: -.02em; text-decoration: none; }
 
@@ -47,7 +47,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 /* on a phone the main button fills its row, where a thumb finds it */
 @media (max-width: 760px) { .btn.red { flex: 1 1 auto; } .horizon svg { width: 156%; margin-left: -28%; } }
 
-.dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; font: 600 18px/1 var(--title); }
+.dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; font: 500 18px/1 var(--title); }
 .dots li { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--quiet); }
 .dots .done { background: var(--green); box-shadow: none; color: #fff; }
 .dots .now { box-shadow: inset 0 0 0 3px var(--ball); color: var(--ball); }

@@ -15,20 +15,20 @@ export default function pitch(el, game) {
     .pitch header { display: flex; align-items: center; justify-content: space-between; gap: 8px 32px; height: 72px; padding: 0 var(--side); border-bottom: 1px solid var(--quiet); }
     .pitch .soft { color: var(--ink-soft); margin: 0; }
     .pitch main { flex: 1; align-content: center; padding: 26px var(--side); display: flex; flex-wrap: wrap; gap: 30px 72px; }
-    .pitch h1 { flex: 1 1 100%; margin: 0; font: 600 min(7.4vw, 13vh, 108px)/.95 var(--title); letter-spacing: -.06em; }
-    .pitch h2 { margin: 0; font: 600 24px/1.2 var(--title); letter-spacing: -.03em; }
+    .pitch h1 { flex: 1 1 100%; margin: 0; font: 500 min(7.4vw, 13vh, 108px)/.95 var(--title); letter-spacing: -.03em; }
+    .pitch h2 { margin: 0; font: 500 24px/1.2 var(--title); letter-spacing: -.03em; }
     .pitch .ground { position: relative; height: clamp(190px, 34vh, 310px); background: linear-gradient(transparent 87%, var(--field) 0); }
     .pitch .left { position: absolute; left: var(--side); top: 12%; font-weight: 600; }
     .pitch ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
     .pitch ol li { border: 2px dashed var(--quiet); border-radius: 12px; padding: 12px 14px; min-height: 106px; font-weight: 600; font-size: 16px; }
-    .pitch ol b { display: block; font: 600 48px/1.05 var(--title); letter-spacing: -.05em; }
+    .pitch ol b { display: block; font: 500 48px/1.05 var(--title); letter-spacing: -.03em; }
     .pitch ol .in { border: var(--pen); background: var(--face); animation: deal .35s ease-out; } .pitch ol .in b { color: var(--green); }
     .pitch ol .w { background: var(--ball); color: #fff; } .pitch ol .w b { color: #fff; }
     .pitch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .pitch ul li { display: flex; gap: 12px; }
     .pitch .drop { position: relative; display: grid; place-content: center; justify-items: center; text-align: center; gap: 6px; min-height: clamp(130px, 25vh, 240px); padding: 20px; border: 2px dashed var(--ink); border-radius: 18px; background: var(--field); cursor: pointer; }
     .pitch .drop:hover, .pitch .drop.over, .pitch .drop:focus-within { background: var(--face); border-style: solid; }
     .pitch .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-    .pitch .drop b { font: 600 26px/1.2 var(--title); letter-spacing: -.03em; overflow-wrap: anywhere; }
+    .pitch .drop b { font: 500 26px/1.2 var(--title); letter-spacing: -.03em; overflow-wrap: anywhere; }
     .pitch .box { margin-top: 6px; }
     .pitch .fields { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; } .pitch form > .btn { justify-self: start; min-width: 190px; } .pitch:has([data-form-page][hidden]) .horizon { display: none; }
     .pitch .oops { margin: 0; padding: 14px 20px; border-radius: 14px; background: var(--face); border: var(--pen); font-weight: 600; }
@@ -62,7 +62,7 @@ export default function pitch(el, game) {
       <div class="ground"><div data-roller style="height:100%"></div><span class="left" data-left></span></div>
       <main>
         <section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px">
-          <div aria-live="polite"><p data-head tabindex="-1" style="margin:0;font:600 clamp(38px,6.6vh,60px)/1 var(--title);letter-spacing:-.05em;outline:none"></p><p class="soft" data-found style="margin-top:2px;min-height:1.45em"></p><p data-note style="margin:4px 0 0;color:var(--ink);font-weight:600" hidden></p></div>
+          <div aria-live="polite"><p data-head tabindex="-1" style="margin:0;font:500 clamp(38px,6.6vh,60px)/1 var(--title);letter-spacing:-.03em;outline:none"></p><p class="soft" data-found style="margin-top:2px;min-height:1.45em"></p><p data-note style="margin:4px 0 0;color:var(--ink);font-weight:600" hidden></p></div>
           <ol aria-label="Your first over" data-over>${Array(5).fill("<li></li>").join("")}</ol>
           <div data-ready hidden style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px"><button type="button" class="btn red" data-start>Start batting</button><span class="soft" data-rest></span></div>
         </section>

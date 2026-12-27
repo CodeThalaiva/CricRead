@@ -1,4 +1,6 @@
 /* All open licence (OFL), kept here so the site never waits for another server. Indic picks the right script by itself. */
+@font-face{font-family:'Fraunces';font-weight:100 900;font-display:swap;src:url(/fonts/fraunces-latin-opsz-normal.woff2) format('woff2')}
+@font-face{font-family:'Wix Madefor Text';font-weight:400 800;font-display:swap;src:url(/fonts/wix-madefor-text-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-weight:100 900;font-display:swap;src:url(/welcome/fonts/geist.woff2) format('woff2')}
 @font-face{font-family:'Teko';font-weight:500;font-display:swap;src:url(/fonts/teko-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Teko';font-weight:600;font-display:swap;src:url(/fonts/teko-latin-600-normal.woff2) format('woff2')}

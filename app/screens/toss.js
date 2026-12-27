@@ -10,19 +10,19 @@ const CSS = `<style>
 .toss .pg,.toss .lf,.toss .lf>div{position:absolute;top:0;width:600px;height:800px}
 .toss .pp{background:var(--face);box-shadow:inset 0 0 0 3px var(--ink);overflow:hidden}
 
-.toss .pp .n{position:absolute;top:30px;font:600 84px/1 var(--title);letter-spacing:-3px}.toss .pp.l .n{left:54px}.toss .pp.r .n{right:54px}
+.toss .pp .n{position:absolute;top:30px;font:500 84px/1 var(--title);letter-spacing:-3px}.toss .pp.l .n{left:54px}.toss .pp.r .n{right:54px}
 .toss .pp i{position:absolute;height:4px;border-radius:2px;background:var(--quiet)}
 .toss .lf{left:600px;transform-origin:0 50%;transform-style:preserve-3d}
 .toss .lf>div{left:0;backface-visibility:hidden}.toss .lf>.b{transform:rotateY(180deg)}
 .toss .six{color:var(--ball)!important}
-.toss .shout{font:600 380px/.8 var(--title);letter-spacing:-.07em;color:var(--ink);-webkit-text-stroke:44px var(--bg);paint-order:stroke fill;white-space:nowrap}
+.toss .shout{font:500 380px/.8 var(--title);letter-spacing:-.07em;color:var(--ink);-webkit-text-stroke:44px var(--bg);paint-order:stroke fill;white-space:nowrap}
 .toss .cov{position:absolute;background:var(--face);border:var(--pen);border-radius:4px 14px 14px 4px;box-shadow:9px 9px 0 -2px var(--face),9px 9px 0 0 var(--ink)}
 .toss .rule{inset:0;background:var(--bg);display:grid;place-content:center;text-align:center;visibility:hidden}
 .toss form{position:absolute;inset:0;display:none;place-items:center;overflow:auto;padding:24px}
 .toss .label{border:1px solid var(--quiet);border-radius:8px;padding:22px 28px 24px;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:10px 18px}
 .toss .label small{font:600 18px/1 var(--ui);color:var(--ink-soft)}
-.toss .label input{border:0;border-bottom:3px solid var(--ball);outline:0!important;background:none;color:var(--ink);font:600 38px/1.3 var(--title);letter-spacing:-.03em;width:100%;min-width:0;padding:0 4px}
-.toss .label b{font:600 30px/1.3 var(--title);letter-spacing:-.03em}
+.toss .label input{border:0;border-bottom:3px solid var(--ball);outline:0!important;background:none;color:var(--ink);font:500 38px/1.3 var(--title);letter-spacing:-.03em;width:100%;min-width:0;padding:0 4px}
+.toss .label b{font:500 30px/1.3 var(--title);letter-spacing:-.03em}
 @media (orientation:portrait){.toss .shout{left:600px!important}.toss .rule{inset:0 340px}.toss .rule>:first-child{font-size:64px!important}.toss .rule>:last-child{font-size:158px!important}.toss .rule br{display:none}.toss form{padding:20px 26px 28px 18px}}
 .toss .cov::before{content:"";position:absolute;inset:14px 14px 14px 26px;border:1.2px solid var(--quiet);border-radius:3px 8px 8px 3px;pointer-events:none}.toss .cov::after{content:"";position:absolute;left:13px;top:0;bottom:0;border-left:1.2px solid var(--quiet)}.toss .cov>*{position:relative;z-index:1}
 @media (max-width:480px){.toss form>.cov{padding:26px 20px 26px 32px!important;gap:22px!important}.toss .cov::before{display:none}.toss .cov .btn.red{align-self:stretch!important}.toss .label input{min-height:46px}.toss .label{padding:18px 16px 20px;gap:10px 14px}.toss .label input,.toss .label b{font-size:22px}}
@@ -38,13 +38,13 @@ export default function toss(el, game) {
       <svg viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="inset:0"><path d="M0 700 H1920" stroke="#0F2A1E" stroke-width="3"/><path d="M0 742 H1920" stroke="#86A494" stroke-width="2"/></svg>
       <div class="desk"><div class="bk"></div><svg class="marks" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="position:absolute;inset:0">${ring(476, 192)}${ring(511, 192)}</svg></div>
       <div class="shout six" style="left:900px;top:330px;visibility:hidden">SIX!</div><div class="shout out" style="left:850px;top:330px;visibility:hidden">OUT!</div>
-      <div class="rule"><div style="font:600 54px/1 var(--title);letter-spacing:-.03em;color:var(--ball)">One new rule</div><div style="font:600 190px/.93 var(--title);letter-spacing:-.06em;margin-top:28px">A page scores only<br>if you read it.</div></div>
+      <div class="rule"><div style="font:500 54px/1 var(--title);letter-spacing:-.03em;color:var(--ball)">One new rule</div><div style="font:500 190px/.93 var(--title);letter-spacing:-.03em;margin-top:28px">A page scores only<br>if you read it.</div></div>
     </div>
     <form autocomplete="off"><div class="cov" style="position:relative;width:min(760px,100%);padding:54px clamp(20px,7vw,84px) 44px;display:flex;flex-direction:column;gap:26px">
       <div class="label"><small><label for="who">Name</label></small><input id="who" maxlength="16" required placeholder="write it here"><small>Subject</small><b>${art.esc(note.title || "Reading")}</b></div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px"><span id="boxname" style="font-weight:600">Your commentator</span><div role="group" aria-labelledby="boxname" style="display:flex;gap:8px">${[["sports", "Sports"], ["shayari", "Shayari"]].map(([k, t]) => `<button type="button" class="btn" data-box="${k}">${t}</button>`).join("")}</div></div>
       <p style="margin:0">Your browser may ask for the microphone. We listen only when you're asked something. Sarvam turns it into words, and we don't keep the recording. You can always type instead.</p>
-      <button class="btn red" style="align-self:flex-start">Walk out to bat</button><p data-hello aria-live="polite" style="margin:0;font:600 26px/1.2 var(--title);letter-spacing:-.02em;min-height:1.2em"></p>
+      <button class="btn red" style="align-self:flex-start">Walk out to bat</button><p data-hello aria-live="polite" style="margin:0;font:500 26px/1.2 var(--title);letter-spacing:-.02em;min-height:1.2em"></p>
     </div></form>
     <button type="button" class="btn skip">Skip</button></div>`;
   const $ = s => el.querySelector(s), stage = $(".stage"), form = $("form");

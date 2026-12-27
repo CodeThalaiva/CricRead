@@ -6,7 +6,7 @@ A longer path takes you further into a screen:  python start.py look umpire --ty
 import argparse
 from browser import ROOT, URL, browser
 
-ALL = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"]
+ALL = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"]
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("screens", nargs="*", default=ALL); a.add_argument("--type", default=""); a.add_argument("--wait", type=float, default=1.2); a = a.parse_args()
     out = ROOT / "shots"; out.mkdir(exist_ok=True)
