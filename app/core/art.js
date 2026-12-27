@@ -119,6 +119,8 @@ const SIGNS = {
   kabuliwala: `<path d="M32 26 Q8 52 18 78 Q45 88 72 78 Q82 52 58 26Z M32 26 Q45 32 58 26 M32 26 L26 12 Q36 18 45 11 Q54 18 64 12 L58 26 M34 44 Q30 58 34 70"/>`,
   own: `<path d="M45 28 Q28 16 8 22 V72 Q28 66 45 78 Q62 66 82 72 V22 Q62 16 45 28 V78 M17 34 Q28 32 37 38 M17 45 Q28 43 37 49 M53 38 Q62 32 73 34 M53 49 Q62 43 73 45"/>`,
 };
+/* The same sign, alone, for the first page of the book */
+export const sign = (b, size = 54) => `<svg width="${size}" height="${size}" viewBox="0 0 90 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g></svg>`;
 export function cover(b, tall = 186) {
   const red = b.id === "super-over" || b.id === "band-haveli", ink = red ? "#fff" : INK, line = red ? "#F3B4BB" : QUIET; let [lines, size] = NAMES[b.id] || [[]];
   if (!size) {

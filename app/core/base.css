@@ -8,7 +8,7 @@
   --side: max(clamp(20px, 4.4vw, 64px), calc(50vw - 660px));        /* the empty space on the left and the right */
   --title: Geist, Indic, "Nirmala UI", system-ui, sans-serif;       /* big words, scores */
   --ui: Geist, Mukta, Indic, "Nirmala UI", system-ui, sans-serif;   /* everything else */
-  --book: Literata, "Tiro Devanagari Hindi", Georgia, serif;        /* the book itself */
+  --book: Literata, Kitab, "Tiro Devanagari Hindi", Georgia, serif;        /* the book itself */
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); }

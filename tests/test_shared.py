@@ -66,7 +66,7 @@ def test_the_reading_page_on_a_phone():
         boxes = lambda s: page.eval_on_selector_all(s, "all => all.map(n => n.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
         assert all(right - left > 300 for left, _, right, _ in boxes("[data-text]")), "the lines are too short to read"
         shown = lambda: [b for b in boxes(".crease footer button") if b[2] > b[0]]; assert len(shown()) == 5; page.click("[data-aa]")      # paper, text size and looking back wait behind Aa
-        buttons = shown(); assert len(buttons) == 11 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 844 for b in buttons), "a button is outside the screen"
+        buttons = shown(); assert len(buttons) == 18 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 844 for b in buttons), "a button is outside the screen"
         assert not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
         page.evaluate("document.querySelector('article').scrollTop = 1e6"); assert boxes("[data-text] p")[-1][3] < boxes(".crease footer")[0][1], "the last line can't be reached"
         page.click("[data-back]"); assert page.is_visible("text=Already read"); page.click("[data-turn]"); assert not page.is_visible("text=Already read"); page.click("[data-aa]"); assert len(shown()) == 5
@@ -85,4 +85,18 @@ def test_a_phone_held_sideways():
         assert page.evaluate("[...document.querySelectorAll('[data-text] p')].at(-1).getBoundingClientRect().bottom < document.querySelector('.crease footer').getBoundingClientRect().top")
         page.evaluate("async () => { for (let k = 0; k < 4; k++) game.play('turn'); game.go('wicket'); }"); page.wait_for_selector("#memory")
         assert page.evaluate("document.querySelector('.ask').getBoundingClientRect().top >= document.querySelector('.wkt header').getBoundingClientRect().bottom && document.documentElement.scrollHeight >= document.querySelector('[data-blank]').getBoundingClientRect().bottom")
+        assert not page.mistakes, page.mistakes
+
+def test_the_reading_page_is_a_book():
+    """Whatever letters and spacing somebody picks, no page of any book may lose a line. And the guide moves only when they move it."""
+    from browser import URL, browser
+    with browser(1280, 640) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
+        page.evaluate("async () => { game.state.name = 'Asha'; await game.open('super-over'); game.go('crease'); }"); page.wait_for_selector("[data-text] p"); page.click("[data-aa]")
+        page.click("[data-guide]"); at = lambda: page.evaluate("document.querySelector('.guide').getBoundingClientRect().top"); first = at(); page.clock.install(); page.clock.run_for(5000); assert at() == first; page.keyboard.press("ArrowDown"); assert at() > first
+        page.keyboard.press("g"); assert not page.query_selector(".guide")
+        lost = """async a => { const [id, face, air] = a; Object.assign(game.state, { face, air }); await game.open(id); const out = []; for (let i = 0; i < game.book.pages.length; i++) { game.inn.i = i; await game.go("crease"); await document.fonts.ready; await new Promise(r => requestAnimationFrame(r));
+            for (const n of document.querySelectorAll("[data-text]")) if (n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1) out.push(id + " " + i); } return out; }"""
+        for book in ("band-haveli", "idgah", "ponniyin-selvan", "indulekha"):
+            for face, air in (("book", "normal"), ("plain", "airy"), ("book", "snug")): assert page.evaluate(lost, [book, face, air]) == [], (book, face, air)
         assert not page.mistakes, page.mistakes
