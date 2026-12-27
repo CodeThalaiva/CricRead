@@ -1,6 +1,6 @@
 """The voice half of the server. shared/API.md is the contract. OWNER: person 1.
 Every call carries all it needs, so nothing here looks up a book. If a call fails, the app shows bad light and nobody loses anything."""
-import json, logging, random, sqlite3, time
+import json, logging, random, sqlite3, threading, time
 from collections import defaultdict, deque
 from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
@@ -223,11 +223,12 @@ def meaning(request: Request, data: str = Form()):
 
 # ---------- how people play. It proves whether the cricket works: /?quiet is the same book with no cricket. ----------
 db = sqlite3.connect(ROOT / "game.db", check_same_thread=False)
+one_at_a_time = threading.Lock()                          # the requests come from many threads, and share this one connection
 db.execute("CREATE TABLE IF NOT EXISTS log (visitor TEXT, variant TEXT, event TEXT, page INT, at REAL)")
 
 @router.post("/log")
 def record(visitor: str = Form(), variant: str = Form(), event: str = Form(), page: int = Form()):
-    with db:
+    with one_at_a_time, db:
         db.execute("INSERT INTO log VALUES (?,?,?,?,?)", (visitor[:20], variant[:8], event[:8], page, time.time()))
     return {"ok": True}
 
@@ -235,9 +236,10 @@ def record(visitor: str = Form(), variant: str = Form(), event: str = Form(), pa
 def stats():
     """Do people read further with cricket than without it?"""
     out = {}
-    for variant, people, pages in db.execute("""SELECT variant, COUNT(*), AVG(n) FROM (SELECT variant, visitor,
-            COUNT(DISTINCT CASE WHEN event='page' THEN page END) n FROM log GROUP BY variant, visitor) GROUP BY variant"""):
-        out[variant] = {"people": people, "pages_each": round(pages, 1)}
-    asked, stayed = db.execute("""SELECT COUNT(*), COALESCE(SUM(EXISTS(SELECT 1 FROM log p WHERE p.visitor=a.visitor AND p.event='page' AND p.at>a.at)),0)
-            FROM (SELECT visitor, MIN(at) at FROM log WHERE event='ask' GROUP BY visitor) a""").fetchone()
+    with one_at_a_time:
+        for variant, people, pages in db.execute("""SELECT variant, COUNT(*), AVG(n) FROM (SELECT variant, visitor,
+                COUNT(DISTINCT CASE WHEN event='page' THEN page END) n FROM log GROUP BY variant, visitor) GROUP BY variant"""):
+            out[variant] = {"people": people, "pages_each": round(pages, 1)}
+        asked, stayed = db.execute("""SELECT COUNT(*), COALESCE(SUM(EXISTS(SELECT 1 FROM log p WHERE p.visitor=a.visitor AND p.event='page' AND p.at>a.at)),0)
+                FROM (SELECT visitor, MIN(at) at FROM log WHERE event='ask' GROUP BY visitor) a""").fetchone()
     return {**out, "tried_to_quit": asked, "then_read_on": stayed}

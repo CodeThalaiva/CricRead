@@ -3,7 +3,7 @@
    Pictures of each one in use are in docs/screens. */
 import { over } from "./rules.js";
 const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const INK = "#0F2A1E", QUIET = "#86A494", FIELD = "#CFE0D6", GREEN = "#0E5A3A", RED = "#C8162C", FONT = "Wix Madefor Text, Indic, sans-serif";
+const INK = "#0F2A1E", QUIET = "#86A494", FIELD = "#CFE0D6", GREEN = "#0E5A3A", RED = "#C8162C", FONT = "Funnel Display, Indic, sans-serif";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export { esc };                                          // use it on anything a reader or a file typed: ${art.esc(book.title)}
 
@@ -128,7 +128,7 @@ export function cover(b, tall = 186) {
     lines = lines.slice(0, 3).map(l => (l.length > 14 ? l.slice(0, 13) + "…" : l)); size = Math.min(24, 178 / Math.max(...lines.map(l => [...l].length)));
   }
   return `<svg viewBox="0 0 150 ${tall}" role="img" aria-label="${esc(b.title)}" style="display:block;width:100%;overflow:visible"><path d="M1.500 ${tall} V6 Q1.500 1.500 6 1.500 H141 Q148.500 1.500 148.500 9 V${tall}" fill="${red ? RED : "#fff"}" stroke="${INK}" stroke-width="2"/><path d="M12 1.500 V${tall} M22 ${tall} V13 H138 V${tall}" fill="none" stroke="${line}" stroke-width="1.200"/>
-    ${lines.map((l, i) => `<text x="31" y="${(41 + i * size * 1.22).toFixed(1)}" font-family="Wix Madefor Text, Indic, sans-serif" font-weight="600" font-size="${size.toFixed(1)}" letter-spacing="-.3" fill="${ink}">${esc(l)}</text>`).join("")}
+    ${lines.map((l, i) => `<text x="31" y="${(41 + i * size * 1.22).toFixed(1)}" font-family="Funnel Display, Indic, sans-serif" font-weight="600" font-size="${size.toFixed(1)}" letter-spacing="-.3" fill="${ink}">${esc(l)}</text>`).join("")}
     ${lines.length < 3 ? `<g transform="translate(42 ${tall - 92}) scale(.86)" fill="none" stroke="${ink}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g>` : ""}</svg>`;
 }
 

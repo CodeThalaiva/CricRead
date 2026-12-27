@@ -23,15 +23,16 @@ const BOOK = `<path d="M662.3 376.2L638.4 386.9L612.2 396.1L584.1 403.9L554.5 41
 const css = `
 .stumps-day{display:flex;flex-wrap:wrap;align-items:stretch}
 .stumps-day .left{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:4vh 48px 3.4vh var(--side);background:var(--field);border-right:var(--pen)}.stumps-day .left>*{margin:0}.stumps-day .left>p{color:var(--ink-soft)}
-.stumps-day h1{font:500 min(6vw,10vh,76px)/1 var(--title);letter-spacing:-.03em}.stumps-day .ground{flex:1;display:grid;place-items:center}.stumps-day .ground>div{width:min(100%,540px,52vh)}
-.stumps-day .numbers{display:flex;flex-wrap:wrap;gap:4px 44px;padding-bottom:14px;border-bottom:1.3px solid var(--quiet)}.stumps-day .numbers div{display:flex;align-items:baseline;gap:12px}.stumps-day .numbers b{font:500 min(76px,9vh)/1 var(--title);letter-spacing:-.03em}.stumps-day .numbers div:first-child b{color:var(--ball)}.stumps-day .numbers span{font-size:17px;color:var(--ink-soft)}
+.stumps-day h1{font:450 min(6vw,10vh,76px)/1 var(--title);letter-spacing:-.03em}.stumps-day .ground{flex:1;display:grid;place-items:center}.stumps-day .ground>div{width:min(100%,540px,52vh)}
+.stumps-day .numbers{display:flex;flex-wrap:wrap;gap:4px 44px;padding-bottom:14px;border-bottom:1.3px solid var(--quiet)}.stumps-day .numbers div{display:flex;align-items:baseline;gap:12px}.stumps-day .numbers b{font:450 min(76px,9vh)/1 var(--title);letter-spacing:-.03em}.stumps-day .numbers div:first-child b{color:var(--ball)}.stumps-day .numbers span{font-size:17px;color:var(--ink-soft)}
 .stumps-day .right{order:1;flex:1.35 1 560px;min-width:0;display:flex;flex-direction:column;gap:min(14px,1.6vh);padding:4vh var(--side) 3.4vh 56px}.stumps-day .right>*{margin:0}.stumps-day .soft{color:var(--ink-soft)}
-.stumps-day h2{margin:0;font:500 min(5.2vw,9vh,70px)/1 var(--title);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}.stumps-day h2.long{font-size:min(3.2vw,5.6vh,42px);line-height:1.12;letter-spacing:-.035em}.stumps-day h2.very{font-size:min(2.6vw,4.4vh,33px);line-height:1.15;letter-spacing:-.03em}
+.stumps-day h2{margin:0;font:450 min(5.2vw,9vh,70px)/1 var(--title);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}.stumps-day h2.long{font-size:min(3.2vw,5.6vh,42px);line-height:1.12;letter-spacing:-.035em}.stumps-day h2.very{font-size:min(2.6vw,4.4vh,33px);line-height:1.15;letter-spacing:-.03em}
 .stumps-day .page{flex:1 1 180px;min-height:0;padding-bottom:1.4vh;display:grid;place-items:center}.stumps-day .page svg{display:block;width:100%;height:100%;max-height:470px;overflow:visible}
 .stumps-day .talk{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.stumps-day .ear{display:flex;align-items:center;gap:14px;font-weight:600}.stumps-day .ear strong{display:flex;align-items:center;gap:12px}
 .stumps-day form{flex:1 1 320px;display:flex;align-items:center;height:54px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 24px}.stumps-day form input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;outline:0;color:var(--ink)}.stumps-day form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--field)}.stumps-day form input::placeholder{color:var(--ink-soft);opacity:1}.stumps-day form button{min-height:44px;padding:0 16px;border:0;background:none;font-weight:600;color:var(--ink)}
 .stumps-day .buttons{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
 @media (max-height:760px) and (min-width:761px){.stumps-day .page{flex-basis:120px}.stumps-day .numbers span,.stumps-day .left>p{font-size:15px}}
+@media (max-height:620px) and (min-width:761px){.stumps-day h2,.stumps-day h2.long{font-size:34px}}
 @media (max-width:760px){.stumps-day .right{order:0;flex-basis:100%;padding:24px 20px;gap:14px;min-height:78vh}.stumps-day .left{order:1;flex-basis:100%;padding:24px 20px;border:0;border-top:var(--pen)}.stumps-day h2{font-size:12vw}.stumps-day h2.long{font-size:7.4vw}.stumps-day h2.very{font-size:6vw}.stumps-day h1{font-size:12vw}.stumps-day .ground>div{width:min(100%,400px)}.stumps-day .page{flex:none}.stumps-day .page svg{height:auto}.stumps-day form{flex-basis:100%}.stumps-day form input{font-size:16px}.stumps-day .buttons .btn{flex:1 1 auto}}`;
 
 export default function stumps(el, game) {
@@ -72,7 +73,7 @@ export default function stumps(el, game) {
   /* no word was heard. That is not an answer, and after two times we wait for typing */
   function nothing() { $("form").hidden = false; $("[data-no]").textContent = "I heard nothing. Say it again, or type it."; next(); if (++silent < 2) listen(); else box.focus(); }
   function question(line) {
-    said = line.show; big(line.show, line.en === line.show ? "" : line.en || "", game.demo ? "" : `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
+    said = line.show; big(line.show, game.demo || line.en === line.show ? "" : line.en || "", game.demo ? "" : `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
   }
   async function answer(text, audio) {
     const me = next(), n = round + 1; game.sound.hush(.2); $("form").hidden = $("[data-skip]").hidden = true; big("Let me think.", "", text ? `You said: "${text}"` : ""); let r, quiet;

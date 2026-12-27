@@ -3,18 +3,18 @@
    Without a key the microphone stays shut: the stand-in can't hear, and would call every stump missed. */
 const css = `
 .wkt{height:100vh;overflow:hidden;display:flex;flex-direction:column}
-.wkt header{flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:8px var(--side) 0;color:var(--ink-soft)}.wkt header>*{flex:1 1 0;min-width:0}.wkt header>:nth-child(2){flex:2 1 0;text-align:center;color:var(--ink);font-weight:600}.wkt header>:last-child{text-align:right}.wkt header b{font:500 19px/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkt header{flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:8px var(--side) 0;color:var(--ink-soft)}.wkt header>*{flex:1 1 0;min-width:0}.wkt header>:nth-child(2){flex:2 1 0;text-align:center;color:var(--ink);font-weight:600}.wkt header>:last-child{text-align:right}.wkt header b{font:450 19px/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wkt .field{flex:1;min-height:0;display:flex;flex-direction:row-reverse;gap:min(72px,5vw);padding:0 var(--side)}
 .wkt .left{flex:1 1 0;min-width:0;max-width:calc((100vh - 250px)*1.2857);margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:16px}
 .wkt .signs{flex:none;height:132px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px}
-.wkt .sign{background:var(--face);border:var(--pen);border-radius:12px;padding:12px 10px;text-align:center}.wkt .sign b{display:block;font:500 min(20px,2.7vh)/1.2 var(--title);letter-spacing:-.02em}.wkt .sign span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:15px;line-height:1.25;margin-top:3px}.wkt .sign span.tiny{font-size:13.5px;line-height:1.2;-webkit-line-clamp:5}
+.wkt .sign{background:var(--face);border:var(--pen);border-radius:12px;padding:12px 10px;text-align:center}.wkt .sign b{display:block;font:450 min(20px,2.7vh)/1.2 var(--title);letter-spacing:-.02em}.wkt .sign span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:15px;line-height:1.25;margin-top:3px}.wkt .sign span.tiny{font-size:13.5px;line-height:1.2;-webkit-line-clamp:5}
 .wkt .sign.safe,.wkt .sign.call,.wkt .sign.gone,.wkt .sign.none{text-align:left;padding:10px 12px}.wkt .sign.safe{background:var(--green);border-color:var(--green);color:#fff}.wkt .sign.call{border-style:dashed}.wkt .sign.none{background:none;border-color:var(--quiet);color:var(--ink-soft)}.wkt .sign.gone{border-color:var(--ball);color:var(--ball)}.wkt .sign.gone b{text-decoration:line-through}
 .wkt .pitch{flex:0 1 auto;min-height:0}
 .wkt .right{flex:1.15 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:min(24px,2.6vh);padding-bottom:24px}.wkt .right>*{margin:0;min-width:0}
-.wkt .ask{margin:0;font:500 min(7.4vw,13.5vh,108px)/.95 var(--title);letter-spacing:-.03em;text-wrap:balance}
-.wkt h1{margin:0;font:500 26px/1.3 var(--title);letter-spacing:-.02em}.wkt h1.long{font-size:21px}.wkt .right p:not(.ask){margin:0;font-size:min(18px,2.8vh);line-height:1.4;color:var(--ink-soft)}
-.wkt h2{margin:0;font:500 min(150px,19vh,10vw)/.9 var(--title);letter-spacing:-.03em}.wkt h2.two{font-size:min(100px,13vh,7vw)}.wkt h2.red{color:var(--ball)}
-.wkt .right p.then{font:500 max(20px,min(28px,4vh))/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+.wkt .ask{margin:0;font:450 min(7.4vw,13.5vh,108px)/.95 var(--title);letter-spacing:-.03em;text-wrap:balance}
+.wkt h1{margin:0;font:450 26px/1.3 var(--title);letter-spacing:-.02em}.wkt h1.long{font-size:21px}.wkt .right p:not(.ask){margin:0;font-size:min(18px,2.8vh);line-height:1.4;color:var(--ink-soft)}
+.wkt h2{margin:0;font:450 min(150px,19vh,10vw)/.9 var(--title);letter-spacing:-.03em}.wkt h2.two{font-size:min(100px,13vh,7vw)}.wkt h2.red{color:var(--ball)}
+.wkt .right p.then{font:450 max(20px,min(28px,4vh))/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 .wkt form{display:flex;flex-direction:column;gap:14px}.wkt input{border:0;border-radius:99px;padding:0 24px;min-height:56px;font-size:18px;background:var(--face);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);width:100%}
 .wkt .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.wkt .hear{display:flex;align-items:center;gap:18px}.wkt .hear strong{display:flex;align-items:center;gap:12px}
 .wkt .said b{font-size:max(19px,min(23px,3.4vh));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}

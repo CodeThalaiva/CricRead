@@ -317,3 +317,16 @@ def test_the_umpire_screen_with_a_pretend_microphone():
         for _ in range(3):
             page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         page.wait_for_timeout(200); assert runs and page.evaluate("game.inn.runs") == runs, "three impatient clicks lost the score"
+
+def test_a_crowd_of_readers_at_once(monkeypatch):
+    """Every judge turns a page in the same second. One connection to the counter can't do two things at a time, and it used to fall over."""
+    import sqlite3
+    from concurrent.futures import ThreadPoolExecutor
+    from voice import routes
+    mine = sqlite3.connect(":memory:", check_same_thread=False); mine.execute("CREATE TABLE log (visitor TEXT, variant TEXT, event TEXT, page INT, at REAL)"); monkeypatch.setattr(routes, "db", mine)
+    def one(i):
+        try: routes.record(f"crowd{i}", "cricket", "page", 2) if i % 3 else routes.stats()
+        except Exception as e: return repr(e)
+    with ThreadPoolExecutor(16) as pool: bad = [r for r in pool.map(one, range(900)) if r]
+    assert not bad, (len(bad), bad[:2])
+    assert mine.execute("SELECT COUNT(*) FROM log").fetchone()[0] == 600
