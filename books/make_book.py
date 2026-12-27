@@ -92,10 +92,12 @@ def leaves(text: str, size: int = 200) -> list[dict]:
 def words_of(leaf: dict) -> str:
     return "\n\n".join(leaf["left"] + leaf["right"])
 
-STUMPS = """From these pages of a book, pick the three events or facts a reader would most surely remember a few minutes later. Take one from the beginning, one from the middle and one from the end, in that order. Choose big moments of the story, never small details.
+STUMPS = """A reader has just finished these pages of a book, and will be asked what they remember. First retell the pages in four short sentences: what happened to whom, and what changed. If it isn't a story, say what the writer claims.
+Then pick from that the three things nobody would forget: something that was done, found, lost, said or decided, and that matters for what follows. Take one from the beginning, one from the middle and one from the end, in that order. Never take a description, a habit or a small detail.
 For each one give:
-- an idea: one plain fact that is stated on these pages, in 5 to 12 words. One fact only, so never join two with "and" or "but". Say who did it, by name. Start in lower case unless it's a name, and use no full stop. Such as "there was an eleventh door"
-- a cue: two to four words that name what the idea is about, without giving the idea away. A reader who sees only the cue must know which moment you mean. Such as "The doors"
+- a quote: 5 to 12 words in a row, copied exactly from these pages in their own language, which prove the idea.
+- an idea: the plain fact that this quote states, in 5 to 12 words. One fact only, so never join two with "and" or "but". Say who did it, by name, and write names with a capital letter. Say only what has really happened, not what is about to. Such as "there was an eleventh door"
+- a cue: two to four words that point to the moment, for a reader who has forgotten it. They must know which moment you mean, but not what happened. So never use the important words of the idea in the cue. Such as "The doors", "Behind the door", "The old phone"
 Check who did what before you answer. The three ideas must be about three different things.
 Write everything in English, even if the pages are in another language. Never add anything that is not on the pages."""
 
@@ -113,10 +115,33 @@ def twice(job: Callable, good: Callable = bool, tries: int = 2):
         except Exception:
             log.exception("a call failed while preparing a book")
 
-def good_stumps(a: dict) -> bool:
-    cues, ideas = [a[f"cue{j}"].strip().lower() for j in (1, 2, 3)], [a[f"idea{j}"].strip().lower() for j in (1, 2, 3)]
-    telling = lambda s: set(re.findall(r"[a-z]{4,}", s))
-    return len(set(cues)) == 3 and all(1 <= len(c.split()) <= 5 and len(c) <= 60 and len(i.split()) >= 4 and len(i) <= 200 and not (telling(i) and telling(i) <= telling(c)) for c, i in zip(cues, ideas))
+def is_there(quote: str, text: str) -> bool:
+    """Four words in a row are enough. A model may change a comma or an ending."""
+    plain = lambda s: re.findall(r"[a-z0-9\u0900-\u0963\u0966-\u0d7f]+", s.lower())      # not the full stop of Hindi
+    q, t = plain(quote), " " + " ".join(plain(text)) + " "
+    return len(q) >= 4 and any(" " + " ".join(q[i:i + 4]) + " " in t for i in range(len(q) - 3))
+
+telling = lambda s: {w[:5] for w in re.findall(r"[a-z]{4,}", s.lower())}      # river and rivers are the same word
+
+def good_stump(cue: str, idea: str, quote: str, text: str) -> bool:
+    """It is really on these pages, and the cue doesn't say its own answer."""
+    both = telling(cue) & telling(idea)
+    return 1 <= len(cue.split()) <= 5 and len(cue) <= 60 and len(idea.split()) >= 4 and len(idea) <= 200 and len(both) < 2 and both != telling(idea) and is_there(quote, text)
+
+def stumps_for(text: str, call: Callable = lambda job, *a: job(*a)) -> list[dict] | None:
+    """The three things the umpire will ask about. What was good in one try is kept, and only the rest is looked for again."""
+    fields, got = {"story": "the pages in four short sentences"} | {f"{k}{j}": f"{k} number {j}" for j in (1, 2, 3) for k in ("quote", "idea", "cue")}, {}
+    same = lambda a, b: len(telling(a) & telling(b)) * 2 > len(telling(a) | telling(b))
+    for _ in range(5):
+        a = twice(lambda: call(sarvam.as_json, STUMPS, text, fields), tries=1)
+        new = {j: {"cue": a[f"cue{j}"].strip(), "idea": a[f"idea{j}"].strip().rstrip(".")} for j in (1, 2, 3) if j not in got and good_stump(a[f"cue{j}"].strip(), a[f"idea{j}"].strip(), a[f"quote{j}"], text)} if a else {}
+        if new:
+            true = twice(lambda: sarvam.are_stated([s["idea"] for s in new.values()], text), tries=1) or [True] * len(new)      # the quote is really there, so a judge who doesn't answer stops nothing
+            for (j, s), ok in zip(new.items(), true):
+                if ok and all(s["cue"].lower() != o["cue"].lower() and not same(s["idea"], o["idea"]) for o in got.values()):
+                    got[j] = s
+        if len(got) == 3:
+            return [got[j] for j in (1, 2, 3)]
 
 def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace: Callable) -> dict:
     n, text = 2 * (i + 1), words_of(parts[i])
@@ -125,10 +150,9 @@ def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace:
         pace()
         return job(*a, **k)
     if n % 10 == 0:
-        a = sarvam.READY and twice(lambda: call(sarvam.as_json, STUMPS, "\n\n".join(words_of(p) for p in parts[max(0, i - 4):i + 1]),
-                                                {f"{k}{j}": f"{k} number {j}" for j in (1, 2, 3) for k in ("cue", "idea")}), good_stumps)
-        if a:                                             # without stumps the game calls bad light on this page
-            page["stumps"] = [{"cue": a[f"cue{j}"].strip(), "idea": a[f"idea{j}"].strip().rstrip(".")} for j in (1, 2, 3)]
+        stumps = sarvam.READY and stumps_for("\n\n".join(words_of(p) for p in parts[max(0, i - 4):i + 1]), call)
+        if stumps:                                        # without stumps the game calls bad light on this page
+            page["stumps"] = stumps
     else:
         r = RUNS[n % 10]
         page["line"] = sarvam.READY and twice(lambda: call(sarvam.commentary, text, r), tries=3) or dict(random.choice(SAY[f"r{r}"]["sports"]))      # about one line in five is refused, so three tries

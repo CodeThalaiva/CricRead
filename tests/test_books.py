@@ -61,8 +61,17 @@ def test_twice():
     assert make_book.twice(job) is None and len(seen) == 2 and make_book.twice(lambda: 5) == 5
 
 def test_a_cue_that_gives_the_answer_away_is_refused():
-    a = {f"cue{j}": f"The thing {j}" for j in (1, 2, 3)} | {f"idea{j}": f"there was a river number {j}" for j in (1, 2, 3)}
-    assert make_book.good_stumps(a) and not make_book.good_stumps({**a, "cue1": "River number there was"}) and not make_book.good_stumps({**a, "cue2": "The thing 1"})
+    text = "At last he came to the river, and it was wide. वह चुप रहा, और घर चला गया।"; good = lambda cue="The end", idea="there was a wide river", quote="he came to the river": make_book.good_stump(cue, idea, quote, text)
+    assert good() and good("The rivers") and not good("River there wide") and not good("The open mouth", "Ahab saw the open mouth of the whale")
+    assert good(quote="और घर चला गया") and good(quote="He came, to the river!") and not good(quote="he fell into the river") and not good(quote="the river"), "a fact that is not on these pages"
+
+def test_good_stumps_of_every_try_are_kept(monkeypatch):
+    text = "Tara found a small key. The dog ran into the well. Her father came home at night."
+    one = dict(cue1="In the drawer", idea1="Tara found a small key", quote1="Tara found a small key", cue2="Into the well", idea2="the dog ran into the well", quote2="The dog ran into the well", cue3="In the drawer", idea3="her father came home", quote3="father came home at night")
+    tries = [one, {**one, "cue2": "The accident"}, {**one, "cue3": "That night"}]; monkeypatch.setattr(sarvam, "as_json", lambda *a: tries.pop(0)); monkeypatch.setattr(sarvam, "are_stated", lambda ideas, text: [True] * len(ideas))
+    assert [s["cue"] for s in make_book.stumps_for(text)] == ["In the drawer", "The accident", "That night"] and tries == []
+    monkeypatch.setattr(sarvam, "as_json", lambda *a: one); assert make_book.stumps_for(text) is None
+    monkeypatch.setattr(sarvam, "as_json", lambda *a: {**one, "cue2": "The accident", "cue3": "That night"}); monkeypatch.setattr(sarvam, "are_stated", lambda ideas, text: ["dog" not in i for i in ideas]); assert make_book.stumps_for(text) is None, "a fact the judge does not believe"
 
 def test_leaves_in_hard_text():
     assert make_book.sentences("Mr. Holmes sat down. Dr. J. Watson stood.") == ["Mr. Holmes sat down.", "Dr. J. Watson stood."]

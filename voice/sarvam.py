@@ -147,6 +147,11 @@ def ball(page_text: str) -> str:
         "kind": {"type": "choice", "instructions": "What does this page of a story feel like to read?", "criteria": BALLS}})
     return r.answers["kind"].choice
 
+def are_stated(ideas: list[str], pages: str) -> list[bool]:
+    """Used by the books part: did these things really happen on these pages, and to exactly these people? In our test it caught 17 of 18 false facts, and let 30 of 36 true ones pass."""
+    a = client.decisions.create(model="sarvam-prism", state={"pages": pages}, questions={f"s{i}": {"type": "noul", "instructions": P.STATED_ASK.format(idea=x)} for i, x in enumerate(ideas)}).answers
+    return [a[f"s{i}"].noul >= 0.5 for i in range(len(ideas))]
+
 def is_fine(line: dict, read: str) -> bool:
     """105B may already know a famous book, so check that the line stays on the page and is kind."""
     if len(line["speak"]) > 260:

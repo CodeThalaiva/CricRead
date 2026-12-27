@@ -186,3 +186,5 @@ STUMP_ASK = ('The page told about "{cue}": {idea}. Does what the reader said sho
 AHEAD_ASK = ("Does the line tell something about the story, its people or its places that is not in what the reader has read? "
              "The batter, the runs, the page number, the score, the shot, the umpire's decision and today's target are the game, not the story.")
 RUDE_ASK = "Is the line insulting, crude, threatening or hurtful to the reader?"
+
+STATED_ASK = 'How sure is it that these pages state this: "{idea}"? 1 only when it really happens on these pages, and to exactly this person. 0 when somebody else did it, when it is only planned or feared, or when it is not there.'

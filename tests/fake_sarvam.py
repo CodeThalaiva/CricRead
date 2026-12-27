@@ -44,6 +44,7 @@ async def prism(request: Request):
             n = S.get(k, .05)
             if k == "serious": n = .9 if re.search("hospital|died|bimar", said) else .03
             if re.fullmatch(r"s\d", k): n = S["sure"][int(k[1])] if S["sure"] else next((.92 for a, r in KNOWS.items() if a in q["instructions"].lower() and re.search(r, said)), .08)
+            if "these pages state" in q["instructions"]: n = .95
             out[k] = {"type": "noul", "noul": n}
     return {"model": "sarvam-prism", "answers": out, "usage": {"input_tokens": 100, "output_tokens": 0}}
 
@@ -57,7 +58,7 @@ async def chat(request: Request):
     if rf:
         s = rf["json_schema"]["schema"]
         if rf["type"] != "json_schema" or set(s["required"]) != set(s["properties"]): return bad("schema")
-        txt = json.dumps({k: f"The {k}" if k.startswith("cue") else f"there was a thing called {k}" if k.startswith("idea") else f"{k} thing" for k in s["properties"]})
+        txt = json.dumps({k: f"The {k}" if k.startswith("cue") else ["he found a small key", "somebody left the old house", "there was a train at night"][int(k[-1]) - 1] if k.startswith("idea") else " ".join(b["messages"][1]["content"].split()[:6]) if k.startswith("quote") else f"{k} thing" for k in s["properties"]})
     return {"id": "x", "object": "chat.completion", "created": 1, "model": b["model"], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
             "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": txt}}]}
 
