@@ -109,3 +109,12 @@ def test_the_line_guide_on_the_first_page_of_a_phone():
         for face in ("book", "clear"):
             page.evaluate("f => document.querySelector(`[data-face=${f}]`).click()", face); page.wait_for_timeout(300)
             assert page.evaluate("(() => { const g = document.querySelector('.guide').getBoundingClientRect(), r = document.createRange(), p = document.querySelector('[data-text] p').firstChild; r.setStart(p, 6); r.setEnd(p, 9); const w = r.getBoundingClientRect(); return g.top <= w.top && g.bottom >= w.bottom; })()"), face
+
+def test_the_text_gets_four_steps_smaller_on_a_phone():
+    from browser import URL, browser
+    with browser(390, 664) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("[data-text] p"); page.click("[data-aa]")
+        size = lambda: page.evaluate("getComputedStyle(document.querySelector('[data-text] p')).fontSize"); seen = [size()]
+        while page.is_enabled("[data-size='-1']"): page.click("[data-size='-1']"); seen.append(size())
+        assert seen == ["21px", "19px", "17px", "15px", "13px"]
+        page.click("[data-size='1']"); assert size() == "15px"

@@ -10,7 +10,7 @@ const PAPER = {                                  // room is what is around the b
 };
 const FACE = { book: ["Book letters", "var(--book)"], plain: ["Plain letters", 'Geist,Anek,"Nirmala UI",sans-serif'], clear: ["Extra clear letters", "Atkinson,Geist,sans-serif"] };
 const AIR = { snug: [[1.5, 1.42], 4], normal: [[1.72, 1.6, 1.5], 6], airy: [[2, 1.88], 8.5] };      // the line heights to try, and how far apart the lines are in its drawing
-const BIG = 26, SMALL = 17, TINY = 14, ROOMY = 25;          // text sizes: the biggest, the smallest you can choose, and the smallest we go to on a tiny window so that nothing scrolls
+const BIG = 26, SMALL = 13, STEP = 2, EASY = 17, ROOMY = 25;          // text sizes: the biggest, the smallest, how much one press changes, the size from which the lines may come closer so that nothing scrolls, and the size a book starts with
 const css = `
 .crease{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
 .crease.still{cursor:none}.crease.still *{cursor:none!important}
@@ -139,20 +139,20 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
     ruler.className = "ruler text"; ruler.lang = lang; ruler.style.width = w + "px"; set(21, 1.74);
     ruler.innerHTML = game.book.pages.map(l => `<div>${paras(l.left, true)}</div><div>${paras(l.right)}</div>`).join(""); root.append(ruler);
     const fullest = [...ruler.children].map(n => [n.offsetHeight, n]).sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]); ruler.replaceChildren(...fullest);
-    for (let px = BIG; px >= TINY; px--) for (const line of px > SMALL ? AIR[state.air][0] : [...AIR[state.air][0], 1.6, 1.5, 1.42]) { set(px, line); if (fullest.every(n => n.offsetHeight < h)) { lines[px] = line; break; } }
+    for (let px = BIG; px >= SMALL; px--) for (const line of px > EASY ? AIR[state.air][0] : [...AIR[state.air][0], 1.6, 1.5, 1.42]) { set(px, line); if (fullest.every(n => n.offsetHeight < h)) { lines[px] = line; break; } }
     ruler.remove(); return lines;
   }
   function fit() {
     root.style.setProperty("--face", FACE[state.face][1]); const title = $(".title"); if (title) title.hidden = true; const box = $("[data-text]"), high = small.matches ? Infinity : box.clientHeight, key = [state.current, game.book.pages.length, box.clientWidth, high, state.face, state.air].join(" ");
     if (fitted.key !== key) fitted = { key, lines: measure(box.clientWidth, high) };
-    const biggest = Math.max(TINY, ...Object.keys(fitted.lines)); size = Math.min(state.sized ? state.size : small.matches ? 21 : ROOMY, biggest);
+    const biggest = Math.max(SMALL, ...Object.keys(fitted.lines)); size = Math.min(state.sized ? state.size : small.matches ? 21 : ROOMY, biggest);
     root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", fitted.lines[size] || 1.42);
     $("[data-size='1']").disabled = size >= biggest; $("[data-size='-1']").disabled = size <= SMALL;
     const over = () => [...el.querySelectorAll("[data-text]")].some(n => n.scrollHeight > n.clientHeight + 1);
     if (title) { title.hidden = false; title.classList.remove("plain"); const full = () => over() || (game.book.so_far && title.nextElementSibling.lastElementChild.getBoundingClientRect().bottom > title.nextElementSibling.getBoundingClientRect().bottom - 58); if (!small.matches && full()) { title.classList.add("plain"); if (full()) title.hidden = true; } } const end = $(".end"); if (end) { end.hidden = false; if (!small.matches && over()) end.hidden = true; }      // only where the words leave room
     lines();
   }
-  function resize(by) { const px = size + by; if (px < SMALL || !fitted.lines[px]) return; state.size = px; state.sized = true; game.save(); fit(); }
+  function resize(by) { const px = Math.max(SMALL, Math.min(size + by * STEP, Math.max(SMALL, ...Object.keys(fitted.lines)))); if (px === size) return; state.size = px; state.sized = true; game.save(); fit(); }
 
   /* ---------- the letters, the space between lines, and the guide ---------- */
   async function type(what, name) { state[what] = name; game.save(); marks(); if (what === "face") await document.fonts.load(`21px ${FACE[name][1].split(",")[0].replace("var(--book)", "Literata")}`, rules.textOf(leaf).slice(0, 40)).catch(() => {}); if (!gone) { fitted.key = ""; fit(); } }
