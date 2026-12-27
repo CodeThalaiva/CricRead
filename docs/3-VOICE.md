@@ -122,6 +122,8 @@ $("#excuse").oninput = () => { game.mic.stop(); $("[data-mic]").hidden = true; }
 2. Write a small script that prints how sure Prism is for each stump, next to what you would have decided.
 3. Set `SAFE` and `CLOSE` in `voice/sarvam.py` from what you see, and `STUMP_ASK` in the prompts.
 
+`python start.py -m voice.try_memories` does steps 2 and 3 with 120 typed answers about seven books. On 27 December nobody was wrongly out and nobody wrongly let off. The voice notes from step 1 are still missing.
+
 **Done when** nobody who read it feels cheated, and nobody gets through by saying "it was a story about a phone".
 
 ## Step 8. Faster. 1 hour

@@ -152,7 +152,7 @@ def stumps(request: Request, data: str = Form(), audio: UploadFile | None = File
     if len(a.stumps) != 3:
         raise HTTPException(422, "stumps needs exactly three")
     said = answer(a, audio)
-    sure = sarvam.stumps(said["heard_en"] or said["heard"], [s.idea for s in a.stumps])
+    sure = sarvam.stumps(said, [(s.cue, s.idea) for s in a.stumps])
     return {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang),
             "stumps": [{**s.model_dump(), "p": p, "call": c} for s, p, c in zip(a.stumps, sure, sarvam.calls(sure))]}
 
@@ -164,7 +164,7 @@ def new_ball(request: Request, data: str = Form(), audio: UploadFile | None = Fi
     if len(a.stumps) != 1:
         raise HTTPException(422, "new_ball needs exactly one stump")
     said = answer(a, audio)
-    sure = sarvam.stumps(said["heard_en"] or said["heard"], [a.stumps[0].idea])
+    sure = sarvam.stumps(said, [(a.stumps[0].cue, a.stumps[0].idea)])
     return {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), "held": sarvam.calls(sure)[0] != "gone"}
 
 @router.post("/meaning")

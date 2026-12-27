@@ -210,9 +210,9 @@ Each stump has a hidden **idea**: one short fact from the last five leaves, such
 
 | How sure | The stump |
 |---|---|
-| 0.60 or more | **Safe.** It stands, with a green tick |
-| 0.45 to 0.60 | **Umpire's call.** It wobbles, the crowd gasps, it stands. Only the closest one can be saved this way |
-| Under 0.45 | **Gone.** It glows red and falls |
+| 0.45 or more | **Safe.** It stands, with a green tick |
+| 0.30 to 0.45 | **Umpire's call.** It wobbles, the crowd gasps, it stands. Only the closest one can be saved this way |
+| Under 0.30 | **Gone.** It glows red and falls |
 
 - With a review, you see which cues you missed, **not** the answers, and try once more.
 - After the result, every stump shows its idea, so you leave knowing the story.
@@ -499,7 +499,7 @@ They are ready as variables in `app/core/base.css` (`--grass`, `--stand`, `--boa
 
 - How good and how fast the real Sarvam is in this game. That's person 1's first job.
 - Whether the voices we picked by name sound right.
-- Whether 0.60 and 0.45 are the right numbers for a stump.
+- Whether 0.45 and 0.30 are also the right numbers for a stump when people speak. They are measured on 120 typed answers.
 - How long a real book takes to prepare.
 - The Hindi rhymes and the Tamil line need a native speaker's ear.
 

@@ -111,10 +111,19 @@ def test_three_stumps_in_one_call(said, want):
     r = send("stumps", text=said, stumps=STUMPS, **C).json()
     assert [s["call"] for s in r["stumps"]] == want and len(calls("prism")) == 1 and r["stumps"][0]["cue"] == "The doors"
 
-@pytest.mark.parametrize("sure,want", [([.9, .5, .1], ["safe", "call", "gone"]), ([.5, .55, .1], ["gone", "call", "gone"]), ([.6, .45, .44], ["safe", "call", "gone"]), ([.5, .5, .5], ["call", "gone", "gone"])])
+@pytest.mark.parametrize("sure,want", [([.9, .4, .1], ["safe", "call", "gone"]), ([.35, .4, .1], ["gone", "call", "gone"]), ([.45, .3, .29], ["safe", "call", "gone"]), ([.4, .4, .4], ["call", "gone", "gone"])])
 def test_umpires_call_saves_only_the_closest_stump(sure, want):
     fake.S["sure"] = sure
     assert [s["call"] for s in send("stumps", text="x", stumps=STUMPS, **C).json()["stumps"]] == want
+
+def test_the_judge_knows_what_he_asked_and_gets_both_languages(monkeypatch):
+    """With the idea alone he refused one right answer in four: "it was the Chola prince" says nothing if nobody tells him what "it" is."""
+    monkeypatch.setattr(sarvam, "language", lambda text: "hi-IN")
+    r = send("stumps", text="gyarahva darwaza tha", stumps=STUMPS, **C).json(); _, state, questions = calls("prism")[0]
+    assert 'about "The doors": there was an eleventh door' in questions["s0"]["instructions"]
+    assert state["reader_said"] == "gyarahva darwaza tha ([en-IN] gyarahva darwaza tha)" and r["heard_en"] == "", "the screen shows only what they typed"
+    monkeypatch.setattr(sarvam, "translate", lambda *a: 1 / 0)
+    assert send("stumps", text="gyarahva darwaza tha!", stumps=STUMPS, **C).json()["stumps"][0]["call"] == "safe", "no English is no reason for bad light"
 
 @pytest.mark.parametrize("heard, code", [("Baba, Tara,", 422), ("Tara opened a door", 200)])
 def test_noise_that_sounds_like_the_names_is_not_an_answer(heard, code):

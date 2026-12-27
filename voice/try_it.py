@@ -50,9 +50,10 @@ def main():
     for said, want in (("kal padhunga, doosre project dekhne hain", "not_out"), ("bahut neend aa rahi hai", "retired_hurt"), ("bas paanch minute hain mere paas", "short_time"),
                        ("yeh kitaab bakwas hai", "wrong_book"), ("papa hospital mein hain", "serious")):
         attempt(f"{said}, should be {want}", lambda: sarvam.umpire(said), 1)
-    ideas = ["there was an eleventh door", "nobody was inside the room", "her father's voice came from a tape recorder"]
-    attempt("three stumps, should be three high numbers", lambda: sarvam.stumps("gyarahva darwaza tha, andar koi nahi tha, bas tape pe papa ki awaaz thi", ideas), 1)
-    attempt("empty talk, should be three low numbers", lambda: sarvam.stumps("it was a very interesting chapter about doors and voices", ideas), 1)
+    asked = [("The doors", "there was an eleventh door"), ("Behind the door", "nobody was inside the room"), ("The voice", "her father's voice came from a tape recorder")]
+    for what, said, lang in (("three stumps, should be three high numbers", "gyarahva darwaza tha, andar koi nahi tha, bas tape pe papa ki awaaz thi", "hi-IN"),
+                             ("empty talk, should be three low numbers", "it was a very interesting chapter about doors and voices", "en-IN")):
+        attempt(what, lambda: sarvam.stumps({"heard": said, "heard_en": "", "lang": lang}, asked), 1.5)
     print("Sarvam 105B, the scriptwriter")
     for box in ("sports", "shayari"):
         attempt(f"live line, {box}", lambda: sarvam.commentary(READ, 6, "hi-IN", box, "Saharsh") or "refused this time, so the prepared line would play", 3)

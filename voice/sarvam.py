@@ -55,7 +55,7 @@ LANGS = {
 ONLY_HEARD = {"as-IN": "Assamese", "ur-IN": "Urdu", "ne-IN": "Nepali", "kok-IN": "Konkani", "ks-IN": "Kashmiri", "sd-IN": "Sindhi",
               "sa-IN": "Sanskrit", "sat-IN": "Santali", "mni-IN": "Manipuri", "brx-IN": "Bodo", "mai-IN": "Maithili", "doi-IN": "Dogri"}
 
-SAFE, CLOSE = 0.60, 0.45   # a stump is safe from 0.60, and umpire's call from 0.45. Tune both with 20 real voice notes.
+SAFE, CLOSE = 0.45, 0.30   # a stump is safe from 0.45, and umpire's call from 0.30. Measured with voice/try_memories.py: wrong answers score 0.17 or less
 SERIOUS = 0.20             # above this there are no jokes. Measured on 80 excuses: serious ones score 0.30 or more, nearly all others 0.12 or less
 CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that the app uses the browser's own voice.
 
@@ -111,11 +111,18 @@ def umpire(said: str) -> dict:
     verdict = {"weak": "not_out", "real": "retired_hurt"}.get(pick, pick)
     return {"verdict": "serious" if serious >= SERIOUS else verdict, "sure": round(sure, 2)}
 
-def stumps(said: str, ideas: list[str]) -> list[float]:
-    """All the stumps in one call. Each answer is the probability that the reader really said that idea."""
-    r = client.decisions.create(model="sarvam-prism", state={"reader_said": said},
-                                questions={f"s{i}": {"type": "noul", "instructions": P.STUMP_ASK.format(idea=x)} for i, x in enumerate(ideas)})
-    return [round(r.answers[f"s{i}"].noul, 2) for i in range(len(ideas))]
+def stumps(said: dict, asked: list[tuple[str, str]]) -> list[float]:
+    """All the stumps in one call, each as (cue, idea). Each answer is the probability that the reader really said that idea.
+    The judge gets their own words and the English. With only one of the two it misses more right answers."""
+    own, en = said["heard"], said["heard_en"]
+    if not en and said["lang"] != "en-IN":                # they typed it
+        try:
+            en = translate(own, "en-IN")
+        except Exception:
+            log.exception("no English for the judge, so only their own words")
+    r = client.decisions.create(model="sarvam-prism", state={"reader_said": f"{own} ({en})" if en else own},
+                                questions={f"s{i}": {"type": "noul", "instructions": P.STUMP_ASK.format(cue=c, idea=x)} for i, (c, x) in enumerate(asked)})
+    return [round(r.answers[f"s{i}"].noul, 2) for i in range(len(asked))]
 
 def calls(sure: list[float]) -> list[str]:
     """safe, call (umpire's call, the closest one only) or gone."""
