@@ -1,5 +1,5 @@
 /* THE CREASE: where people read. OWNER: person 3. Picture: docs/screens/03-crease.png. Tasks: docs/5-MATCH.md
-   WORKS NOW: one text size for the whole book, three papers, looking back, full screen, bars that fade while you read, one small warning for a page turned too fast, a leaf that turns in 3D, the live line asked for while they read, the twelfth man. Turns, scores, and asks for the stumps on a page ending in 0.
+   WORKS NOW: one text size for the whole book, three papers, looking back, full screen, bars that fade while you read, one small warning for a page turned too fast, a leaf that turns in 3D, the live line asked for while they read, the twelfth man, and on a phone both pages under each other. Turns, scores, and asks for the stumps on a page ending in 0.
    Nothing here may move, make a sound or cover the text while someone is reading. */
 const PAPER = {                                  // room is what is around the book, and say is the text on it
   day: { paper: "#FFFFFF", ink: "#0F2A1E", soft: "#4A6156", edge: "#0F2A1E", edge2: "#86A494", fold: "rgba(15,42,30,.09)", pen: "#0E5A3A", hot: "#C8162C", room: "#E3EDE7", say: "#0F2A1E", hush: "#4A6156" },
@@ -40,7 +40,12 @@ const css = `
 .crease .middle .note{color:var(--pen);font-size:15px;line-height:1.2;text-align:left}.crease .middle:has(.note)>:not(.note){display:none}
 .crease .ruler{position:absolute;left:0;top:0;visibility:hidden}
 @media (max-height:760px),(max-width:1340px){.crease footer{gap:18px}.crease .tools{gap:10px}.crease .middle{font-size:15px;line-height:1.15;gap:10px}.crease .middle .btn{max-width:136px;padding:4px 8px;font-size:15px}}
-@media (max-height:760px){.crease header{height:54px;padding-top:0}.crease footer{height:80px;padding-top:4px;padding-bottom:18px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:10px}}`;
+@media (max-height:760px){.crease header{height:54px;padding-top:0}.crease footer{height:80px;padding-top:4px;padding-bottom:18px}.crease section{--out:56px;--in:44px;padding-top:20px;padding-bottom:16px}.crease section+section{padding-top:20px;padding-bottom:16px}.crease .top{margin-bottom:10px}}
+@media (max-width:820px){#screen>.crease{min-height:0;height:100dvh}.crease header{height:54px;padding-top:0}.crease header>div{zoom:.74!important}.crease header>span{display:none}
+.crease main{padding:0 14px}.crease article{display:block;overflow-y:auto;overscroll-behavior:contain}.crease section,.crease section+section{padding:14px 20px;background:none}.crease .top{order:-2;margin-bottom:10px}.crease [data-text]{flex:none;overflow:visible;overflow-wrap:break-word}
+.crease section .note{position:static;order:-1;margin-bottom:18px}
+.crease footer{height:auto;flex-wrap:wrap;gap:0 14px;padding:22px var(--side) 24px}.crease .tools{display:contents}.crease [aria-label=Paper]{order:-1}.crease [aria-label="Text size"]{order:-1;flex:1 0 calc(100% - 160px);justify-content:flex-end}.crease [data-leave] kbd{display:none}
+.crease .middle{order:-2;flex:1 0 100%;flex-wrap:wrap;gap:6px 10px}.crease .middle>span{flex:1 0 100%}.crease .middle .btn{max-width:calc(50% - 5px)}.crease .middle:has(.help)>:not(.help){display:none}.crease .middle button.help{position:static;transform:none;width:auto;padding:4px 18px;font-size:15px}.crease .quick{font-size:13px}}`;
 
 /* These outlive the screen, because it is built again for every page. */
 let spent = { page: "", ms: 0 };                // time already spent on this page, so that a talk with the umpire doesn't start it again
@@ -78,6 +83,7 @@ export default function crease(el, game) {
     </footer>
     <p class="quick" role="status"></p>
   </div>`;
+  const small = matchMedia("(max-width:820px)");      // a phone: the two pages stand under each other, and the reader scrolls
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; import("./cheer.js").catch(() => {});      // so the stadium is there the moment the leaf lands
   const $ = s => el.querySelector(s), root = $(".crease"), article = $("article");
 
@@ -90,7 +96,7 @@ export default function crease(el, game) {
       `<section><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" data-text lang="${art.esc(game.book.lang)}">${paras(l.right)}</div></section>`];
   }
   function draw() {
-    const old = at < here; article.innerHTML = sides(game.book.pages[at], old).join("");
+    const old = at < here; article.innerHTML = sides(game.book.pages[at], old).join(""); article.scrollTop = 0;
     root.classList.toggle("old", old);
     $("[data-next]").textContent = old ? "You are looking back. It costs nothing." : next;
     $("[data-turn] span").textContent = old ? `Back to page ${page}` : "Turn the page";
@@ -108,8 +114,8 @@ export default function crease(el, game) {
     ruler.remove(); return lines;
   }
   function fit() {
-    const box = $("[data-text]"), key = [state.current, game.book.pages.length, box.clientWidth, box.clientHeight].join(" ");
-    if (fitted.key !== key) fitted = { key, lines: measure(box.clientWidth, box.clientHeight) };
+    const box = $("[data-text]"), high = small.matches ? Infinity : box.clientHeight, key = [state.current, game.book.pages.length, box.clientWidth, high].join(" ");
+    if (fitted.key !== key) fitted = { key, lines: measure(box.clientWidth, high) };
     const biggest = Math.max(TINY, ...Object.keys(fitted.lines)); size = Math.min(state.size, biggest);
     root.style.setProperty("--size", size + "px"); root.style.setProperty("--line", fitted.lines[size] || 1.42);
     $("[data-size='1']").disabled = size >= biggest; $("[data-size='-1']").disabled = size <= SMALL;
@@ -126,9 +132,10 @@ export default function crease(el, game) {
 
   /* ---------- the twelfth man: select a word or a line, and he writes what it means at the foot of the page ---------- */
   let helpTimer = 0, asking = 0; const HELP = 300;      // the most letters he explains at once
-  function noHelp() { clearTimeout(helpTimer); article.querySelector(".help")?.remove(); }
-  function noNote() { asking++; noHelp(); el.querySelector(".note")?.remove(); }
-  /* The button stands in the fold between the pages, as high as the words, so that it covers nothing. */
+  function noHelp() { clearTimeout(helpTimer); el.querySelector(".help")?.remove(); }
+  function wipe() { el.querySelectorAll(small.matches ? ".middle .note" : ".note").forEach(n => n.remove()); }      // on a phone "So far" stands above the text, and the text must not jump
+  function noNote() { asking++; noHelp(); wipe(); }
+  /* The button stands in the fold between the pages, as high as the words, so that it covers nothing. A phone has no fold, so there it stands in the bar. */
   function offer() {
     noHelp(); const s = getSelection(), words = s.toString().replace(/\s+/g, " ").trim(), side = s.anchorNode?.parentElement?.closest("[data-text]");
     if (turned || !words || !side || !article.contains(side) || !(side.contains(s.focusNode) || side.textContent.includes(words))) return;      // three clicks on a last paragraph end just outside it
@@ -136,7 +143,7 @@ export default function crease(el, game) {
     const box = r.getBoundingClientRect(), page = article.getBoundingClientRect(), b = document.createElement("button");
     b.type = "button"; b.className = "help"; b.textContent = "What does this mean?"; b.style.top = Math.max(34, Math.min(page.height - 34, (box.top + box.bottom) / 2 - page.top)) + "px";
     b.onpointerdown = b.onmousedown = e => e.preventDefault();      // or the click would take the selection away
-    b.onclick = () => explain(words.length > HELP ? words.slice(0, HELP).replace(/\s\S*$/, "") : words, side.parentElement); article.append(b);
+    b.onclick = () => explain(words.length > HELP ? words.slice(0, HELP).replace(/\s\S*$/, "") : words, side.parentElement); (small.matches ? $(".middle") : article).append(b);
   }
   const picked = () => { clearTimeout(helpTimer); if (getSelection().isCollapsed) noHelp(); else helpTimer = setTimeout(offer, 250); };
   async function explain(words, side) {
@@ -146,7 +153,8 @@ export default function crease(el, game) {
   }
   /* At the foot of this page if there is room under the text, or of the other page, or else in the dark bar. Never over the text. */
   function note(side, name, text, who = "Twelfth man") {
-    el.querySelector(".note")?.remove(); const n = document.createElement("div"), sides = [...article.querySelectorAll("section")]; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = `<b>${who}</b>${art.esc(name + text)}`;
+    wipe(); const n = document.createElement("div"), sides = [...article.querySelectorAll("section")]; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = `<b>${who}</b>${art.esc(name + text)}`;
+    if (small.matches) return (who === "So far" ? sides[0] : $(".middle")).append(n);      // the foot of the page may be out of sight
     for (const s of [side, ...sides.filter(x => x !== side)]) {
       s.append(n); const end = s.querySelector("[data-text]").lastElementChild?.getBoundingClientRect().bottom || 0;
       for (const px of [17, 16, 15]) { n.style.fontSize = px + "px"; if (n.getBoundingClientRect().top >= end + 6) return; }
@@ -155,7 +163,7 @@ export default function crease(el, game) {
   }
 
   /* A book can start in the middle of its story. What happened before stands at the foot of its first page. */
-  function before() { if (!here && at === here && game.book.so_far) note($("section"), "", game.book.so_far, "So far"); }
+  function before() { if (!here && at === here && game.book.so_far && !article.querySelector(".note")) note($("section"), "", game.book.so_far, "So far"); }
 
   /* ---------- it gets out of the way: two seconds without a movement ---------- */
   function wake() { clearTimeout(idle); root.classList.remove("still"); idle = setTimeout(() => { if (at === here) root.classList.add("still"); }, 2000); }
@@ -168,9 +176,9 @@ export default function crease(el, game) {
   function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); before(); wake(); }
   /* Turns the leaf in a third of a second, with the next one already under it. The score has been saved before this starts. */
   function flip() {
-    noNote(); let move; if (calm) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
+    noNote(); let move; if (!calm) game.sound.play("page"); if (calm || small.matches) move = article.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" });
     else {
-      const [left, right] = sides(game.book.pages[here + 1]), front = article.lastElementChild; game.sound.play("page"); article.style.perspective = "2600px";
+      const [left, right] = sides(game.book.pages[here + 1]), front = article.lastElementChild; article.style.perspective = "2600px";
       front.insertAdjacentHTML("afterend", right + `<div class="leaf">${left}</div>`); const leafNode = article.lastElementChild; leafNode.append(front);
       move = leafNode.animate({ transform: ["rotateY(0deg)", "rotateY(-180deg)"] }, { duration: 340, easing: "cubic-bezier(.45,.05,.5,.95)", fill: "forwards" });
     }

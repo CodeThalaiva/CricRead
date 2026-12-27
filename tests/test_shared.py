@@ -56,3 +56,20 @@ def test_what_only_a_real_browser_shows():
         for _ in range(14): page.clock.run_for(15000)
         page.wait_for_selector("[data-turn]", timeout=5000); assert page.evaluate("[game.leaf.page, game.book.pages.length, game.book.more, asked.every(n => n === 4)]") == [12, 6, False, True]
         assert not page.mistakes, page.mistakes
+
+def test_the_reading_page_on_a_phone():
+    """Shared links are opened on phones. It once showed one letter per line there, with the buttons on top of each other."""
+    from browser import URL, browser
+    with browser(390, 844) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
+        page.evaluate("async () => { game.state.name = 'Asha'; await game.open('super-over'); for (let k = 0; k < 3; k++) game.play('turn'); game.go('crease'); }"); page.wait_for_selector("[data-pick]")
+        boxes = lambda s: page.eval_on_selector_all(s, "all => all.map(n => n.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
+        assert all(right - left > 300 for left, _, right, _ in boxes("[data-text]")), "the lines are too short to read"
+        buttons = boxes(".crease footer button"); assert len(buttons) == 9 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 844 for b in buttons), "a button is outside the screen"
+        assert not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
+        page.evaluate("document.querySelector('article').scrollTop = 1e6"); assert boxes("[data-text] p")[-1][3] < boxes(".crease footer")[0][1], "the last line can't be reached"
+        page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note")
+        page.evaluate("async () => { await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("section .note"); line = boxes("[data-text] p")[0]
+        page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note"); assert boxes("[data-text] p")[0] == line, "the text jumped"
+        page.click("[data-turn]"); assert page.is_visible(".quick.on"); page.click("[data-turn]"); page.wait_for_function("document.body.dataset.screen === 'cheer'")
+        assert not page.mistakes, page.mistakes
