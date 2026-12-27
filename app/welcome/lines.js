@@ -37,8 +37,7 @@ export function ground(g, eye, look, B, c, { w = 1.6, city = true, inside = fals
   strokes(c.ink, w * .7, [0, 1, 2, 3].flatMap(k => ring(111 + k * 2.4, 25.5 + k * 6.2, 200, box))); strokes(c.ink, w * .8, [...ring(110, 19.4), ...ring(110, 24.4)])
   for (const a of [Math.PI - .62, Math.PI + .62, .8, -.8]) { const p = on(a, 124, 0), t = s => [p[0] - Math.cos(a) * s, 0, p[2] + Math.sin(a) * s], [L, R] = [t(-11.4), t(11.4)], q = area([[L[0], 38.4, L[2]], [R[0], 38.4, R[2]], [R[0], 50.4, R[2]], [L[0], 50.4, L[2]]]); if (q.length > 2) { fill(q, c.face); pen(c.ink, w * .8); g.beginPath(); trace(q); g.stroke() } }
   /* the field */
-  fill(area(round(80, 0)), c.tint); strokes(c.ink, w * .8, [...ring(80, 0), ...ring(80, 1.4)]); strokes(c.line, w, ring(73, 0)); 
-  const wide = f[1] < -.7 ? 27.4 * K / Math.max(1, eye[1]) / B.w : 0; g.globalAlpha = Math.max(0, Math.min(1, (.24 - wide) / .08)); if (g.globalAlpha) strokes(c.line, w * .8, ring(27.4, 0, 96), [8, 8]); g.globalAlpha = 1      // from above, the circle is gone before it reaches the words
+  fill(area(round(80, 0)), c.tint); strokes(c.ink, w * .8, [...ring(80, 0), ...ring(80, 1.4)]); strokes(c.line, w, ring(73, 0)); strokes(c.line, w * .8, ring(27.4, 0, 96), [8, 8])
   const s = area([[-9, 0, -79], [9, 0, -79], [9, 8.5, -79], [-9, 8.5, -79]]); if (s.length > 2) { fill(s, c.face); pen(c.ink, w * .8); g.beginPath(); trace(s); g.stroke() }
   const strip = area([[-1.9, 0, -12.5], [1.9, 0, -12.5], [1.9, 0, 12.5], [-1.9, 0, 12.5]]); fill(strip, c.face); if (strip.length > 2) { pen(c.ink, w); g.beginPath(); trace(strip); g.stroke() }
   strokes(c.ink, w * .7, [-1, 1].flatMap(d => [[[-1.9, 0, d * 10], [1.9, 0, d * 10]], [[-1.9, 0, d * 8.8], [1.9, 0, d * 8.8]], [[-1.35, 0, d * 10], [-1.35, 0, d * 12]], [[1.35, 0, d * 10], [1.35, 0, d * 12]]]))
