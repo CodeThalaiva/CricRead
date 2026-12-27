@@ -32,4 +32,8 @@ def browser(width=1440, height=900):
             yield page
             b.close()
     finally:
-        server.terminate()
+        server.terminate()                                # on Linux it answers for a moment longer, and the next test would take it for its own
+        try:
+            server.wait(10)
+        except subprocess.TimeoutExpired:
+            server.kill(); server.wait()
