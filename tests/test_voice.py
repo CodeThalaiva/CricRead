@@ -1,5 +1,5 @@
 """The voice half against the free stand-in. No key, no credits."""
-import base64, re, socket, time
+import base64, re, socket, time, types
 import httpx, pytest
 from helpers import AUDIO, ROOT, book, calls, fake, quiet, send, web
 from voice import prompts as P, routes, sarvam
@@ -135,6 +135,23 @@ def test_silence_is_not_an_answer():
     fake.S.update(heard="  ", english="")
     assert send("stumps", files=AUDIO, stumps=STUMPS, **C).status_code == 422 and send("umpire", **C).status_code == 422
     assert send("stumps", text="x", stumps=STUMPS[:2], **C).status_code == 422
+
+TAMIL = "SPEAK: நாளைக்கா? Not out!\nSHOW: நாளைக்கா? Not out!\nEN: "
+
+@pytest.mark.parametrize("en", ["நாளைக்கா? Not out!", "நாளை? Tara is at the door."])
+def test_a_good_tamil_line_is_kept_when_only_its_english_is_wrong(en, monkeypatch):
+    monkeypatch.setattr(sarvam, "translate", lambda text, lang: f"[{lang}] Tomorrow?"); fake.S["line"] = TAMIL + en
+    r = send("umpire", text="நாளைக்கு", **C).json(); assert r["line"]["speak"] == "நாளைக்கா? Not out!" and r["line"]["en"].startswith("[en-IN]") and r["line"]["lang"] == "ta-IN"
+
+def test_he_tries_again_and_then_still_answers_in_their_language():
+    fake.S.update(line=TAMIL + "Tomorrow? Not out!", ahead=.9)
+    r = send("umpire", text="நாளைக்கு", round=2, **C).json(); assert r["verdict"] == "not_out" and len(calls("chat")) == 2
+    assert r["line"]["lang"] == "ta-IN" and r["line"]["show"].startswith("[ta-IN]") and r["line"]["audio"]
+
+def test_he_does_not_try_again_when_they_have_waited_long(monkeypatch):
+    fake.S.update(line=TAMIL + "Tomorrow? Not out!", ahead=.9); ticks = iter([0, 4])
+    monkeypatch.setattr(routes, "time", types.SimpleNamespace(time=time.time, monotonic=lambda: next(ticks)))
+    r = send("umpire", text="நாளைக்கு", **C).json(); assert len(calls("chat")) == 1 and r["line"]["lang"] == "ta-IN"
 
 def test_a_couplet_on_two_lines_stays_whole():
     fake.S["line"] = "SPEAK: ट्रेन गई छूट,\nदिल गया टूट!\nSHOW: Train gayi chhoot,\nDil gaya toot!\nEN: The train left,\nthe heart broke!\nRULES: all good"

@@ -168,6 +168,8 @@ def write(prompt: str, lang: str, **facts) -> dict | None:
         return None
     got = {k: " ".join(v.split()) for k, v in got.items()}              # the second half of a couplet sometimes comes on a line of its own
     line = {"speak": got["SPEAK"].strip(), "show": got.get("SHOW", got["SPEAK"]).strip(), "en": got.get("EN", "").strip()}
+    if lang not in ("hi-IN", "en-IN") and (not line["en"] or re.search("[\u0900-\u0d7f]", line["en"])):      # one time in four its English is half Tamil or Bengali, though the line itself is fine
+        line["en"] = translate(line["speak"], "en-IN")
     roman = line["en"] + (line["show"] if lang == "hi-IN" else "")      # 105B sometimes writes these in an Indian script, and nobody could read them
     if re.search("[\u0900-\u0d7f]", roman) or lang == "hi-IN" and (not re.search("[\u0900-\u097f]", line["speak"]) or re.search("[\u0980-\u0d7f]", line["speak"])):      # Bulbul reads Roman Hindi badly, and a Bengali or Tamil book can leave its own letters in the Hindi
         return None

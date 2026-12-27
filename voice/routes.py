@@ -106,24 +106,29 @@ def say(request: Request, data: str = Form()):
         raise HTTPException(404, "No such line")
     else:
         raise HTTPException(422, "say needs key or line")
+    role = "umpire" if a.key in UMPIRE else a.box
+    return with_voice(sarvam.localise(filled(raw, a), a.lang), a.lang, role)
+
+def filled(raw: dict, a: Ask) -> dict:
+    """A prepared line with the name and the numbers in it."""
     facts = {"{n}": a.name, "{r}": str(a.runs), "{p}": str(a.page), "{mark}": str(a.near.mark if a.near else 50), "{turns}": str(a.near.turns if a.near else 1)}
     full = {}
     for k in ("show", "speak", "en"):
         full[k] = raw[k]
         for hole, value in facts.items():
             full[k] = full[k].replace(hole, value)
-    role = "umpire" if a.key in UMPIRE else a.box
-    return with_voice(sarvam.localise(full, a.lang), a.lang, role)
+    return full
 
 @router.post("/umpire")
 def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
     """One turn of the talk. He may ask twice. The app sends round 1 or 2 and what was said before."""
     guard(request)
     a = ask(data)
-    said = answer(a, audio)
+    began, said = time.monotonic(), answer(a, audio)
     lang = sarvam.can_speak(said["lang"], a.lang)
+    key = lambda verdict: f"not_out_{2 if a.round >= 2 else 1}" if verdict == "not_out" else verdict
     def write(verdict):
-        job = f"not_out_{2 if a.round >= 2 else 1}" if verdict == "not_out" else verdict
+        job = key(verdict)
         return sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job], last=a.read[-300:],
                             example=P.EXAMPLE[("umpire" if verdict == "not_out" else "let_go") + ("" if lang == "hi-IN" else "_en")],
                             before=f'\nEARLIER THEY SAID\n"{a.before}"\n' if a.before else "",
@@ -133,15 +138,24 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
     out = {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), **call}
     if call["verdict"] == "serious":                      # only ever the prepared, kind line. The guess is thrown away unread.
         return out
-    try:
-        got = guess.result() if call["verdict"] == "not_out" else write(call["verdict"])
-        echo = got and got["speak"].strip(' ."?!।').lower() == said["heard"].strip(' ."?!।').lower()      # now and then he only repeats the excuse
-        if got and not echo:
-            voice = sarvam.together.submit(with_voice, got, lang, "umpire")      # recorded during the check, and thrown away if the check fails
-            if sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + P.RULINGS):
-                out["line"] = voice.result()
-    except Exception:
-        log.exception("no live line, the app will use the prepared one")
+    for go in range(2):                                    # a line can be refused, and the second one is nearly always fine
+        if go and time.monotonic() - began > 3:            # they are waiting. A prepared line now is better than a live one after eight seconds
+            break
+        try:
+            got = guess.result() if call["verdict"] == "not_out" and go == 0 else write(call["verdict"])
+            echo = got and got["speak"].strip(' ."?!।').lower() == said["heard"].strip(' ."?!।').lower()      # now and then he only repeats the excuse
+            if got and not echo:
+                voice = sarvam.together.submit(with_voice, got, lang, "umpire")      # recorded during the check, and thrown away if the check fails
+                if sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + P.RULINGS):
+                    return {**out, "line": voice.result()}
+        except Exception:
+            log.exception("no live line")
+            break                                          # Sarvam is in trouble, so don't make them wait again
+    if lang != a.lang:                                     # the app has a prepared line, but only in the commentary's language, and they spoke another one
+        try:
+            out["line"] = with_voice(sarvam.localise(filled(random.choice(SAY[key(call["verdict"])]["sports"]), a), lang), lang, "umpire")
+        except Exception:
+            log.exception("no prepared line in their language, the app will use its own")
     return out
 
 @router.post("/stumps")
