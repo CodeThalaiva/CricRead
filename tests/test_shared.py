@@ -58,22 +58,24 @@ def test_what_only_a_real_browser_shows():
         assert not page.mistakes, page.mistakes
 
 def test_the_reading_page_on_a_phone():
-    """Shared links are opened on phones. It once showed one letter per line there, with the buttons on top of each other."""
+    """The same two pages as on a laptop, one after the other, each full and without scrolling. The question comes after them, on a card of its own."""
     from browser import URL, browser
-    with browser(390, 844) as page:
+    with browser(390, 664) as page:
         page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
-        page.evaluate("async () => { game.state.name = 'Asha'; await game.open('super-over'); for (let k = 0; k < 3; k++) game.play('turn'); game.go('crease'); }"); page.wait_for_selector("[data-pick]")
-        boxes = lambda s: page.eval_on_selector_all(s, "all => all.map(n => n.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
-        assert all(right - left > 300 for left, _, right, _ in boxes("[data-text]")), "the lines are too short to read"
-        shown = lambda: [b for b in boxes(".crease footer button") if b[2] > b[0]]; assert len(shown()) == 6 and "can't get you out" in page.inner_text("[data-prize]"); page.click("[data-pick]"); assert "You guessed" in page.inner_text("[data-prize]"); page.click("[data-aa]")      # paper and letters wait behind Aa
-        buttons = shown(); assert len(buttons) == 18 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 844 for b in buttons), "a button is outside the screen"
-        assert not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
-        page.evaluate("document.querySelector('article').scrollTop = 1e6"); assert boxes("[data-text] p")[-1][3] < boxes(".crease footer")[0][1], "the last line can't be reached"
-        page.click("[data-back]"); assert page.is_visible("text=Already read"); page.click("[data-turn]"); assert not page.is_visible("text=Already read"); page.click("[data-aa]"); assert len(shown()) == 6
-        page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note")
-        page.evaluate("async () => { await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("section .note"); line = boxes("[data-text] p")[0]
+        page.evaluate("async () => { game.state.name = 'Asha'; await game.open('super-over'); for (let k = 0; k < 3; k++) game.play('turn'); game.go('crease'); }"); page.wait_for_selector("[data-text] p"); page.wait_for_timeout(300)
+        boxes = lambda s: page.eval_on_selector_all(s, "all => all.map(n => n.getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom])")
+        no = lambda: page.evaluate("[...document.querySelectorAll('.top b')].find(n => n.offsetWidth)?.textContent.trim()")
+        def fits(): (_, top, _, foot), = boxes("[data-text]"); assert all(top - 1 <= p[1] and p[3] <= foot + 1 for p in boxes("[data-text] p")) and boxes("[data-text] p")[-1][3] > foot - 60, "a line is lost, or the page isn't full"
+        buttons = boxes(".crease footer button"); assert len(buttons) == 4 and all(b[0] >= 0 and b[2] <= 390 and b[3] <= 664 for b in buttons), "a button is outside the screen"
+        assert no() == "8"; fits(); page.click("[data-turn]"); assert no() == "9"; fits(); page.click("[data-back]"); assert no() == "8"; page.click("[data-turn]")
+        page.click("[data-turn]"); assert page.inner_text(".card .q") == "Who is ringing the bell?" and "can't get you out" in page.inner_text(".card [data-prize]"); page.click(".card [data-pick='1']"); assert "You guessed" in page.inner_text(".card [data-prize]")
+        page.click("[data-back]"); page.click("[data-back]"); page.click("[data-back]"); assert no() == "7" and "looking back" in page.inner_text("[data-next]"); page.click("[data-turn]"); assert no() == "8"
+        page.click("[data-aa]"); buttons = boxes(".crease footer button"); assert len(buttons) == 16 and not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
+        for _ in range(3): page.click("[data-size='1']")
+        page.evaluate("document.querySelector('article').scrollTop = 1e6"); assert boxes("[data-text] p")[-1][3] < boxes(".crease footer")[0][1], "with very big letters the pages scroll, and the last line can be reached"
+        page.evaluate("Object.assign(game.state, { sized: false }); game.go('crease')"); page.wait_for_selector(".paged [data-text] p"); line = boxes("[data-text] p")[0]
         page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note"); assert boxes("[data-text] p")[0] == line, "the text jumped"
-        page.click("[data-turn]"); assert page.is_visible(".quick.on"); page.click("[data-turn]"); page.wait_for_function("document.body.dataset.screen === 'cheer'")
+        page.click("[data-turn]"); page.click("[data-turn]"); page.click("[data-turn]"); assert page.is_visible(".quick.on"); page.click("[data-turn]"); page.wait_for_function("document.body.dataset.screen === 'cheer'")
         assert not page.mistakes, page.mistakes
 
 def test_a_phone_held_sideways():
@@ -110,22 +112,20 @@ def test_the_line_guide_on_the_first_page_of_a_phone():
             page.evaluate("f => document.querySelector(`[data-face=${f}]`).click()", face); page.wait_for_timeout(300)
             assert page.evaluate("(() => { const g = document.querySelector('.guide').getBoundingClientRect(), r = document.createRange(), p = document.querySelector('[data-text] p').firstChild; r.setStart(p, 6); r.setEnd(p, 9); const w = r.getBoundingClientRect(); return g.top <= w.top && g.bottom >= w.bottom; })()"), face
 
-def test_the_text_gets_four_steps_smaller_on_a_phone():
+def test_the_text_size_on_a_phone():
     from browser import URL, browser
     with browser(390, 664) as page:
-        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("[data-text] p"); page.click("[data-aa]")
-        size = lambda: page.evaluate("getComputedStyle(document.querySelector('[data-text] p')).fontSize"); seen = [size()]
-        align = lambda: page.evaluate("getComputedStyle(document.querySelector('[data-text]')).textAlign"); assert align() == "left"      # big letters on a narrow page
-        while page.is_enabled("[data-size='-1']"): page.click("[data-size='-1']"); seen.append(size())
-        assert seen == ["21px", "19px", "17px", "15px", "13px"] and align() == "justify"
-        page.click("[data-size='1']"); assert size() == "15px"
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); game.go('crease'); }"); page.wait_for_selector("[data-text] p"); page.wait_for_timeout(300); page.click("[data-aa]")
+        size = lambda: int(page.evaluate("parseFloat(getComputedStyle(document.querySelector('[data-text] p')).fontSize)")); first = size(); page.click("[data-size='1']"); assert size() == first + 2; page.click("[data-size='-1']"); assert size() == first
+        while page.is_enabled("[data-size='-1']"): page.click("[data-size='-1']")
+        assert size() == 13
 
 def test_every_guess_can_be_read_whole():
-    """The question, what they get for it and the two answers stand in the bar under the book, on a small laptop and on a phone."""
+    """The question, what they get for it and the two answers stand in the bar under the book, on a small laptop. A phone has a card for it."""
     from browser import URL, browser
-    for w, h in ((1280, 640), (390, 664)):
+    for w, h in ((1280, 640),):
         with browser(w, h) as page:
             page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'")
             bad = page.evaluate("""async ids => { const out = []; let seen = 0; game.state.name = "Asha"; for (const id of ids) { await game.open(id); for (let i = 0; i < game.book.pages.length; i++) { if (!game.book.pages[i].next?.ask) continue; seen++; game.inn.i = i; await game.go("crease");
-                const f = document.querySelector(".crease footer").getBoundingClientRect(), b = document.querySelector("article").getBoundingClientRect(); for (const n of document.querySelectorAll(".told, .told *, [data-pick]")) { const r = n.getBoundingClientRect(); if (r.top < b.bottom + 15 || r.bottom > f.bottom || n.scrollHeight > n.clientHeight + 2 && n.tagName !== "SMALL") out.push(id + " " + i + " " + n.textContent.slice(0, 60)); } } } return [seen, out]; }""", [f.stem for f in (ROOT / "shared/books").glob("*.json")])
+                const f = document.querySelector(".crease footer").getBoundingClientRect(), b = document.querySelector("article").getBoundingClientRect(); for (const n of document.querySelectorAll(".told, .told *, footer [data-pick]")) { const r = n.getBoundingClientRect(); if (r.top < b.bottom + 15 || r.bottom > f.bottom || n.scrollHeight > n.clientHeight + 2 && n.tagName !== "SMALL") out.push(id + " " + i + " " + n.textContent.slice(0, 60)); } } } return [seen, out]; }""", [f.stem for f in (ROOT / "shared/books").glob("*.json")])
             assert bad[0] > 3 and bad[1] == [], bad

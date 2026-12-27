@@ -58,7 +58,7 @@ On every screen since phase 1. The colours, type and buttons are in `app/core/ba
 | A field to type in | `class="box"` |
 | The empty space at the sides | `var(--side)` |
 | A drawing | One pen drawing on a page, and only where the page would look empty: `art.bookpitch()` on home, `art.horizon()` as the last line, `art.pages()` for an upload, and one sign on every book cover (`SIGNS` in `art.js`) |
-| The reading page | It is a book: a page as wide as a real one, straight edges on both sides (not for long-worded scripts), both pages filled to the last line as one text that runs on from left to right, last lines level, a book face for every script, a title and a big first letter on the first page, a page stack that shows how far they are, the time in the lower corners, and a corner to turn. Everything that helps with reading waits behind Aa |
+| The reading page | It is a book: a page as wide as a real one, straight edges on both sides (not for long-worded scripts), both pages filled to the last line as one text that runs on from left to right, last lines level, a book face for every script, a title and a big first letter on the first page, a page stack that shows how far they are, the time in the lower corners, and a corner to turn. A phone shows the same two pages one after the other, each full and without scrolling, and the question on a card after them. Everything that helps with reading waits behind Aa |
 | A phone | The main button fills its row. A rule for a low laptop must also say `min-width`, or it hits phones too: their window is only about 660 high |
 
 Type: Geist for everything, Anek for Indian scripts, Literata for the pages of a book.
