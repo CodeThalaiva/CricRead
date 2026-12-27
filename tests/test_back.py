@@ -19,7 +19,7 @@ def test_back_goes_to_the_page_before_and_forward_returns(device, path):
 def test_back_while_reading_asks_the_umpire_and_costs_nothing(device):
     page = start(device); play(page, "band-haveli", 2); go(page, "crease"); score = page.evaluate("[game.inn.runs, game.inn.i]")
     back(page, "umpire"); back(page, "crease"); back(page, "umpire"); assert page.evaluate("[game.inn.runs, game.inn.i]") == score
-    page.get_by_role("button", name="Go back to the book").click(); at(page, "crease"); assert trail(page) == ["home", "book"]
+    page.click("[data-do=stay]"); at(page, "crease"); assert trail(page) == ["home", "book"]
 
 def test_a_book_that_was_left_is_not_a_page_to_go_back_to(device):
     page = start(device); go(page, "innings"); go(page, "home"); play(page, "band-haveli", 5); go(page, "crease")

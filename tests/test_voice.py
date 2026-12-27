@@ -1,5 +1,5 @@
 """The voice half against the free stand-in. No key, no credits."""
-import base64, re, socket, time, types
+import base64, json, re, socket, time, types
 import httpx, pytest
 from helpers import AUDIO, ROOT, book, calls, fake, quiet, send, web
 from voice import prompts as P, routes, sarvam
@@ -328,7 +328,7 @@ def test_the_umpire_screen_with_a_pretend_microphone():
     """Record, stop, check, correct, send. Every failure keeps the page usable, and a line that arrives too late is never shown or heard."""
     from browser import URL, browser
     with browser(1280, 640) as page:
-        page.goto(URL + "?fake#umpire"); page.wait_for_function("document.body.dataset.screen === 'umpire'")
+        page.goto(URL + "?fake#umpire"); page.evaluate("game.state.lang = 'en-IN'"); page.wait_for_function("document.body.dataset.screen === 'umpire'")
         page.evaluate("""() => {
             game.inn.runs = 10; window.log = []; window.sent = null; window.level = 1; window.refuse = ""; window.hearing = null; window.late = 0; const wait = ms => new Promise(r => setTimeout(r, ms)); let end = () => {};
             game.mic.ok = true; game.mic.stop = () => end("stopped"); game.mic.done = () => end();
@@ -338,7 +338,7 @@ def test_the_umpire_screen_with_a_pretend_microphone():
             game.api.umpire = async ctx => { log.push("asked " + ctx.round); sent = ctx; if (!answer) throw new Error("down"); return answer; }; window.answer = { heard: "x", lang_name: "Hindi", verdict: "retired_hurt", line: { show: "Aaram se khaiye!", speak: "x", en: "Enjoy your meal!", bye: "Khana khane" } };
             return game.go("umpire"); }""")
         page.wait_for_timeout(150); assert page.evaluate("log") == ["says why"], "the microphone opens only when they press it"
-        talk = lambda: (page.click("[data-talk]"), page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"), page.click("[data-heard-all]"), page.wait_for_selector("#excuse:visible"))
+        talk = lambda: (page.click("[data-talk]"), page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"), page.click("[data-heard-all]"), page.wait_for_function("!document.querySelector('[data-form]').hidden"))
         talk(); page.wait_for_function("document.querySelector('#excuse').value"); assert page.input_value("#excuse") == "khana khane ja raha hoon" and page.evaluate("sent") is None, "it was sent before they saw it"
         assert "Hindi" in page.inner_text("[data-hint]"); page.click("[data-send]"); page.get_by_role("button", name="Khana khane").wait_for()
         assert page.evaluate("[sent.text, sent.said_en, sent.said_lang]") == ["khana khane ja raha hoon", "Going to eat", "hi-IN"] and page.inner_text("[data-show]") == "Aaram se khaiye!" and page.get_by_text("Good night").count() == 0
@@ -350,18 +350,56 @@ def test_the_umpire_screen_with_a_pretend_microphone():
             page.wait_for_function("w => document.querySelector('[data-hint]').textContent.includes(w)", arg=words); assert page.input_value("#excuse") == "typed already" and page.is_enabled("[data-send]")
         page.evaluate("() => { level = 1; log.length = 0; return game.go('umpire'); }"); page.click("[data-talk]"); page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"); page.keyboard.press("Escape"); page.wait_for_selector("#excuse:visible")
         assert "hear" not in page.evaluate("log") and page.evaluate("document.body.dataset.screen") == "umpire", "cancel throws the recording away and stays here"
-        page.evaluate("() => { answer = null; return game.go('umpire'); }"); page.fill("#excuse", "khana"); page.keyboard.press("Enter"); page.get_by_role("button", name="Try again").wait_for(); assert page.evaluate("game.inn.runs") == 10
-        page.evaluate("() => { answer = { heard: 'khana', lang_name: 'Hindi', verdict: 'retired_hurt' }; }"); page.get_by_role("button", name="Try again").click(); page.get_by_role("button", name="Close the book").wait_for(); page.wait_for_timeout(150)
+        page.evaluate("() => { answer = null; return game.go('umpire'); }"); page.fill("#excuse", "khana"); page.keyboard.press("Enter"); page.locator("[data-do=again]").wait_for(); assert page.evaluate("game.inn.runs") == 10
+        page.evaluate("() => { answer = { heard: 'khana', lang_name: 'Hindi', verdict: 'retired_hurt' }; }"); page.locator("[data-do=again]").click(); page.locator("[data-do=close]").wait_for(); page.wait_for_timeout(150)
         page.evaluate("""() => { log.length = 0; late = 600; answer = { heard: "papa hospital mein hain", lang_name: "Hindi", verdict: "serious" }; return game.go("umpire"); }""")
         page.fill("#excuse", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_timeout(200); kind = page.inner_text("[data-show]"); page.wait_for_timeout(900)
         assert page.inner_text("[data-show]") == kind and page.evaluate("log") == ["asked 1"], "his old question came back after a serious answer"
         page.evaluate("""() => { late = 0; game.mic.ok = false; const long = "mujhe aaj bahut kaam hai yaar ".repeat(10), tamil = "பதினோராவது கதவுக்குப் பின்னாடி யாரோ மூச்சு விடுற சத்தம் ".repeat(3); answer = { heard: long, heard_en: long, lang_name: "Tamil", verdict: "not_out", line: { show: tamil, speak: tamil, en: long.slice(0, 150) } }; return game.go("umpire"); }""")
-        page.click("[data-talk]"); assert "isn't available" in page.inner_text("[data-hint]"); page.fill("#excuse", "x"); page.keyboard.press("Enter"); page.wait_for_timeout(600); box = page.get_by_role("button", name="I'm still leaving").bounding_box()
+        page.click("[data-talk]"); assert "isn't available" in page.inner_text("[data-hint]"); page.fill("#excuse", "x"); page.keyboard.press("Enter"); page.wait_for_timeout(600); box = page.locator("[data-do=leaving]").bounding_box()
         assert box["y"] + box["height"] <= 640, "the button to leave is off the screen"
-        page.evaluate("game.api.umpire = null; game.go('umpire')"); page.wait_for_timeout(300); runs = page.evaluate("game.inn.runs"); box = page.get_by_role("button", name="I'd rather not say").bounding_box()
+        page.evaluate("game.api.umpire = null; game.go('umpire')"); page.wait_for_timeout(300); runs = page.evaluate("game.inn.runs"); box = page.locator("[data-do=quiet]").bounding_box()
         for _ in range(3):
             page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         page.wait_for_timeout(200); assert runs and page.evaluate("game.inn.runs") == runs, "three impatient clicks lost the score"
+
+@pytest.fixture
+def our_words(tmp_path, monkeypatch):
+    """shared/words.json with three lines, and a translator that says what it was asked."""
+    from voice import words
+    file = tmp_path / "words.json"; asked = []
+    write = lambda **w: file.write_text(json.dumps(w), encoding="utf-8")
+    monkeypatch.setattr(words, "FILE", file); monkeypatch.setattr(sarvam, "CACHE", tmp_path); words.known.clear(); words.resting.clear()
+    def made(task, text, fields): asked.append(sorted(fields)); return {k: "\u0b85" + "".join(re.findall(r"{\w+}", json.loads(text)[k]["english"])) for k in fields}
+    monkeypatch.setattr(sarvam, "as_json", made); write(send={"en": "Send", "hinglish": "Bhejiye"}, safe={"en": "Your {n} is safe"}); yield types.SimpleNamespace(write=write, asked=asked, words=words); words.known.clear(); words.resting.clear()
+
+def test_a_line_that_is_written_today_is_translated_today(our_words):
+    get = lambda lang="ta-IN": web.get("/api/words?lang=" + lang).json()["words"]
+    assert get() == {"send": "\u0b85", "safe": "\u0b85{n}"} and get() and our_words.asked == [["safe", "send"]], "once is enough"
+    our_words.write(send={"en": "Send it"}, safe={"en": "Your {n} is safe"}, new={"en": "Something new"})
+    assert set(get()) == {"send", "safe", "new"} and our_words.asked[1:] == [["new", "send"]], "only the new line and the changed one"
+    our_words.words.known.clear(); assert len(get()) == 3 and len(our_words.asked) == 2, "still known after the server starts again"
+    assert get("en-IN")["new"] == "Something new" and web.get("/api/words?lang=fr-FR").status_code == 422
+
+def test_a_bad_translation_is_left_out(our_words, monkeypatch):
+    for wrong in ("", "Send", "\u0905", "\u0b85 {x}", "\u0b85 \u2014 \u0b85", "\u0b85" * 200):
+        monkeypatch.setattr(sarvam, "as_json", lambda task, text, fields: {k: wrong for k in fields}); our_words.words.known.clear(); our_words.words.resting.clear()
+        assert web.get("/api/words?lang=ta-IN").json() == {"words": {}}, wrong
+    def down(*a): our_words.asked.append("down"); raise RuntimeError("down")
+    monkeypatch.setattr(sarvam, "as_json", down); our_words.words.resting.clear()
+    for _ in range(5): assert web.get("/api/words?lang=ta-IN").json() == {"words": {}}
+    assert our_words.asked.count("down") == 2, "a bad minute must not cost a call for every reader"
+
+def test_the_kind_words_are_read_back_first(our_words, monkeypatch):
+    our_words.write(serious={"en": "It's okay. You can go.", "careful": True}, send={"en": "Send"}); monkeypatch.setattr(sarvam, "lets_them_go", lambda words: False)
+    assert web.get("/api/words?lang=ta-IN").json() == {"words": {"send": "\u0b85"}}
+    our_words.words.resting.clear(); monkeypatch.setattr(sarvam, "lets_them_go", lambda words: True); assert "serious" in web.get("/api/words?lang=ta-IN").json()["words"]
+    assert json.loads((ROOT / "shared/words.json").read_text(encoding="utf-8"))["serious"]["careful"] is True
+
+def test_every_word_on_the_umpires_page_is_in_the_list():
+    ours = json.loads((ROOT / "shared/words.json").read_text(encoding="utf-8")); page = (ROOT / "app/screens/umpire.js").read_text(encoding="utf-8")
+    assert all(w["en"] and w["hinglish"] and sorted(re.findall(r"{\w+}", w["en"])) == sorted(re.findall(r"{\w+}", w["hinglish"])) for w in ours.values())
+    assert set(re.findall(r'words\("(\w+)"', page)) | set(re.findall(r'paint\.(?:big|hint|live|ear)\("(\w+)"[,)]', page)) | set(re.findall(r'again\("(\w+)"', page)) <= set(ours)
 
 def test_a_crowd_of_readers_at_once(monkeypatch):
     """Every judge turns a page in the same second. One connection to the counter can't do two things at a time, and it used to fall over."""

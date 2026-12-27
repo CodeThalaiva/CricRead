@@ -8,9 +8,12 @@
 | 26 Dec | Content: one question and one main button per screen | 1 list | The list below | "Yes" | approved |
 | 26 Dec | Three rules | none | See below | "Always show me a picture. Innovative, not slop. Always your top 5." | approved |
 | 26 Dec | The look of the whole website | Ten scroll ideas, five pen styles, six page ideas | Big words, drawn with one pen | "lets lock this theme and design throughout" | **locked** |
-| 27 Dec | Umpire screen, in the locked look | Five: sound line, big screen, ball tracking, in the book, the door | The door. The big words are plain English and say what is happening | "5 the door", "make it clear and simpler" | **locked**, replaces the floodlight |
+| 27 Dec | Umpire screen, in the locked look (until 28 Dec) | Five: sound line, big screen, ball tracking, in the book, the door | The door. The big words are plain English and say what is happening | "5 the door", "make it clear and simpler" | **locked**, replaces the floodlight |
 | 27 Dec | The book on the reading page | Five: lamp-lit desk, morning window, on the ground, inside the page, late-night lamp | The dark desk of the late-night lamp for all three papers: white by day, cream in the evening, lamplight at night | "it should look real", "the background which was in 5 should be there for day and evening as well, because it should be identical throughout" | approved |
 | 27 Dec | The menu | Five: the ball marks your page, the scoreboard, full page, page tabs, the boundary rope | The scoreboard: a dark board, and the page you are on is the white tile. At the bottom on a phone, and never while reading | "Picture 2" | approved |
+| 28 Dec | Umpire screen, "The score" | Three: the book, one question, the score | The score. Left: the runs, how far the next fifty is, fifty marks. Right: one question and one white box to speak or type in | "i like the 3rd one", and the team agreed | approved, replaces the door |
+| 28 Dec | Language of the umpire screen | Hinglish, same as the book, or one of 11 | All three, in a chip with a globe. Hinglish until they pick. Sarvam translates the words live, so a new line is there in every language. Only this screen for now | "keep dynamic translation not static", "dont do changes to the whole website as of now" | approved |
+| 28 Dec | Credit for Sarvam | Three: a live label, a signature, a list of products | The live label, only while Sarvam is really listening, thinking or speaking, and the small signature. Never on the reading page | "A + B" | approved |
 
 ## The three rules
 
