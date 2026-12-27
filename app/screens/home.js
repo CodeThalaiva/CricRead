@@ -13,6 +13,7 @@ export default function home(el, game) {
     <style>
       .home { display: flex; flex-direction: column; font-size: 17px; line-height: 1.5; }
       .home header { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; padding: 0 var(--side); border-bottom: 1px solid var(--quiet); }
+      .home header .btn { display: block; min-height: 44px; max-width: 190px; padding: 0 20px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
       .home main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: min(32px, 3vh); padding: min(24px, 2.4vh) var(--side) 16px; }
       .home main > * { margin: 0; }
 
@@ -65,7 +66,7 @@ export default function home(el, game) {
       @media (max-height: 760px) and (min-width: 761px) { .home header { height: 52px; } .home h1 { font-size: 14vh; } .home .art { flex-basis: 236px; margin: -6px 0; } .home .invite { gap: 12px; } .home .invite p:not(.tag) { display: none; } .home .invite .tag { font-size: 20px; } .home main { gap: 14px; padding-top: 10px; padding-bottom: 10px; } .home .choices { padding-top: 12px; } .home .shelf h2 { margin: 0; font-size: 24px; } .home [data-shelf] { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 16px 24px; } .home .stand, .home .slot { max-width: 100px; } .home .what { margin-top: 6px; font-size: 14px; } .home .what b { font-size: 15px; } .home [data-overnight] { padding: 14px 20px; } .home .credit { display: none; } }
       /* a phone: one shelf that slides sideways, and the choices in rows of the same height */
       @media (max-width: 760px) {
-        .home header { height: 60px; gap: 12px; } .home header .link { font-size: 15.5px; } .home header nav { gap: 14px !important; } .home h1 { font-size: 22.5vw; } .home .invite { flex-basis: 100%; gap: 16px; } .home .invite p:not(.tag) { font-size: 18px; line-height: 1.4; } .home .go { display: grid; gap: 8px; } .home .go span { text-align: center; font-size: 15px; }
+        .home header { height: 60px; gap: 12px; } .home header .link { font-size: 15.5px; } .home header .btn { max-width: 88px; padding: 0 14px; font-size: 15.5px; } .home header nav { gap: 14px !important; } .home h1 { font-size: 22.5vw; } .home .invite { flex-basis: 100%; gap: 16px; } .home .invite p:not(.tag) { font-size: 18px; line-height: 1.4; } .home .go { display: grid; gap: 8px; } .home .go span { text-align: center; font-size: 15px; }
         .home main { justify-content: flex-start; gap: 26px; padding-top: 26px; padding-bottom: 28px; } .home .top { gap: 14px; } .home .art { flex-basis: 100%; max-width: 330px; margin: 0 auto; }
         .home [data-overnight] { flex-basis: 100%; padding: 18px 20px; gap: 18px; } .home .score { font-size: 60px; }
         .home .shelf h2 { font-size: 26px; } .home .row { margin: 0 calc(-1 * var(--side)); padding: 6px 0 0; }
@@ -75,7 +76,7 @@ export default function home(el, game) {
       }
       @media (prefers-reduced-motion: reduce) { .home .lift, .home .about { transition: none; } }
     </style>
-    <header><a class="brand" href="/welcome/">${art.brand}</a><nav style="display:flex;gap:min(26px,4vw);white-space:nowrap"><a class="link" href="/welcome/" style="display:inline-flex;align-items:center">How it works</a><a class="link" href="/results/" data-results hidden style="display:inline-flex;align-items:center">Results</a></nav></header>
+    <header><a class="brand" href="/welcome/">${art.brand}</a><nav style="display:flex;gap:min(26px,4vw);white-space:nowrap"><a class="link" href="/welcome/" style="display:inline-flex;align-items:center">How it works</a><a class="link" href="/results/" data-results hidden style="display:inline-flex;align-items:center">Results</a><button type="button" class="btn" data-login>${api.user ? art.esc(api.user) : "Log in"}</button></nav></header>
     <main>
     <div class="top">
       <section class="invite">
@@ -104,7 +105,7 @@ export default function home(el, game) {
     <p class="credit">Voices, ears and judgement by Sarvam.</p>
     <dialog data-ask aria-labelledby="ask-title">
       <h2 id="ask-title">Take this book off the shelf?</h2>
-      <p><b data-ask-name></b> and its score will be gone from this browser. You can't undo this.</p>
+      <p><b data-ask-name></b> and its score will be gone from ${api.user ? "your account" : "this browser"}. You can't undo this.</p>
       <div class="go"><button type="button" class="btn red" data-keep>Keep the book</button><button type="button" class="btn" data-yes>Take it off</button></div>
     </dialog>
     </main>
@@ -147,7 +148,7 @@ export default function home(el, game) {
   async function takeOff(id) {                           // the book, its score and the guess about it all go
     $("[data-ask]").close(); await api.forgetUpload(id);     // first the server, or a book that is still arriving would come back
     try { await game.mybooks.remove(id); } catch { return void ($("[data-note]").textContent = "The book is still there. Please try again."); }
-    guess.forget(id); delete state.innings[id]; delete state.cards[id]; if (state.current === id) state.current = ""; game.save();
+    guess.forget(id); game.forget(id);
     if (!gone) { $("[data-overnight]").innerHTML = ""; await fill(); $("[data-bring]")?.focus({ preventScroll: true }); }
   }
   el.onclick = e => {
@@ -158,6 +159,7 @@ export default function home(el, game) {
     if (b.dataset.yes) takeOff(b.dataset.yes);
     if ("bring" in b.dataset) game.go("pitch");
     if ("demo" in b.dataset) game.go("demo");
+    if ("login" in b.dataset) game.go("login");
     if (b.dataset.box) { state.box = b.dataset.box; game.save(); show(); }
     if ("mute" in b.dataset) { state.mute = !state.mute; game.sound.mute(state.mute); game.save(); show(); }
   };

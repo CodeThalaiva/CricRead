@@ -2,19 +2,20 @@
    A screen is one file in app/screens:   export default function name(el, game) { el.innerHTML = `...`; ...; return () => { tidy up } }
    Nobody should need to edit this file. If you think you do, tell the other three first. */
 import * as rules from "./rules.js";
-import { state, save, reset, today, useSample, isSample } from "./state.js";
+import { state, save, forget, reset, today, newId, owner, useSample, isSample } from "./state.js";
 import { api } from "./api.js";
+import * as account from "./account.js";
 import { sound } from "./sound.js";
 import { mic } from "./mic.js";
 import * as mybooks from "./mybooks.js";
 import * as art from "./art.js";
 
-const SCREENS = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
+const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
 const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
-let stop = null, ticket = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
+let stop = null, ticket = 0, here = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
 export const game = {
-  state, save, reset, today, rules, api, sound, mic, mybooks, art,
+  state, save, forget, reset, today, rules, api, account, sound, mic, mybooks, art,
   quiet: query.has("quiet"),                             // ?quiet is the same book with no cricket, to compare against
   demo: query.has("demo") ? {} : null,                   // the website inside the frame of screens/demo.js: a sample book, and nothing is saved, counted or uploaded
   lines: null,                                           // shared/lines.json
@@ -27,7 +28,7 @@ export const game = {
   async open(id) {
     const book = await api.book(id); if (!book?.pages?.length) throw new Error("That book isn't here any more.");
     game.book = book; state.current = id; state.cards[id] = { id, title: book.title, author: book.author, cover: book.cover, leaves: book.pages.length };
-    const old = state.innings[id]; state.innings[id] = old && !old.closed && !old.done ? rules.newDay(old, today()) : rules.newInnings(book, today()); save();
+    const old = state.innings[id]; state.innings[id] = old && !old.closed && !old.done ? rules.newDay(old, today()) : { ...rules.newInnings(book, today()), id: newId() }; save();
     if (book.more) game.follow(id);                       // the rest of an uploaded book is still on its way
   },
   /* the only way to change a score:  const what = game.play("turn", { fast })  or  game.play("wicket", ["safe", "call", "gone"])  */
@@ -53,15 +54,17 @@ export const game = {
 
   /* an uploaded book arrives leaf by leaf. This saves it in the browser until it is complete, even while they are already reading. tell(status) is called every time. */
   async follow(id, tell = () => {}) {
-    if (following.has(id)) return; following.add(id);
+    if (following.has(id)) return; following.add(id); const whose = owner();      // after they log in or out, this book is no longer ours to fetch
     for (let fails = 0, found = 0; fails < 5 || game.book?.id === id;) {      // someone who is reading it gets the rest, however long the internet is gone
       const mine = (await mybooks.get(id).catch(() => null))?.pages || [], have = Math.max(0, mine.length - 1);      // the last one is sent again, because it can still change
       let u; try { u = await api.uploadStatus(id, have); fails = 0; found = u.pages_found; } catch (e) {
         if (e.status !== 404) { await wait(fails++ < 5 ? 3000 : 15000); continue; }
+        if (owner() !== whose) break;
         const b = await mybooks.get(id), some = b?.pages?.length >= 5;      // the server has restarted and forgot it. What we have is still a book, and it ends here
         if (some) await game.arrived({ ...b, more: false });
         tell(some ? { status: "ready", note: "Our server lost the rest of this book, so it ends early. Add it again to read all of it.", pages_found: found, leaves_ready: b.pages.length, leaves_total: b.pages.length, book: { ...b, more: false } } : { status: "failed", note: e.message }); break;
       }
+      if (owner() !== whose) break;
       if (u.book) { u.book.pages = [...mine.slice(0, have), ...u.book.pages]; await game.arrived(u.book); }
       tell(u); if (u.status === "ready" || u.status === "failed") { if (u.status === "ready") api.forgetUpload(id); break; }
       await wait(u.leaves_ready < 5 || (game.book?.id === id && !game.leaf) ? 1500 : 5000);      // slower once they are reading
@@ -71,7 +74,7 @@ export const game = {
 
   /* saves a newer copy of an uploaded book. A reader who had caught up gets the next page, or the end if there are no more. */
   async arrived(book) {
-    await mybooks.put(book); if (game.book?.id !== book.id) return;
+    await mybooks.put(book); if (!book.more) account.shelve(); if (game.book?.id !== book.id) return;
     const waiting = !game.leaf; game.book = book; if (!waiting || !game.inn) return;
     if (!game.leaf && !book.more) { Object.assign(game.inn, { i: book.pages.length - 1, done: true }); save(); }
     if (game.leaf && document.body.dataset.screen === "crease") game.go(game.inn.done ? "finish" : "crease");
@@ -94,7 +97,7 @@ export const game = {
     game.note = direct && screen.sample ? { ...screen.sample } : note;     // a screen opened alone uses its own sample
     box.replaceChildren(); document.body.dataset.screen = name; if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
     try { stop = screen.default(box, game) || null; } catch (e) { return trouble(`The ${name} screen has a mistake in it.`, e); }
-    scrollTo(0, 0); if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); dev?.();
+    here = mine; scrollTo(0, 0); if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); dev?.(); if (name === "home") account.sync();
   },
 };
 
@@ -116,18 +119,29 @@ async function demo() {
 }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2", demo: "round 2" };
+const OWNER = { home: "4", login: "3", innings: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2", demo: "round 2" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;
   d.querySelector("button").onclick = () => { reset(); location.href = "/?dev"; };
 };
 
+/* What another device has saved may come onto the screen only here, where nobody is reading. here !== ticket: they have just pressed something */
+const quietly = {
+  idle: back => isSample() || (here === ticket && ["home", "login", undefined, back ? "crease" : ""].includes(document.body.dataset.screen)),
+  changed(shelf) {                                       // shelf: only a book they added on another device has arrived
+    sound.mute(state.mute); const at = document.body.dataset.screen; if (!here || here !== ticket || isSample()) return;
+    if (at === "home") game.go("home");
+    if (at === "crease" && !shelf) { const id = game.book.id, inn = state.innings[id]; if (!inn || inn.done || inn.closed) game.go("home"); else game.open(id).then(() => game.go("crease"), () => game.go("home")); }
+  },
+  left() { game.book = null; sound.mute(state.mute); },
+};
+
 addEventListener("hashchange", () => game.go(location.hash.slice(1), {}, true));
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => sound.start(), { once: true });
 window.game = game;                                      // so you can look at it in the browser's console
 (async () => {
-  try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start()]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
+  try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start(), game.demo || account.start(quietly)]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
   mic.ok &&= api.live;                                   // the stand-in can't hear, so without a key everybody types
   if (game.demo) return demo();
   sound.mute(state.mute); game.go(location.hash.slice(1) || "home", {}, true);

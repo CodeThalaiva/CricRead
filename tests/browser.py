@@ -10,7 +10,7 @@ URL = f"http://127.0.0.1:{PORT}/"
 @contextmanager
 def browser(width=1440, height=900):
     from playwright.sync_api import sync_playwright
-    server = subprocess.Popen([sys.executable, "-m", "uvicorn", "main:app", "--port", str(PORT), "--log-level", "warning"], cwd=ROOT, env={**os.environ, "SARVAM_API_KEY": "", "SARVAM_BASE": ""})
+    server = subprocess.Popen([sys.executable, "-m", "uvicorn", "main:app", "--port", str(PORT), "--log-level", "warning"], cwd=ROOT, env={**os.environ, "SARVAM_API_KEY": "", "SARVAM_BASE": "", "DATABASE_URL": ""})
     try:
         for _ in range(60):
             try:

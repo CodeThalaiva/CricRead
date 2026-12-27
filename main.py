@@ -7,6 +7,7 @@ load_dotenv()                                             # must run before voic
 
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
+from accounts import router as accounts
 from books.routes import router as books
 from voice.routes import router as voice
 
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Book cricket")
 app.include_router(voice, prefix="/api")
 app.include_router(books, prefix="/api")
+app.include_router(accounts, prefix="/api")
 
 @app.middleware("http")
 async def always_fresh(request: Request, call_next):
