@@ -12,6 +12,7 @@ const fresh = () => ({
   mute: false,
   current: "",                     // the book being read
   innings: {},                     // one for each book. rules.js explains what is inside.
+  guesses: {},                     // what they think happens next, one for each book: { page, text, day, audio }. Their own voice, and it stays here
   cards: {},                       // title, author, cover and overs of every book opened, so the home page can show them
 });
 let temp = false;                  // true when a screen was opened alone with sample data, so nothing real is overwritten

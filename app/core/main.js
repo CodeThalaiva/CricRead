@@ -9,7 +9,7 @@ import { mic } from "./mic.js";
 import * as mybooks from "./mybooks.js";
 import * as art from "./art.js";
 
-const SCREENS = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish"];
+const SCREENS = ["home", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
 const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
 let stop = null, ticket = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -100,13 +100,13 @@ export const game = {
 /* A half-played innings, so that any screen can be opened alone: http://127.0.0.1:8000/?dev#umpire   Nothing in it is saved. */
 async function sample(name) {
   useSample(); state.name ||= "Saharsh"; delete state.innings["band-haveli"]; await game.open("band-haveli");
-  for (let k = 0; k < ({ wicket: 4, stumps: 5, morning: 5, finish: 99 }[name] ?? 3) && !game.inn.done; k++) if (game.play("turn").kind === "wicket_ball") game.play("wicket", ["safe", "safe", "call"]);
+  for (let k = 0; k < ({ wicket: 4, stumps: 5, morning: 5, finish: 99, radio: 99 }[name] ?? 3) && !game.inn.done; k++) if (game.play("turn").kind === "wicket_ball") game.play("wicket", ["safe", "safe", "call"]);
 }
 
 function trouble(text, e) { console.error(e); box.innerHTML = `<div style="padding:80px;font:600 22px/1.6 Mukta,sans-serif"><p>${text}</p><pre style="white-space:pre-wrap;font:16px/1.6 monospace;background:#fff;color:#8E1227;padding:20px;border-radius:10px"></pre><p><a href="#home">Back to the home page</a></p></div>`; box.querySelector("pre").textContent = e.stack || e; }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2" };
+const OWNER = { home: "4", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;
