@@ -33,6 +33,7 @@ class Ask(BaseModel):
     text: str = Field("", max_length=300)                 # a typed answer
     explain: bool = False                                 # meaning: an English book for someone who reads English
     hit: int = 0; key: str = ""; line: Line | None = None
+    said_lang: str = ""; said_en: str = Field("", max_length=600)      # with a text that came from /hear and was not changed: what Saaras already knew about it
     round: int = 1; before: str = Field("", max_length=300); near: Near | None = None
     stumps: list[Stump] = Field([], max_length=3)
 
@@ -68,7 +69,8 @@ def with_voice(line: dict, lang: str, role: str) -> dict:
 def answer(a: Ask, audio: UploadFile | None) -> dict:
     """What the reader said or typed: heard, heard_en and lang."""
     if a.text.strip():
-        said = {"heard": a.text.strip(), "heard_en": "", "lang": sarvam.language(a.text) or a.lang}
+        known = a.said_lang if a.said_lang in sarvam.LANGS or a.said_lang in sarvam.ONLY_HEARD else ""
+        said = {"heard": a.text.strip(), "heard_en": a.said_en.strip() if known else "", "lang": known or sarvam.language(a.text) or a.lang}
     elif audio:
         said = sarvam.hear(audio.file.read(MAX_AUDIO), audio.content_type or "", a.names)
     else:
@@ -124,6 +126,14 @@ def filled(raw: dict, a: Ask) -> dict:
             full[k] = full[k].replace(hole, value)
     return full
 
+@router.post("/hear")
+def hear(request: Request, data: str = Form(), audio: UploadFile = File()):
+    """Only writes down what they said, so that they can read it, correct it and then send it. Nothing is judged and nothing is kept."""
+    guard(request)
+    a = ask(data)
+    said = answer(a.model_copy(update={"text": ""}), audio)
+    return {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang)}
+
 @router.post("/umpire")
 def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
     """One turn of the talk. He may ask twice. The app sends round 1 or 2 and what was said before."""
@@ -133,26 +143,29 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
     lang = sarvam.can_speak(said["lang"], a.lang)
     key = lambda verdict: f"not_out_{2 if a.round >= 2 else 1}" if verdict == "not_out" else verdict
     def write(verdict):
-        job = key(verdict)
-        return sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=a.read or "(nothing yet)", job=P.JOB[job], last=a.read[-300:],
+        job, bye = key(verdict), verdict == "retired_hurt"      # someone who may go hears about their own day, not about the story
+        read = "(leave the story out of it)" if bye else a.read or "(nothing yet)"
+        return sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=read, job=P.JOB[job], last=read[-300:],
                             example=P.EXAMPLE[("umpire" if verdict == "not_out" else "let_go") + ("" if lang == "hi-IN" else "_en")],
                             before=f'\nEARLIER THEY SAID\n"{a.before}"\n' if a.before else "",
-                            near=f"Their {a.near.mark} is only {a.near.turns} page turns away. Use that." if a.near else "")
+                            bye=P.BYE.format(language=sarvam.lang_name(lang), letters=", in Roman letters" if lang == "hi-IN" else "") if bye else "",
+                            near=f"Their {a.near.mark} is only {a.near.turns} page turns away. Use that." if a.near and not bye else "")
     guess = sarvam.together.submit(write, "not_out")      # most excuses are weak, so he starts on that answer while the judge is still deciding
     call = sarvam.umpire(f"{said['heard']} ({said['heard_en']})" if said["heard_en"] else said["heard"])
     out = {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), **call}
     if call["verdict"] == "serious":                      # only ever the prepared, kind line. The guess is thrown away unread.
         return out
     for go in range(2):                                    # a line can be refused, and the second one is nearly always fine
-        if go and time.monotonic() - began > 3:            # they are waiting. A prepared line now is better than a live one after eight seconds
+        if go and time.monotonic() - began > (3 if call["verdict"] == "not_out" else 6):      # a good reason has no line written in advance, so it gets longer. They are waiting. A prepared line now is better than a live one after eight seconds
             break
         try:
             got = guess.result() if call["verdict"] == "not_out" and go == 0 else write(call["verdict"])
             echo = got and got["speak"].strip(' ."?!।').lower() == said["heard"].strip(' ."?!।').lower()      # now and then he only repeats the excuse
             if got and not echo:
                 voice = sarvam.together.submit(with_voice, got, lang, "umpire")      # recorded during the check, and thrown away if the check fails
-                if sarvam.is_fine(got, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + P.RULINGS):
-                    return {**out, "line": voice.result()}
+                if sarvam.is_fine({**got, "en": f"{got['en'] or got['speak']} {got.get('bye', '')}".strip()}, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + P.RULINGS, (said["heard_en"] or said["heard"]) if call["verdict"] == "retired_hurt" else ""):
+                    return {**out, "line": {**voice.result(), **({"en": ""} if lang == "en-IN" else {})}}      # English needs no English under it
+            log.warning("his line for %s was refused: %s", call["verdict"], "it failed the check" if got and not echo else "it only repeated them" if got else "wrong shape")      # never what they said
         except Exception:
             log.exception("no live line")
             break                                          # Sarvam is in trouble, so don't make them wait again

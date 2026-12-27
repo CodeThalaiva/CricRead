@@ -27,7 +27,8 @@ All are `POST /api/<name>` with a form. The form has one field, `data`, which is
 |---|---|---|---|
 | `line` | `api.line(ctx)` | `hit`: 1, 2, 4 or 6. `runs` after the hit. `read`: the leaf they are on now | `show`, `speak`, `en`, `lang`, `audio` |
 | `say` | `api.say(ctx)`, usually through `game.say(line)` | `line`: `{show, speak, en}`, and its `key` from lines.json if it has one | `show`, `speak`, `en`, `lang`, `audio` |
-| `umpire` | `api.umpire(ctx, audio)` | `round`: 1 or 2. `before`: what they said in round 1. `near`: `{mark, turns, runs}` or null. `read`: `game.finished()` | see below |
+| `hear` | `api.hear(ctx, audio)` | `names`. Only writes down the recording, so that the reader can check it before sending. Nothing is judged or kept | `heard`, `heard_en`, `lang`, `lang_name` |
+| `umpire` | `api.umpire(ctx, audio)` | `text` or `audio`. If the text came from `hear` and was not changed, also `said_en` and `said_lang` from it. `round`: 1 or 2. `before`: what they said in round 1. `near`: `{mark, turns, runs}` or null. `read`: `game.finished()` | see below |
 | `stumps` | `api.stumps(ctx, audio)` | `stumps`: three of `{cue, idea}` | see below |
 | `presenter` | `api.presenter(ctx, audio)` | The talk after the day's play. `round`: 0 for his first question, then 1, 2 and 3 with what they answered. `read`: today's finished pages, the last 6,000 letters. `text` or `audio` from round 1 on | `heard`, `heard_en`, `lang`, `lang_name`, `verdict` and `line`: his next question, or good night after round 3. The third question is always "What do you think happens next?" When `verdict` is `serious` there is no `line`: show `presenter_serious` and nothing else |
 | `meaning` | `api.meaning(ctx)` | `read`: the words to explain, 1,000 letters at most. For an English book and an English reader also `explain: true` and `text`, the words around them | `text` |
@@ -44,7 +45,7 @@ All are `POST /api/<name>` with a form. The form has one field, `data`, which is
   "line": { "show": "Kal? Tara ka haath darwaze par hai. Ek panna. Bas ek!", "speak": "...", "en": "...", "lang": "hi-IN", "audio": "..." } }
 ```
 
-`verdict` is `not_out`, `retired_hurt`, `short_time`, `wrong_book` or `serious`. `line` is missing when the live line failed, and **always** missing with `serious`. Then use `game.line(...)`.
+`verdict` is `not_out`, `retired_hurt`, `short_time`, `wrong_book` or `serious`. With `retired_hurt` the line can also have `bye`: a few words for the button that closes the book, such as "Off to study". `line` is missing when the live line failed, and **always** missing with `serious`. Then use `game.line(...)`.
 
 **`stumps` returns** `heard`, `heard_en`, `lang`, `lang_name`, and `stumps`: the same three, in the same order, each with `p` (how sure the judge is, 0 to 1) and `call`: `safe`, `call` (umpire's call) or `gone`.
 

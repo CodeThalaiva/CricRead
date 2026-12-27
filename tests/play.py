@@ -45,7 +45,7 @@ def main():
         page.click("[data-home]"); arrive("home"); score = runs(); page.click(f"[data-book=band-haveli]:not([data-shelf] *)"); arrive("crease"); assert runs() == score > 26; say("resume carries on from the same score")
         page.keyboard.press("b"); arrive("stumps"); say("after the day's play, you may leave without being asked")
         page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); arrive("cheer"); back_to_book(); page.keyboard.press("b"); arrive("umpire")
-        for button in ("I'd rather not say", "I'm still leaving", "Walk off, lose 2 runs", "Good night"):
+        for button in ("I'd rather not say", "I'm still leaving", "Walk off, lose 2 runs", "Close the book"):
             page.get_by_role("button", name=button).click()
         arrive("home"); assert page.evaluate("[game.inn.runs, game.inn.i, game.inn.no]") == [0, 1, 2]; say("you can always leave without a word: the score goes, the page stays")
 

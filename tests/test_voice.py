@@ -161,7 +161,7 @@ def test_he_never_only_repeats_the_excuse():
     fake.S["line"] = 'SPEAK: "I am bored!"\nSHOW: "I am bored!"\nEN: "I am bored!"'
     assert "line" not in send("umpire", text="I am bored", **{**C, "lang": "en-IN"}).json()
 
-@pytest.mark.parametrize("said, wanted, never", [("kal padhunga", "platform", "Retired hurt"), ("I am sleepy", "Retired hurt", "platform")])
+@pytest.mark.parametrize("said, wanted, never", [("kal padhunga", "platform", "save your seat"), ("I am sleepy", "save your seat", "platform")])
 def test_he_argues_only_with_weak_excuses(said, wanted, never):
     r = send("umpire", text=said, **C).json(); prompts = [c[2] for c in calls("chat")]      # the "not out" he wrote in advance may arrive last, so look at all of them
     assert (r["verdict"] == "not_out") == (wanted == "platform") and any(wanted in p and never not in p.split("EXAMPLES")[1] for p in prompts if "EXAMPLES" in p), prompts
@@ -293,25 +293,70 @@ def test_the_presenter_makes_no_joke_of_real_trouble():
 def test_the_presenter_has_words_when_sarvam_does_not():
     fake.S["line"] = "nonsense"; r = send("presenter", round=0, lang="en-IN", **{k: v for k, v in C.items() if k != "lang"}).json(); assert r["line"]["show"] == "Which moment in today's pages surprised you most?"
 
+@pytest.mark.parametrize("lang, heard, line, bye", [
+    ("hi-IN", "padhai karne ja raha hoon", "SPEAK: पढ़ाई पहले!\nSHOW: Padhai pehle!\nEN: Studies first!\nBYE: Padhne ja raha hoon.", "Padhne ja raha hoon"),
+    ("hi-IN", "bhook lagi hai", "SPEAK: खाना खाइए!\nSHOW: Khaana khaiye!\nEN: Go and eat!\nBYE: खाना खाने", None),
+    ("en-IN", "I am sleepy", "SPEAK: Sleep well!\nBYE: a very long button that never ends at all", None),
+    ("ta-IN", "I am sleepy", "SPEAK: நல்லா தூங்குங்க!\nSHOW: நல்லா தூங்குங்க!\nEN: Sleep well!\nBYE: தூங்கப் போறேன்", "தூங்கப் போறேன்")])
+def test_the_button_to_leave_fits_the_reason(lang, heard, line, bye, monkeypatch):
+    fake.S["line"] = line; monkeypatch.setattr(sarvam, "umpire", lambda said: {"verdict": "retired_hurt", "sure": .9})
+    r = send("umpire", text=heard, said_lang=lang, **C).json(); prompts = [c[2] for c in calls("chat")]      # the "not out" he wrote in advance may arrive last
+    assert r["line"].get("bye") == bye and any("Say good night only if they are going to sleep" in p and "\nBYE: the words" in p for p in prompts)
+
+def test_someone_who_may_go_hears_about_their_day_and_not_about_the_story():
+    """The spoiler check used to refuse "all the best for your exam", so people who were off to study or to eat heard a line from the list."""
+    fake.S["line"] = "SPEAK: All the best for your exam! Your page is safe.\nSHOW: All the best for your exam! Your page is safe.\nEN: All the best for your exam! Your page is safe.\nBYE: Off to study"
+    r = send("umpire", text="I have an exam", near={"mark": 50, "turns": 2}, **C).json(); mine = [c[2] for c in calls("chat") if "\nBYE: the words" in c[2]]
+    assert r["verdict"] == "retired_hurt" and mine and all("Three steps went down" not in p and "50 is only" not in p for p in mine)
+    checks = [c for c in calls("prism") if "odd" in c[2]]; assert checks and checks[0][1]["reader_said"] == "I have an exam" and "not the story" in checks[0][2]["ahead"]["instructions"]
+    fake.S["odd"] = .9; r = send("umpire", text="I have an exam", **C).json(); assert "All the best" not in str(r.get("line")), "a line that doesn't fit the reason must not be shown"
+
+def test_nobody_gets_a_leaving_button_while_he_still_argues():
+    send("umpire", text="kal padhunga", **C); assert all("\nBYE:" not in c[2] for c in calls("chat"))
+
+def test_hearing_only_writes_down_and_judges_nothing():
+    fake.S.update(lang="ta-IN", heard="நாளைக்கு", english="Tomorrow")
+    r = send("hear", files=AUDIO, **C).json(); assert r == {"heard": "நாளைக்கு", "heard_en": "Tomorrow", "lang": "ta-IN", "lang_name": "Tamil"} and {c[0] for c in fake.CALLS} == {"stt"}
+    r = send("umpire", text=r["heard"], said_en=r["heard_en"], said_lang=r["lang"], **C).json(); assert r["lang"] == "ta-IN" and "நாளைக்கு (Tomorrow)" in str(calls("prism")) and not calls("lid"), "he already knows the language"
+    fake.S.update(heard=" ", english=""); assert send("hear", files=AUDIO, **C).status_code == 422 and send("hear", **C).status_code == 422
+    fake.S["down"] = True; assert send("hear", files=AUDIO, client=quiet, **C).status_code >= 500
+
+def test_a_language_nobody_knows_is_worked_out_again():
+    r = send("umpire", text="kal padhunga", said_lang="xx", said_en="made up", **C).json(); assert calls("lid") and r["lang"] == "hi-IN" and r["heard_en"] == ""
+
 def test_the_umpire_screen_with_a_pretend_microphone():
-    """The microphone opens only after he has spoken, silence is not a round, and a line that arrives too late is never shown or heard."""
+    """Record, stop, check, correct, send. Every failure keeps the page usable, and a line that arrives too late is never shown or heard."""
     from browser import URL, browser
     with browser(1280, 640) as page:
         page.goto(URL + "?fake#umpire"); page.wait_for_function("document.body.dataset.screen === 'umpire'")
         page.evaluate("""() => {
-            game.inn.runs = 10; window.log = []; const wait = ms => new Promise(r => setTimeout(r, ms)), levels = [0, 0, 1];      // two silences, then a voice
-            game.mic.ok = true; game.mic.stop = () => {}; game.mic.listen = async ({ onLevel }) => { log.push("mic"); await wait(50); onLevel(levels.shift() ?? 1); await wait(50); return new Blob(["x"]); };
-            game.sound.say = async l => { log.push("starts " + l.key); await wait(100); log.push("ends"); };
-            game.ready = async l => { await wait(l.key === "why" && !l.show.startsWith("Phir") ? late : 0); return l; }; window.late = 0;
-            game.api.umpire = async (ctx, audio) => { log.push("asked " + ctx.round + (audio ? " by voice" : "")); return answer; }; window.answer = { heard: "kal", lang_name: "Hindi", verdict: "not_out" };
-            game.go("umpire"); }""")
-        page.wait_for_timeout(1200)
-        assert page.evaluate("log") == ["starts why", "ends", "mic", "starts why", "ends", "mic", "starts why", "ends"]       # his own voice each time, and nothing was asked
-        page.evaluate("""() => { log.length = 0; late = 600; answer = { heard: "papa hospital mein hain", lang_name: "Hindi", verdict: "serious" }; game.go("umpire"); }""")
+            game.inn.runs = 10; window.log = []; window.sent = null; window.level = 1; window.refuse = ""; window.hearing = null; window.late = 0; const wait = ms => new Promise(r => setTimeout(r, ms)); let end = () => {};
+            game.mic.ok = true; game.mic.stop = () => end("stopped"); game.mic.done = () => end();
+            game.mic.listen = ({ onLevel }) => new Promise((yes, no) => { log.push("mic"); if (refuse) return no(Object.assign(new Error("x"), { name: refuse })); end = e => { end = () => {}; e ? no(new Error(e)) : yes(new Blob(["x"])); }; setTimeout(() => onLevel(level), 30); });
+            game.sound.say = async l => { log.push("says " + l.key); }; game.ready = async l => { await wait(late); return l; };
+            game.api.hear = async () => { log.push("hear"); if (hearing) throw Object.assign(new Error("x"), { status: hearing }); return { heard: "khana khane ja raha hoon", heard_en: "Going to eat", lang: "hi-IN", lang_name: "Hindi" }; };
+            game.api.umpire = async ctx => { log.push("asked " + ctx.round); sent = ctx; if (!answer) throw new Error("down"); return answer; }; window.answer = { heard: "x", lang_name: "Hindi", verdict: "retired_hurt", line: { show: "Aaram se khaiye!", speak: "x", en: "Enjoy your meal!", bye: "Khana khane" } };
+            return game.go("umpire"); }""")
+        page.wait_for_timeout(150); assert page.evaluate("log") == ["says why"], "the microphone opens only when they press it"
+        talk = lambda: (page.click("[data-talk]"), page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"), page.click("[data-heard-all]"), page.wait_for_selector("#excuse:visible"))
+        talk(); page.wait_for_function("document.querySelector('#excuse').value"); assert page.input_value("#excuse") == "khana khane ja raha hoon" and page.evaluate("sent") is None, "it was sent before they saw it"
+        assert "Hindi" in page.inner_text("[data-hint]"); page.click("[data-send]"); page.get_by_role("button", name="Khana khane").wait_for()
+        assert page.evaluate("[sent.text, sent.said_en, sent.said_lang]") == ["khana khane ja raha hoon", "Going to eat", "hi-IN"] and page.inner_text("[data-show]") == "Aaram se khaiye!" and page.get_by_text("Good night").count() == 0
+        page.evaluate("game.go('umpire')"); talk(); page.wait_for_function("document.querySelector('#excuse').value"); page.fill("#excuse", "sone ja raha hoon"); page.keyboard.press("Enter"); page.wait_for_function("sent.text === 'sone ja raha hoon'")
+        assert page.evaluate("'said_en' in sent") is False, "the old English went along with the corrected words"
+        for set_up, words in (("refuse = 'NotAllowedError'", "blocked"), ("refuse = 'NotFoundError'", "find a microphone"), ("refuse = ''; hearing = 422", "make out"), ("hearing = 501", "isn't available"), ("hearing = 500", "connection"), ("hearing = null; level = 0", "didn't hear")):
+            page.evaluate(f"() => {{ {set_up}; return game.go('umpire'); }}"); page.fill("#excuse", "typed already"); page.click("[data-talk]")
+            if "refuse = 'N" not in set_up: page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"); page.click("[data-heard-all]")
+            page.wait_for_function("w => document.querySelector('[data-hint]').textContent.includes(w)", arg=words); assert page.input_value("#excuse") == "typed already" and page.is_enabled("[data-send]")
+        page.evaluate("() => { level = 1; log.length = 0; return game.go('umpire'); }"); page.click("[data-talk]"); page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"); page.keyboard.press("Escape"); page.wait_for_selector("#excuse:visible")
+        assert "hear" not in page.evaluate("log") and page.evaluate("document.body.dataset.screen") == "umpire", "cancel throws the recording away and stays here"
+        page.evaluate("() => { answer = null; return game.go('umpire'); }"); page.fill("#excuse", "khana"); page.keyboard.press("Enter"); page.get_by_role("button", name="Try again").wait_for(); assert page.evaluate("game.inn.runs") == 10
+        page.evaluate("() => { answer = { heard: 'khana', lang_name: 'Hindi', verdict: 'retired_hurt' }; }"); page.get_by_role("button", name="Try again").click(); page.get_by_role("button", name="Close the book").wait_for(); page.wait_for_timeout(150)
+        page.evaluate("""() => { log.length = 0; late = 600; answer = { heard: "papa hospital mein hain", lang_name: "Hindi", verdict: "serious" }; return game.go("umpire"); }""")
         page.fill("#excuse", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_timeout(200); kind = page.inner_text("[data-show]"); page.wait_for_timeout(900)
         assert page.inner_text("[data-show]") == kind and page.evaluate("log") == ["asked 1"], "his old question came back after a serious answer"
-        page.evaluate("""() => { late = 0; game.mic.ok = false; const long = "mujhe aaj bahut kaam hai yaar ".repeat(10), tamil = "பதினோராவது கதவுக்குப் பின்னாடி யாரோ மூச்சு விடுற சத்தம் ".repeat(3); answer = { heard: long, heard_en: long, lang_name: "Tamil", verdict: "not_out", line: { show: tamil, speak: tamil, en: long.slice(0, 150) } }; game.go("umpire"); }""")
-        page.fill("#excuse", "x"); page.keyboard.press("Enter"); page.wait_for_timeout(600); box = page.get_by_role("button", name="I'm still leaving").bounding_box()
+        page.evaluate("""() => { late = 0; game.mic.ok = false; const long = "mujhe aaj bahut kaam hai yaar ".repeat(10), tamil = "பதினோராவது கதவுக்குப் பின்னாடி யாரோ மூச்சு விடுற சத்தம் ".repeat(3); answer = { heard: long, heard_en: long, lang_name: "Tamil", verdict: "not_out", line: { show: tamil, speak: tamil, en: long.slice(0, 150) } }; return game.go("umpire"); }""")
+        page.click("[data-talk]"); assert "isn't available" in page.inner_text("[data-hint]"); page.fill("#excuse", "x"); page.keyboard.press("Enter"); page.wait_for_timeout(600); box = page.get_by_role("button", name="I'm still leaving").bounding_box()
         assert box["y"] + box["height"] <= 640, "the button to leave is off the screen"
         page.evaluate("game.api.umpire = null; game.go('umpire')"); page.wait_for_timeout(300); runs = page.evaluate("game.inn.runs"); box = page.get_by_role("button", name="I'd rather not say").bounding_box()
         for _ in range(3):
