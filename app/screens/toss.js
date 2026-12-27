@@ -27,6 +27,7 @@ const CSS = `<style>
 .toss .cov::before{content:"";position:absolute;inset:14px 14px 14px 26px;border:1.2px solid var(--quiet);border-radius:3px 8px 8px 3px;pointer-events:none}.toss .cov::after{content:"";position:absolute;left:13px;top:0;bottom:0;border-left:1.2px solid var(--quiet)}.toss .cov>*{position:relative;z-index:1}
 @media (max-width:480px){.toss form>.cov{padding:26px 20px 26px 32px!important;gap:22px!important}.toss .cov::before{display:none}.toss .cov .btn.red{align-self:stretch!important}.toss .label input{min-height:46px}.toss .label{padding:18px 16px 20px;gap:10px 14px}.toss .label input,.toss .label b{font-size:22px}}
 .toss .skip{position:absolute;right:28px;bottom:24px;z-index:3}
+@media (max-width:1140px){.toss form{top:64px;padding-top:4px}}
 </style>`;
 
 export default function toss(el, game) {
@@ -34,7 +35,7 @@ export default function toss(el, game) {
   const seed = s => () => (s = (s * 16807) % 2147483647) / 2147483647, q = seed(5);
   const print = (side, num) => { let h = `<div class="n">${num}</div>`, y = 150; for (let i = 0; i < 22; i++) { const end = i % 7 === 6; h += `<i style="left:${side === "l" ? 54 : 62}px;top:${y}px;width:${(end ? 190 + q() * 160 : 462 + q() * 22).toFixed(0)}px"></i>`; y += end ? 38 : 27; } return h; };
   const ring = (cx, cy) => `<path class="pen" d="M${cx + 14} ${cy - 44} C${cx - 26} ${cy - 56} ${cx - 44} ${cy - 14} ${cx - 38} ${cy + 16} C${cx - 32} ${cy + 52} ${cx + 12} ${cy + 58} ${cx + 32} ${cy + 34} C${cx + 54} ${cy + 6} ${cx + 44} ${cy - 40} ${cx + 12} ${cy - 50} C${cx} ${cy - 53} ${cx - 16} ${cy - 50} ${cx - 26} ${cy - 40}" fill="none" stroke="#C8162C" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(${cx} 0) scale(.7 1) translate(${-cx} 0)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
-  el.innerHTML = CSS + `<div class="toss"><div class="stage">
+  el.innerHTML = CSS + `<div class="toss"><a class="brand" href="#home" style="position:absolute;z-index:3;left:clamp(20px,4.4vw,64px);top:14px">${art.brand}</a><div class="stage">
       <svg viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="inset:0"><path d="M0 700 H1920" stroke="#0F2A1E" stroke-width="3"/><path d="M0 742 H1920" stroke="#86A494" stroke-width="2"/></svg>
       <div class="desk"><div class="bk"></div><svg class="marks" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="position:absolute;inset:0">${ring(476, 192)}${ring(511, 192)}</svg></div>
       <div class="shout six" style="left:900px;top:330px;visibility:hidden">SIX!</div><div class="shout out" style="left:850px;top:330px;visibility:hidden">OUT!</div>
@@ -66,7 +67,7 @@ export default function toss(el, game) {
     const hello = game.line("start"); $("[data-hello]").textContent = hello.show;
     await Promise.race([Promise.all([game.say(hello), new Promise(r => setTimeout(r, 1600))]), new Promise(r => setTimeout(r, 5000))]); if (!gone) game.go("crease");
   };
-  const skip = e => { if (!asked && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key.length === 1 || /^(Arrow|Enter|Escape)/.test(e.key))) { e.preventDefault(); askName(); } }; $(".skip").onclick = askName;
+  const skip = e => { if (!asked && !(e.key === "Enter" && e.target.tagName === "A") && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key.length === 1 || /^(Arrow|Enter|Escape)/.test(e.key))) { e.preventDefault(); askName(); } }; $(".skip").onclick = askName;
   addEventListener("keydown", skip);
 
   /* the classroom */

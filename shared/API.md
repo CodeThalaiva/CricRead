@@ -153,7 +153,8 @@ Check every book with `python start.py -m books.check_book <id>`.
 
 | | |
 |---|---|
-| `game.go("cheer", note)` | Moves to another screen. The next screen finds `note` in `game.note` |
+| `game.go("cheer", note)` | Moves to another screen. The next screen finds `note` in `game.note`. The browser's Back then returns to the screen before. With `{ instead: true }` in the note it skips the one they are leaving |
+| The menu | `core/menu.js` puts it into the `<header>` of every main page by itself. A screen needs no menu, logo or "Back to the shelf" of its own |
 | `game.play("turn", {fast})` | **The only way to change a score.** Returns `what` happened. Others: `game.play("guess", page, 0 or 1)`, `game.play("wicket", calls)`, `game.play("useReview")`, `game.play("badLight")`, `game.play("leave", how)`, `game.play("shortDay")` |
 | `game.open(id)` | Opens a book and its innings. Then `game.go("crease")` |
 | `game.book`, `game.inn`, `game.leaf` | The open book, this reader's innings, and the leaf on screen |

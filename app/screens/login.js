@@ -55,16 +55,16 @@ export default function login(el, game) {
     .login .tear::before, .login .tear::after { content: ""; position: absolute; top: -16px; width: 28px; height: 28px; border-radius: 50%; background: var(--ball); } .login .tear::before { left: -36px; } .login .tear::after { right: -36px; }
     .login .stub { display: flex; align-items: center; justify-content: space-between; gap: 18px; } .login .stub p { margin-top: 6px; }
     @media (max-height: 760px) and (min-width: 761px) { .login header { height: 52px; } .login main { padding-top: 12px; padding-bottom: 12px; } .login .stand { padding: 14px 30px; } .login .top, .login .stub { padding: 14px 30px; } .login .stub { padding-block: 10px; } .login .top, .login form { gap: 9px; } .login label { gap: 4px; font-size: 15px; } .login h2 { font-size: 30px; } .login .say p { font-size: 19px; } .login .box { min-height: 46px; } .login .btn { min-height: 46px; } .login .btn.red { min-height: 50px; } }
-    @media (max-width: 760px) { .login header { height: 60px; } .login main { padding: 22px 20px 0; gap: 22px; align-content: flex-start; } .login .say { flex-basis: 100%; gap: 12px; } .login .say p { font-size: 17px; } .login .stand { flex: 1 1 100%; margin: 0 -20px; border-radius: 0; padding: 22px 20px 30px; align-self: stretch; }
+    @media (max-width: 760px) { .login header { height: 60px; } .login main { padding: 22px 20px 0; gap: 22px; align-content: flex-start; } .login .say { flex-basis: 100%; gap: 12px; } .login .say p { font-size: 17px; } .login .stand { flex: 1 1 100%; margin: 0 -20px; border-radius: 0; padding: 22px 20px 92px; align-self: stretch; }
       .login .top, .login .stub { padding: 22px 20px; } .login h2 { font-size: 30px; white-space: nowrap; } .login .kind span { font-size: 14px; } .login .stub { flex-wrap: wrap; } .login .stub .btn, .login .go .btn:has(+ .btn), .login .go .btn + .btn { flex: 1 1 100%; } .login .owner.long { font-size: 7vw; } .login .code { font-size: min(32px, 6.6vw); } }
-  </style><header><span class="brand">${art.brand}</span><button type="button" class="link" data-home>Back to the shelf</button></header>
+  </style><header></header>
     <main><div class="say"><h1 class="big" tabindex="-1"></h1><p class="soft"></p></div><div class="stand"><div class="ticket"></div></div></main></div>`;
   const $ = s => el.querySelector(s); let code = "", now = "";
 
   function show(face, r) {
     const f = FACES[face](r), typed = $("[name=username]")?.value || ""; code = r?.code || "";
     $("h1").textContent = r?.big || f.big; $(".say p").textContent = r?.say || f.say; now = face;
-    if (face === "in" && !r?.say && !account.saved()) account.sync().then(() => { if (here && now === "in") $(".say p").textContent = FACES.in().say; });      // the last page is usually still on its way
+    if (face === "in" && !r?.say && !account.saved()) { const p = $(".say p"), tell = () => { if (!here || !p.isConnected) return; p.textContent = FACES.in().say; if (!account.saved()) setTimeout(tell, 500); }; account.sync().then(tell); }      // the last page is usually still on its way
     $(".ticket").innerHTML = `<div class="top"><div class="kind"><h2>Season ticket</h2><span class="soft">${f.kind}</span></div>${f.body}</div>${f.stub ? `<div class="tear"></div><div class="stub"><div><h2>${f.stub.title}</h2><p class="soft">${f.stub.text}</p></div>${f.stub.button}</div>` : ""}`;
     if ($("[name=username]")) $("[name=username]").value = typed;      // they don't type it again on the next face
     if ($(".bring")) account.guestHas().then(has => { if ($(".bring")) $(".bring").hidden = !has; });
@@ -80,10 +80,10 @@ export default function login(el, game) {
   async function guest() {
     const id = game.inn && !game.inn.done && !game.inn.closed ? state.current : "super-over";
     if (!state.name) return void (location.href = "/welcome/?tour");
-    try { await game.open(id); if (here) game.go("crease"); } catch { if (here) game.go("home"); }
+    try { await game.open(id); if (here) game.go("crease", { instead: true }); } catch { if (here) game.go("home"); }
   }
 
-  const next = () => game.go(save ? "innings" : "home");      // what they came to save is a ticket on their wall now
+  const next = () => game.go(save ? "innings" : "home", { instead: true });      // what they came to save is a ticket on their wall now
 
   el.onsubmit = e => {
     e.preventDefault(); const f = e.target, what = f.dataset.send;

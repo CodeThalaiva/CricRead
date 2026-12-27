@@ -10,6 +10,7 @@
 | 26 Dec | The look of the whole website | Ten scroll ideas, five pen styles, six page ideas | Big words, drawn with one pen | "lets lock this theme and design throughout" | **locked** |
 | 27 Dec | Umpire screen, in the locked look | Five: sound line, big screen, ball tracking, in the book, the door | The door. The big words are plain English and say what is happening | "5 the door", "make it clear and simpler" | **locked**, replaces the floodlight |
 | 27 Dec | The book on the reading page | Five: lamp-lit desk, morning window, on the ground, inside the page, late-night lamp | The dark desk of the late-night lamp for all three papers: white by day, cream in the evening, lamplight at night | "it should look real", "the background which was in 5 should be there for day and evening as well, because it should be identical throughout" | approved |
+| 27 Dec | The menu | Five: the ball marks your page, the scoreboard, full page, page tabs, the boundary rope | The scoreboard: a dark board, and the page you are on is the white tile. At the bottom on a phone, and never while reading | "Picture 2" | approved |
 
 ## The three rules
 

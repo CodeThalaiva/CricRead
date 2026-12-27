@@ -68,7 +68,7 @@ export default function demo(el, game) {
     <div class="strip" hidden><p role="status"></p><small></small><i aria-hidden="true"></i><button type="button" class="link" data-map>Map</button><button type="button" class="link" data-skip>Skip</button></div></div>`;
   const $ = s => el.querySelector(s), stage = $("[data-stage]"), frame = $("iframe"), strip = $(".strip"), still = me => gone || me !== turn;
   const pill = () => { const r = g?.inn?.runs || 0; return `<div class="pill">${r} of 13 runs<i style="--v:${r / 13}"></i><small>to win</small></div>`; };
-  const head = (right, mid = "") => `<header><span class="brand">${art.brand}</span>${mid}<span class="soft">${right}</span></header>`;
+  const head = (right, mid = "") => `<header><a class="brand" href="#home">${art.brand}</a>${mid}<span class="soft">${right}</span></header>`;
   const icon = (name, size) => `<svg viewBox="-${size} -${size} ${2 * size} ${2 * size}" aria-hidden="true">${ICON[name]}</svg>`;
 
   /* a scene of our own, or the website in the frame */
@@ -79,7 +79,7 @@ export default function demo(el, game) {
 
   function map() {
     at = 0; const li = ([pic, , , , , name, what], i) => `<li class="${i < far ? "done" : ""}"><button type="button" data-stop="${i + 1}"><span class="dot">${icon(pic, 64)}</span><b>${name}</b><small>${what}</small></button></li>`;
-    scene(`<header><span class="brand">${art.brand}</span><button type="button" class="link" data-leave>Skip</button></header><div class="map"><h1>Play your first story</h1><p>One short story, divided into 2 days (finishing a book usually takes days). 6 minutes.</p>
+    scene(`<header><a class="brand" href="#home">${art.brand}</a><button type="button" class="link" data-leave>Skip</button></header><div class="map"><h1>Play your first story</h1><p>One short story, divided into 2 days (finishing a book usually takes days). 6 minutes.</p>
       <h2>Day one <small>3 and a half minutes</small></h2><ol>${STOPS.slice(0, 6).map(li).join("")}</ol>
       <h2>Day two <small>2 and a half minutes</small></h2><ol>${STOPS.slice(6).map((s, i) => li(s, i + 6)).join("")}<div class="goal"><small>To win</small><strong>13 runs</strong>and remember the story on the last ball</div></ol>
       <div class="foot"><span class="soft">Only a minute? Tap any stop and try just that one.</span><button type="button" class="btn red" data-play>Play</button></div></div>`);
