@@ -29,6 +29,7 @@ export const api = {
   umpire: (ctx, audio) => (api.live ? send("umpire", ctx, audio, 30000) : fake.umpire(ctx)),
   stumps: (ctx, audio) => (api.live ? send("stumps", ctx, audio, 30000) : fake.stumps(ctx)),
   newBall: (ctx, audio) => (api.live ? send("new_ball", ctx, audio, 30000) : fake.newBall(ctx)),
+  presenter: (ctx, audio) => (api.live ? send("presenter", ctx, audio, 30000) : fake.presenter(ctx)),
   stats: () => get("/api/stats"),
   meaning: ctx => (api.live ? send("meaning", ctx) : fake.meaning(ctx)),
   log(event, page) { const f = new FormData(); Object.entries({ visitor, variant: params.has("quiet") ? "quiet" : "cricket", event, page }).forEach(([k, v]) => f.append(k, v)); fetch("/api/log", { method: "POST", body: f }).catch(() => {}); },

@@ -432,6 +432,69 @@
      "en": "Good morning! {n}, {r} not out. The new ball is ready!"
     }
    ]
+  },
+  "presenter_first": {
+   "sports": [
+    {
+     "show": "Aaj ke pannon mein sabse zyada kis baat ne chaunkaya?",
+     "speak": "आज के पन्नों में सबसे ज़्यादा किस बात ने चौंकाया?",
+     "en": "Which moment in today's pages surprised you most?"
+    }
+   ]
+  },
+  "presenter_second": {
+   "sports": [
+    {
+     "show": "Aur is kahani mein aapko kis par bharosa hai?",
+     "speak": "और इस कहानी में आपको किस पर भरोसा है?",
+     "en": "And who do you trust in this story?"
+    }
+   ]
+  },
+  "presenter_next": {
+   "sports": [
+    {
+     "show": "Aakhri sawaal. Aapko kya lagta hai, aage kya hoga?",
+     "speak": "आख़िरी सवाल। आपको क्या लगता है, आगे क्या होगा?",
+     "en": "Last question. What do you think happens next?"
+    }
+   ]
+  },
+  "presenter_bye": {
+   "sports": [
+    {
+     "show": "Yaad rakhenge! Kal kitaab batayegi, andaaza sahi tha ya nahin.",
+     "speak": "याद रखेंगे! कल किताब बताएगी, अंदाज़ा सही था या नहीं।",
+     "en": "We'll remember that! Tomorrow the book will tell us if you were right."
+    }
+   ]
+  },
+  "presenter_serious": {
+   "sports": [
+    {
+     "show": "Koi baat nahin. Kitaab yahin hai. Apna aur apnon ka khayaal rakhiye.",
+     "speak": "कोई बात नहीं। किताब यहीं है। अपना और अपनों का ख़याल रखिए।",
+     "en": "That's all right. The book will be here. Take care of yourself, and of your people."
+    }
+   ]
+  },
+  "reel_open": {
+   "sports": [
+    {
+     "show": "Yeh hai Book Cricket radio! {n} ki paari khatm, {r} par naabaad. Suniye, kya kya hua!",
+     "speak": "ये है Book Cricket रेडियो! {n} की पारी ख़त्म, {r} पर नाबाद। सुनिए, क्या क्या हुआ!",
+     "en": "This is Book Cricket radio! {n}'s innings is over, {r} not out. Here is what happened!"
+    }
+   ]
+  },
+  "reel_close": {
+   "sports": [
+    {
+     "show": "Aur kitaab khatm! Kya paari thi! Agli kitaab par phir milenge!",
+     "speak": "और किताब ख़त्म! क्या पारी थी! अगली किताब पर फिर मिलेंगे!",
+     "en": "And that is the book! What an innings! See you at the next one!"
+    }
+   ]
   }
  }
 }

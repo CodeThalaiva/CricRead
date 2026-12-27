@@ -147,6 +147,10 @@ def ball(page_text: str) -> str:
         "kind": {"type": "choice", "instructions": "What does this page of a story feel like to read?", "criteria": BALLS}})
     return r.answers["kind"].choice
 
+def in_trouble(said: str, read: str) -> bool:
+    """In a talk about the story, the umpire's question would take every ghost for a real one."""
+    return client.decisions.create(model="sarvam-prism", state={"the_story": read, "reader_said": said}, questions={"trouble": {"type": "noul", "instructions": P.TROUBLE_ASK}}).answers["trouble"].noul >= 0.5
+
 def are_stated(ideas: list[str], pages: str) -> list[bool]:
     """Used by the books part: did these things really happen on these pages, and to exactly these people? In our test it caught 17 of 18 false facts, and let 30 of 36 true ones pass."""
     a = client.decisions.create(model="sarvam-prism", state={"pages": pages}, questions={f"s{i}": {"type": "noul", "instructions": P.STATED_ASK.format(idea=x)} for i, x in enumerate(ideas)}).answers

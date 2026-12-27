@@ -12,6 +12,7 @@ router = APIRouter()
 ROOT = Path(__file__).resolve().parent.parent
 SAY = json.loads((ROOT / "shared/lines.json").read_text(encoding="utf-8"))["say"]
 UMPIRE = ("why", "why_near", "not_out_1", "not_out_2", "retired_hurt", "short_time", "wrong_book", "walk")      # he says these, not the commentator
+PRESENTER = ("presenter_first", "presenter_second", "presenter_next", "presenter_bye", "presenter_serious")
 MAX_AUDIO = 2_000_000                                     # fifteen seconds of speech is far below this
 
 class Line(BaseModel):
@@ -106,8 +107,11 @@ def say(request: Request, data: str = Form()):
         raise HTTPException(404, "No such line")
     else:
         raise HTTPException(422, "say needs key or line")
-    role = "umpire" if a.key in UMPIRE else a.box
+    role = role_of(a.key, a.box)
     return with_voice(sarvam.localise(filled(raw, a), a.lang), a.lang, role)
+
+def role_of(key: str, box: str) -> str:
+    return "umpire" if key in UMPIRE else "presenter" if key in PRESENTER else box
 
 def filled(raw: dict, a: Ask) -> dict:
     """A prepared line with the name and the numbers in it."""
@@ -169,6 +173,30 @@ def stumps(request: Request, data: str = Form(), audio: UploadFile | None = File
     sure = sarvam.stumps(said, [(s.cue, s.idea) for s in a.stumps])
     return {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang),
             "stumps": [{**s.model_dump(), "p": p, "call": c} for s, p, c in zip(a.stumps, sure, sarvam.calls(sure))]}
+
+@router.post("/presenter")
+def presenter(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
+    """The talk after the day's play. round 0: his first question. 1 to 3: what they answered, and he asks on or says good night. The third question is always the same one."""
+    guard(request)
+    a = ask(data)
+    said = answer(a, audio) if a.round else {"heard": "", "heard_en": "", "lang": a.lang}
+    lang, job = sarvam.can_speak(said["lang"], a.lang), a.round if a.round in P.ASKS else 2
+    def write():
+        for _ in range(2):
+            got = sarvam.write(P.PRESENTER, lang, name=a.name, read=a.read or "(nothing yet)", job=P.ASKS[job], example=P.ask_example(job, lang == "hi-IN"), said=f'\nTHEY SAID\n"{said["heard"]}"\n' if a.round else "")
+            if got and sarvam.is_fine(got, f"{a.read}\n{said['heard']}\n{said['heard_en']}\nThe reader is called {a.name}."):
+                return got
+    live = sarvam.together.submit(write) if job != 2 else None
+    if a.round:                                            # real trouble? Then there is no question and no show
+        said = {**said, "verdict": "serious" if sarvam.in_trouble(f"{said['heard']} ({said['heard_en']})" if said["heard_en"] else said["heard"], a.read) else "go_on"}
+        if said["verdict"] == "serious":
+            return said
+    try:
+        line = live and live.result()
+    except Exception:
+        log.exception("the presenter has no live line"); line = None
+    line = line or sarvam.localise(random.choice(SAY[PRESENTER[job]]["sports"]), lang)
+    return {**said, "line": with_voice(line, lang, "presenter")}
 
 @router.post("/new_ball")
 def new_ball(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):

@@ -277,6 +277,21 @@ def test_lines_that_never_change_are_recorded_once(tmp_path, monkeypatch):
     assert len(calls("tts")) == len(want) == len(made) == len(first) - 2 and all(f.stat().st_size < prepare.LONG for f in made)          # one answer never came and one voice dragged: both are tried again, and nothing stops
     prepare.main(); r = send("say", key="chant", **C).json(); assert r["audio"] and len(calls("tts")) == len(want)          # nothing is paid for twice
 
+def test_the_presenter_asks_three_questions():
+    """At the end of the day. Round 0 is his first question, and the third is always what happens next. He may only talk about finished pages."""
+    ask = lambda n, **k: send("presenter", round=n, **{**C, "read": "Tara found an eleventh door.", **k})
+    r = ask(0).json(); assert r["heard"] == "" and r["line"]["speak"] and r["line"]["audio"] and not calls("prism") == [] and "Tara found an eleventh door" in calls("chat")[0][2]
+    r = ask(1, text="the door surprised me").json(); assert r["heard"] == "the door surprised me" and r["verdict"] == "go_on" and r["line"]["audio"] and any("the door surprised me" in c[2] for c in calls("chat"))
+    before = len(calls("chat")); r = ask(2, text="nobody").json(); assert r["line"]["show"] == "Last question. What do you think happens next?" and len(calls("chat")) == before, "always the same words, already recorded"
+    r = ask(3, text="her father is there", before="nobody").json(); assert r["line"]["audio"] and r["verdict"] == "go_on"
+    assert ask(1).status_code == 422, "nothing was heard"
+
+def test_the_presenter_makes_no_joke_of_real_trouble():
+    r = send("presenter", round=1, text="papa hospital mein hain", **C).json(); assert r["verdict"] == "serious" and "line" not in r
+
+def test_the_presenter_has_words_when_sarvam_does_not():
+    fake.S["line"] = "nonsense"; r = send("presenter", round=0, lang="en-IN", **{k: v for k, v in C.items() if k != "lang"}).json(); assert r["line"]["show"] == "Which moment in today's pages surprised you most?"
+
 def test_the_umpire_screen_with_a_pretend_microphone():
     """The microphone opens only after he has spoken, silence is not a round, and a line that arrives too late is never shown or heard."""
     from browser import URL, browser

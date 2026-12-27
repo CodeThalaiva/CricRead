@@ -44,6 +44,7 @@ async def prism(request: Request):
             n = S.get(k, .05)
             if k == "serious": n = .9 if re.search("hospital|died|bimar", said) else .03
             if re.fullmatch(r"s\d", k): n = S["sure"][int(k[1])] if S["sure"] else next((.92 for a, r in KNOWS.items() if a in q["instructions"].lower() and re.search(r, said)), .08)
+            if k == "trouble": n = .9 if re.search("hospital|died|bimar", said) else .03
             if "these pages state" in q["instructions"]: n = .95
             out[k] = {"type": "noul", "noul": n}
     return {"model": "sarvam-prism", "answers": out, "usage": {"input_tokens": 100, "output_tokens": 0}}
