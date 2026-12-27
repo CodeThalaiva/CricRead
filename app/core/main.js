@@ -100,7 +100,7 @@ export const game = {
 /* A half-played innings, so that any screen can be opened alone: http://127.0.0.1:8000/?dev#umpire   Nothing in it is saved. */
 async function sample(name) {
   useSample(); state.name ||= "Saharsh"; delete state.innings["band-haveli"]; await game.open("band-haveli");
-  for (let k = 0; k < ({ wicket: 4, stumps: 5, morning: 5, finish: 8 }[name] ?? 3); k++) if (game.play("turn").kind === "wicket_ball") game.play("wicket", ["safe", "safe", "call"]);
+  for (let k = 0; k < ({ wicket: 4, stumps: 5, morning: 5, finish: 99 }[name] ?? 3) && !game.inn.done; k++) if (game.play("turn").kind === "wicket_ball") game.play("wicket", ["safe", "safe", "call"]);
 }
 
 function trouble(text, e) { console.error(e); box.innerHTML = `<div style="padding:80px;font:600 22px/1.6 Mukta,sans-serif"><p>${text}</p><pre style="white-space:pre-wrap;font:16px/1.6 monospace;background:#fff;color:#8E1227;padding:20px;border-radius:10px"></pre><p><a href="#home">Back to the home page</a></p></div>`; box.querySelector("pre").textContent = e.stack || e; }

@@ -1,7 +1,7 @@
 """The books half against the free stand-in."""
 import io, json, re, time, zipfile
 import pytest
-from helpers import book, calls, fake, web
+from helpers import ROOT, book, calls, fake, web
 from books import check_book, make_book, read_file, routes
 from voice import sarvam
 
@@ -11,7 +11,7 @@ def test_every_shelf_book_is_clean(name):
 
 def test_mistakes_are_caught():
     def broken(f): b = book("band-haveli"); f(b); return check_book.problems(b)
-    for f in (lambda b: b["pages"][4]["stumps"].pop(), lambda b: b["pages"][0].pop("line"), lambda b: b["pages"][1].update(page=25), lambda b: b["pages"][3]["next"].update(right=5),
+    for f in (lambda b: b["pages"][4]["stumps"].pop(), lambda b: b["pages"][0].pop("line"), lambda b: b["pages"][1].update(page=25), lambda b: b["pages"][2]["next"].update(right=5),
               lambda b: b.update(checked=False), lambda b: b["pages"][0]["next"].update(ball="beamer"), lambda b: b["pages"][0].update(right=[]), lambda b: b["pages"][0].update(left=["x " * 500])):
         assert broken(f)
 
@@ -208,3 +208,10 @@ def test_a_textbook_may_go_on_and_the_language_box_can_be_wrong(ground):
 def test_without_a_key_it_is_still_a_playable_book(ground, monkeypatch):
     monkeypatch.setattr(sarvam, "READY", False); fake.CALLS.clear(); r = wait(add(PROSE.encode()))[0]
     assert r["status"] == "ready" and r["book"]["pages"][0]["line"]["speak"] and fake.CALLS == []
+
+def test_every_page_of_a_book_is_about_equally_full():
+    """The letters are as big as the fullest page allows, so one full page makes all the short ones look empty. Counted in lines, because talk is full of short ones."""
+    for f in (ROOT / "shared/books").glob("*.json"):
+        b = book(f.stem); wide = {"en": 44, "hi": 46, "bn": 48, "mr": 45, "ta": 36, "ml": 33, "te": 34}[b["lang"][:2]]
+        full = [sum(-(-len(t) // wide) for t in p[side]) for p in b["pages"] for side in ("left", "right")]
+        assert min(full) >= .55 * max(full) and sum(full) / len(full) >= .75 * max(full), (f.stem, full)

@@ -50,9 +50,9 @@ export function check(haveli) {
   r = R.turn(upto(make(4), 8), make(4)); is("the last page ends the book", [r.what.last, r.inn.done, r.inn.i], [true, true, 3]);
 
   if (haveli) {
-    const h = upto(haveli, 32); is("Band Haveli: 39 after page 30", h.runs, 39); is("Band Haveli: three turns from fifty", R.near(h, haveli)?.turns, 3);
+    const h = upto(haveli, 32); is("Band Haveli: 48 after page 30", h.runs, 48); is("Band Haveli: one turn from fifty", R.near(h, haveli)?.turns, 1);
     is("the new ball asks only about finished pages", [R.newBall(upto(haveli, 30), haveli), R.newBall(upto(haveli, 32), haveli).page], [null, 30]);
-    r = R.turn(upto(haveli, 36), haveli); is("Band Haveli ends with a fifty", [r.what.score, r.what.mark, r.what.last], [51, 50, true]);
+    r = R.turn(upto(haveli, 32), haveli); is("Band Haveli ends with a fifty", [r.what.score, r.what.mark, r.what.last], [50, 50, true]);
     is("the day's report", R.dayReport(upto(haveli, 32)), { pages: 10, runs: 13, saved: 1, out: false, lastPage: 31 });
   }
   return bad;

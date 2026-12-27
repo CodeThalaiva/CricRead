@@ -28,7 +28,7 @@ const css = `
 .crease [data-paper] i{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge2)}.crease [data-paper][aria-pressed=true] i{box-shadow:0 0 0 3px var(--say)}
 .crease button[data-size]{font-family:var(--book)}.crease :is(button[data-size],[data-back]):disabled{opacity:.35;cursor:default}
 .crease .arrows{display:flex;gap:10px}.crease .arrows button{width:64px;min-height:48px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--say)}.crease .arrows [data-back]{box-shadow:inset 0 0 0 2px var(--edge2)}.crease [data-back] svg{transform:scaleX(-1)}
-.crease .told{display:grid;gap:3px;max-width:500px}.crease .told span{-webkit-line-clamp:2;padding-bottom:0}.crease .told span{color:var(--say);font-weight:600}.crease .told:not(:has(small)) span{color:inherit;font-weight:400}.crease .told small{font-size:14.5px;line-height:1.25}
+.crease .told{display:grid;gap:3px;max-width:560px}.crease .told span{-webkit-line-clamp:2;padding-bottom:0}.crease .told span{color:var(--say);font-weight:600}.crease .told:not(:has(small)) span{color:inherit;font-weight:400}.crease .told small{font-size:14.5px;line-height:1.25}
 .crease main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 56px}
 .crease article{position:relative;width:min(100%,1320px,max(1090px,(100vh - 160px)*1.5));display:flex;background:var(--paper);color:var(--on-paper);border-radius:5px;box-shadow:0 0 0 2px var(--edge),0 7px 0 0 var(--paper),0 7px 0 2px var(--edge2),0 13px 0 0 var(--paper),0 13px 0 2px var(--edge2)}
 .crease section{isolation:isolate;position:relative;--out:66px;--in:56px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:34px var(--in) 30px var(--out);background:linear-gradient(90deg,rgba(0,0,0,0) 88%,var(--fold))}
@@ -115,13 +115,13 @@ export default function crease(el, game) {
   const $ = s => el.querySelector(s), root = $(".crease"), article = $("article");
 
   /* ---------- the two pages ---------- */
-  const paras = (list, first) => list.map((t, k) => `<p${first && !k ? ' class="first"' : ""}>${art.esc(t)}</p>`).join("");
+  const paras = (l, side) => l[side].map((t, k) => `<p${!k && (side === "left" || l.on?.includes("right")) ? ' class="first"' : ""}>${art.esc(t)}</p>`).join("");
   const UNDER = art.ball(9);                     // the digit that counts is red, and a small ball lies under it
   function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
 if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = k === game.book.pages.length - 1 && !game.book.more;
     const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`;
-    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div>${first ? `<div class="title">${art.sign(game.book, 46)}<b>${art.esc(game.book.title)}</b><span>${art.esc(game.book.author)}</span><i></i></div>` : ""}<div class="text${first ? " open" : ""}" ${text}>${paras(l.left, true)}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
-      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${paras(l.right)}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
+    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em></div>${first ? `<div class="title">${art.sign(game.book, 46)}<b>${art.esc(game.book.title)}</b><span>${art.esc(game.book.author)}</span><i></i></div>` : ""}<div class="text${first ? " open" : ""}" ${text}>${paras(l, "left")}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
+      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${paras(l, "right")}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
   }
   function draw() {
     const old = at < here; const all = Math.max(1, game.book.pages.length - 1), stack = (side, n) => (n ? `<div class="stack ${side}" style="width:${3 + n * 4}px"></div>` : "");
@@ -139,7 +139,7 @@ if (!l) return ["<section></section>", '<section class="r"></section>']; const n
   function measure(w, h) {
     const ruler = document.createElement("div"), lines = {}, set = (px, line) => { ruler.style.setProperty("--size", px + "px"); ruler.style.setProperty("--line", line); };
     ruler.className = "ruler text"; ruler.lang = lang; ruler.style.width = w + "px"; set(21, 1.74);
-    ruler.innerHTML = game.book.pages.map(l => `<div>${paras(l.left, true)}</div><div>${paras(l.right)}</div>`).join(""); root.append(ruler);
+    ruler.innerHTML = game.book.pages.map((l, k) => `<div class="text${k ? "" : " open"}">${paras(l, "left")}</div><div>${paras(l, "right")}</div>`).join(""); root.append(ruler);
     const fullest = [...ruler.children].map(n => [n.offsetHeight, n]).sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]); ruler.replaceChildren(...fullest);
     for (let px = BIG; px >= SMALL; px--) for (const line of px > EASY ? AIR[state.air][0] : [...AIR[state.air][0], 1.6, 1.5, 1.42]) { set(px, line); if (fullest.every(n => n.offsetHeight < h)) { lines[px] = line; break; } }
     ruler.remove(); return lines;

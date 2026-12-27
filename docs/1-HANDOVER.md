@@ -95,7 +95,7 @@ So every ten page numbers are worth exactly **13 runs and one wicket ball**. Tha
 
 **The toss, 13 seconds.** A school notebook riffles open on a wooden desk. Page 46. A red pen circles the 6. **SIX!** It riffles again. Page 130. **OUT!** Then one line: "One new rule. A page scores only if you read it." She writes her name on the notebook's cover and picks a commentator. Any key skips to the name.
 
-**The Super Over, 3 minutes.** A complete mystery in five leaves, called *2:17*. Page 2 is two runs, page 4 is a four, page 6 is a six, page 8 is a single and asks you to guess a twist, and page 10 is a wicket ball. While she reads, it's dark and silent. Each time she turns, the crowd jumps up and the commentator shouts something about *this* page. At the end three stumps ask her what happened. She talks, two stay up. "Not out!"
+**The Super Over, 5 minutes.** A complete mystery in five leaves, called *2:17*. Page 2 is two runs, page 4 is a four, page 6 is a six, page 8 is a single and asks you to guess a twist, and page 10 is a wicket ball. While she reads, it's dark and silent. Each time she turns, the crowd jumps up and the commentator shouts something about *this* page. At the end three stumps ask her what happened. She talks, two stay up. "Not out!"
 
 **She picks a real book.** After six minutes she wants to stop. She presses **B**. The stadium goes dark. The third umpire asks: "Ruko. Kyun jaana hai?" Her microphone is already listening. She says "kal padhungi yaar". He says: "Kal? Tara ka haath darwaze par hai. Ek panna. Bas ek!" She laughs, and reads one more page.
 

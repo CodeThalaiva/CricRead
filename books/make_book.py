@@ -73,19 +73,20 @@ def leaves(text: str, size: int = 200) -> list[dict]:
     paras = [sentences(" ".join(p.split())) for p in re.split(r"\n\s*\n", text.replace("\r", ""))]
     out = []
     for leaf in split([p for p in paras if p], size):
-        total, seen, left, right = sum(len(s.split()) for p in leaf for s in p), 0, [], []
+        total, seen, left, right, on = sum(len(s.split()) for p in leaf for s in p), 0, [], [], False
         for para in leaf:                                 # the left page takes sentences until it holds half of the words
             a = []
             while para and seen < total / 2:
                 seen += len(para[0].split()); a.append(para[0]); para = para[1:]
             if a: left.append(" ".join(a))
-            if para: right.append(" ".join(para))
+            if para:
+                on = on or bool(a); right.append(" ".join(para))
         if not right:                                     # one very long sentence. It runs over to the right page, as it does in print
             words = left[-1].split()
             at = max(1, len(words) - total // 2)
             at = next((k for k in range(at, min(len(words), at + 20)) if words[k - 1][-1] in ",;:—–"), at)
             left[-1], right = " ".join(words[:at]), [" ".join(words[at:])] if words[at:] else []
-        out.append({"left": left, "right": right})
+        out.append({"left": left, "right": right, **({"on": ["right"]} if on else {})})      # the right page starts in the middle of a paragraph
     return out
 
 def words_of(leaf: dict) -> str:

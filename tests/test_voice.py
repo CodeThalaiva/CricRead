@@ -283,7 +283,7 @@ def test_the_umpire_screen_with_a_pretend_microphone():
     with browser(1280, 640) as page:
         page.goto(URL + "?fake#umpire"); page.wait_for_function("document.body.dataset.screen === 'umpire'")
         page.evaluate("""() => {
-            window.log = []; const wait = ms => new Promise(r => setTimeout(r, ms)), levels = [0, 0, 1];      // two silences, then a voice
+            game.inn.runs = 10; window.log = []; const wait = ms => new Promise(r => setTimeout(r, ms)), levels = [0, 0, 1];      // two silences, then a voice
             game.mic.ok = true; game.mic.stop = () => {}; game.mic.listen = async ({ onLevel }) => { log.push("mic"); await wait(50); onLevel(levels.shift() ?? 1); await wait(50); return new Blob(["x"]); };
             game.sound.say = async l => { log.push("starts " + l.key); await wait(100); log.push("ends"); };
             game.ready = async l => { await wait(l.key === "why" && !l.show.startsWith("Phir") ? late : 0); return l; }; window.late = 0;

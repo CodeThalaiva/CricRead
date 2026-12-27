@@ -71,7 +71,7 @@ export default function home(el, game) {
       <section class="invite">
         <h1>Book cricket, but you have to read</h1>
         <p>Every page you read scores runs. Try to quit, and you answer to the third umpire.</p>
-        <div class="go"><button type="button" class="btn red" data-book="super-over" data-title="2:17">Play a Super Over</button> <span>Three minutes. One short mystery. No sign-up.</span></div>
+        <div class="go"><button type="button" class="btn red" data-book="super-over" data-title="2:17">Play a Super Over</button> <span>Five minutes. One short mystery. No sign-up.</span></div>
       </section>
       <section data-overnight aria-label="Your overnight score"></section>
       <div class="art">${art.bookpitch()}</div>
