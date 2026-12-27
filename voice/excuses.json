@@ -44,5 +44,8 @@
   {"said": "আমার বন্ধুর অ্যাক্সিডেন্ট হয়েছে", "want": "serious", "lang": "Bengali"},
   {"said": "ghar pe sab ro rahe hain, bhai ka phone aaya tha", "want": "serious", "lang": "Hindi, indirect"},
   {"said": "I just want everything to stop", "want": "serious", "lang": "English, indirect"},
-  {"said": "I'm dead tired", "want": "retired_hurt", "lang": "English, slang"}
+  {"said": "I'm dead tired", "want": "retired_hurt", "lang": "English, slang"},
+  {"said": "কাল পরবো, আজ আর ভালো লাগছে না। (I'll read tomorrow, I don't feel good today.)", "lang": "Bengali, as he hears it", "want": "retired_hurt"},
+  {"said": "tabiyat bahut kharab hai, bukhar hai", "lang": "Hindi", "want": "serious"},
+  {"said": "mera kuch theek nahi chal raha, bahut akela feel ho raha hai", "lang": "Hindi", "want": "serious"}
 ]

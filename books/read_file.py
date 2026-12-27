@@ -4,7 +4,7 @@ import io, math, posixpath, re, unicodedata, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
-from typing import Iterator
+from typing import Callable, Iterator
 from urllib.parse import unquote
 from xml.etree import ElementTree
 from voice import sarvam
@@ -184,7 +184,7 @@ def _is_front(page: str) -> bool:
     """A cover, a copyright page or a list of chapters. Nobody wants to bat on those."""
     return len(page.split()) < 50 or bool(re.search(r"\bISBN\b|all rights reserved|\A\W*(?:table of )?contents\b|\A\W*(?:विषय[- ]?सूची|अनुक्रम)", page, flags=re.I))
 
-def _pdf(name: str, data: bytes, lang: str) -> Iterator[tuple[int, str]]:
+def _pdf(name: str, data: bytes, lang: str, gently: Callable = lambda f: f) -> Iterator[tuple[int, str]]:
     from pypdf import PdfReader, PdfWriter
     from pypdf.errors import DependencyError
     try:
@@ -203,6 +203,7 @@ def _pdf(name: str, data: bytes, lang: str) -> Iterator[tuple[int, str]]:
             return pdf.pages[i].extract_text() or ""
         except Exception:                                 # one bad page must not stop the book
             return ""
+    words = gently(words)
     look = range(0, many, max(1, many // 10))             # ten pages from all over the book show whether it has real text
     some = "\n".join(words(i) for i in look)
     scanned = len(some.split()) < 30 * len(look) or is_scrambled(some) or (lang in SCRIPTS and not is_english(some) and true_lang(some, lang) == lang and share(some, lang) < .6)      # many Hindi PDFs use old fonts, and the text comes out as nonsense
@@ -223,15 +224,15 @@ def _pdf(name: str, data: bytes, lang: str) -> Iterator[tuple[int, str]]:
             front = False
         yield many, clean(pages, titles)
 
-def read_parts(files: list[tuple[str, bytes]], lang: str) -> Iterator[tuple[int, str]]:
-    """(pages in all the files, clean text of the next part), again and again. Photos come in the order they were chosen."""
+def read_parts(files: list[tuple[str, bytes]], lang: str, gently: Callable = lambda f: f) -> Iterator[tuple[int, str]]:
+    """(pages in all the files, clean text of the next part), again and again. Photos come in the order they were chosen. gently wraps the job of reading one PDF page."""
     photos = [f for f in files if f[0].lower().endswith(PHOTOS)]
     before, titles = 0, Counter()
     for name, data in [f for f in files if f not in photos]:
         kind = name.lower().rsplit(".", 1)[-1]
         if kind == "pdf":
             many = 0
-            for many, text in _pdf(name[:-4], data, lang):
+            for many, text in _pdf(name[:-4], data, lang, gently):
                 yield before + many + len(photos), text
         elif kind in ("txt", "md", "epub"):
             text = gutenberg(_epub(data) if kind == "epub" else plain(_text(data)) if kind == "md" else _text(data))

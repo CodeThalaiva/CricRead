@@ -186,6 +186,12 @@ def test_the_first_over_does_not_wait_for_the_rest(ground, monkeypatch):
     assert note(visitor="anna") == note(visitor="ben") == "" and note(visitor="carla") == routes.BUSY          # all of them share one address
     hold.set(); assert wait(job)[0]["status"] == "ready"
 
+def test_the_rest_of_a_big_pdf_is_read_slowly(monkeypatch):
+    """Our server has a tenth of a processor. Reading a novel must not take it away from somebody who is talking to the umpire."""
+    slept = []; monkeypatch.setattr(routes.time, "sleep", slept.append); clock = iter(range(0, 1000)); monkeypatch.setattr(routes.time, "monotonic", lambda: next(clock)); j = {}
+    read = routes.gently(j, lambda i: f"page {i}"); assert [read(1), read(2)] == ["page 1", "page 2"] and slept == [], "the first over is read as fast as it can"
+    j["batting"] = True; assert read(3) == "page 3" and slept == [3], "a page took a second, so four are left for the others, and never more than three"
+
 def test_only_twenty_calls_a_minute(monkeypatch):
     slept = []; monkeypatch.setattr(routes, "next_turn", 0.0); monkeypatch.setattr(routes.time, "sleep", slept.append); monkeypatch.setattr(routes.time, "monotonic", lambda: 100.0)
     for _ in range(4): routes.pace()
@@ -198,7 +204,7 @@ def test_uploads_that_fail(ground, monkeypatch):
     monkeypatch.setattr(read_file, "read_parts", broken); r = wait(add(PROSE.encode()))[0]; assert r["status"] == "failed" and r["note"] == routes.OURS and r["book"] is None
 
 def test_when_the_rest_cannot_be_read_the_book_ends_early(ground, monkeypatch):
-    def half(files, lang): yield 200, "\n\n".join([PROSE] * 2); raise RuntimeError("Document AI is down")
+    def half(files, lang, gently): yield 200, "\n\n".join([PROSE] * 2); raise RuntimeError("Document AI is down")
     monkeypatch.setattr(read_file, "read_parts", half); r = wait(add(b"x"))[0]; assert r["status"] == "ready" and r["note"] == routes.PART and r["leaves_ready"] == r["leaves_total"] >= 8 and not r["book"]["more"]
 
 def test_when_our_side_breaks_after_the_first_over_the_book_ends_early(ground, monkeypatch):

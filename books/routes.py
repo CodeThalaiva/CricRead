@@ -3,6 +3,7 @@ The shelf, and a reader's own book: it's read and prepared in the background, an
 Nothing a reader uploads is written to our disk. The file is dropped as soon as its text is out, and the book when the browser has it, or after a day."""
 import json, logging, math, re, threading, time, uuid
 from pathlib import Path
+from typing import Callable
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from books import make_book, read_file
 from books.read_file import CantRead
@@ -55,6 +56,15 @@ def pace():
         wait, next_turn = max(0, next_turn - now), max(now, next_turn) + GAP
     time.sleep(wait)
 
+def gently(j: dict, read: Callable) -> Callable:
+    """Reading a page of a PDF is the heaviest thing we do, and the live server has a tenth of a processor. Once this reader is batting, most of the time belongs to everybody else."""
+    def slowly(i):
+        began = time.monotonic(); text = read(i)
+        if j.get("batting"):
+            time.sleep(min(3, 4 * (time.monotonic() - began)))
+        return text
+    return slowly
+
 def show(j: dict, **new):
     """Changes a job, and writes its answer once, because a whole book is a lot to write again for every question."""
     with writing:                                         # two threads work on one book
@@ -71,7 +81,7 @@ def answer(j: dict, have: int = 0) -> str:
 def prepare(j: dict, files: list[tuple[str, bytes]]):
     """Runs in its own thread. It reads enough for the first over, makes that, and then reads on while it makes the rest."""
     try:
-        source, text, size, parts, read_all = read_file.read_parts([*files], j["lang"]), "", 0, [], threading.Event()
+        source, text, size, parts, read_all = read_file.read_parts([*files], j["lang"], lambda read: gently(j, read)), "", 0, [], threading.Event()
         files.clear()                                     # read_parts has the only copy now, and drops it at the end
         def read_on() -> bool:
             nonlocal text, size
@@ -111,6 +121,8 @@ def prepare(j: dict, files: list[tuple[str, bytes]]):
         names = make_book.names_in(words(0, 5), lang)
         for page in make_book.make_pages(parts, there=there, pace=pace):
             done = len(j["pages"]) + 1
+            if done == 5:
+                j["batting"] = True
             if done == 5 and "rest" in j:                 # only now, so that nothing slows the first over down
                 threading.Thread(target=j.pop("rest"), daemon=True).start()
             if done % 25 == 6:                            # new people turn up later in the book

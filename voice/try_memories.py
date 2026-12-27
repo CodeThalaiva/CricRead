@@ -1,5 +1,5 @@
 """Does the real judge decide like a fair person?   python start.py -m voice.try_memories
-memories.json has what readers say, and what a fair person thinks of each stump: 1 remembered, 0 not, null arguable. "band-haveli 30" is the ball on page 30.
+memories.json has what readers say, and what a fair person thinks of each stump: 1 remembered, 0 not, null arguable. The questions stand next to the answers, so a changed book doesn't change this check.
 Run it after changing STUMP_ASK, SAFE or CLOSE. Real voice notes from friends stay out of the repo."""
 import json, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -7,16 +7,11 @@ from dotenv import load_dotenv
 load_dotenv()
 from voice import sarvam
 
-def asked(ball: str) -> list[tuple[str, str]]:
-    book, _, page = ball.partition(" ")
-    pages = json.loads((sarvam.ROOT / f"shared/books/{book}.json").read_text(encoding="utf-8"))["pages"]
-    return next([(s["cue"], s["idea"]) for s in p["stumps"]] for p in pages if p.get("stumps") and page in ("", str(p["page"])))
-
 def main():
     if not sarvam.READY:
         sys.exit("Put your Sarvam key in the .env file first.")
     memories = json.loads((sarvam.ROOT / "voice/memories.json").read_text(encoding="utf-8"))
-    jobs = [(asked(ball), m) for ball in memories for m in memories[ball]]
+    jobs = [([(s["cue"], s["idea"]) for s in ball["stumps"]], m) for ball in memories.values() for m in ball["said"]]
     with ThreadPoolExecutor(3) as pool:
         got = list(pool.map(lambda j: sarvam.stumps({"heard": j[1]["said"], "heard_en": "", "lang": j[1].get("lang", "en-IN")}, j[0]), jobs))
     lost = kept = cheated = lucky = 0

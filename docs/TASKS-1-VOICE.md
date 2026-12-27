@@ -12,6 +12,9 @@ Read [HANDOVER.md](../HANDOVER.md) first. Your files, your recipes and your trap
 - Two commentators with live lines, and 378 lines that are already recorded.
 - He asks a second time when Sarvam doesn't answer, and says bad light when it still doesn't.
 
+- 36 spoken tests with computer voices in six languages, some with a fan and people talking: 35 right. Real microphones are still to do.
+- With a tenth of a processor, like the live server, and a book of 262 pages being read, he answers in 2 to 4 seconds. It was 10 before.
+
 ## Start your AI with this
 
 ```

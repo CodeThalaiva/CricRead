@@ -1,5 +1,6 @@
 {
-  "super-over": [
+  "super-over": {"stumps": [{"cue": "The caller", "idea": "the missed call came from his own number"}, {"cue": "The old phone", "idea": "he had dropped that phone off a bridge into the river"}, {"cue": "The message", "idea": "it told him not to open the door"}],
+   "said": [
     {"said": "call uske apne number se aaya tha, phone nadi mein gir gaya tha, aur message mein tha darwaza mat kholna", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "his own number called him, that phone was lost in the river, and the message said don't open the door", "want": [1, 1, 1]},
     {"said": "us number se call aaya jo uska apna hi tha, phone usne pul se nadi mein gira diya tha", "want": [1, 1, 0], "lang": "hi-IN"},
@@ -22,9 +23,9 @@
     {"said": "the call was from his friend, he sold the phone, and the message said come outside", "want": [0, 0, 0]},
     {"said": "उसके अपने नंबर से कॉल आया, पुराना फ़ोन नदी में गिरा दिया था", "want": [1, 1, 0], "lang": "hi-IN"},
     {"said": "own numbr se call, fone rivr me gira dia, msg tha dor mat open karo", "want": [1, 1, 1], "lang": "hi-IN"},
-    {"said": "he threw his mobile in the river", "want": [0, 1, 0]}
-  ],
-  "band-haveli": [
+    {"said": "he threw his mobile in the river", "want": [0, 1, 0]}]},
+  "band-haveli": {"stumps": [{"cue": "The doors", "idea": "there was an eleventh door"}, {"cue": "Behind the door", "idea": "nobody was inside the room"}, {"cue": "The voice", "idea": "her father's voice came from a tape recorder"}],
+   "said": [
     {"said": "gyarahva darwaza tha, andar koi nahi tha, bas tape pe papa ki awaaz thi", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "she found one more door than the watchman counted, the room was empty, and it was a recording of her dad", "want": [1, 1, 1]},
     {"said": "das ke baad ek aur darwaza nikla, kamra khaali tha", "want": [1, 1, 0], "lang": "hi-IN"},
@@ -45,106 +46,105 @@
     {"said": "the voice was a ghost, the room was full of people", "want": [0, 0, 0]},
     {"said": "कमरे में कोई नहीं था, बस एक टेप चल रहा था", "want": [0, 1, 1], "lang": "hi-IN"},
     {"said": "door number 11. khali kamra.", "want": [1, 1, 0]},
-    {"said": "her dad spoke to her from a tape", "want": [0, 0, 1]}
-  ],
-  "devdas 10": [
+    {"said": "her dad spoke to her from a tape", "want": [0, 0, 1]}]},
+  "devdas 10": {"stumps": [{"cue": "Midday at school", "idea": "Devdas wanted to go and fly kites"}, {"cue": "Parvati's drawing", "idea": "she drew the sleeping teacher"}, {"cue": "The pile of lime", "idea": "Devdas pushed Bhulo into it"}],
+   "said": [
     {"said": "he wanted to fly kites, paro drew the teacher while he slept, and he pushed bhulo in the lime", "want": [1, 1, 1]},
     {"said": "patang udana tha, so rahe master ki tasveer banayi, bhulo ko chune mein dhakka diya", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "kites, drawing of teacher, pushed a boy", "want": [1, 1, 1]},
     {"said": "devdas wanted to sleep, parvati drew a flower, bhulo pushed devdas", "want": [0, 0, 0]},
     {"said": "devdas class chhod ke patang udana chahta tha", "want": [1, 0, 0], "lang": "hi-IN"},
     {"said": "there was a school and a teacher", "want": [0, 0, 0]},
-    {"said": "usne bhulo ko gira diya chune ke dher mein", "want": [0, 0, 1], "lang": "hi-IN"}
-  ],
-  "indulekha 10": [
+    {"said": "usne bhulo ko gira diya chune ke dher mein", "want": [0, 0, 1], "lang": "hi-IN"}]},
+  "indulekha 10": {"stumps": [{"cue": "The quarrel", "idea": "Madhavan wanted to educate little Shinnan"}, {"cue": "Madhavan's exams", "idea": "he passed every one at the first try"}, {"cue": "Madhavan's looks", "idea": "his body looked like it was made of gold"}],
+   "said": [
     {"said": "he wanted the small boy to study, he passed all exams first time, he looked golden", "want": [1, 1, 1]},
     {"said": "chhote bachche ko padhana chahta tha, saare exam pehli baar mein pass, sone jaisa badan", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "madhavan failed his exams, he was dark and short, the fight was about land", "want": [0, 0, 0]},
     {"said": "never failed an exam", "want": [0, 1, 0]},
     {"said": "he was handsome like gold", "want": [0, 0, 1]},
     {"said": "there was a quarrel, some exams, and his looks", "want": [0, 0, 0]},
-    {"said": "ladai chhote ki padhai ke liye thi", "want": [1, 0, 0], "lang": "hi-IN"}
-  ],
-  "shyamchi-aai 10": [
+    {"said": "ladai chhote ki padhai ke liye thi", "want": [1, 0, 0], "lang": "hi-IN"}]},
+  "shyamchi-aai 10": {"stumps": [{"cue": "The banyan tree", "idea": "somebody had to walk around it 108 times"}, {"cue": "Shyam's fear", "idea": "he was afraid that people would laugh"}, {"cue": "His promise", "idea": "Shyam agreed to do the rounds for his mother"}],
+   "said": [
     {"said": "108 rounds of the tree, he was scared people will laugh, but he did it for his mom", "want": [1, 1, 1]},
     {"said": "bargad ke 108 chakkar, log hasenge ye dar tha, maa ke liye maan gaya", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "he was afraid of ghosts in the tree and ran away", "want": [0, 0, 0]},
     {"said": "maa ki jagah woh chakkar lagane ko taiyar ho gaya", "want": [null, 0, 1], "lang": "hi-IN"},
     {"said": "he felt shy because friends would make fun of him", "want": [0, 1, 0]},
     {"said": "one hundred and eight circles", "want": [1, 0, 0]},
-    {"said": "a tree, a fear, a promise", "want": [0, 0, 0]}
-  ],
-  "kanyasulkam 10": [
+    {"said": "a tree, a fear, a promise", "want": [0, 0, 0]}]},
+  "kanyasulkam 10": {"stumps": [{"cue": "The twenty rupees", "idea": "Girisam spent them on dancing girls"}, {"cue": "The exam", "idea": "Venkatesam failed his exam"}, {"cue": "Lessons from Girisam", "idea": "Venkatesam only learned to smoke cheroots"}],
+   "said": [
     {"said": "he wasted the money on dancers, the boy failed, and only learnt smoking", "want": [1, 1, 1]},
     {"said": "paise naachne wali pe uda diye, venkatesam fail ho gaya, sirf cigar peena seekha", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "he spent the money on books, venkatesam passed, he learned english", "want": [0, 0, 0]},
     {"said": "failed in exams", "want": [0, 1, 0]},
     {"said": "he learnt nothing but smoking from his teacher", "want": [0, 0, 1]},
-    {"said": "twenty rupees, an exam, some lessons", "want": [0, 0, 0]}
-  ],
-  "ponniyin-selvan 20": [
+    {"said": "twenty rupees, an exam, some lessons", "want": [0, 0, 0]}]},
+  "ponniyin-selvan 20": {"stumps": [{"cue": "The lake's builder", "idea": "it was the Chola prince Rajaditya"}, {"cue": "The festival", "idea": "families came to the lake with food"}, {"cue": "The children's game", "idea": "they floated their leaf plates through the gates"}],
+   "said": [
     {"said": "a chola prince built the lake, families had picnic there, kids floated leaf plates", "want": [1, 1, 1]},
     {"said": "chola rajkumar ne banaya, log khana leke aaye the, bachche patte ki plate paani mein chala rahe the", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "the british built it, there was a war, children were fighting", "want": [0, 0, 0]},
     {"said": "kids were playing with leaves in the water", "want": [0, 0, 1]},
     {"said": "people came with food for the festival", "want": [0, 1, 0]},
     {"said": "a lake, a festival and a game", "want": [0, 0, 0]},
-    {"said": "prince rajaditya", "want": [1, 0, 0]}
-  ],
-  "idgah 10": [
+    {"said": "prince rajaditya", "want": [1, 0, 0]}]},
+  "idgah 10": {"stumps": [{"cue": "Hamid's parents", "idea": "his mother and father are both dead"}, {"cue": "His pocket", "idea": "Hamid has only three paise"}, {"cue": "The club house", "idea": "the boys think there is magic inside it"}],
+   "said": [
     {"said": "his parents are dead, he had 3 paise, and they think the club has magic", "want": [1, 1, 1]},
     {"said": "hamid ke maa baap mar gaye, teen paise the uske paas, club mein jaadu hota hai", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "he is an orphan with very little money", "want": [1, 1, null]},
     {"said": "his father was rich and gave him ten rupees, the club was closed", "want": [0, 0, 0]},
     {"said": "parents, pocket, club house", "want": [0, 0, 0]},
-    {"said": "only three paise in his pocket", "want": [0, 1, 0]}
-  ],
-  "idgah 30": [
+    {"said": "only three paise in his pocket", "want": [0, 1, 0]}]},
+  "idgah 30": {"stumps": [{"cue": "The clay toys", "idea": "Hamid said they would break if they fell"}, {"cue": "Mohsin's sweet", "idea": "he offered it to Hamid and then ate it himself"}, {"cue": "The tongs", "idea": "Hamid bought them so his grandmother would not burn her fingers"}],
+   "said": [
     {"said": "toys will break if they fall, mohsin teased him with the sweet and ate it, tongs for dadi's fingers", "want": [1, 1, 1]},
     {"said": "mitti ke khilone toot jayenge, mohsin ne mithai dikha ke khud kha li, chimta dadi ke liye", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "he bought a toy horse for himself and shared sweets with everyone", "want": [0, 0, 0]},
     {"said": "dadi ki ungliyan jalti thi isliye chimta liya", "want": [0, 0, 1], "lang": "hi-IN"},
     {"said": "toys, sweets and tongs", "want": [0, 0, 0]},
-    {"said": "दोस्त ने रेवड़ी देने का नाटक किया और खुद खा गया", "want": [0, 1, 0], "lang": "hi-IN"}
-  ],
-  "kabuliwala 20": [
+    {"said": "दोस्त ने रेवड़ी देने का नाटक किया और खुद खा गया", "want": [0, 1, 0], "lang": "hi-IN"}]},
+  "kabuliwala 20": {"stumps": [{"cue": "Rahmat's joke", "idea": "he said he would beat his father-in-law"}, {"cue": "Mini's mother", "idea": "she was afraid that Rahmat would steal a child"}, {"cue": "The noise outside", "idea": "two policemen were taking Rahmat away"}],
+   "said": [
     {"said": "he joked about beating his father in law, the mother thought he would kidnap mini, police took him", "want": [1, 1, 1]},
     {"said": "sasur ko maarne ka mazaak, maa ko dar tha ki bachcha chura lega, police le ja rahi thi", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "he said he will bring grapes, mother liked him, a wedding band was outside", "want": [0, 0, 0]},
     {"said": "mom was scared he steals kids", "want": [0, 1, 0]},
     {"said": "he got arrested", "want": [0, 0, 1]},
-    {"said": "a joke, a mother and some noise", "want": [0, 0, 0]}
-  ],
-  "kabuliwala 30": [
+    {"said": "a joke, a mother and some noise", "want": [0, 0, 0]}]},
+  "kabuliwala 30": {"stumps": [{"cue": "After the arrest", "idea": "Rahmat went to jail for several years"}, {"cue": "The day he returned", "idea": "it was the day of Mini's wedding"}, {"cue": "The folded paper", "idea": "it had the handprint of Rahmat's daughter"}],
+   "said": [
     {"said": "he was in jail for years, came back on her wedding day, had his daughter's hand print", "want": [1, 1, 1]},
     {"said": "kai saal jail mein tha, mini ki shaadi ke din aaya, kagaz pe uski beti ke haath ka nishaan tha", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "he went home to kabul, came back at diwali, the paper was a letter", "want": [0, 0, 0]},
     {"said": "shaadi thi us din", "want": [0, 1, 0], "lang": "hi-IN"},
     {"said": "paper with a small hand of his little girl", "want": [0, 0, 1]},
-    {"said": "arrest, return, paper", "want": [0, 0, 0]}
-  ],
-  "devdas 20": [
+    {"said": "arrest, return, paper", "want": [0, 0, 0]}]},
+  "devdas 20": {"stumps": [{"cue": "The teacher's visit", "idea": "he complained to Devdas's father"}, {"cue": "The hiding place", "idea": "Devdas was hiding in the bamboo grove"}, {"cue": "What Parvati carried", "idea": "she brought puffed rice for Devdas"}],
+   "said": [
     {"said": "teacher complained to his dad, he hid in the bamboo, she got him puffed rice", "want": [1, 1, 1]},
     {"said": "master ne baap se shikayat ki, bansh ke jhaad mein chhupa tha, paro muri laayi", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "teacher praised him, he was hiding at home, she brought water", "want": [0, 0, 0]},
     {"said": "bamboo trees", "want": [0, 1, 0]},
     {"said": "she brought him some food to eat", "want": [0, 0, 1]},
-    {"said": "teacher came, somebody hid", "want": [0, 0, 0]}
-  ],
-  "shyamchi-aai 20": [
+    {"said": "teacher came, somebody hid", "want": [0, 0, 0]}]},
+  "shyamchi-aai 20": {"stumps": [{"cue": "The village well", "idea": "Shyam was afraid to swim in it"}, {"cue": "The hiding place", "idea": "Shyam hid behind the grain bin"}, {"cue": "What Balu did", "idea": "he tied floats around Shyam's waist"}],
+   "said": [
     {"said": "scared of swimming in the well, hid behind the grain store, balu tied floats on him", "want": [1, 1, 1]},
     {"said": "kuen mein tairne se darta tha, anaaj ki kothi ke peeche chhupa, balu ne kamar pe tumbe baandhe", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "he loved swimming, hid on a tree, balu pushed him", "want": [0, 0, 0]},
     {"said": "he did not want to learn to swim", "want": [1, 0, 0]},
     {"said": "he was behind the grain", "want": [0, 1, 0]},
-    {"said": "a well and a hiding place", "want": [0, 0, 0]}
-  ],
-  "ponniyin-selvan 40": [
+    {"said": "a well and a hiding place", "want": [0, 0, 0]}]},
+  "ponniyin-selvan 40": {"stumps": [{"cue": "The flag", "idea": "it had a palm tree on it"}, {"cue": "The elder Pazhuvettaraiyar", "idea": "he had fought in twenty-four battles"}, {"cue": "His work now", "idea": "he controls the treasury of the kingdom"}],
+   "said": [
     {"said": "palm tree flag, fought 24 battles, he runs the treasury", "want": [1, 1, 1]},
     {"said": "jhande pe taad ka ped, chaubees ladaiyan ladi, khazana sambhalta hai", "want": [1, 1, 1], "lang": "hi-IN"},
     {"said": "tiger on the flag, he never fought, he is a cook", "want": [0, 0, 0]},
     {"said": "he looks after the king's money", "want": [0, 0, 1]},
     {"said": "he was in many wars", "want": [0, 1, 0]},
-    {"said": "a flag, an old man and his work", "want": [0, 0, 0]}
-  ]
+    {"said": "a flag, an old man and his work", "want": [0, 0, 0]}]}
 }

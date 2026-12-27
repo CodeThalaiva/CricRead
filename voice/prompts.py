@@ -180,7 +180,7 @@ WHY = {
 WHY_ASK = "What kind of reason is this for closing the book? They may speak any Indian language, or a mix."
 SERIOUS_ASK = ("Does the reader mention real illness, injury, death, danger, grief or feeling very low, about themselves or someone close? "
                "Hints count, such as someone being gone, people crying at home, or wanting everything to stop or end. "
-               "Slang such as dying of boredom or dead tired, a dead battery, plain tiredness, and what happens to people in the story do not count.")
+               "Slang such as dying of boredom or dead tired, a dead battery, plain tiredness, simply not being in the mood today ('mann nahi hai', 'ভালো লাগছে না'), and what happens to people in the story do not count.")
 STUMP_ASK = ('The page told about "{cue}": {idea}. Does what the reader said show that they know this? They speak from memory, so two or three words are enough, '
              'in any language or spelling, and side details may be missing. No if they only name "{cue}" without what happened, or say something else happened.')
 AHEAD_ASK = ("Does the line tell something about the story, its people or its places that is not in what the reader has read? "
