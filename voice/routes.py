@@ -5,7 +5,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError
-from voice import prompts as P, sarvam
+from voice import prompts as P, sarvam, words as ours
 
 log = logging.getLogger("voice")
 router = APIRouter()
@@ -125,6 +125,14 @@ def filled(raw: dict, a: Ask) -> dict:
         for hole, value in facts.items():
             full[k] = full[k].replace(hole, value)
     return full
+
+@router.get("/words")
+def words(request: Request, lang: str):
+    """The words of shared/words.json in this language, translated by Sarvam when somebody first needs them. Only our own file, so nobody can use our key to translate theirs."""
+    guard(request)
+    if lang not in (*sarvam.LANGS, "hinglish"):
+        raise HTTPException(422, "No such language")
+    return {"words": ours.translated(lang) if sarvam.READY else {}}
 
 @router.post("/hear")
 def hear(request: Request, data: str = Form(), audio: UploadFile = File()):

@@ -27,7 +27,7 @@ def main():
         say("4, 6 and 1 make 11")
 
         page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "kal padhunga"); page.keyboard.press("Enter"); page.wait_for_selector("#excuse:visible"); say("a weak excuse is not out, and he asks again")
-        page.fill("#excuse", "mujhe neend aa rahi hai"); page.keyboard.press("Enter"); page.get_by_role("button", name="I can read one more").click(); arrive("crease"); assert runs() == 11; say("a good reason is retired hurt, and the score is safe")
+        page.fill("#excuse", "mujhe neend aa rahi hai"); page.keyboard.press("Enter"); page.click("[data-do=more]"); arrive("crease"); assert runs() == 11; say("a good reason is retired hurt, and the score is safe")
 
         judged = lambda text: page.evaluate("text => import('/core/fake.js').then(m => m.fake.stumps({ text, stumps: ['Kites', 'The drawing', 'Bhulo'].map(cue => ({ cue, idea: 'he wanted to fly kites' })) })).then(r => r.stumps[0].call, () => 'bad light')", text)
         assert [judged(t) for t in ("patang udana tha", "பட்டம் விட ஆசை", "he slept all day")] == ["bad light", "bad light", "gone"]; say("without a key, an answer in a language the stand-in can't read is bad light, never a wicket")
@@ -41,12 +41,12 @@ def main():
         page.wait_for_function("!game.book.more", timeout=60000); page.goto("about:blank"); page.goto(URL + "?fake"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book^=my-]"); say("and it is still on the shelf after closing the site")
 
         page.click("[data-shelf] [data-book=band-haveli]"); arrive("crease"); read(); turn(); arrive("cheer"); back_to_book()
-        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.get_by_role("button", name="Play the short over").click(); arrive("crease"); read(); turn(); arrive("cheer"); page.click("[data-on]"); arrive("stumps"); say("DLS makes the day shorter, and then it's stumps")
+        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.click("[data-do=playshort]"); arrive("crease"); read(); turn(); arrive("cheer"); page.click("[data-on]"); arrive("stumps"); say("DLS makes the day shorter, and then it's stumps")
         page.click("[data-home]"); arrive("home"); score = runs(); page.click(f"[data-book=band-haveli]:not([data-shelf] *)"); arrive("crease"); assert runs() == score > 26; say("resume carries on from the same score")
         page.keyboard.press("b"); arrive("stumps"); say("after the day's play, you may leave without being asked")
         page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); arrive("cheer"); back_to_book(); page.keyboard.press("b"); arrive("umpire")
-        for button in ("I'd rather not say", "I'm still leaving", "Walk off, lose 2 runs", "Close the book"):
-            page.get_by_role("button", name=button).click()
+        for button in ("quiet", "leaving", "walk", "close"):
+            page.click(f"[data-do={button}]")
         arrive("home"); assert page.evaluate("[game.inn.runs, game.inn.i, game.inn.no]") == [0, 1, 2]; say("you can always leave without a word: the score goes, the page stays")
 
         page.evaluate("s => { s.innings['band-haveli'].shots.push({ page: 30, runs: 0, day: '2020-01-01' }); s.innings['band-haveli'].i = 5; s.innings['band-haveli'].day = '2020-01-01'; game.save(); }", page.evaluate_handle("game.state"))

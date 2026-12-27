@@ -4,6 +4,7 @@ const KEY = "book-cricket", WHO = KEY + "-who";
 export const today = () => new Date().toLocaleDateString("en-CA");      // "2026-12-26", in the reader's own time zone
 export const fresh = () => ({
   name: "",                        // what the commentator calls them
+  speak: null,                     // what they picked on the umpire's page: { pick: "hinglish", "book" or a code, lang: the code it gave }. core/words.js
   lang: "hi-IN",                   // language of the commentary. The umpire answers in whatever language they speak.
   box: "sports",                   // the commentator: "sports" or "shayari"
   paper: "day", size: 21,          // "day", "evening" or "night", and the text size in pixels

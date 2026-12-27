@@ -41,6 +41,7 @@ export const api = {
 
   line: ctx => (api.live ? send("line", ctx) : Promise.reject(new Error("no key"))),            // then use the line that came with the page
   say: ctx => (api.live ? send("say", ctx) : Promise.reject(new Error("no key"))),              // then the browser's own voice reads it
+  words: lang => (api.live ? get("/api/words?lang=" + lang) : Promise.reject(new Error("no key"))),      // { words }: our own words, translated by Sarvam. core/words.js
   hear: (ctx, audio) => (api.live ? send("hear", ctx, audio, 30000) : fake.hear()),            // writes down what they said, and judges nothing
   umpire: (ctx, audio) => (api.live ? send("umpire", ctx, audio, 30000) : fake.umpire(ctx)),
   stumps: (ctx, audio) => (api.live ? send("stumps", ctx, audio, 30000) : fake.stumps(ctx)),
