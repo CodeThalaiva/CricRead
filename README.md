@@ -6,7 +6,7 @@ In the classroom game, you open a book anywhere and the last digit of the page n
 
 Built for the Sarvam Year-End Hackathon, in the Read More Books track.
 
-- **Play it:** _live link goes here_
+- **Play it:** https://book-cricket-164m.onrender.com
 - **Watch it:** _video link goes here_
 
 ![Between two pages, the stadium wakes up](docs/cheer.png)
