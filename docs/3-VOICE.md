@@ -128,7 +128,7 @@ $("#excuse").oninput = () => { game.mic.stop(); $("[data-mic]").hidden = true; }
 
 ## Step 8. Faster. 1 hour
 
-1. Run `python start.py -m voice.prepare`. It records every line that never changes, about 140 of them for about Rs 14, into `voice/recorded`. Commit that folder. Now his first question comes at once.
+1. Run `python start.py -m voice.prepare`. It records every line that never changes into `voice/recorded`: 378 of them, about Rs 51 the first time, and after that only the new ones. Commit that folder. Now his first question comes at once.
 2. In the umpire's route, check the line and record the voice at the same time, and throw the voice away if the check fails.
 3. Most excuses are weak. Start writing the "not out" answer while Prism is still deciding, and throw it away if he decides something else.
 
