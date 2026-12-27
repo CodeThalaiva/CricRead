@@ -215,3 +215,4 @@ def test_every_page_of_a_book_is_about_equally_full():
         b = book(f.stem); wide = {"en": 44, "hi": 46, "bn": 48, "mr": 45, "ta": 36, "ml": 33, "te": 34}[b["lang"][:2]]
         full = [sum(-(-len(t) // wide) for t in p["left"] + p["right"]) for p in b["pages"]][1:]      # the first one shares its page with the title
         assert min(full) >= .7 * max(full), (f.stem, full)
+        said = [p["line"]["en"].split("! ", 1)[-1] for p in b["pages"] if p.get("line")]; assert len(said) == len(set(said)), f"{f.stem}: he says the same thing twice"
