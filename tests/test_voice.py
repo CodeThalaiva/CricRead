@@ -163,8 +163,8 @@ def test_he_never_only_repeats_the_excuse():
 
 @pytest.mark.parametrize("said, wanted, never", [("kal padhunga", "platform", "Retired hurt"), ("I am sleepy", "Retired hurt", "platform")])
 def test_he_argues_only_with_weak_excuses(said, wanted, never):
-    r = send("umpire", text=said, **C).json(); prompt = calls("chat")[-1][2]
-    assert (r["verdict"] == "not_out") == (wanted == "platform") and wanted in prompt and never not in prompt.split("EXAMPLES")[1]
+    r = send("umpire", text=said, **C).json(); prompts = [c[2] for c in calls("chat")]      # the "not out" he wrote in advance may arrive last, so look at all of them
+    assert (r["verdict"] == "not_out") == (wanted == "platform") and any(wanted in p and never not in p.split("EXAMPLES")[1] for p in prompts if "EXAMPLES" in p), prompts
 
 def test_a_guess_never_reaches_someone_with_a_serious_reason():
     """He starts writing "not out" before the judge has decided. That line must be thrown away, and never be spoken."""
