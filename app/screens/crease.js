@@ -2,6 +2,7 @@
    WORKS NOW: one text size for the whole book, three papers, looking back, full screen, bars that fade while you read, one small warning for a page turned too fast, a leaf that turns in 3D, the live line asked for while they read, the twelfth man, and on a phone both pages under each other. Turns, scores, and asks for the stumps on a page ending in 0.
    IT IS A BOOK: a page as wide as a real one, straight edges on both sides, a first page with its title, a page stack that shows how far they are, and a corner to turn.
    TO READ BETTER, all behind Aa: paper, text size, three kinds of letters, the space between lines, and a guide for one line at a time. The screen stays awake, and a phone keeps the place on the page.
+   PLAIN: with /?quiet it is the same page without any cricket, so that we can compare. Nothing on it may give the game away: no score, balls, stumps, umpire or "run".
    Nothing here may move, make a sound or cover the text while someone is reading. */
 const PAPER = {                                  // room is what is around the book, and say is the text on it
   day: { paper: "#FFFFFF", ink: "#0F2A1E", soft: "#4A6156", edge: "#0F2A1E", edge2: "#86A494", fold: "rgba(15,42,30,.09)", pen: "#0E5A3A", hot: "#C8162C", room: "#E3EDE7", say: "#0F2A1E", hush: "#4A6156" },
@@ -85,23 +86,23 @@ let lit = "day";                                // the paper to go back to when 
 const AHEAD = { length: "A calm part. The story moves along.", full_toss: "Something warm or funny.", yorker: "Danger is close.", bouncer: "A sudden shock.", slower: "It goes quiet. Something is being held back.", googly: "A twist. Something is not what it seems." };
 
 export default function crease(el, game) {
-  const { rules, art, state } = game, leaf = game.leaf;
-  if (!leaf) { el.innerHTML = `<div style="display:grid;place-content:center;gap:20px;justify-items:center;text-align:center;padding:40px"><h1 class="big">The next over is still being prepared</h1><button type="button" class="btn">Back to the pavilion</button></div>`; el.querySelector("button").onclick = () => game.go("home"); return; }
-  const page = leaf.page, here = game.inn.i, to = page + 2, q = leaf.next?.ask ? leaf.next : null, mark = rules.toMark(game.inn, game.book);
+  const { rules, art, state, quiet: plain } = game, leaf = game.leaf;
+  if (!leaf) { el.innerHTML = `<div style="display:grid;place-content:center;gap:20px;justify-items:center;text-align:center;padding:40px"><h1 class="big">The next ${plain ? "pages are" : "over is"} still being prepared</h1><button type="button" class="btn">Back to the ${plain ? "home page" : "pavilion"}</button></div>`; el.querySelector("button").onclick = () => game.go("home"); return; }
+  const page = leaf.page, here = game.inn.i, to = page + 2, q = !plain && leaf.next?.ask ? leaf.next : null, mark = !plain && rules.toMark(game.inn, game.book);
   const id = `${state.current} ${page}`, opened = Date.now() - (spent.page === id ? spent.ms : 0);
-  const next = rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Guess what comes next: " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
+  const next = plain ? "" : rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Guess what comes next: " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
   const run = rules.runsFor(page), key = [id, game.inn.no, game.inn.runs, state.box, state.lang].join(" ");
-  if (run && !game.quiet && asked.key !== key) asked = { key, soon: game.api.line({ ...game.ctx(), hit: run, runs: game.inn.runs + run, read: rules.textOf(leaf) }).catch(() => null) };      // no key, or not good enough: the prepared line plays
+  if (run && !plain && asked.key !== key) asked = { key, soon: game.api.line({ ...game.ctx(), hit: run, runs: game.inn.runs + run, read: rules.textOf(leaf) }).catch(() => null) };      // no key, or not good enough: the prepared line plays
   const soon = run ? asked.soon : null;
   const latin = /^en/.test(game.book.lang), lang = latin ? "en" : game.book.lang;      // browsers know where to break an English word only when it is called "en"
   const minutes = list => Math.round(list.reduce((n, l) => n + rules.textOf(l).length, 0) / 1000 * 2) / 2, about = m => (m < 1 ? "half a minute" : m < 1.5 ? "a minute" : `${Math.round(m)} minutes`);      // a calm reader, about 180 words a minute
   let at = here, carded = false, warned = false, turned = false, gone = false, idle = 0, quick = 0, size = state.size, mouse = "";
 
   el.innerHTML = `<style>${css}</style>
-  <div class="crease${game.quiet ? " plain" : ""}">
+  <div class="crease${plain ? " plain" : ""}">
     <header>
-      <h1>${art.esc(state.name || "Batter")} ${game.inn.runs}*</h1>
-      <div style="zoom:.86">${art.dots(game)}</div>
+      <h1>${plain ? art.esc(state.name) : `${art.esc(state.name || "Batter")} ${game.inn.runs}*`}</h1>
+      ${plain ? "" : `<div style="zoom:.86">${art.dots(game)}</div>`}
       <span>${mark ? `${mark.left} more for your ${mark.mark === 50 ? "fifty" : mark.mark}` : ""}</span>
     </header>
     <main><article></article>${q ? `<section class="card" aria-label="Guess what comes next"><p>Guess what comes next</p><p class="q">${art.esc(q.ask)}</p><div>${q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("")}</div><p data-prize></p></section>` : ""}</main>
@@ -130,27 +131,28 @@ export default function crease(el, game) {
   const para = (text, cls = "") => `<p${cls ? ` class="${cls}"` : ""}>${art.esc(text)}</p>`, paras = (l, side) => l[side].map((x, k) => para(x, !k && (side === "left" || l.on?.includes("right")) ? "first" : "")).join("");
   const whole = l => (l.on?.includes("right") ? [...l.left.slice(0, -1), l.left.at(-1) + " " + l.right[0], ...l.right.slice(1)] : [...l.left, ...l.right]);      // both pages as one text
   const heading = () => `<div class="title">${art.sign(game.book, 46)}<b>${art.esc(game.book.title)}</b><span>${art.esc(game.book.author)}</span><i></i>${game.book.so_far ? `<div class="note sofar"><b>So far</b>${art.esc(game.book.so_far)}</div>` : ""}</div>`;
-  const UNDER = art.ball(9);                     // the digit that counts is red, and a small ball lies under it
+  const digit = (no, old) => (plain ? no : `${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : art.ball(9)}</span>`);      // the digit that counts is red, and a small ball lies under it
   function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
-    if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = k === game.book.pages.length - 1 && !game.book.more;
+    if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = !plain && k === game.book.pages.length - 1 && !game.book.more;      // last: three small stumps stand under the last words
+   
     const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`, set = pour(k);
-    return [`<section><div class="top"><b class="no">${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : UNDER}</span></b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em><b class="far">${l.page + 1}</b></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
-      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${meaning()}</div>`}${foot(game.quiet ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
+    return [`<section><div class="top"><b class="no">${digit(no, old)}</b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em><b class="far">${l.page + 1}</b></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
+      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${meaning()}</div>`}${foot(plain ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
   }
   function draw() {
     const old = at < here; const all = Math.max(1, game.book.pages.length - 1), stack = (side, n) => (n ? `<div class="stack ${side}" style="width:${3 + n * 4}px"></div>` : "");
     article.innerHTML = sides(game.book.pages[at], old).join("") + stack("l", Math.ceil(at / all * 5)) + stack("r", Math.ceil((all - at) / all * 5)) + `<button type="button" class="corner" data-corner tabindex="-1" aria-hidden="true" title="Turn the page"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M41 -1V41H-1Z" fill="var(--room)"/><path d="M40 0L0 40Q4 22 2 6Q20 6 40 0Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.600" stroke-linejoin="round"/></svg></button>`; article.scrollTop = 0; $("[data-corner]").onclick = turn;
     root.classList.toggle("old", old); $("[data-back]").disabled = !at && !carded;
-    $("[data-next]").textContent = old ? "You are looking back. It costs nothing." : next;
+    $("[data-next]").textContent = old ? "You are looking back." + (plain ? "" : " It costs nothing.") : next;
     prize(old);
     el.querySelectorAll("[data-pick]").forEach(b => { b.hidden = old; });
   }
   /* under the text of a phone: what this page is worth, and what comes after it */
   function meaning() {
     const say = (title, text) => `<div><b>${title}</b><p>${text}</p></div>`, runs = game.inn.runs, today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), then = q ? "One quick question, before you turn the page." : AHEAD[leaf.next?.ball];
-    return (game.quiet ? "" : run ? say(`This page gives you ${run} run${run > 1 ? "s" : ""}`, `Page ${page} ends in ${page % 10}. If you skip it without reading, you get 0.`)
+    return (plain ? "" : run ? say(`This page gives you ${run} run${run > 1 ? "s" : ""}`, `Page ${page} ends in ${page % 10}. If you skip it without reading, you get 0.`)
       : say("Next, the umpire asks you 3 things from the story", game.inn.freeHit ? "You guessed right before, so you can't get out this time." : runs ? `Remember 2 of them and you keep your ${runs} run${runs > 1 ? "s" : ""}. If not, you can lose them.` : "Remember 2 of them and you stay in."))
-      + (then && (run || game.quiet) ? say(q ? "Next" : "Next in the story", then) : "") + (game.quiet ? "" : `<p>${today.length ? `${about(minutes(today)).replace(/^./, c => c.toUpperCase())} of reading left for today` : "Your reading for today is done"}</p>`);
+      + (then && (run || plain) ? say(q ? "Next" : "Next in the story", then) : "") + (plain ? "" : `<p>${today.length ? `${about(minutes(today)).replace(/^./, c => c.toUpperCase())} of reading left for today` : "Your reading for today is done"}</p>`);
   }
   /* why we ask, and what they get for it */
   function prize(old = at < here) { const mine = game.inn.guess[to]; for (const p of el.querySelectorAll("[data-prize]")) { p.hidden = old; p.innerHTML = mine === undefined ? "<i>Right: the next wicket ball can't get you out.</i> <i>Wrong: you lose nothing.</i>" : `You guessed "${art.esc(q.options[mine])}". Read the next page to find out.`; } }
@@ -237,12 +239,12 @@ export default function crease(el, game) {
   }
   const picked = () => { clearTimeout(helpTimer); if (getSelection().isCollapsed) noHelp(); else helpTimer = setTimeout(offer, 250); };
   async function explain(words, side) {
-    noNote(); const mine = asking, name = words.length > 34 ? words.slice(0, 30).trim() + "..." : words, own = game.book.lang === state.lang; note(side, "", "On his way");
+    noNote(); const mine = asking, name = words.length > 34 ? words.slice(0, 30).trim() + "..." : words, own = game.book.lang === state.lang; note(side, "", plain ? "One moment" : "On his way");
     let text; try { ({ text } = await game.api.meaning({ ...game.ctx(), lang: own ? (state.lang === "hi-IN" ? "en-IN" : "hi-IN") : state.lang, read: words })); } catch (e) { console.warn(e); }      // the same language would explain nothing
-    if (gone || mine !== asking) return; text ? note(side, name + ": ", text) : note(side, "", "The twelfth man didn't hear you. Try again.");
+    if (gone || mine !== asking) return; text ? note(side, name + ": ", text) : note(side, "", plain ? "That didn't work. Try again." : "The twelfth man didn't hear you. Try again.");
   }
   /* At the foot of this page if there is room under the text, or of the other page, or else in the dark bar. Never over the text. */
-  function note(side, name, text, who = "Twelfth man") {
+  function note(side, name, text, who = plain ? "Meaning" : "Twelfth man") {
     wipe(); if (!small.matches) aa(false);      // his answer may need the bar
     const n = document.createElement("div"), sides = [...article.querySelectorAll("section")]; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = `<b>${who}</b>${art.esc(name + text)}`;
     if (small.matches) return $(".middle").append(n);      // the foot of the page may be out of sight
@@ -261,7 +263,7 @@ export default function crease(el, game) {
 
   /* ---------- what the reader does ---------- */
   /* its own line under the bar, for five seconds. It covers nothing and moves nothing. */
-  function warn() { warned = true; const p = $(".quick"); p.textContent = "That was quick. Read it, or turn again for no run."; p.classList.add("on"); quick = setTimeout(calmDown, 5000); }
+  function warn() { warned = true; const p = $(".quick"); p.textContent = `That was quick. Read it, or turn again${plain ? "" : " for no run"}.`; p.classList.add("on"); quick = setTimeout(calmDown, 5000); }
   function calmDown() { clearTimeout(quick); $(".quick").classList.remove("on"); }
   function look(k) { if (k < 0 || k > here || k === at) return; at = k; calmDown(); noNote(); draw(); fit(); wake(); }
   /* On a phone the question has a page of its own, after the text */
@@ -283,12 +285,13 @@ export default function crease(el, game) {
     if (q && !carded && small.matches) return ask(true);
     const fast = rules.tooFast(leaf, Date.now() - opened);
     if (fast && !warned) return warn();
-    turned = true; game.api.log("page", page); if (game.quiet) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
+    turned = true; game.api.log("page", page); if (plain) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
     const what = game.play("turn", { fast });
     if (what.kind === "wicket_ball") return game.go("wicket", { page });
     calmDown(); flip().then(() => { if (!gone) game.go("cheer", { ...what, line: leaf.line, soon }); });
   }
-  const leave = () => turned || (rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
+  const home = () => { game.api.log("leave", page); game.go("home"); };
+  const leave = () => turned || (plain ? home() : rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 
   $("[data-aa]").onclick = () => aa(!root.classList.contains("aa")); $("[data-guide]").onclick = guide; for (const k of ["face", "air"]) el.querySelectorAll(`[data-${k}]`).forEach(b => { b.onclick = () => type(k, b.dataset[k]); }); $("[data-back]").onclick = back;      // on a phone these stay out of the way until they are asked for

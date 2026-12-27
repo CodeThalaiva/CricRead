@@ -32,6 +32,9 @@ const css = `
 @media (max-width:760px){.cheer .stand{height:23vh;height:23svh}.cheer .ground{gap:18px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.cheer .words p{font-size:17px}
 .cheer .shot{flex:1;display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px 20px;align-content:start}.cheer .page{width:112px;margin-top:-44px}.cheer .words{display:contents}.cheer .words>*{grid-column:1/-1}.cheer .words .hit{grid-area:1/2;align-self:end;font-size:min(19vw,84px);line-height:1}.cheer.smark .words .hit{font-size:min(16vw,72px)}
 .cheer .board{gap:14px 20px;padding-top:16px}.cheer .board>div{flex:1 0 100%;gap:14px;font-size:17px}.cheer .board .score{font-size:46px}.cheer .dots{gap:5px}.cheer .dots li{width:34px;height:34px;font-size:16px}.cheer .ball svg{width:44px;height:44px}}
+@media (max-width:760px) and (max-height:700px){.cheer .stand{height:16svh}.cheer:has(.free) .stand{height:10svh}.cheer .ground{gap:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.cheer .shot{gap:10px 20px}.cheer .board{gap:8px 20px;padding-top:10px}}
+@media (max-width:760px) and (max-height:600px){.cheer .shot{grid-template-columns:84px minmax(0,1fr)}.cheer .page{width:84px}}
+@media (max-height:480px){.cheer .stand,.cheer:has(.free) .stand{height:13svh}.cheer .ground{gap:6px;padding-bottom:10px}.cheer .shot{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:4px 24px;align-content:center}.cheer .page{width:96px;margin-top:-30px;grid-row:1/4}.cheer .words{display:contents}.cheer .words>*,.cheer .words .hit{grid-column:2;grid-row:auto}.cheer .words .hit,.cheer.smark .words .hit{font-size:15vh;line-height:1}.cheer .words p{font-size:16px}.cheer .words .who{grid-area:1/3}.cheer .board{padding-top:8px;gap:8px 20px}.cheer .board>div{flex:0 1 auto}.cheer .board .score{font-size:36px}.cheer .board .btn{min-height:48px}}
 @media (prefers-reduced-motion:reduce){.cheer .ball{display:none}}
 @media (prefers-reduced-motion:no-preference){
 .cheer.s1 .stand svg>g:nth-child(7n+3) .jump{animation:nod .8s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(4px)}}
@@ -71,7 +74,7 @@ export default function cheer(el, game) {
   /* ---------- the words ---------- */
   function put(l) {                             // big, and smaller only when a long line wouldn't fit in the window
     if (gone) return; $("[data-show]").textContent = l.show; $("[data-en]").textContent = l.en === l.show ? "" : l.en;
-    for (let px = Math.min(38, Math.round(innerHeight * .046)); px >= 20; px -= 2) { $("h1").style.fontSize = px + "px"; if (document.documentElement.scrollHeight <= innerHeight) break; }
+    for (let px = Math.max(20, Math.min(38, Math.round(innerHeight * .046))); px >= 20; px -= 2) { $("h1").style.fontSize = px + "px"; if (document.documentElement.scrollHeight <= innerHeight) break; }
   }
   const english = l => (state.lang === "en-IN" && l.show !== l.en && l.en ? { ...l, show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi
   const general = () => game.line(kind === "none" ? "fast" : kind === "mark" ? (note.mark === 50 ? "fifty" : "hundred") : "r" + kind, { r: note.score });
