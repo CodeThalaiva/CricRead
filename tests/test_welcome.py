@@ -31,4 +31,4 @@ def test_the_shelf_never_names_a_book_the_server_does_not_have():
 def test_the_landing_page_offers_the_demo_and_the_login():
     page = web.get("/welcome/").text; hero, shelf, end = page[page.index('class="c l hero"'):page.index("Now you’re")], page[page.index('id="shelf"'):page.index('id="caps"')], page[page.index("<footer>"):]
     assert "See how it works" in hero and "Start reading" not in hero and "Start reading" not in shelf
-    assert "dive in!" in end and 'href="/#home">Take a demo' in end and 'href="/#login">Start reading' in end
+    assert "dive in!" in end and 'href="/#demo">Take a demo' in end and 'href="/#login">Start reading' in end
