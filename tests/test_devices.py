@@ -192,7 +192,25 @@ def sign_up(page, name):
 def test_the_site_opens_on_the_landing_page_and_a_link_to_a_screen_still_works(device):
     page = device(); page.goto(URL); page.wait_for_url("**/welcome/"); page.wait_for_selector("body[data-ready]"); page.wait_for_timeout(2200)
     assert page.evaluate("scrollY") == 0 and page.locator("header .menu > *").all_inner_texts() == ["Home", "Books", "Add a book", "My innings", "Leaderboard", "How it works", "Log in"] and page.get_attribute("header [data-login]", "href") == "/#login"
-    page.goto(URL + "#home"); at(page, "home"); page.reload(); at(page, "home")
+    page.goto(URL + "#home"); at(page, "login"); page.click("[data-guest]"); at(page, "home"); page.reload(); at(page, "home")
+
+@pytest.mark.parametrize("press, screen", [("a[href='/#demo']", "demo"), ("header a[href='/#leaders']", "leaders"), ("header a[href='/#pitch']", "pitch"), ("header a[href='/#home']", "home")])
+def test_somebody_new_chooses_first_and_then_gets_what_they_pressed(device, press, screen):
+    page = device(); page.goto(URL + "welcome/"); page.wait_for_selector("body[data-ready]"); page.evaluate("s => document.querySelector(s).click()", press); at(page, "login"); assert "Then you go straight to" in page.inner_text(".say")
+    page.reload(); at(page, "login"); page.wait_for_selector("[data-guest]"); page.click("[data-guest]"); at(page, screen); page.reload(); at(page, screen); page.evaluate("game.go('innings')"); at(page, "innings")
+
+def test_nothing_but_the_landing_page_is_open_to_somebody_new(device):
+    for where in ("#home", "#demo", "#crease", "#innings", "#leaders", "#finish", "#nonsense"):
+        page = device(); page.goto(URL + where); at(page, "login"); page.click(".menu [data-home]"); page.wait_for_timeout(150); at(page, "login")
+    page = device(); page.goto(URL + "results/"); at(page, "login"); page.click("[data-guest]"); page.wait_for_url("**/results/"); page.wait_for_selector("[data-turns]")
+    page = device(); page.goto(URL + "#crease"); at(page, "login"); page.click("[data-guest]"); at(page, "home")
+
+def test_signing_up_leads_to_what_they_pressed_and_logging_out_closes_the_door(device):
+    page = device(); page.goto(URL + "#leaders"); at(page, "login"); page.click("[data-face=register]"); page.fill("[name=username]", fresh_name()); page.fill("[name=password]", PASSWORD); page.keyboard.press("Enter"); page.click("[data-kept]"); at(page, "leaders")
+    page.evaluate("game.go('login')"); page.click("[data-out]"); page.wait_for_selector("[data-guest]"); page.evaluate("game.go('innings')"); page.wait_for_timeout(300); at(page, "login")
+
+def test_whoever_has_played_before_is_not_asked(device):
+    page = device(); page.goto(URL + "welcome/"); page.evaluate("localStorage.setItem('book-cricket', JSON.stringify({ name: 'Asha', innings: {} }))"); page.goto(URL + "#home"); at(page, "home")
 
 def test_a_new_guest_goes_from_the_landing_page_to_a_saved_innings(device):
     page, name = device(), fresh_name(); page.goto(URL + "welcome/"); page.click("header [data-login]"); at(page, "login"); page.click("[data-guest]"); at(page, "home")

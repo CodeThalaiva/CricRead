@@ -2,7 +2,7 @@
    A screen is one file in app/screens:   export default function name(el, game) { el.innerHTML = `...`; ...; return () => { tidy up } }
    Nobody should need to edit this file. If you think you do, tell the other three first. */
 import * as rules from "./rules.js";
-import { state, save, forget, reset, today, newId, owner, useSample, isSample } from "./state.js";
+import { state, save, forget, reset, today, newId, owner, useSample, isSample, isIn, letIn } from "./state.js";
 import { api } from "./api.js";
 import * as account from "./account.js";
 import { sound } from "./sound.js";
@@ -63,7 +63,15 @@ async function still(name, id) {
   try { if (!over) await game.open(state.current); else if (game.book?.id !== id) game.book = await api.book(id); return over ? name : "crease"; } catch { return "home"; }
 }
 
+/* What somebody new has pressed, until they have chosen how to play. It outlives a refresh of the login page */
+const OPEN = query.has("dev") || query.has("fake"), WANT = "cricread-want"; let wanted = null; try { wanted = sessionStorage.getItem(WANT); } catch {}
+const want = name => { wanted = name; try { if (name) sessionStorage.setItem(WANT, name); else sessionStorage.removeItem(WANT); } catch {} };
+
 export const game = {
+  get wanted() { return wanted; },
+  letIn,
+  /* login.js: they have chosen. Now they go where they wanted to go, or to otherwise */
+  enter(otherwise) { const to = wanted; letIn(true); want(null); if (to?.[0] === "/") return location.replace(to); return to ? game.go(to, { instead: true }) : otherwise(); },
   state, save, forget, reset, today, rules, api, account, sound, mic, mybooks, art,
   aired: "",                                             // what the commentators said last, in English, so that they don't say it again
   quiet: query.has("quiet"),                             // ?quiet is the same book with no cricket, to compare against
@@ -143,6 +151,7 @@ export const game = {
   /* moves to another screen. note is anything the next screen needs to know. { instead: true } means Back must not return to the screen they are on now. */
   async go(name, note = {}, direct = false, back = false) {      // direct: it was opened by its address, not by the game. back: with the browser's Back or Forward
     const mine = ++ticket; if (!SCREENS.includes(name)) name = "home";
+    if (name !== "login" && !isIn() && !OPEN) { want(NEED_A_BOOK.includes(name) || name === "toss" ? "home" : name); name = "login"; note = {}; back = false; } else if (name === "login" && !note.stay) want(null);
     if (direct && !query.has("dev") && game.inn?.done && ["finish", "radio"].includes(name)) { direct = false; back = true; note = { back: true }; }      // a refresh on the last page shows their own ticket again
     if (back && NEED_A_BOOK.concat("toss").includes(name)) { name = await still(name, history.state?.book ?? state.current); if (mine !== ticket) return; }
     if (!direct && name === "crease" && !game.quiet && !game.demo && game.book && game.leaf && rules.isMorning(game.inn)) {      // they come back on another day: straight to their page, with one small line
@@ -222,5 +231,5 @@ window.game = game;                                      // so you can look at i
   try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start(), game.demo || account.start(quietly)]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
   mic.ok &&= api.live;                                   // the stand-in can't hear, so without a key everybody types
   if (game.demo) return demo();
-  sound.mute(state.mute); game.go(location.hash.slice(1) || "home", {}, true);
+  const first = location.hash.slice(1) || "home"; sound.mute(state.mute); game.go(first, first === "login" && wanted && !isIn() ? { stay: true } : {}, true);      // stay: a refresh of the login page keeps what they had pressed
 })();

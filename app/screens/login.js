@@ -2,7 +2,7 @@
    One ticket with eight faces: login, register, recover, code (shown once, after a new account or a new password), in (already logged in),
    going (logging out would lose something, so we say what), password (a new one) and erase (deletes the account, and asks for the password first). core/account.js does the work. */
 export default function login(el, game) {
-  const { state, art, api, account } = game, save = !!game.note?.save; let here = true;      // save: a guest has just finished a book and wants to keep it
+  const { state, art, api, account } = game, save = !!game.note?.save; let here = true, to = { demo: "the demo", home: "the books", pitch: "your own book", innings: "your innings", leaders: "the leaderboard", "/results/": "the results" }[game.wanted];      // save: a guest has just finished a book and wants to keep it
   const user = (label = "Email or username", kind = "text") => `<label>${label}<input class="box" name="username" type="${kind}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required></label>`;
   const pass = (label, kind, name = "password") => `<label>${label}<input class="box" name="${name}" type="password" autocomplete="${kind}" maxlength="200" required></label>`;
   const key = `<label>Recovery code<input class="box" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required></label>`;
@@ -11,7 +11,7 @@ export default function login(el, game) {
   const day = () => ({ title: "Day ticket", text: "No account. Stays on this device.", button: `<button type="button" class="btn" data-guest>Continue as guest</button>` });
   const bring = `<label class="bring" hidden><input type="checkbox" name="bring" checked><span>Move what I played here into my account</span></label>`;
   const FACES = {
-    login: () => ({ big: "Your seat is saved.", say: "Log in, and carry on from the same page and the same score on any device.", kind: "Log in", stub: day(),
+    login: () => ({ big: to ? "Take your seat." : "Your seat is saved.", say: to ? `Log in, sign up, or continue as guest. Then you go straight to ${to}.` : "Log in, and carry on from the same page and the same score on any device.", kind: "Log in", stub: day(),
       body: `<form data-send="login">${user()}${pass("Password", "current-password")}${save ? bring : ""}${go("Log in", link("register", "New here? Sign up"))}</form>${link("recover", "Forgot your password?")}` }),
     register: () => ({ big: save ? "Keep this innings." : "Take your seat.", say: "Sign up with your email and a password. Your name from the toss and your runs then show on the leaderboard, never your email.", kind: "New account", stub: day(),
       body: `<form data-send="register">${user("Email", "email")}${pass("Password, 8 characters or more", "new-password")}${bring}${go("Sign up", link("login", "Log in instead"))}</form>` }),
@@ -77,18 +77,19 @@ export default function login(el, game) {
     catch (e) { if (here) { button.disabled = false; wrong(e.status ? e.message : `We can't reach the server. ${api.user ? "Try again in a moment." : "You can still play as guest."}`); } }
   }
   /* a guest carries on with the book they were reading. A new guest picks a book from the shelf */
-  async function guest() {
+  async function guest() { game.enter(carryOn); }
+  async function carryOn() {
     if (!game.inn || game.inn.done || game.inn.closed) return game.go("home");
     try { await game.open(state.current); if (here) game.go("crease", { instead: true }); } catch { if (here) game.go("home"); }
   }
 
-  const next = () => game.go(save ? "innings" : "home", { instead: true });      // what they came to save is a ticket on their wall now
+  const next = () => game.enter(() => game.go(save ? "innings" : "home", { instead: true }));      // what they came to save is a ticket on their wall now
 
   el.onsubmit = e => {
     e.preventDefault(); const f = e.target, what = f.dataset.send;
     const { bring, ...data } = Object.fromEntries(new FormData(f)), button = f.querySelector("[type=submit]"), done = (face, words) => () => { show(face, words); $("h1").focus(); };
     if (what === "password") return ask(what, () => account.newPassword(data), button, done("in", { say: "Your new password is saved. Your recovery code stays the same." }));
-    if (what === "erase") return ask(what, () => account.erase(data.password), button, done("login", { big: "Account deleted.", say: "You can still play as guest." }));
+    if (what === "erase") return ask(what, () => account.erase(data.password), button, () => { game.letIn(false); done("login", { big: "Account deleted.", say: "You can still play as guest." })(); });
     ask(what, () => account.enter(what, data, !!bring), button, r => { if (!r.code) return next(); show("code", r); $("h1").focus(); });
   };
   el.onclick = async e => {
@@ -98,8 +99,8 @@ export default function login(el, game) {
     if ("kept" in b.dataset) next();
     if ("innings" in b.dataset) game.go("innings");
     if ("guest" in b.dataset) guest();
-    if ("out" in b.dataset) ask("logout", async () => { const r = await account.atRisk(); if (r.pages || r.books || r.guesses) return r; await account.leave(); }, b, r => { show(r ? "going" : "login", r); $("h1").focus(); });
-    if ("sure" in b.dataset) ask("logout", account.leave, b, () => { show("login"); $("h1").focus(); });
+    if ("out" in b.dataset) ask("logout", async () => { const r = await account.atRisk(); if (r.pages || r.books || r.guesses) return r; await account.leave(); }, b, r => { if (!r) game.letIn(false); show(r ? "going" : "login", r); $("h1").focus(); });
+    if ("sure" in b.dataset) ask("logout", account.leave, b, () => { game.letIn(false); show("login"); $("h1").focus(); });
     if ("copy" in b.dataset) { try { await navigator.clipboard.writeText(code); b.textContent = "Copied"; } catch { b.textContent = "Please write it down"; } }
   };
   show(api.user ? "in" : save ? "register" : "login");

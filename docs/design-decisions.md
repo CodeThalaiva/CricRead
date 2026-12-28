@@ -18,6 +18,7 @@
 | 28 Dec | Credit for Sarvam | Three: a live label, a signature, a list of products | The live label, only while Sarvam is really listening, thinking or speaking, and the small signature. Never on the reading page | "A + B" | approved |
 | 28 Dec | A voice you can see, and credit for Sarvam everywhere | One | A badge with bars that follow the real sound, in Sarvam's orange and indigo, "Speaking" or "Listening", and "Powered by Sarvam" under it. On every screen that speaks or listens, only while it does. On the reading page only during the call after a page turn | "every page where we are listening or where we are speaking, make an animation of voice, and right below that powered by Sarvam" | asked for, waiting for a look at the pictures. Replaces "only on the umpire screen" |
 | 28 Dec | Leaderboard: every run an account has ever read | Five styles, then two dramatic ones: podium night, giant screen | The giant screen: the stadium at night, floodlights, the leader in gold, the reader in red, flip tiles | "make it more dramatic, it shouldnt be simple", "i liked this" | approved |
+| 28 Dec | Who gets in | None, a rule | Somebody new sees only the landing page. Any button leads to the login page, and after logging in, signing up or continuing as guest they get what they had pressed. Whoever has played before is not asked. `isIn()` in `app/core/state.js` | "for a user who just came nothing should be accessible except landing page" | asked for |
 
 ## The three rules
 
