@@ -19,7 +19,7 @@ def test_every_file_it_names_exists():
 
 def test_the_buttons_open_screens_that_exist():
     screens = set(re.findall(r'href="/#(\w+)"', (HERE / "index.html").read_text(encoding="utf-8")))
-    assert screens == {"home", "login", "pitch"}
+    assert screens == {"home", "login", "pitch", "innings"}
     for name in screens:
         assert (HERE.parent / f"screens/{name}.js").exists()
 

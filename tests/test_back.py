@@ -64,16 +64,16 @@ def test_a_typed_address_and_the_demo_keep_the_way_back(device):
 MAIN = ["home", "login", "innings", "pitch", "finish", "radio"]
 def test_the_menu_is_on_every_main_page_and_reaches_the_others(device):
     page = start(device); play(page, "super-over", 9)
-    for screen, lit in zip(MAIN, ["Shelf", "Log in", "My innings", "Shelf", "My innings", "My innings"]):
-        go(page, screen); assert page.inner_text(".menu [aria-current]") == lit and page.locator(".menu > *").all_inner_texts() == ["Shelf", "My innings", "How it works", "Log in"], screen
+    for screen, lit in zip(MAIN, ["Books", "Log in", "My innings", "Add a book", "My innings", "My innings"]):
+        go(page, screen); assert page.inner_text(".menu [aria-current]") == lit and page.locator(".menu > *").all_inner_texts() == ["Home", "Books", "Add a book", "My innings", "How it works", "Log in"], screen
         assert page.locator("header a.brand").count() == 1
-        for text, to in [("My innings", "innings"), ("Log in", "login"), ("Shelf", "home")]:
+        for text, to in [("My innings", "innings"), ("Log in", "login"), ("Books", "home")]:
             page.click(f".menu >> text={text}"); at(page, to)
-    go(page, "innings"); page.click("header .brand"); at(page, "home"); page.click(".menu >> text=How it works"); page.wait_for_url("**/welcome/"); page.go_back(); at(page, "home")
+    go(page, "innings"); page.click("header .menu [data-home]"); at(page, "home"); page.click(".menu >> text=How it works"); page.wait_for_url("**/welcome/#how"); page.go_back(); at(page, "home")
 
 def test_no_menu_and_no_movement_while_reading(device):
     page = start(device); play(page, "band-haveli", 1)
-    for screen in ("crease", "umpire", "stumps"):
+    for screen in ("crease", "umpire"):
         go(page, screen); assert page.locator(".menu").count() == 0
     page.evaluate("window.moved = 0; const real = Element.prototype.animate; Element.prototype.animate = function (...a) { moved++; return real.apply(this, a); }; 0")
     go(page, "crease"); page.wait_for_timeout(300); assert page.evaluate("moved") == 0
@@ -100,4 +100,4 @@ def test_the_menu_fits_and_covers_nothing_at_the_end(device, width):
 
 def test_a_way_out_of_the_toss_and_the_demo(device):
     page = start(device)
-    for screen in ("toss", "demo"): go(page, screen); page.click(".brand"); at(page, "home")
+    for screen in ("toss", "demo"): go(page, screen); page.click(".menu [data-home]" if screen == "toss" else ".brand"); at(page, "home")

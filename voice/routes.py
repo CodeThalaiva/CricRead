@@ -62,8 +62,10 @@ def guard(request: Request, limit: int = 300, window: int = 600):
 def with_voice(line: dict, lang: str, role: str) -> dict:
     try:
         return {**line, "lang": lang, "audio": sarvam.speak(line["speak"], lang, role)}
+    except LookupError:
+        return {**line, "lang": lang}
     except Exception:
-        log.exception("no voice, the app will use the browser's")
+        log.exception("no voice, the app only shows the words")
         return {**line, "lang": lang}
 
 def answer(a: Ask, audio: UploadFile | None) -> dict:
@@ -111,6 +113,8 @@ def say(request: Request, data: str = Form()):
     else:
         raise HTTPException(422, "say needs key or line")
     role = role_of(a.key, a.box)
+    if not sarvam.READY and a.lang not in ("hi-IN", "en-IN"):
+        raise HTTPException(503, "This language needs a Sarvam key")
     return with_voice(sarvam.localise(filled(raw, a), a.lang), a.lang, role)
 
 def role_of(key: str, box: str) -> str:

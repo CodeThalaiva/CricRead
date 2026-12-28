@@ -33,7 +33,8 @@ class Twice(httpx.HTTPTransport):
 # A new connection that isn't there after 1.5 seconds never comes, so we try the next one, three in all. The longest line takes four seconds, so after six it is lost.
 # The library sends its own timeout with every call, so the limits have to be in that timeout, not in _http.
 # An open connection answers four times faster than a new one, and Sarvam keeps an idle one for at least 50 seconds.
-_http = httpx.Client(transport=Twice(retries=2, limits=httpx.Limits(max_keepalive_connections=20, keepalive_expiry=45)), follow_redirects=True)
+# Some networks let nothing out except through their own gateway, and name it in HTTPS_PROXY.
+_http = httpx.Client(transport=Twice(retries=2, proxy=None if _base else os.environ.get("HTTPS_PROXY") or None, limits=httpx.Limits(max_keepalive_connections=20, keepalive_expiry=45)), follow_redirects=True)
 client = SarvamAI(api_subscription_key=_key or "missing", timeout=httpx.Timeout(6, connect=1.5), httpx_client=_http,
                   **({"environment": SarvamAIEnvironment(base=_base, creative="", production="")} if _base else {}))
 
@@ -57,7 +58,7 @@ ONLY_HEARD = {"as-IN": "Assamese", "ur-IN": "Urdu", "ne-IN": "Nepali", "kok-IN":
 
 SAFE, CLOSE = 0.45, 0.30   # a stump is safe from 0.45, and umpire's call from 0.30. Measured with voice/try_memories.py: wrong answers score 0.17 or less
 SERIOUS = 0.20             # above this there are no jokes. Measured on 80 excuses: serious ones score 0.30 or more, nearly all others 0.12 or less
-CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that the app uses the browser's own voice.
+CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that new lines are only shown, and the recorded ones still play.
 
 def lang_name(code: str) -> str:
     return LANGS[code]["name"] if code in LANGS else ONLY_HEARD.get(code, "Hindi")
@@ -270,6 +271,8 @@ def speak(text: str, lang: str, role: str = "sports") -> str:
         return base64.b64encode(done.read_bytes()).decode()
     if file.exists():
         return file.read_text()
+    if not READY:
+        raise LookupError("no key, and this line is not recorded")
     day = time.strftime("%Y-%m-%d")
     if _spent["day"] != day:
         _spent.update(day=day, chars=0)

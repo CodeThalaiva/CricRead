@@ -63,8 +63,8 @@ const cap = (i, v, y = 28) => { const e = caps[i]; show(e, v); e.style.transform
 /* ---------- where everything stands on this screen ---------- */
 const sharp = e => { const D = Math.min(2, devicePixelRatio || 1), g = e.getContext('2d'); e.width = (e.clientWidth || W) * D; e.height = (e.clientHeight || H) * D; g.setTransform(D, 0, 0, D, 0, 0); return g }
 function size() {
-  W = document.documentElement.clientWidth; H = $('#stage').clientHeight; S = Math.min(H, $('#safe').clientHeight); ph = matchMedia('(max-width:760px) and (orientation:portrait)').matches; last = null; drew = '' // S is the height that a phone's address bar never covers
-  const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue('--' + n).trim(), m = parseFloat(getComputedStyle($('header')).paddingLeft), top = $('header').offsetHeight, under = e => e.offsetTop + e.offsetHeight, root = document.documentElement.style
+  W = document.documentElement.clientWidth; H = $('#stage').clientHeight; ph = matchMedia('(max-width:760px) and (orientation:portrait)').matches; S = Math.min(H, $('#safe').clientHeight) - (ph ? 66 : 0); last = null; drew = '' // S is the height that a phone's address bar never covers
+  const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue('--' + n).trim(), m = $('.hero').offsetLeft, top = $('header').offsetHeight, under = e => e.offsetTop + e.offsetHeight, root = document.documentElement.style
   ink = { bg: col('bg'), ink: col('ink'), dim: col('dim'), tint: col('tint'), face: col('face'), line: col('ink'), soft: col('shade'), w: parseFloat(col('w')), side: col('side'), tree: col('tree'), roof: col('roof'), stand: col('stand'), band: col('band'), pitch: col('pitch'), red: col('red'), seat: ['#ffffff', col('red'), col('d'), col('l3'), col('btn'), '#ffffff', col('red'), col('d')], on: [col('ink'), '#fff', '#fff', col('ink'), '#fff', col('ink'), '#fff', '#fff'] }; pen = sharp($('#ln')); sg = sharp($('#st'))
   bh = ph ? Math.max(120, Math.min((S - under(caps[0]) - 40) * .96, W * .9, 420)) : Math.min((H - top) * .72, W * .45, 540); bw = bh * .72; bx = ph ? W / 2 : W - m - bw / 2 - Math.max(0, W * .03); by = ph ? (under(caps[0]) + S) / 2 : top + (H - top) / 2
   for (const q of ['#block', '#cover']) Object.assign($(q).style, { width: bw + 'px', height: bh + 'px' }); $('#cover').style.setProperty('--bw', bw + 'px')
@@ -74,7 +74,7 @@ function size() {
   const tall = W / H < .95, k = tall ? H : Math.max(W / 1.6, H) * 1.1, box = { x: 0, y: 0, w: Math.max(W, k * 1.6), h: k }, lim = (v, s, all) => Math.min(0, Math.max(all - s, v)); TC = tall ? .86 : TAN; const foot = crease([0, 0, 10], box, TC), head = crease([0, 1.6, 10], box, TC)
   C = { ...box, x: lim(W * (tall ? .5 : .7) - foot[0], box.w, W), y: lim(tall ? H * .76 - foot[1] : Math.max(H - k, top + 18 - head[1]), k, H) }
   const g = sharp(back); g.fillStyle = ink.bg; g.fillRect(0, 0, W, H); ground(g, EYE, SEE, C, ink, { w: ink.w, inside: true, open: TC })
-  const t = $('.tt'), a = $('#add'), y = (ph ? under(t) + 4 : top + Math.max(12, H * .025)) + 44, x = ph ? m : Math.max(m + t.offsetWidth + 56, W - m - 660); a.style.left = x + 'px'; a.style.top = y - 46 + 'px'; shelf?.size({ x, y, w: W - m - x, h: (ph ? S - 28 : H - Math.max(22, H * .04)) - y }, ph); skyline()
+  const t = $('.tt'), y = ph ? under(t) + 10 : top + Math.max(12, H * .025) + 10, x = ph ? m : Math.max(m + t.offsetWidth + 56, W - m - 660); shelf?.size({ x, y, w: W - m - x, h: (ph ? S - 28 : H - Math.max(22, H * .04)) - y }, ph); skyline()
 }
 /** The footer: the same ground, seen from the street. */
 function skyline() { const v = $('#sky'), g = sharp(v), w = v.clientWidth, h = v.clientHeight, z = 900, k = (ph ? 1.15 : .62) * w / 326, bh2 = k * 2 * TAN * z; ground(g, [0, 16, z], [0, 16, 0], { x: 0, y: h - 10 - bh2 / 2 - 16 * k, w, h: bh2 }, ink, { w: ink.w, front: 60 }) }
@@ -102,7 +102,7 @@ function draw() {
   if (up > 0 && shelf) { const w0 = shelf.path(0), d = soft(p, UPAT, A); X = mix(X, w0[0], d); Y = mix(Y, w0[1] + off, d ** 1.5) - Math.sin(d * PI) * H * .06; rad = mix(rad, w0[2], d); sh = mix(sh, .7, d); dir = mix(0, 90, soft(d, 0, .6)); if (p > A) { const w = shelf.path(k); X = w[0]; Y = w[1] + off; rad = w[2] } }
   ball(X, Y, rad, sh, dir, spin); score(p > .85 ? 0 : p > .702 && shot > RUN ? -1 : p < .5 ? 0 : [2, 6, 12, 13, 13][i])
   cap(0, 1 - soft(p, .008, .04), -28); cap(1, inout(.385, .412, .446, .466)); cap(2, inout(.485, .508, .645, .67)); NUM.forEach((_, j) => cap(3 + j, j === i ? inout(.485, .508, .645, .67) * (j ? soft(p, TURN[j - 1][0] + .006, TURN[j - 1][1] + .002) : 1) * (TURN[j] ? 1 - soft(p, TURN[j][0], TURN[j][0] + .007) : 1) : 0, 20)); $$('#rule li').forEach((e, j) => e.className = j === i ? 'on' : j < i ? 'was' : ''); cap(3 + NUM.length, inout(.685, .702, UPAT + .008, UPAT + .05)); $('#scrim').dataset.at = p < .66 ? 'field' : 'crease'; $('#scrim').style.opacity = Math.max(cr * (1 - up), ph ? soft(p, .38, .412) * (1 - soft(p, .645, .66)) : 0)
-  const at = p < .3 ? -1 : p < .47 ? 0 : p < .66 ? 1 : p < .83 ? 2 : 3; if (at !== seen) { seen = at; $$('header nav button').forEach((e, j) => j === at ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current')) }
+  const at = p < .3 ? -1 : p < .47 ? 0 : p < .66 ? 1 : p < .83 ? 2 : 3; if (at !== seen) { seen = at; $('#sc').classList.toggle('show', at === 1 || at === 2); const [home, how] = [$('header nav a'), $('[data-how]')]; (at < 0 ? home : how).setAttribute('aria-current', 'true'); (at < 0 ? how : home).removeAttribute('aria-current') }
 }
 
 /* the scoreboard counts along. The six gets confetti, once */
@@ -117,7 +117,7 @@ function step(t) {
   draw(); if (p !== q || playing()) raf = requestAnimationFrame(step); else clock = 0
 }
 const wake = () => { raf ||= requestAnimationFrame(step) }, fresh = () => { size(); p = aim(); if (p > .885) shot = END; draw(); wake() }
-addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { if (document.documentElement.clientWidth !== W || $('#stage').clientHeight !== H || $('#safe').clientHeight !== S && S < H) fresh() }) // not when a phone's address bar slides away
+addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { if (document.documentElement.clientWidth !== W || $('#stage').clientHeight !== H || $('#safe').clientHeight - (ph ? 66 : 0) !== S && S < H - (ph ? 66 : 0)) fresh() }) // not when a phone's address bar slides away
 let ride = 0; const stop = () => { cancelAnimationFrame(ride); ride = 0 }; for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, stop, { passive: true })
 function play() { stop(); if (still) return jump(.425); const a = scrollY, b = max(), t0 = performance.now(), ms = 35000 * (1 - a / b), f = t => { const k = cut(t, t0, t0 + ms); scrollTo(0, mix(a, b, k)); if (k < 1) ride = requestAnimationFrame(f) }; ride = requestAnimationFrame(f) }
 function jump(k) { stop(); scrollTo(0, max() * toT(k)); p = aim(); shot = 0; last = null; draw(); wake(); if (!still) $('#stage').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }) }
@@ -135,4 +135,6 @@ async function fill() {
 
 let stitches = ''; for (let i = 0; i < 17; i++) { const y = 9 + i * 5.1; stitches += `M41.5 ${y}h2.6M55.9 ${y}h2.6M48.6 ${y}h2.8` } $('#stitch').setAttribute('d', stitches)
 $('#pages').innerHTML = NUM.map(n => `<div class="pg"><div class="in"><p>${STORY}</p></div><div class="no" aria-label="Page ${n}">${String(n)[0]}<b>${n % 10}</b></div></div>`).join('')
-fresh(); Promise.all([fill(), document.fonts.ready]).then(() => { fresh(); document.body.dataset.ready = '' })
+/* the same Log in button as on every page, with the name of whoever is logged in */
+fetch('/api/account/me').then(r => r.json()).then(({ username }) => { if (username) $('header [data-login]').textContent = username.split('@')[0] }).catch(() => {})
+fresh(); Promise.all([fill(), document.fonts.ready]).then(() => { fresh(); document.body.dataset.ready = ''; if (location.hash === '#how') jump(.425) })

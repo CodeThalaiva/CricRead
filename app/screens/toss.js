@@ -33,21 +33,21 @@ const CSS = `<style>
 export default function toss(el, game) {
   const { state, art, note } = game, calm = matchMedia("(prefers-reduced-motion: reduce)").matches; let tl, gone = false, asked = false;
   const seed = s => () => (s = (s * 16807) % 2147483647) / 2147483647, q = seed(5);
-  const print = (side, num) => { let h = `<div class="n">${num}</div>`, y = 150; for (let i = 0; i < 22; i++) { const end = i % 7 === 6; h += `<i style="left:${side === "l" ? 54 : 62}px;top:${y}px;width:${(end ? 190 + q() * 160 : 462 + q() * 22).toFixed(0)}px"></i>`; y += end ? 38 : 27; } return h; };
+  const print = (side, num) => { const s = String(num); let h = `<div class="n">${s.slice(0, -1)}<b>${s.at(-1)}</b></div>`, y = 150; for (let i = 0; i < 22; i++) { const end = i % 7 === 6; h += `<i style="left:${side === "l" ? 54 : 62}px;top:${y}px;width:${(end ? 190 + q() * 160 : 462 + q() * 22).toFixed(0)}px"></i>`; y += end ? 38 : 27; } return h; };
   const ring = (cx, cy) => `<path class="pen" d="M${cx + 14} ${cy - 44} C${cx - 26} ${cy - 56} ${cx - 44} ${cy - 14} ${cx - 38} ${cy + 16} C${cx - 32} ${cy + 52} ${cx + 12} ${cy + 58} ${cx + 32} ${cy + 34} C${cx + 54} ${cy + 6} ${cx + 44} ${cy - 40} ${cx + 12} ${cy - 50} C${cx} ${cy - 53} ${cx - 16} ${cy - 50} ${cx - 26} ${cy - 40}" fill="none" stroke="#E0263F" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(${cx} 0) scale(.7 1) translate(${-cx} 0)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
   el.innerHTML = CSS + `<div class="toss"><a class="brand" href="#home" style="position:absolute;z-index:3;left:clamp(20px,4.4vw,64px);top:14px">${art.brand}</a><div class="stage">
-      <svg viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="inset:0"><path d="M0 700 H1920" stroke="#07301F" stroke-width="3"/><path d="M0 742 H1920" stroke="#6FA88C" stroke-width="2"/></svg>
-      <div class="desk"><div class="bk"></div><svg class="marks" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="position:absolute;inset:0">${ring(476, 192)}${ring(511, 192)}</svg></div>
+            <div class="desk"><div class="bk"></div><svg class="marks" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true" style="position:absolute;inset:0">${ring(476, 192)}${ring(511, 192)}</svg></div>
       <div class="shout six" style="left:900px;top:330px;visibility:hidden">SIX!</div><div class="shout out" style="left:850px;top:330px;visibility:hidden">OUT!</div>
       <div class="rule"><div style="font:450 54px/1 var(--title);letter-spacing:-.03em;color:var(--ball)">One new rule</div><div style="font:450 190px/.93 var(--title);letter-spacing:-.03em;margin-top:28px">A page scores only<br>if you read it.</div></div>
     </div>
-    <form autocomplete="off"><div class="cov" style="position:relative;width:min(760px,100%);padding:54px clamp(20px,7vw,84px) 44px;display:flex;flex-direction:column;gap:26px">
+    <form autocomplete="off"><div class="cov" style="position:relative;width:min(1000px,100%);padding:30px clamp(18px,4vw,44px) 26px;display:flex;flex-direction:column;gap:26px">
       <div class="label"><small><label for="who">Name</label></small><input id="who" maxlength="16" required placeholder="write it here"><small>Subject</small><b>${art.esc(note.title || "Reading")}</b></div>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px"><span id="boxname" style="font-weight:600">Your commentator</span><div role="group" aria-labelledby="boxname" style="display:flex;gap:8px">${[["sports", "Sports"], ["shayari", "Shayari"]].map(([k, t]) => `<button type="button" class="btn" data-box="${k}">${t}</button>`).join("")}</div></div>
-      <p style="margin:0">Your browser may ask for the microphone. We listen only when you're asked something. Sarvam turns it into words, and we don't keep the recording. You can always type instead.</p>
+      <div class="start"><section><h2 id="boxname">Who shouts for you?</h2><div class="boxes" role="group" aria-labelledby="boxname">${[["sports", "Sports", "Loud and fast, like a match on TV."], ["shayari", "Shayari", "Every shot becomes a small rhyme."]].map(([k, t, what]) => `<div><button type="button" class="btn" data-box="${k}">${t}</button><small>${what}</small><button type="button" class="link" data-try="${k}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13L14 8z" fill="currentColor"/></svg><span>Hear ${t}</span></button></div>`).join("")}</div><p class="say" data-said role="status"></p></section>
+        <section><h2>What happens now</h2><ol class="next"><li><b>1</b>Read two pages. It is quiet.</li><li><b>2</b>Turn the page. Its last digit gives you runs.</li><li><b>3</b>A page that ends in 0 is a memory test.</li><li><b>4</b>Want to stop? The umpire asks you why.</li></ol></section></div>
+      <p style="margin:0;font-size:15px;line-height:1.4">Your browser may ask for the microphone. We listen only when you press it. Sarvam turns it into words, and we don't keep the recording.</p>
       <button class="btn red" style="align-self:flex-start">Walk out to bat</button><p data-hello aria-live="polite" style="margin:0;font:450 26px/1.2 var(--title);letter-spacing:-.02em;min-height:1.2em"></p>
     </div></form>
-    <button type="button" class="btn skip">Skip</button></div>`;
+    <p class="cap" aria-live="polite"></p><button type="button" class="btn skip">Skip</button></div>`;
   const $ = s => el.querySelector(s), stage = $(".stage"), form = $("form");
   /* upright, the whole notebook is in the picture */
   const fit = () => { stage.style.transform = `scale(${innerWidth < innerHeight ? innerWidth / 1240 : Math.max(innerWidth / 1920, innerHeight / 1080)})`; }; fit(); addEventListener("resize", fit);
@@ -55,10 +55,16 @@ export default function toss(el, game) {
   /* the name, on the cover of the notebook */
   const pick = () => el.querySelectorAll("[data-box]").forEach(b => { const on = b.dataset.box === state.box; b.setAttribute("aria-pressed", on); b.classList.toggle("white", on); });
   function askName() {
-    if (asked) return; asked = true; tl?.kill(); game.sound.hush(.4); $(".skip").hidden = true; $(".desk").hidden = $(".rule").hidden = $(".six").hidden = $(".out").hidden = true;
+    if (asked) return; asked = true; tl?.kill(); game.sound.hush(.4); $(".skip").hidden = $(".cap").hidden = true; $(".desk").hidden = $(".rule").hidden = $(".six").hidden = $(".out").hidden = true;
     form.style.display = "grid"; $("#who").value = state.name; $("#who").focus(); pick();
   }
   el.querySelectorAll("[data-box]").forEach(b => { b.onclick = () => { state.box = b.dataset.box; pick(); }; });
+  /* a sample of each commentator, in his own Sarvam voice */
+  el.querySelectorAll("[data-try]").forEach(b => { b.onclick = async () => {
+    const k = b.dataset.try, l = game.lines.say.r6[k][0], word = b.querySelector("span"), was = word.textContent; if (b.disabled) return; b.disabled = true; word.textContent = "One moment..."; game.sound.hush(.1); let got;
+    try { got = await game.api.say({ name: state.name || "Batter", lang: state.lang, box: k, key: "r6", line: { show: l.show, speak: l.speak, en: l.en } }); } catch {}
+    if (gone) return; $("[data-said]").textContent = got?.audio ? `"${got.show}"` : "Sarvam's voice isn't answering now."; word.textContent = got?.audio ? "Playing" : was; if (got?.audio) await game.sound.say(got); if (!gone) { b.disabled = false; word.textContent = was; }
+  }; });
   form.onsubmit = async e => {
     e.preventDefault(); const name = $("#who").value.replace(/[^\p{L}\p{M} ]/gu, "").trim(); if (!name) return $("#who").focus();
     form.querySelector(".red").disabled = true; state.name = name; game.save();
@@ -73,7 +79,8 @@ export default function toss(el, game) {
   /* the classroom */
   (async () => {
     if (calm) return askName(); let gsap; try { gsap = await game.gsap(); } catch { return askName(); } if (gone || asked) return;
-    const voice = ["toss_six", "toss_out", "rule"].map(k => game.ready(game.line(k))), say = i => voice[i].then(l => { if (!asked && !gone) game.sound.say(l); });
+    const voice = ["toss_six", "toss_out", "rule"].map(k => game.ready(game.line(k))), cap = text => { if (!asked && !gone) $(".cap").textContent = text; }, say = i => voice[i].then(l => { cap(l.show); if (!asked && !gone) game.sound.say(l); });      // what he says is also written, so nobody has to guess what this is
+    cap(state.lang === "en-IN" ? "Remember book cricket? Open any page. The last digit is your score." : "Book cricket yaad hai? Koi bhi panna kholo. Aakhri number hi score hai.");
     const bk = $(".bk"), add = h => { bk.insertAdjacentHTML("beforeend", h); return bk.lastElementChild; }, N = 8;
     const L = add(`<div class="pg pp l" style="left:0;visibility:hidden">${print("l", 46)}</div>`), R = add(`<div class="pg pp r" style="left:600px">${print("r", 47)}</div>`);
     const leaf = (front, back, z, a = "pp r", b = "pp l") => { const n = add(`<div class="lf"><div class="${a}">${front}</div><div class="b ${b}">${back}</div></div>`); n.dataset.z = z; n.style.transform = `translateZ(14px) rotateY(0deg) translateZ(${z}px)`; return n; };

@@ -52,3 +52,12 @@ footer{background:linear-gradient(#2BA76F,#8FE3BE 34%,#E9F6EC 70%);padding-top:1
 footer .cta em{display:inline}footer{padding-top:104px}footer h2{font-size:min(9.5vw,17vh)}.cta .bs{margin-top:36px}#sky{margin-top:20px;height:clamp(180px,min(24vw,38vh),340px)}@media(max-width:760px) and (orientation:portrait){footer h2{font-size:12.5vw}#sky{height:clamp(180px,24vw,340px)}}
 .hero p{font-size:26px;font-weight:600}@media(max-width:760px) and (orientation:portrait){h1{font-size:12.6vw;white-space:nowrap}.hero p{font-size:20px}}
 @media not all and (max-width:760px) and (orientation:portrait){#caps .c:nth-child(2) h2{font-size:min(7.2vw,14vh,calc((50vw - var(--m) - 6.2vh - 28px)/5.3))}}
+
+/* the header is the same on every page of the website: core/base.css and core/stadium.css have the other copy */
+header{height:76px;padding:8px max(clamp(20px,4.4vw,64px),calc(50vw - 660px)) 0;justify-content:space-between}header .logo{height:44px;font-size:18px}header nav.menu{display:flex;gap:4px;height:auto;padding:4px;border-radius:14px}header nav.menu>*{display:block;min-height:0;height:38px;padding:0 17px;border-radius:9px;color:#fff;font:700 16px/38px var(--body);white-space:nowrap}header nav.menu [aria-current]{background:var(--red)}@media(hover:hover){header nav.menu>:not([aria-current]):hover{background:#177A50}}
+#sc{position:fixed;z-index:19;top:92px;right:max(clamp(20px,4.4vw,64px),calc(50vw - 660px))}
+.tt .own{margin:-8px 0 0;font-weight:700;font-size:18px;color:var(--ink)}
+@media(max-width:1000px) and (min-width:761px){header nav.menu>*{padding:0 10px;font-size:15px}}
+@media(max-width:760px){header{height:60px}header nav.menu{position:fixed;z-index:21;left:12px;right:12px;bottom:12px}header nav.menu>*{flex:1 0 auto;height:46px;line-height:46px;padding:0 5px;font-size:min(14px,3.6vw);text-align:center}header nav.menu>[data-how]{display:none}#sc{top:10px;right:20px;height:42px}.tt .own{margin:12px 0 0;font-size:15.5px}footer{padding-bottom:84px;background:linear-gradient(#2BA76F,#8FE3BE 34%,#E9F6EC 62%,var(--d) 62%)}}
+@media(max-width:760px) and (orientation:portrait){.r{top:calc(100svh - 189px)}}
+#sc{opacity:0;visibility:hidden;transition:opacity .2s}#sc.show{opacity:1;visibility:visible}header .logo{gap:8px}

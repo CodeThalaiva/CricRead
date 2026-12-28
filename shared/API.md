@@ -34,7 +34,7 @@ All are `POST /api/<name>` with a form. The form has one field, `data`, which is
 | `meaning` | `api.meaning(ctx)` | `read`: the words to explain, 1,000 letters at most. For an English book and an English reader also `explain: true` and `text`, the words around them | `text` |
 
 - `show` is what we print (Hindi in Roman letters), `speak` is what the voice reads (Hindi in its own script), `en` is the English meaning.
-- `audio` is an MP3 in base64. It can be missing. Then the browser's own voice reads the line, and `sound.say(line)` already does that.
+- `audio` is an MP3 in base64. It can be missing. Then the line is only shown. Every voice in the game is Sarvam's, and the browser never reads.
 - `line` answers 503 when the live line wasn't good enough. Then use the line that came with the page.
 
 **`umpire` returns**

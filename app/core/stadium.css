@@ -4,7 +4,6 @@
 #screen > * { position: relative; }
 #screen :is(.home, .login, .innings, .pitch, .finish, .reel, .morning, .bar) header, #screen .bar { border-bottom: 0; background: none; }
 #screen header .brand { background: #fff; border: 2.5px solid var(--ink); border-radius: 13px; box-shadow: 0 6px 0 var(--ink); padding: 0 14px; min-height: 44px; color: var(--ink); }
-#screen header:has(.menu) { padding-top: 8px; }
 
 /* ---------- the stands: pick a book ---------- */
 #screen .home main { justify-content: space-between; gap: 10px; padding: 8px var(--side) 18px; }
@@ -30,7 +29,7 @@
 #screen .home .choices .btn { min-height: 42px; margin: 0; box-shadow: none; border-radius: 11px; padding: 0 16px; } #screen .home select { min-height: 42px; border-radius: 11px; box-shadow: inset 0 0 0 2.5px var(--ink); }
 #screen .home .credit { display: none; } #screen .home .hush { font-weight: 500; font-size: 15px; }
 #screen .home dialog { border-radius: 20px; box-shadow: 0 10px 0 var(--ink); } #screen .home dialog h2 { font-weight: 800; }
-@media (max-height: 760px) and (min-width: 761px) { #screen .home header { height: 62px; } #screen .home h1 { font-size: 13vh; } #screen .home main { padding: 0 var(--side) 14px; gap: 2px; } #screen .home .invite .tag { font-size: 16px; padding: 6px 12px; } #screen .home [data-shelf] { min-height: 0; padding-bottom: 28px; } #screen .home [data-shelf] > * { flex-basis: 124px; max-width: 124px; } #screen .home .stand, #screen .home .slot { max-width: none; } #screen .home .what { margin-top: 15px; font-size: 14px; } #screen .home .what b { font-size: 15.5px; } #screen .home .choices { padding: 7px 16px; } #screen .home .acts { padding-top: 6px; } }
+@media (max-height: 760px) and (min-width: 761px) { #screen .home h1 { font-size: 13vh; } #screen .home main { padding: 0 var(--side) 14px; gap: 2px; } #screen .home .invite .tag { font-size: 16px; padding: 6px 12px; } #screen .home [data-shelf] { min-height: 0; padding-bottom: 28px; } #screen .home [data-shelf] > * { flex-basis: 124px; max-width: 124px; } #screen .home .stand, #screen .home .slot { max-width: none; } #screen .home .what { margin-top: 15px; font-size: 14px; } #screen .home .what b { font-size: 15.5px; } #screen .home .choices { padding: 7px 16px; } #screen .home .acts { padding-top: 6px; } }
 @media (max-width: 760px) { #screen .home main { padding: 12px 20px 22px; gap: 18px; justify-content: flex-start; } #screen .home .top { flex-wrap: wrap; } #screen .home h1 { font-size: 15.5vw; } #screen .home .invite .tag { font-size: 16.5px; } #screen .home .acts { flex: 1 1 100%; justify-items: stretch; grid-template-columns: 1fr 1fr; padding: 0; } #screen .home .acts small { display: none; } #screen .home .acts .btn { padding: 8px 10px; font-size: 16px; min-height: 54px; }
   #screen .home [data-overnight] { flex: 1 1 100%; } #screen .home .row { margin: 0 -20px; overflow: hidden; }
   #screen .home [data-shelf] { justify-content: flex-start; gap: 18px; overflow-x: auto; padding: 26px 20px 20px; min-height: 268px; background: var(--green); border: solid var(--ink); border-width: 4px 0; } #screen .home [data-shelf] > * { flex: 0 0 148px; max-width: none; padding: 0; transform: none; } #screen .home .what { margin-top: 18px; } #screen .home .slot button[data-book] { padding: 0; flex: 1 0 100%; }
@@ -42,7 +41,7 @@
 #screen .login .ticket { background: #fff; border-radius: 13px; } #screen .login h2 { font-weight: 800; } #screen .login .tear { margin: 0; border-top: 4px dashed var(--ink); } #screen .login .tear::before, #screen .login .tear::after { content: none; }
 #screen .login .link { color: var(--ink); }
 @media (max-width: 760px) { #screen .login main { padding: 74px 14px 100px; } #screen .login .stand { flex: 1 1 100%; margin: 0; padding: 12px; border-radius: 20px; } }
-@media (max-height: 760px) and (min-width: 761px) { #screen .login header { height: 62px; } #screen .login main { padding-top: 34px; padding-bottom: 20px; } }
+@media (max-height: 760px) and (min-width: 761px) { #screen .login main { padding-top: 34px; padding-bottom: 20px; } }
 
 /* ---------- the trophy room ---------- */
 #screen .innings .side { color: #fff; } #screen .innings .side > p, #screen .innings .stats span, #screen .innings .soft { color: #CFEFDF; } #screen .innings .stats b { font-weight: 800; }
@@ -54,11 +53,21 @@
 @media (max-width: 1180px) { #screen .innings .stats { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { #screen .innings .side { padding: 16px 20px 20px; } #screen .innings .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 9px; } #screen .innings .stats div { padding: 8px 9px; } #screen .innings .stats b { font-size: 29px; } #screen .innings .stats span { font-size: 13px; line-height: 1.2; } #screen .innings .wall { margin: 0 14px 100px; padding: 20px 20px 32px; grid-auto-rows: 180px; } }
 
-/* ---------- the toss: the two halves of the ground are the two commentators ---------- */
-#screen .toss form { background: linear-gradient(90deg, var(--ball) 50%, var(--green) 50%); } #screen .toss .rule { color: var(--ink); }
-#screen .toss .brand { background: #fff; border: 2.5px solid var(--ink); border-radius: 13px; box-shadow: 0 6px 0 var(--ink); padding: 0 14px; }
-#screen .toss .cov { background: var(--cream); border: 3px solid var(--ink); border-radius: 8px 20px 20px 8px; box-shadow: 0 14px 0 var(--ink); } #screen .toss .lf .cov { background: var(--ball); box-shadow: inset 0 0 0 3px var(--ink); }
-#screen .toss .shout { font-weight: 800; -webkit-text-stroke: 30px var(--ink); color: #fff; } #screen .toss .label { background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; } #screen .toss .label :is(input, b) { font-weight: 800; }
+/* ---------- the toss: how it works, then who shouts for you ---------- */
+#screen .toss { background: none; min-height: 100dvh; } #screen .toss > header { position: absolute; z-index: 4; left: 0; top: 0; }
+#screen .toss .pp { background: var(--cream); box-shadow: inset 0 0 0 6px var(--ink); } #screen .toss .pp .n { font-weight: 800; font-size: 104px; top: 26px; color: var(--mint); } #screen .toss .pp .n b { color: var(--ball); font-weight: 800; } #screen .toss .pp i { height: 5px; background: #BFEBD6; }
+#screen .toss .lf .cov { background: var(--ball); border: 6px solid var(--ink); border-radius: 6px 18px 18px 6px; box-shadow: none; } #screen .toss .lf .cov::before { border: 3px solid #ffffff80; }
+#screen .toss .shout { font-weight: 800; -webkit-text-stroke: 34px var(--ink); color: #fff; } #screen .toss .shout.out { color: #fff; }
+#screen .toss .cap { position: absolute; z-index: 3; left: 50%; bottom: 34px; transform: translateX(-50%); width: max-content; max-width: min(900px, calc(100vw - 250px)); padding: 13px 24px 14px; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 9px 0 var(--ink); font: 800 min(28px, 4.6vw)/1.25 var(--title); letter-spacing: -.02em; text-align: center; } #screen .toss .cap:empty { display: none; }
+#screen .toss .marks { display: none; } #screen .toss .rule { background: repeating-linear-gradient(90deg, #ffffff1c 0 120px, transparent 120px 240px), var(--grass); color: #fff; } #screen .toss .rule > * { -webkit-text-stroke: .085em var(--ink); paint-order: stroke fill; text-shadow: var(--thick); font-weight: 800 !important; }
+#screen .toss form { background: linear-gradient(90deg, var(--ball) 50%, var(--green) 50%); padding-top: 92px; }
+#screen .toss form > .cov { background: var(--cream); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 14px 0 var(--ink); } #screen .toss form > .cov::before, #screen .toss form > .cov::after { content: none; }
+#screen .toss .label { background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 14px 20px; } #screen .toss .label :is(input, b) { font-weight: 800; font-size: 28px; }
+.toss .start { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px 28px; } .toss .start h2 { margin: 0 0 9px; font: 800 20px/1.2 var(--title); } .toss .start .say { margin: 0; font-size: 15px; color: var(--ink-soft); }
+.toss .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .toss .boxes > div { display: grid; gap: 8px; align-content: start; } .toss .boxes small { font-size: 15px; line-height: 1.3; font-weight: 500; } .toss .boxes .btn { width: 100%; } .toss [data-try] { justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 16px; }
+.toss .next { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 16px; line-height: 1.3; font-weight: 500; } .toss .next li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; } .toss .next b { width: 32px; height: 32px; display: grid; place-content: center; border-radius: 9px; border: 2.5px solid var(--ink); background: var(--mint); font: 800 17px/1 var(--title); } .toss .next li:nth-child(3) b { background: var(--ball); color: #fff; }
+@media (max-width: 760px) { .toss .start { grid-template-columns: 1fr; } #screen .toss form { padding-top: 74px; padding-bottom: 96px; } #screen .toss .cap { bottom: 150px; max-width: calc(100vw - 32px); width: calc(100vw - 32px); } #screen .toss .skip { bottom: 88px; } }
+@media (max-height: 760px) and (min-width: 761px) { #screen .toss form { padding: 80px 24px 14px; } #screen .toss form > .cov { padding: 16px 34px 12px !important; gap: 11px !important; } #screen .toss .cap { font-size: 22px; bottom: 26px; } .toss .next { gap: 4px; font-size: 15px; } #screen .toss .label { padding: 7px 16px; } }
 
 /* ---------- your own book, and the roller ---------- */
 #screen .pitch h1 { font: 800 min(6.6vw, 11.5vh, 92px)/1 var(--title); } #screen .pitch h2 { font-weight: 800; }
@@ -140,3 +149,13 @@
 #screen .crease .pause .dots li { background: var(--mint); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); font-weight: 800; } #screen .crease .pause .dots .out { background: var(--ball); color: #fff; }
 #screen .crease .go .btn { background: var(--ball); box-shadow: 0 6px 0 var(--ink), inset 0 2px 0 #ffffff59; min-height: 44px; margin-bottom: 5px; } #screen .crease .go .btn:active { box-shadow: 0 1px 0 var(--ink); } #screen .crease .go .link { color: #fff; }
 #screen .crease .btn:not(.pause *) { border: 0; margin: 0; }
+
+/* ---------- small helps: what is this, and what comes now ---------- */
+#screen .wkt .write { display: flex; gap: 10px; min-width: 0; } #screen .wkt .write input { flex: 1; min-width: 0; } #screen .wkt .write .mic { width: 52px; height: 52px; border-radius: 13px; background: var(--mint); box-shadow: inset 0 0 0 2.5px var(--ink); } #screen .wkt .write .mic:hover { background: #fff; }
+#screen .wkt [data-hint] { grid-column: 1 / -1; font-weight: 600; } #screen .wkt [data-hint]:empty { display: none; }
+#screen .wkt .right p.why { margin-top: 10px; background: var(--mint); border: 2.5px solid var(--ink); border-radius: 13px; padding: 10px 14px; color: var(--ink); font-size: 16.5px; } #screen .wkt .why b { font-weight: 800; }
+#screen .crease .pause .words .about { font-size: 15px; line-height: 1.25; color: var(--mint); font-weight: 600; margin-bottom: 2px; } #screen .crease .pause .words .about:empty { display: none; }
+#screen .stumps-day > header { flex: 1 0 100%; order: -1; } #screen .stumps-day { align-content: stretch; grid-template-rows: auto 1fr; } @media (min-width: 761px) { #screen .stumps-day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } #screen .stumps-day > header { grid-column: 1 / -1; } #screen .stumps-day .left { grid-area: 2 / 1; } #screen .stumps-day .right { grid-area: 2 / 2; } #screen .stumps-day :is(.left, .right) { padding-top: 2.4vh; } #screen .stumps-day .left { border-top: 6px solid var(--ink); border-radius: 0 26px 0 0; } }
+@media (max-height: 760px) and (min-width: 761px) { #screen .stumps-day > header { height: 62px; padding-top: 2px; } #screen .stumps-day .right { padding-top: 6px; padding-bottom: 10px; gap: 7px; } #screen .stumps-day .left { padding-top: 12px; padding-bottom: 10px; } #screen .stumps-day h2 { padding: 8px 18px 10px; font-size: 5.4vh; } #screen .stumps-day .page { flex-basis: 100px; } #screen .stumps-day .talk { min-height: 50px; } #screen .stumps-day .btn { min-height: 44px; } }
+@media (min-width: 821px) and (min-height: 800px) { #screen .wkt .write { grid-column: 1 / -1; } #screen .wkt form .row { grid-column: 1 / -1; } }
+@media (min-width: 761px) { #screen .stumps-day { height: 100dvh; min-height: 560px; grid-template-rows: auto minmax(0, 1fr); } #screen .stumps-day :is(.left, .right) { min-height: 0; } #screen .stumps-day .page { overflow: hidden; } #screen .stumps-day .ground { min-height: 0; } #screen .stumps-day .ground > div { width: min(100%, 500px, 43vh); } }

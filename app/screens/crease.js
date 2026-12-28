@@ -364,11 +364,12 @@ export default function crease(el, game) {
   function pause() {
     const five = game.inn.shots.slice(-5), sum = five.reduce((n, s) => n + s.runs, 0), end = five.at(-1), ball = s => rules.isWicketBall(s.page);
     return `<div class="pause" role="region" aria-label="End of the over"><div class="tally"><ol class="dots">${five.map(s => `<li class="${s.out ? "out" : "done"}" aria-label="${ball(s) ? (s.out ? "out" : "wicket ball") : s.runs}">${ball(s) ? "W" : s.runs}</li>`).join("")}</ol><p>${end?.out ? "<b>0*</b> new innings" : `<b>${sum} run${sum === 1 ? "" : "s"}</b> ${end && ball(end) ? "this over" : "today"}`}</p></div>
-      <div class="words" aria-live="polite"><p data-show></p><p data-en></p></div><div class="go"><button type="button" class="btn red" data-on>Next over ${art.arrow}</button><button type="button" class="link" data-stop>Stop for today</button></div></div>`;
+      <div class="words" aria-live="polite"><p class="about"></p><p data-show></p><p data-en></p></div><div class="go"><button type="button" class="btn red" data-on>Next over ${art.arrow}</button><button type="button" class="link" data-stop>Stop for today</button></div></div>`;
   }
   async function speak() {
     const top = best(game.inn.shots.slice(-5)), mine = strip, old = () => gone || strip !== mine, english = l => (state.lang === "en-IN" && l.en && l.show !== l.en ? { ...l, show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi
     const put = l => { const p = $("[data-show]"), box = $(".words"); p.textContent = l.show; $("[data-en]").textContent = l.en === l.show ? "" : l.en || ""; for (let px = small.matches ? 18 : 21; px >= 15; px--) { p.style.fontSize = px + "px"; if (small.matches || box.offsetHeight <= 78) break; } };
+    $(".about").textContent = top ? `Your best page of these five was page ${top.page}: ${top.runs} run${top.runs === 1 ? "" : "s"}. The commentator remembers it:` : "";      // or nobody knows what he is talking about
     if (!top) return put({ show: "Five pages done. A new over starts here." });
     const a = about5(top), live = asked.key === a.key ? await Promise.race([asked.soon, wait(500)]) : null; if (old()) return;
     const line = live || (state.box === "sports" && a.leaf?.line ? english(a.leaf.line) : game.line("r" + top.runs)); put(line); game.sound.play("clap", .5);

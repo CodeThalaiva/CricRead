@@ -8,7 +8,7 @@ const css = `
 .wkt .left{flex:1 1 0;min-width:0;max-width:calc((100vh - 250px)*1.2857);margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:16px}
 .wkt .signs{flex:none;height:132px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px}
 .wkt .sign{background:var(--face);border:var(--pen);border-radius:12px;padding:12px 10px;text-align:center}.wkt .sign b{display:block;font:450 min(20px,2.7vh)/1.2 var(--title);letter-spacing:-.02em}.wkt .sign span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:15px;line-height:1.25;margin-top:3px}.wkt .sign span.tiny{font-size:13.5px;line-height:1.2;-webkit-line-clamp:5}
-.wkt .sign.safe,.wkt .sign.call,.wkt .sign.gone,.wkt .sign.none{text-align:left;padding:10px 12px}.wkt .sign.safe{background:var(--green);border-color:var(--green);color:#fff}.wkt .sign.call{border-style:dashed}.wkt .sign.none{background:none;border-color:var(--quiet);color:var(--ink-soft)}.wkt .sign.gone{border-color:var(--ball);color:var(--ball)}.wkt .sign.gone b{text-decoration:line-through}
+.wkt .sign.safe,.wkt .sign.call,.wkt .sign.gone,.wkt .sign.none{text-align:left;padding:10px 12px}.wkt .sign.safe{background:var(--green);border-color:var(--green);color:#fff}.wkt .sign.call{border-style:dashed}.wkt .sign.none{background:none;border-color:var(--quiet);color:var(--ink-soft)}.wkt .sign.gone{border-color:var(--ball);color:var(--ball)}
 .wkt .pitch{flex:0 1 auto;min-height:0}
 .wkt .right{flex:1.15 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:min(24px,2.6vh);padding-bottom:24px}.wkt .right>*{margin:0;min-width:0}
 .wkt .ask{margin:0;font:450 min(7.4vw,13.5vh,108px)/.95 var(--title);letter-spacing:-.03em;text-wrap:balance}
@@ -37,7 +37,7 @@ export default function wicket(el, game) {
   const next = what => (what?.last ? ["finish"] : what?.dayDone && game.inn.today === game.inn.target && game.inn.target < rules.OVER ? ["stumps"] : ["crease", { over: !!what }]);      // over: the reading page has a strip below the book, where they go on or stop. A day the umpire made shorter ends at once
   if (!three) { const what = leaf && rules.isWicketBall(leaf.page) ? game.play("badLight") : null; setTimeout(() => game.go(...next(what))); return; }      // an uploaded book whose stumps could not be made
 
-  let gone = false, turnNo = 0, silent = 0, beat = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
+  let gone = false, turnNo = 0, beat = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
   el.innerHTML = `<style>${css}</style><div class="wkt"><header><b data-score></b><div><span class="mt thick">Memory <i>test</i></span><span data-top></span></div><span data-review></span></header>
     <div class="field"><section class="left" aria-label="The three stumps"><div class="signs"></div><div class="pitch"></div></section><section class="right" aria-live="polite"></section></div></div>`;
   const $ = s => el.querySelector(s), right = html => { $(".right").innerHTML = html; };
@@ -55,38 +55,39 @@ export default function wicket(el, game) {
 
   /* ---------- he asks, they answer ---------- */
   const put = l => { $("[data-show]").textContent = l.show; $("[data-show]").className = l.show.length > 60 ? "long" : ""; $("[data-en]").textContent = l.en === l.show ? "" : l.en || ""; };
-  async function ask(line, pause = 0) {          // the microphone opens when he has finished, never earlier, or it would hear him
+  async function ask(line, pause = 0) {
     const mine = step(); put(line); const [l] = await Promise.all([game.ready(line), wait(pause)]); if (gone || mine !== turnNo) return;
-    put(l); await game.sound.say(l); if (!gone && mine === turnNo) listen();
+    put(l); await game.sound.say(l);
   }
   function question() {
     head(game.inn.freeHit ? "Free hit. This ball can't get you out" : `Page ${leaf.page} ends in 0. Remember two of three things, and your stumps stand`); draw();
     signs(three.map((s, i) => ({ ...s, call: before && before[i] !== "gone" ? before[i] : "", text: s.idea })));
     right(`<p class="ask">${before ? "Try once more." : "What do you remember?"}</p><div><h1 data-show></h1><p data-en style="margin-top:6px"></p></div>
-      <div class="hear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic(30)}</button><div role="status"><strong>Listening ${art.bars()}</strong>Say it your way, in any language</div></div>
-      <form data-form><label for="memory">${before ? "Only the white ones are left. What happened there?" : `The pages are shut. ${game.mic.ok ? "Say what you remember about each stump, in any language, or type it." : "Type what you remember about each stump, in any language."}`}</label><input id="memory" maxlength="300" autocomplete="off">
-        <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="link" data-blank>I don't remember</button></div></form>`);
+      <div class="hear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic(30)}</button><div role="status"><strong>Listening ${art.bars()}</strong>Say it your way, in any language. Press the microphone when you are done</div></div>
+      <form data-form><label for="memory">${before ? "Only the white ones are left. What happened there?" : `The pages are shut. ${game.mic.ok ? "Say what you remember about each stump, in any language, or type it." : "Type what you remember about each stump, in any language."}`}</label><div class="write"><input id="memory" maxlength="300" autocomplete="off" placeholder="Type it, or press the microphone"><button type="button" class="mic" data-dictate aria-label="Speak your answer" title="Speak your answer">${art.mic(26)}</button></div>
+        <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="link" data-blank>I don't remember</button></div><p data-hint role="status"></p></form>`);
     $("[data-form]").onsubmit = e => { e.preventDefault(); const text = $("#memory").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#memory").focus(); };
     $("[data-blank]").onclick = () => { step(); game.sound.hush(.2); decide(three.map(() => "gone")); };
-    $("[data-heard-all]").onclick = () => game.mic.done(); $("#memory").oninput = micOff; $("#memory").onfocus = () => typing(true); if (matchMedia("(pointer:fine)").matches) $("#memory").focus();      // on a phone the keyboard would jump over the question
+    $("[data-heard-all]").onclick = () => game.mic.done(); $("[data-dictate]").onclick = dictate; $("#memory").oninput = () => { micOff(); hint(""); }; $("#memory").onfocus = () => typing(true); if (matchMedia("(pointer:fine)").matches) $("#memory").focus();      // on a phone the keyboard would jump over the question
   }
-  async function listen() {
-    if (!game.api.live || !game.mic.ok || $("#memory").value) return;
-    const mine = turnNo, old = () => gone || mine !== turnNo; let audio, spoke = false; const nobody = setTimeout(() => spoke || old() || game.mic.done(), 15000);
-    try { audio = await game.mic.listen({ quiet: 4000, max: 27000, onLevel: v => { spoke ||= v > .1; if (!old()) { $("[data-mic]").hidden = false; $(".bars").style.setProperty("--v", v); } } }); }      // they may stop to think between two stumps. Sarvam takes 30 seconds at most
-    catch { if (!old()) $("[data-mic]").hidden = true; return; }      // no microphone, they said no, or they would rather type
-    finally { clearTimeout(nobody); }
-    if (!old()) spoke ? judge("", audio) : nothing();
+  const hint = text => { const p = $("[data-hint]"); if (p) p.textContent = text; };
+  /* They press the microphone and speak. Sarvam writes it down, and they check it before they send it: nothing is judged that they haven't seen */
+  async function dictate() {
+    if (!game.api.live) return hint("Speaking needs the Sarvam key. Please type it."); if (!game.mic.ok) return hint("This browser can't use a microphone. Please type it.");
+    const mine = step(), old = () => gone || mine !== turnNo; let audio, spoke = false, h; game.sound.hush(.1); hint("Your browser may ask for the microphone. Press Allow.");
+    try { audio = await game.mic.listen({ quiet: 4000, max: 27000, onLevel: v => { spoke ||= v > .04; if (!old()) { hint(""); $("[data-mic]").hidden = false; $(".bars").style.setProperty("--v", v); } } }); }      // they may stop to think between two stumps. Sarvam takes 30 seconds at most
+    catch { if (!old()) { micOff(); hint("The microphone is blocked. Allow it next to the address, or type."); } return; }
+    if (old()) return; $("[data-mic]").hidden = true; if (!spoke) return hint("I heard nothing. Press the microphone and try again, or type.");
+    hint("Sarvam is writing it down...");
+    try { h = await game.api.hear(game.ctx(), audio); } catch (e) { if (!old()) hint(e.status === 422 ? "I heard no words. Try again, or type." : "Sarvam isn't answering. Please type it."); return; }
+    if (old()) return; const box = $("#memory"); box.value = `${box.value.trim()} ${h.heard}`.trim().slice(0, 300); hint("Check the words. You can add more, or send it."); box.focus({ preventScroll: true });
   }
-  /* He heard nothing. That is not an answer, so nothing is lost. After two times he waits for typing. */
-  function nothing() { question(); const l = { show: "Phir se boliye?", speak: "फिर से बोलिए?", en: "Say that again? Or type it." }; if (++silent < 2) ask(l); else { step(); put(l); } }
 
-  async function judge(text, audio) {
-    const mine = step(); game.sound.hush(.2); $("[data-form]").hidden = true; $("[data-show]").textContent = "Decision pending"; $("[data-show]").className = ""; $("[data-en]").textContent = text ? `"${text}"` : ""; let r, silence;
+  async function judge(text) {
+    const mine = step(); game.sound.hush(.2); $("[data-form]").hidden = true; $("[data-show]").textContent = "Decision pending"; $("[data-show]").className = ""; $("[data-en]").textContent = text ? `"${text}"` : ""; let r;
     game.sound.play("heart"); beat = setInterval(() => game.sound.play("heart"), 2200);
-    try { r = await game.api.stumps({ ...game.ctx(), text, stumps: three }, audio); } catch (e) { silence = audio && e.status === 422; if (!silence) console.error(e); }
+    try { r = await game.api.stumps({ ...game.ctx(), text, stumps: three }); } catch (e) { console.error(e); }
     if (gone || mine !== turnNo) return; step(); game.sound.hush(.3);
-    if (silence) return nothing();
     if (!r) return result(game.play("badLight"), three.map(() => "none"));
     decide(r.stumps.map((s, i) => (s.call === "gone" && before ? before[i] : s.call)), r);      // a stump they saved the first time stays saved
   }
@@ -107,16 +108,16 @@ export default function wicket(el, game) {
   }
 
   function result(what, calls) {
-    const BIG = { safe: "Not out!", free_hit: "Free hit!", review: "Review?", out: "Out!", bad_light: "Bad light" }[what.kind], line = game.line({ safe: what.close ? "call" : "safe", free_hit: "free_hit", review: "review", out: "out", bad_light: "bad_light" }[what.kind]);
+    const BIG = { safe: "Not out!", free_hit: "Free hit!", review: "That's out!", out: "Out!", bad_light: "Bad light" }[what.kind], line = game.line({ safe: what.close ? "call" : "safe", free_hit: "free_hit", review: "review", out: "out", bad_light: "bad_light" }[what.kind]);
     const rest = s => (s || "").replace(/^(Not out!|Out!|Free hit!|Bad light!|Umpire's call!)\s*/i, "").replace(/\s*Not out!$/i, "");      // the big word is already on screen
     const again = what.kind === "review", say = l => { $("[data-line]").textContent = rest(l.show); $("[data-line-en]").textContent = l.en === l.show ? "" : rest(l.en); };
     const mine = step(); head(what.kind === "bad_light" ? "This ball doesn't count" : again ? "The red ones are what you missed" : "What each stump was about");
     signs(three.map((s, i) => ({ ...s, call: calls[i], text: again && calls[i] === "gone" ? s.cue : s.idea }))); draw(what.kind === "bad_light" ? undefined : calls);
-    right(`<h2 class="${what.kind === "out" ? "red" : ""}">${BIG}</h2><div><p class="then" data-line></p><p data-line-en style="margin-top:8px"></p></div>
-      <div class="row">${again ? `<button type="button" class="btn red" data-again>Take the review</button>` : `<button type="button" class="btn red" data-on>${what.kind === "out" ? "Start a new innings here" : "Play on"}</button>`}</div>`);
+    right(`<h2 class="${["out", "review"].includes(what.kind) ? "red" : ""}">${BIG}</h2><div><p class="then" data-line></p><p data-line-en style="margin-top:8px"></p>${again ? `<p class="why"><b>But you have a review. What is that?</b> One more try, once a day. Answer the red ones again. If two of the three stumps stand, you are not out and you keep your ${game.inn.runs} runs.</p>` : ""}</div>
+      <div class="row">${again ? `<button type="button" class="btn red" data-again>Use my review</button>` : `<button type="button" class="btn red" data-on>${what.kind === "out" ? "Start a new innings here" : "Play on"}</button>`}</div>`);
     say(line); game.sound.play({ safe: "roar", free_hit: "roar", review: "groan", out: "groan" }[what.kind] || "thud", .9);
     const button = $("[data-again]") || $("[data-on]"); button.focus();
-    button.onclick = again ? () => { game.play("useReview"); before = calls; silent = 0; game.sound.hush(.3); question(); ask(game.line("wicket"), 300); } : () => game.go(...next(what));
+    button.onclick = again ? () => { game.play("useReview"); before = calls; game.sound.hush(.3); question(); ask(game.line("wicket"), 300); } : () => game.go(...next(what));
     Promise.all([game.ready(line), wait(500)]).then(([l]) => { if (!gone && mine === turnNo) { say(l); game.sound.say(l); } });
   }
   const keys = e => { if (e.key === "ArrowRight" && !e.repeat && e.target.id !== "memory") ($("[data-again]") || $("[data-on]"))?.click(); }; addEventListener("keydown", keys);
