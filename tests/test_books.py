@@ -44,11 +44,11 @@ def test_the_first_over_is_ready_before_the_rest_is_made():
 def test_a_failed_call_never_stops_a_book(monkeypatch):
     fake.S["down"] = True; monkeypatch.setattr(make_book, "twice", lambda job, good=bool, tries=2: None)          # what twice gives after two failures
     pages = list(make_book.make_pages(make_book.leaves(STORY)))
-    assert all(p["line"]["speak"] for p in pages if p["page"] % 10) and "stumps" not in pages[4] and {p["next"]["ball"] for p in pages[:-1]} == {"length"}
+    assert not any("line" in p for p in pages) and "stumps" not in pages[4] and {p["next"]["ball"] for p in pages[:-1]} == {"length"}
 
 def test_hindi_lines_have_no_letters_from_the_book():
-    fake.S["line"] = "SPEAK: अरे श্শুর! क्या पन्ना था!\nSHOW: Are shashur! Kya panna tha!\nEN: What a page!"
-    assert all("শ" not in p["line"]["speak"] for p in make_book.make_pages(make_book.leaves(STORY)[:3]))
+    fake.S["say"] = {"call_hi": "अरे श্শুর! क्या पन्ना था!"}
+    assert all("শ" not in p.get("line", {}).get("speak", "") for p in make_book.make_pages(make_book.leaves(STORY)[:3]))
 
 def test_a_ball_that_never_comes_does_not_hold_up_the_first_over(monkeypatch):
     slow = time.time() + 3
@@ -222,7 +222,7 @@ def test_a_textbook_may_go_on_and_the_language_box_can_be_wrong(ground):
 
 def test_without_a_key_it_is_still_a_playable_book(ground, monkeypatch):
     monkeypatch.setattr(sarvam, "READY", False); fake.CALLS.clear(); r = wait(add(PROSE.encode()))[0]
-    assert r["status"] == "ready" and r["book"]["pages"][0]["line"]["speak"] and fake.CALLS == []
+    assert r["status"] == "ready" and "line" not in r["book"]["pages"][0] and fake.CALLS == []
 
 def test_every_page_of_a_book_is_about_equally_full():
     """The letters are as big as the fullest pages allow, so one full pair of pages makes all the others look empty. Counted in lines, because talk is full of short ones."""

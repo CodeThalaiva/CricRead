@@ -40,9 +40,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Bhola ne kaha, aasmaan mein haathi soond se paani giraate hain! Mini ko yakeen nahin hai!",
-    "speak": "दो run! भोला ने कहा, आसमान में हाथी सूँड से पानी गिराते हैं! मिनी को यक़ीन नहीं है!",
-    "en": "Two runs! Bhola said elephants in the sky pour water from their trunks! Mini doesn't believe it!"
+    "show": "Bhola ne kaha, aasmaan mein haathi soond se paani giraate hain! Mini ko yakeen nahin hai!",
+    "speak": "भोला ने कहा, आसमान में हाथी सूँड से पानी गिराते हैं! मिनी को यक़ीन नहीं है!",
+    "en": "Bhola said elephants in the sky pour water from their trunks! Mini doesn't believe it!"
    },
    "next": {
     "ball": "bouncer"
@@ -62,9 +62,9 @@
     "কিছু কেনা গেল। তাহার পর পাঁচটা কথা আসিয়া পড়িল।"
    ],
    "line": {
-    "show": "Chauka! Mini khel chhodkar khidki par daudi, Kabuliwala, o Kabuliwala!",
-    "speak": "चौका! मिनी खेल छोड़कर खिड़की पर दौड़ी, काबुलीवाला, ओ काबुलीवाला!",
-    "en": "Four! Mini left her game and ran to the window, Kabuliwala, O Kabuliwala!"
+    "show": "Mini khel chhodkar khidki par daudi, Kabuliwala, o Kabuliwala!",
+    "speak": "मिनी खेल छोड़कर खिड़की पर दौड़ी, काबुलीवाला, ओ काबुलीवाला!",
+    "en": "Mini left her game and ran to the window, Kabuliwala, O Kabuliwala!"
    },
    "next": {
     "ball": "bouncer"
@@ -89,9 +89,9 @@
     "left"
    ],
    "line": {
-    "show": "Chhakka! Ab Mini bole ja rahi hai, aur Kabuliwala baithkar muskuraate hue sun raha hai!",
-    "speak": "छक्का! अब मिनी बोले जा रही है, और काबुलीवाला बैठकर मुस्कुराते हुए सुन रहा है!",
-    "en": "Six! Now Mini talks on and on, and the Kabuliwala sits and listens with a smile!"
+    "show": "Ab Mini bole ja rahi hai, aur Kabuliwala baithkar muskuraate hue sun raha hai!",
+    "speak": "अब मिनी बोले जा रही है, और काबुलीवाला बैठकर मुस्कुराते हुए सुन रहा है!",
+    "en": "Now Mini talks on and on, and the Kabuliwala sits and listens with a smile!"
    },
    "next": {
     "ball": "length"
@@ -118,9 +118,9 @@
     "right"
    ],
    "line": {
-    "show": "Ek run! Mini poochhti hai, jholi mein kya hai? Aur Rahmat hanskar kehta hai, haathi!",
-    "speak": "एक run! मिनी पूछती है, झोली में क्या है? और रहमत हँसकर कहता है, हाथी!",
-    "en": "One run! Mini asks what is in the bag, and Rahmat laughs and says, an elephant!"
+    "show": "Mini poochhti hai, jholi mein kya hai? Aur Rahmat hanskar kehta hai, haathi!",
+    "speak": "मिनी पूछती है, झोली में क्या है? और रहमत हँसकर कहता है, हाथी!",
+    "en": "Mini asks what is in the bag, and Rahmat laughs and says, an elephant!"
    },
    "next": {
     "ball": "full_toss"
@@ -177,9 +177,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Rahmat ghar-ghar paise vasool raha hai, phir bhi Mini se milne zaroor aata hai!",
-    "speak": "दो run! रहमत घर-घर पैसे वसूल रहा है, फिर भी मिनी से मिलने ज़रूर आता है!",
-    "en": "Two runs! Rahmat is collecting money from house to house, but he still comes to see Mini!"
+    "show": "Rahmat ghar-ghar paise vasool raha hai, phir bhi Mini se milne zaroor aata hai!",
+    "speak": "रहमत घर-घर पैसे वसूल रहा है, फिर भी मिनी से मिलने ज़रूर आता है!",
+    "en": "Rahmat is collecting money from house to house, but he still comes to see Mini!"
    },
    "next": {
     "ball": "googly",
@@ -208,9 +208,9 @@
     "তাহার কথা একপ্রকার ভুলিয়া গেলাম। আমরা যখন ঘরে বসিয়া চিরাভ্যস্ত-মতো নিত্য কাজের মধ্যে দিনের পর দিন কাটাইতাম তখন একজন স্বাধীন পর্বতচারী পুরুষ কারাপ্রাচীরের মধ্যে যে কেমন করিয়া বর্ষযাপন করিতেছে, তাহা আমাদের মনেও উদয় হইত না।"
    ],
    "line": {
-    "show": "Chauka! Do sipahi Rahmat ko baandhkar la rahe hain, par Mini ko dekhte hi uska chehra khil utha!",
-    "speak": "चौका! दो सिपाही रहमत को बाँधकर ला रहे हैं, पर मिनी को देखते ही उसका चेहरा खिल उठा!",
-    "en": "Four! Two policemen are leading Rahmat away, but his face lit up when he saw Mini!"
+    "show": "Do sipahi Rahmat ko baandhkar la rahe hain, par Mini ko dekhte hi uska chehra khil utha!",
+    "speak": "दो सिपाही रहमत को बाँधकर ला रहे हैं, पर मिनी को देखते ही उसका चेहरा खिल उठा!",
+    "en": "Two policemen are leading Rahmat away, but his face lit up when he saw Mini!"
    },
    "next": {
     "ball": "yorker"
@@ -235,9 +235,9 @@
     "right"
    ],
    "line": {
-    "show": "Chhakka! Kai saal nikal gaye, shehnai baj rahi hai, aur aaj Mini ki shaadi hai!",
-    "speak": "छक्का! कई साल निकल गए, शहनाई बज रही है, और आज मिनी की शादी है!",
-    "en": "Six! Many years have gone by, the shehnai is playing, and today is Mini's wedding!"
+    "show": "Kai saal nikal gaye, shehnai baj rahi hai, aur aaj Mini ki shaadi hai!",
+    "speak": "कई साल निकल गए, शहनाई बज रही है, और आज मिनी की शादी है!",
+    "en": "Many years have gone by, the shehnai is playing, and today is Mini's wedding!"
    },
    "next": {
     "ball": "bouncer"
@@ -266,9 +266,9 @@
     "left"
    ],
    "line": {
-    "show": "Ek run! Rahmat jaakar laut aaya, Mini ke liye angoor, kishmish aur baadaam dene.",
-    "speak": "एक run! रहमत जाकर लौट आया, मिनी के लिए अंगूर, किशमिश और बादाम देने.",
-    "en": "One run! Rahmat left and came back, to give grapes, raisins and almonds for Mini."
+    "show": "Rahmat jaakar laut aaya, Mini ke liye angoor, kishmish aur baadaam dene.",
+    "speak": "रहमत जाकर लौट आया, मिनी के लिए अंगूर, किशमिश और बादाम देने.",
+    "en": "Rahmat left and came back, to give grapes, raisins and almonds for Mini."
    },
    "next": {
     "ball": "googly",
@@ -333,9 +333,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Shaadi mein bijli ki battiyan nahin jaleen, par Rahmat ko ghar jaane ka paisa mil gaya!",
-    "speak": "दो run! शादी में बिजली की बत्तियाँ नहीं जलीं, पर रहमत को घर जाने का पैसा मिल गया!",
-    "en": "Two runs! There were no electric lights at the wedding, but Rahmat got the money to go home!"
+    "show": "Shaadi mein bijli ki battiyan nahin jaleen, par Rahmat ko ghar jaane ka paisa mil gaya!",
+    "speak": "शादी में बिजली की बत्तियाँ नहीं जलीं, पर रहमत को घर जाने का पैसा मिल गया!",
+    "en": "There were no electric lights at the wedding, but Rahmat got the money to go home!"
    }
   }
  ]

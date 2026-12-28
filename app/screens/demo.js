@@ -161,15 +161,15 @@ export default function demo(el, game) {
   const english = l => (l.lang === "en-IN" || !l.en ? "" : l.en);
 
   function umpire(then) {
-    const why = g.line("why"); let round = 1, last = "";
+    const why = g.live("why", { read: g.finished() }), hold = g.line("hold"); let round = 1, last = "", now = null;
     scene(`<div class="light" style="flex:1;display:flex;flex-direction:column">${head("", pill())}<div class="ump"><svg viewBox="-58 -64 116 134" aria-hidden="true">${ICON.ump}</svg><div><div class="bubble" aria-live="polite"><h1>Why are you leaving?</h1><p data-say></p><p class="soft" data-en></p><b></b></div>
       <div class="row" data-next hidden><button type="button" class="btn red">Next</button><span>or try one more excuse</span></div>${answer("Say it in any language, or type it")}<p class="soft">He knows real reasons from excuses, in 23 languages.</p></div></div></div>`);
     tell("Try to trick him! He has heard every excuse."); const form = $("[data-stage] form"), box = $("[data-stage] input"), next = $("[data-next]");
     const put = (big, say = "", en = "", call = "") => { $(".bubble h1").textContent = big; $(".bubble h1").className = big.length > 34 ? "long" : ""; $("[data-say]").textContent = say; $("[data-en]").textContent = en; $(".bubble b").textContent = call; $(".bubble b").className = /^Not/.test(call) ? "" : "good"; };
-    const listen = listenTo(decide, 1300); put("Why are you leaving?", why.show); next.querySelector("button").onclick = then;
+    const listen = listenTo(decide, 1300); put("Why are you leaving?", hold.show); next.querySelector("button").onclick = then;
     async function decide(text, audio) {
       quiet(); const me = turn; form.hidden = next.hidden = true; put("He is deciding."); g.sound.play("heart"); let r, silence;
-      try { r = await g.api.umpire({ ...g.ctx(), text, round, before: last, near: null, read: g.finished() }, audio); } catch (e) { silence = audio && e.status === 422; if (!silence) console.error(e); }
+      try { r = await g.api.umpire({ ...g.ctx(), text, round, before: last, near: null, now, read: g.finished() }, audio); } catch (e) { silence = audio && e.status === 422; if (!silence) console.error(e); }
       if (still(me)) return; form.hidden = false; box.value = "";
       if (silence) { put("I didn't hear you.", "Say it again, or type it."); return listen(); }
       next.hidden = false; if (!r) return put("Bad light.", "The line to the umpire is gone. You lose nothing.");
@@ -180,7 +180,7 @@ export default function demo(el, game) {
       put(`“${r.heard}”?`, line.show, english(line), { not_out: "Not out. Try again!", retired_hurt: "Good reason. You may go, and your runs are safe.", short_time: "Short of time? Then a short day is fine.", wrong_book: "Wrong book? Then pick a better one." }[r.verdict]);
       if (r.verdict === "not_out") g.sound.play("chant", .7); speak(line, listen);
     }
-    speak(why, listen); if (matchMedia("(pointer:fine)").matches) box.focus();
+    speak(hold, async () => { const me = turn, l = await g.either(why, 2600, "why"); if (still(me)) return; now = l.now; put("Why are you leaving?", l.show); speak(l, listen); }); if (matchMedia("(pointer:fine)").matches) box.focus();
   }
 
   function lastBall() {

@@ -101,6 +101,6 @@ export default function stumps(el, game) {
   }
   $("[data-talk]").onclick = start; write("");
   if (game.demo) { main(null); round = 2; question(game.demo.ask); }      // one question is enough there
-  else { game.sound.play("bell"); saved(); $("[data-talk]").hidden = !talk; game.say(game.line("stumps_day")); }
+  else { game.sound.play("bell"); saved(); $("[data-talk]").hidden = !talk; game.either(game.note.soon || game.live("stumps_day", { today: day.pages, read: game.finished() }), 2800, "stumps_day").then(l => gone || turn || game.say(l)); }
   return () => { gone = true; game.mic.stop(); playing?.stop(); };
 }

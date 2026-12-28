@@ -40,7 +40,8 @@ export const api = {
   forgetUpload: id => fetch("/api/uploads/" + id, { method: "DELETE" }).catch(() => {}),
 
   line: ctx => (api.live ? send("line", ctx) : Promise.reject(new Error("no key"))),            // then use the line that came with the page
-  say: ctx => (params.has("fake") ? Promise.reject(new Error("no server")) : send("say", ctx)),      // without a key the server still has the lines that Sarvam recorded earlier
+  moment: ctx => (api.live ? send("live", ctx, null, 14000) : Promise.reject(new Error("no key"))),      // a new line for one moment of the game. main.js: game.live()
+  say: ctx => send("say", api.live ? ctx : { ...ctx, free: true }, null, 9000),                // free: only a voice that is recorded already, so it works without a key and costs nothing
   words: lang => (api.live ? get("/api/words?lang=" + lang) : Promise.reject(new Error("no key"))),      // { words }: our own words, translated by Sarvam. core/words.js
   hear: (ctx, audio) => (api.live ? send("hear", ctx, audio, 30000) : fake.hear()),            // writes down what they said, and judges nothing
   umpire: (ctx, audio) => (api.live ? send("umpire", ctx, audio, 30000) : fake.umpire(ctx)),

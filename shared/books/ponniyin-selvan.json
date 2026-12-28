@@ -38,9 +38,9 @@
     "காலப் போக்கில் அதன் பெயர் சிதைந்து இந்நாளில் 'வீராணத்து ஏரி' என்ற பெயரால் வழங்கி வருகிறது. புது வெள்ளம் வந்து பாய்ந்து ஏரியில் நீர் நிரம்பித் ததும்பி நிற்கும் ஆடி ஆவணி மாதங்களில் வீரநாராயண ஏரியைப் பார்ப்பவர் எவரும் நம்முடைய பழந்தமிழ் நாட்டு முன்னோர்கள் தங்கள் காலத்தில் சாதித்த அரும்பெரும் காரியங்களைக் குறித்துப் பெருமிதமும் பெரு வியப்பும் கொள்ளாமலிருக்க முடியாது."
    ],
    "line": {
-    "show": "Do run! Kalpana ki naav mein baithiye, hum nau sau bayaasi saal peeche ja rahe hain!",
-    "speak": "दो run! कल्पना की नाव में बैठिए, हम नौ सौ बयासी साल पीछे जा रहे हैं!",
-    "en": "Two runs! Get into the boat of imagination, we are going back nine hundred and eighty-two years!"
+    "show": "Kalpana ki naav mein baithiye, hum nau sau bayaasi saal peeche ja rahe hain!",
+    "speak": "कल्पना की नाव में बैठिए, हम नौ सौ बयासी साल पीछे जा रहे हैं!",
+    "en": "Get into the boat of imagination, we are going back nine hundred and eighty-two years!"
    },
    "next": {
     "ball": "length"
@@ -61,9 +61,9 @@
     "right"
    ],
    "line": {
-    "show": "Chauka! Miliye Vandiyathevan se! Ghoda thaka hua hai, aur sawaar jheel dekhne mein khoya hai!",
-    "speak": "चौका! मिलिए वंदियत्तेवन से! घोड़ा थका हुआ है, और सवार झील देखने में खोया है!",
-    "en": "Four! Meet Vandiyathevan! His horse is tired, and the rider is lost in the view of the lake!"
+    "show": "Miliye Vandiyathevan se! Ghoda thaka hua hai, aur sawaar jheel dekhne mein khoya hai!",
+    "speak": "मिलिए वंदियत्तेवन से! घोड़ा थका हुआ है, और सवार झील देखने में खोया है!",
+    "en": "Meet Vandiyathevan! His horse is tired, and the rider is lost in the view of the lake!"
    },
    "next": {
     "ball": "length"
@@ -87,9 +87,9 @@
     "right"
    ],
    "line": {
-    "show": "Chhakka! Chauhattar raaston se paani nikal raha hai, aur jheel samudra jaisi umad rahi hai!",
-    "speak": "छक्का! चौहत्तर रास्तों से पानी निकल रहा है, और झील समुद्र जैसी उमड़ रही है!",
-    "en": "Six! Water is pouring out through seventy-four gates, and the lake is swelling like a sea!"
+    "show": "Chauhattar raaston se paani nikal raha hai, aur jheel samudra jaisi umad rahi hai!",
+    "speak": "चौहत्तर रास्तों से पानी निकल रहा है, और झील समुद्र जैसी उमड़ रही है!",
+    "en": "Water is pouring out through seventy-four gates, and the lake is swelling like a sea!"
    },
    "next": {
     "ball": "length"
@@ -110,9 +110,9 @@
     "left"
    ],
    "line": {
-    "show": "Ek run! Chola raajaon se dosti hai, ye sochkar hi Vandiyathevan ka seena chauda ho gaya!",
-    "speak": "एक run! चोल राजाओं से दोस्ती है, ये सोचकर ही वंदियत्तेवन का सीना चौड़ा हो गया!",
-    "en": "One run! He is a friend of the Chola kings, and just thinking of it fills Vandiyathevan with pride!"
+    "show": "Chola raajaon se dosti hai, ye sochkar hi Vandiyathevan ka seena chauda ho gaya!",
+    "speak": "चोल राजाओं से दोस्ती है, ये सोचकर ही वंदियत्तेवन का सीना चौड़ा हो गया!",
+    "en": "He is a friend of the Chola kings, and just thinking of it fills Vandiyathevan with pride!"
    },
    "next": {
     "ball": "slower"
@@ -157,9 +157,9 @@
     "இதையெல்லாம் பார்த்துக் கொண்டு சிறிது நேரம் வல்லவரையன் அங்கேயே நின்று கொண்டிருந்தான். அங்கு நின்ற பெண்களில் இனிய குரலையுடைய சிலர் பாடுவதையும் காது கொடுத்துக் கேட்டான். அவர்கள் ஓடப்பாட்டும், வெள்ளப் பாட்டும், கும்மியும், சிந்தும் பாடினார்கள்."
    ],
    "line": {
-    "show": "Do run! Baalon mein phool, saath mein khaana, aur poora parivaar jheel ke kinaare!",
-    "speak": "दो run! बालों में फूल, साथ में खाना, और पूरा परिवार झील के किनारे!",
-    "en": "Two runs! Flowers in the hair, food in hand, and whole families by the lake!"
+    "show": "Baalon mein phool, saath mein khaana, aur poora parivaar jheel ke kinaare!",
+    "speak": "बालों में फूल, साथ में खाना, और पूरा परिवार झील के किनारे!",
+    "en": "Flowers in the hair, food in hand, and whole families by the lake!"
    },
    "next": {
     "ball": "full_toss"
@@ -184,9 +184,9 @@
     "right"
    ],
    "line": {
-    "show": "Chauka! Battees ladaaiyan, chhiyaanve ghaav, aur har ghaav ek gehna! Ye hai Vijayalaya Chola ka geet!",
-    "speak": "चौका! बत्तीस लड़ाइयाँ, छियानवे घाव, और हर घाव एक गहना! ये है विजयालय चोल का गीत!",
-    "en": "Four! Thirty-two battles, ninety-six wounds, and every wound a jewel! This is the song of Vijayalaya Chola!"
+    "show": "Battees ladaaiyan, chhiyaanve ghaav, aur har ghaav ek gehna! Ye hai Vijayalaya Chola ka geet!",
+    "speak": "बत्तीस लड़ाइयाँ, छियानवे घाव, और हर घाव एक गहना! ये है विजयालय चोल का गीत!",
+    "en": "Thirty-two battles, ninety-six wounds, and every wound a jewel! This is the song of Vijayalaya Chola!"
    },
    "next": {
     "ball": "full_toss"
@@ -205,9 +205,9 @@
     "ஆனால் அதே சமயத்தில் தென்மேற்குத் திசையில் வடவாற்றின் நீரோட்டத்தில் தோன்றிய ஒரு காட்சி அவனைச் சிறிது தயங்கச் செய்தது."
    ],
    "line": {
-    "show": "Chhakka! Wo jaane hi waala tha, ki nadi mein kuchh dikha aur Vandiyathevan ruk gaya!",
-    "speak": "छक्का! वो जाने ही वाला था, कि नदी में कुछ दिखा और वंदियत्तेवन रुक गया!",
-    "en": "Six! He was about to go, when something on the river made Vandiyathevan stop!"
+    "show": "Wo jaane hi waala tha, ki nadi mein kuchh dikha aur Vandiyathevan ruk gaya!",
+    "speak": "वो जाने ही वाला था, कि नदी में कुछ दिखा और वंदियत्तेवन रुक गया!",
+    "en": "He was about to go, when something on the river made Vandiyathevan stop!"
    },
    "next": {
     "ball": "googly",
@@ -233,9 +233,9 @@
     "வந்தியதேவனுக்கு இது ஒன்றும் விளங்கவில்லை, இந்த வீரர்கள் யார்? பின்னால் வரும் பாய் விரித்த படகுகளில் யார் வருகிறார்கள்? எங்கிருந்து வருகிறார்கள்? ஒருவேளை அரச குடும்பத்தைச் சேர்ந்தவர்களாயிருப்பார்களோ?"
    ],
    "line": {
-    "show": "Ek run! Safed paal waali naaven aayi, sainik kinaare koode, aur log bartan uthaakar bhaage!",
-    "speak": "एक run! सफ़ेद पाल वाली नावें आईं, सैनिक किनारे कूदे, और लोग बर्तन उठाकर भागे!",
-    "en": "One run! Boats with white sails came in, soldiers jumped ashore, and people picked up their pots and ran!"
+    "show": "Safed paal waali naaven aayi, sainik kinaare koode, aur log bartan uthaakar bhaage!",
+    "speak": "सफ़ेद पाल वाली नावें आईं, सैनिक किनारे कूदे, और लोग बर्तन उठाकर भागे!",
+    "en": "Boats with white sails came in, soldiers jumped ashore, and people picked up their pots and ran!"
    },
    "next": {
     "ball": "bouncer"
@@ -289,9 +289,9 @@
     "left"
    ],
    "line": {
-    "show": "Do run! Bade Pazhuvettaraiyar chaubees ladaaiyan lad chuke hain, aur is kul ka apna jhanda hai!",
-    "speak": "दो run! बड़े पलुवेट्टरैयर चौबीस लड़ाइयाँ लड़ चुके हैं, और इस कुल का अपना झंडा है!",
-    "en": "Two runs! The elder Pazhuvettaraiyar has fought twenty-four battles, and his clan has its own flag!"
+    "show": "Bade Pazhuvettaraiyar chaubees ladaaiyan lad chuke hain, aur is kul ka apna jhanda hai!",
+    "speak": "बड़े पलुवेट्टरैयर चौबीस लड़ाइयाँ लड़ चुके हैं, और इस कुल का अपना झंडा है!",
+    "en": "The elder Pazhuvettaraiyar has fought twenty-four battles, and his clan has its own flag!"
    },
    "next": {
     "ball": "length"
@@ -314,9 +314,9 @@
     "right"
    ],
    "line": {
-    "show": "Chauka! Raajkumaar ki do chitthiyaan, aur kisi ko khabar nahin honi chahiye!",
-    "speak": "चौका! राजकुमार की दो चिट्ठियाँ, और किसी को ख़बर नहीं होनी चाहिए!",
-    "en": "Four! Two letters from the prince, and nobody may know about them!"
+    "show": "Raajkumaar ki do chitthiyaan, aur kisi ko khabar nahin honi chahiye!",
+    "speak": "राजकुमार की दो चिट्ठियाँ, और किसी को ख़बर नहीं होनी चाहिए!",
+    "en": "Two letters from the prince, and nobody may know about them!"
    },
    "next": {
     "ball": "yorker"
@@ -340,9 +340,9 @@
     "right"
    ],
    "line": {
-    "show": "Chhakka! Vandiyathevan jaldi mein hai, par thaka hua ghoda apni hi chaal chalega!",
-    "speak": "छक्का! वंदियत्तेवन जल्दी में है, पर थका हुआ घोड़ा अपनी ही चाल चलेगा!",
-    "en": "Six! Vandiyathevan is in a hurry, but the tired horse will go at its own pace!"
+    "show": "Vandiyathevan jaldi mein hai, par thaka hua ghoda apni hi chaal chalega!",
+    "speak": "वंदियत्तेवन जल्दी में है, पर थका हुआ घोड़ा अपनी ही चाल चलेगा!",
+    "en": "Vandiyathevan is in a hurry, but the tired horse will go at its own pace!"
    }
   }
  ]

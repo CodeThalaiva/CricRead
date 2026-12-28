@@ -129,7 +129,7 @@ On a laptop in India, on 27 December, with the real Sarvam.
 | A PDF, an EPUB or a text file opens | 4 to 11 seconds | 20 seconds |
 | A scan or photos open | 10 to 17 seconds | |
 | The rest of a long book is prepared | about 14 leaves a minute, while they read | 20 calls a minute at most |
-| Fixed lines that are already recorded | 378 | |
+| Fixed lines that are already recorded | 863 | |
 | Automatic checks | 102, and one whole game in a real browser. GitHub runs them after every push | |
 
 A Super Over costs about Rs 1. That is an estimate.

@@ -1,6 +1,6 @@
 """The voice half of the server. shared/API.md is the contract. OWNER: person 1.
 Every call carries all it needs, so nothing here looks up a book. If a call fails, the app shows bad light and nobody loses anything."""
-import json, logging, random, sqlite3, threading, time
+import json, logging, random, re, sqlite3, threading, time
 from collections import defaultdict, deque
 from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
@@ -11,8 +11,15 @@ log = logging.getLogger("voice")
 router = APIRouter()
 ROOT = Path(__file__).resolve().parent.parent
 SAY = json.loads((ROOT / "shared/lines.json").read_text(encoding="utf-8"))["say"]
-UMPIRE = ("why", "why_near", "not_out_1", "not_out_2", "retired_hurt", "short_time", "wrong_book", "walk")      # he says these, not the commentator
-PRESENTER = ("presenter_first", "presenter_second", "presenter_next", "presenter_bye", "presenter_serious")
+WHOSE = {      # who says a prepared line. Everything that isn't here belongs to the caller, sports or shayari
+    "sports": ("c1", "c2", "c4", "c6", "c50", "c100"),      # the ball itself is always called by him, and the poet waits for the end of the over
+    "umpire": ("hold", "why", "why_near", "not_out_1", "not_out_2", "retired_hurt", "short_time", "wrong_book", "walk"),
+    "presenter": ("presenter_first", "presenter_second", "presenter_next", "presenter_bye"),
+    "friend": ("near", "waah", "bravo", "friend_safe", "friend_call", "friend_free_hit", "friend_review", "friend_held", "friend_missed"), "soft": ("friend_out",),
+    "toss": ("toss_six", "toss_out", "rule"), "morning": ("morning",), "night": ("stumps_day", "finish", "reel_open", "reel_close"), "woman": ("call",),
+}
+SILENT = ("serious", "presenter_serious")                 # kind words on the screen. No voice, no crowd
+ROLE = {key: role for role, keys in WHOSE.items() for key in keys}
 MAX_AUDIO = 2_000_000                                     # fifteen seconds of speech is far below this
 
 class Line(BaseModel):
@@ -36,6 +43,9 @@ class Ask(BaseModel):
     said_lang: str = ""; said_en: str = Field("", max_length=600)      # with a text that came from /hear and was not changed: what Saaras already knew about it
     round: int = 1; before: str = Field("", max_length=300); near: Near | None = None
     stumps: list[Stump] = Field([], max_length=3)
+    now: Line | None = None                               # umpire: where the story stands, as /live "why" gave it
+    title: str = Field("", max_length=300); today: int = 0; cues: list[str] = Field([], max_length=3)      # live
+    free: bool = False                                    # say: only if it is recorded already. The stand-in asks like this
 
 def ask(data: str) -> Ask:
     try:
@@ -45,28 +55,42 @@ def ask(data: str) -> Ask:
     # the name gets shouted on air, so letters and spaces only
     a.name = " ".join("".join(c for c in a.name if c.isalpha() or c.isspace() or "\u0900" <= c <= "\u0d7f").split())[:16] or "Batter"
     a.lang = a.lang if a.lang in sarvam.LANGS else "hi-IN"
-    a.box = a.box if a.box in P.MANNER else "sports"
+    a.box = a.box if a.box in P.CALLER else "sports"
+    a.title, a.cues = " ".join(re.sub(r'["“”{}\n]', " ", a.title).split())[:80], [c[:60] for c in a.cues]
     return a
+
+def address(request: Request) -> str:
+    return request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()      # on a host, request.client is the proxy
+
+told: dict[str, deque] = defaultdict(lambda: deque(maxlen=60))
+def unheard(request: Request, lines: list[tuple]) -> tuple:
+    """One that this reader hasn't heard lately."""
+    heard = told[address(request)]
+    one = random.choice([l for l in lines if l[0] not in heard] or lines)
+    heard.append(one[0])
+    return one
 
 recent: dict[str, deque] = defaultdict(deque)
 def guard(request: Request, limit: int = 300, window: int = 600):
     """The credits sit behind a public link, so one address gets 300 calls in ten minutes. A whole hostel can share one address."""
-    ip = request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()   # on a host, request.client is the proxy
-    q, now = recent[ip], time.time()
+    q, now = recent[address(request)], time.time()
     while q and now - q[0] > window:
         q.popleft()
     q.append(now)
     if len(q) > limit:
         raise HTTPException(429, "Too many calls. Try again in a few minutes.")
 
-def with_voice(line: dict, lang: str, role: str) -> dict:
+def with_voice(line: dict, lang: str, role: str, pace: float = 0, free: bool = False) -> dict:
+    line = {**line, "lang": lang, **({"en": ""} if lang == "en-IN" else {})}      # English needs no English under it
+    if "audio" in line:
+        return line
     try:
-        return {**line, "lang": lang, "audio": sarvam.speak(line["speak"], lang, role)}
+        return {**line, "audio": sarvam.speak(line["speak"], lang, role, pace, free)}
     except LookupError:
-        return {**line, "lang": lang}
+        return line                                        # no key. The words are on the screen
     except Exception:
-        log.exception("no voice, the app only shows the words")
-        return {**line, "lang": lang}
+        log.exception("no voice, so it is only text")
+        return line
 
 def answer(a: Ask, audio: UploadFile | None) -> dict:
     """What the reader said or typed: heard, heard_en and lang."""
@@ -88,22 +112,63 @@ def health():
 
 @router.post("/line")
 def line(request: Request, data: str = Form()):
-    """Live commentary. The app asks for it while the reader is still on the page, so it is ready at the turn."""
+    """One ball in the commentary box: the caller, and mostly a friend who answers him. The app asks for it while the reader is still on the page, so there is time to write several and choose the best."""
     guard(request)
     a = ask(data)
-    if a.hit not in P.SHOT["sports"] or not a.read:
+    if a.hit not in P.TONE or not a.read:
         raise HTTPException(422, "line needs hit (1, 2, 4 or 6) and read")
-    for _ in range(2):                                     # they are still reading, so a second try costs nobody any time
-        got = sarvam.commentary(a.read, a.hit, a.lang, a.box, a.name)
+    for _ in range(2):
+        got = sarvam.commentary(a.read, a.hit, a.lang, a.box, a.names, a.before, sarvam.tries())
         if got:
-            return with_voice(got, a.lang, a.box)
+            calm, reply = got["mood"] in sarvam.CALM, got.pop("reply")
+            pace = sarvam.PACE.get(a.box, 1.0) + (-.05 if calm else .05 if a.hit == 6 else 0)      # a sad page is told slower, and a six a little faster
+            answer = reply and sarvam.recording.submit(with_voice, reply, a.lang, "soft" if calm else "friend")
+            return {**with_voice(got, a.lang, a.box, round(pace, 2)), "reply": answer.result() if answer else None}
     raise HTTPException(503, "The line was not good enough, use the prepared one")
+
+@router.post("/live")
+def live(request: Request, data: str = Form()):
+    """A line for this one moment, that nobody has heard before. P.MOMENTS has the moments and who speaks. "why" is the umpire's question and "wicket" the caller's. If it isn't here in time, the app plays a line from lines.json."""
+    guard(request)
+    a = ask(data)
+    if a.key == "why":                                     # the umpire asks why they are leaving, and puts the last page in front of them. now: another sentence like that, for his answer
+        got = stands(a)
+        if not got:
+            raise HTTPException(503, "Nothing good to say about this page, use the prepared one")
+        first, *more = got["lines"]
+        return {**with_voice(joined([{k: v.rstrip(" .!।") for k, v in first.items()}, unheard(request, P.AND_WHY)], a.lang), a.lang, "umpire"), "now": more[0] if more else None}
+    if a.key not in P.MOMENTS:
+        raise HTTPException(404, "No such moment")
+    if a.key == "wicket" and len(a.cues) != 3:
+        raise HTTPException(422, "wicket needs the three cues")
+    role, lists = P.MOMENTS[a.key]
+    live = sarvam.together.submit(stands, a) if "now" in lists else None
+    small = sarvam.thing(a.text, a.lang) if a.text else None
+    title = a.title if a.title and (sarvam.readable(a.title, "en-IN") or sarvam.readable(a.title, a.lang)) else ""      # nobody can read out a Tamil title in a Hindi line
+    parts = []
+    for options in lists:
+        if options == "now":
+            got = live.result()
+            parts = [*parts, got["lines"][0]] if got else parts[:-1]      # without it, the words that lead to it go too
+            continue
+        options = [(l["en"], l["speak"], l["show"]) for l in SAY[options]["sports"]] if isinstance(options, str) else [o for o in options if (title or "{t}" not in o[0]) and (small or "{x}" not in o[0])]
+        if options:
+            facts = [{"n": a.name, "r": a.runs, "t": title, "today": a.today, "x": x, **dict(zip("abc", a.cues))} for x in ([small[k] for k in ("en", "speak", "show")] if small else ["", "", ""])]
+            parts.append(tuple(re.sub(r"{(\w+)}", lambda m: str(f[m[1]]), text) for text, f in zip(unheard(request, options), facts)))
+    return with_voice(joined(parts, a.lang), a.lang, role)
+
+def stands(a: Ask) -> dict | None:
+    """Where the story stands now, in one or two live sentences: {lines}. None if there is nothing good to say."""
+    return sarvam.best([sarvam.together.submit(sarvam.now, a.read, a.lang) for _ in range(min(2, sarvam.tries()))]) if a.read else None
 
 @router.post("/say")
 def say(request: Request, data: str = Form()):
     """Speaks a prepared line. Send the line itself, and its key if it has one, because the key decides whose voice it is. With only a key, one is picked."""
     guard(request)
     a = ask(data)
+    if a.key[:1] in ("r", "c") and a.key[1:].isdigit() and int(a.key[1:]) in P.SHOUT.get(a.lang, {}):      # what people really shout there, and not our Hindi in translation
+        shout = random.choice(P.SHOUT[a.lang][int(a.key[1:])])
+        return with_voice({"show": shout, "speak": shout, "en": f"{int(a.key[1:])}!"}, a.lang, role_of(a.key, a.box), free=a.free)
     if a.line:
         raw = a.line.model_dump()
     elif a.key in SAY:
@@ -112,13 +177,13 @@ def say(request: Request, data: str = Form()):
         raise HTTPException(404, "No such line")
     else:
         raise HTTPException(422, "say needs key or line")
-    role = role_of(a.key, a.box)
-    if not sarvam.READY and a.lang not in ("hi-IN", "en-IN"):
-        raise HTTPException(503, "This language needs a Sarvam key")
-    return with_voice(sarvam.localise(filled(raw, a), a.lang), a.lang, role)
+    raw = filled(raw, a)
+    if (a.free or not sarvam.READY) and a.lang not in ("hi-IN", "en-IN"):
+        return {**raw, "lang": "hi-IN"}                    # nobody here to translate it
+    return with_voice(sarvam.localise(raw, a.lang), a.lang, role_of(a.key, a.box), free=a.free)
 
 def role_of(key: str, box: str) -> str:
-    return "umpire" if key in UMPIRE else "woman" if key == "call" else "presenter" if key in PRESENTER else box
+    return ROLE.get(key, box)
 
 def filled(raw: dict, a: Ask) -> dict:
     """A prepared line with the name and the numbers in it."""
@@ -151,42 +216,40 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
     """One turn of the talk. He may ask twice. The app sends round 1 or 2 and what was said before."""
     guard(request)
     a = ask(data)
-    began, said = time.monotonic(), answer(a, audio)
-    lang = sarvam.can_speak(said["lang"], a.lang)
-    key = lambda verdict: f"not_out_{2 if a.round >= 2 else 1}" if verdict == "not_out" else verdict
-    def write(verdict):
-        job, bye = key(verdict), verdict == "retired_hurt"      # someone who may go hears about their own day, not about the story
-        read = "(leave the story out of it)" if bye else a.read or "(nothing yet)"
-        return sarvam.write(P.UMPIRE, lang, manner=P.MANNER[a.box], said=said["heard"], name=a.name, runs=a.runs, read=read, job=P.JOB[job], last=read[-300:],
-                            example=P.EXAMPLE[("umpire" if verdict == "not_out" else "let_go") + ("" if lang == "hi-IN" else "_en")],
-                            before=f'\nEARLIER THEY SAID\n"{a.before}"\n' if a.before else "",
-                            bye=P.BYE.format(language=sarvam.lang_name(lang), letters=", in Roman letters" if lang == "hi-IN" else "") if bye else "",
-                            near=f"Their {a.near.mark} is only {a.near.turns} page turns away. Use that." if a.near and not bye else "")
-    guess = sarvam.together.submit(write, "not_out")      # most excuses are weak, so he starts on that answer while the judge is still deciding
-    call = sarvam.umpire(f"{said['heard']} ({said['heard_en']})" if said["heard_en"] else said["heard"])
+    said = answer(a, audio)
+    lang, words = sarvam.can_speak(said["lang"], a.lang), both(said)
+    call = sarvam.umpire(words)
+    verdict, kind = call["verdict"], call.pop("kind")
     out = {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), **call}
-    if call["verdict"] == "serious":                      # only ever the prepared, kind line. The guess is thrown away unread.
+    if verdict == "serious":                               # only ever the prepared, kind line
         return out
-    for go in range(2):                                    # a line can be refused, and the second one is nearly always fine
-        if go and time.monotonic() - began > (3 if call["verdict"] == "not_out" else 6):      # a good reason has no line written in advance, so it gets longer. They are waiting. A prepared line now is better than a live one after eight seconds
-            break
-        try:
-            got = guess.result() if call["verdict"] == "not_out" and go == 0 else write(call["verdict"])
-            echo = got and got["speak"].strip(' ."?!।').lower() == said["heard"].strip(' ."?!।').lower()      # now and then he only repeats the excuse
-            if got and not echo:
-                voice = sarvam.together.submit(with_voice, got, lang, "umpire")      # recorded during the check, and thrown away if the check fails
-                if sarvam.is_fine({**got, "en": f"{got['en'] or got['speak']} {got.get('bye', '')}".strip()}, f"{a.read}\n{said['heard']}" + P.MATCH.format(name=a.name, page=a.page, runs=a.runs) + P.RULINGS, (said["heard_en"] or said["heard"]) if call["verdict"] == "retired_hurt" else ""):
-                    return {**out, "line": {**voice.result(), **({"en": ""} if lang == "en-IN" else {})}}      # English needs no English under it
-            log.warning("his line for %s was refused: %s", call["verdict"], "it failed the check" if got and not echo else "it only repeated them" if got else "wrong shape")      # never what they said
-        except Exception:
-            log.exception("no live line")
-            break                                          # Sarvam is in trouble, so don't make them wait again
-    if lang != a.lang:                                     # the app has a prepared line, but only in the commentary's language, and they spoke another one
-        try:
-            out["line"] = with_voice(sarvam.localise(filled(random.choice(SAY[key(call["verdict"])]["sports"]), a), lang), lang, "umpire")
-        except Exception:
-            log.exception("no prepared line in their language, the app will use its own")
-    return out
+    if verdict == "not_out":                               # a joke for this kind of excuse, the decision, where the story stands or how near the fifty is, and a page to ask for
+        parts = [unheard(request, P.EXCUSES.get(kind, P.EXCUSES["other"])[1]), P.NOT_OUT]
+        if a.round < 2 and a.near:
+            parts.append(tuple(t.format(mark=a.near.mark, turns=a.near.turns) for t in random.choice(P.NEARLY)))
+        elif a.round < 2 and a.now and lang == a.lang:
+            parts.append(a.now.model_dump())
+        if "page" not in parts[0][0]:
+            parts.append(random.choice(P.ONE_PAGE[2 if a.round >= 2 else 1]))
+        button = []
+    else:
+        en, hindi, roman, *button = unheard(request, {"retired_hurt": P.GOODBYES.get(kind, P.GOODBYES["other"])[1], "short_time": P.SHORT, "wrong_book": P.WRONG}[verdict])
+        parts = [(en, hindi, roman)]
+    try:
+        line = joined(parts, lang)
+    except Exception:
+        log.exception("nobody could translate his answer, so the app uses its own")
+        return out
+    return {**out, "line": with_voice(line, lang, "umpire") | ({"bye": button[lang != "hi-IN"]} if button and lang in ("hi-IN", "en-IN") else {})}
+
+def joined(parts: list, lang: str) -> dict:
+    """One line out of several. Ours are (English, Hindi, Roman), and Mayura translates them for the other nine languages. A live one is {show, speak, en} already."""
+    lines = [p if isinstance(p, dict) else sarvam.localise({"en": p[0], "speak": p[1], "show": p[2]}, lang) for p in parts]
+    return {k: " ".join(l[k] for l in lines if l[k]).replace(" ...", "...") for k in ("show", "speak", "en")}
+
+def both(said: dict) -> str:
+    """Their own words, and the English next to them if we have it."""
+    return f"{said['heard']} ({said['heard_en']})" if said.get("heard_en") else said["heard"]
 
 @router.post("/stumps")
 def stumps(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
@@ -202,26 +265,20 @@ def stumps(request: Request, data: str = Form(), audio: UploadFile | None = File
 
 @router.post("/presenter")
 def presenter(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
-    """The talk after the day's play. round 0: his first question. 1 to 3: what they answered, and he asks on or says good night. The third question is always the same one."""
+    """The talk after the day's play. round 0: his first question. 1 to 3: what they answered, and he asks on or says good night. before: the question they are answering."""
     guard(request)
     a = ask(data)
     said = answer(a, audio) if a.round else {"heard": "", "heard_en": "", "lang": a.lang}
-    lang, job = sarvam.can_speak(said["lang"], a.lang), a.round if a.round in P.ASKS else 2
-    def write():
-        for _ in range(2):
-            got = sarvam.write(P.PRESENTER, lang, name=a.name, read=a.read or "(nothing yet)", job=P.ASKS[job], example=P.ask_example(job, lang == "hi-IN"), said=f'\nTHEY SAID\n"{said["heard"]}"\n' if a.round else "")
-            if got and sarvam.is_fine(got, f"{a.read}\n{said['heard']}\n{said['heard_en']}\nThe reader is called {a.name}."):
-                return got
-    live = sarvam.together.submit(write) if job != 2 else None
+    lang, job, words = sarvam.can_speak(said["lang"], a.lang), a.round if a.round in P.ASKS else 2, both(said)
+    ways = random.sample(P.ASKS[job], min(2, len(P.ASKS[job])))
+    facts = {"THE PAGES THEY READ TODAY": a.read or "(nothing yet)", "YOU ASKED": a.before, "THE READER ANSWERED": words}
+    jobs = [sarvam.together.submit(sarvam.says, P.PRESENTER, todo, lang, "presenter", facts, name=a.name, said=words, most=22, examples=[example if a.round else example[1:]],
+                                   read=f"{a.read}\n{words}\nThe reader is called {a.name}.") for todo, *example in (ways * 2)[:min(2, sarvam.tries())]]
     if a.round:                                            # real trouble? Then there is no question and no show
-        said = {**said, "verdict": "serious" if sarvam.in_trouble(f"{said['heard']} ({said['heard_en']})" if said["heard_en"] else said["heard"], a.read) else "go_on"}
+        said = {**said, "verdict": "serious" if sarvam.in_trouble(words, a.read) else "go_on"}
         if said["verdict"] == "serious":
             return said
-    try:
-        line = live and live.result()
-    except Exception:
-        log.exception("the presenter has no live line"); line = None
-    line = line or sarvam.localise(random.choice(SAY[PRESENTER[job]]["sports"]), lang)
+    line = sarvam.best(jobs, 4) or sarvam.localise(random.choice(SAY[WHOSE["presenter"][job]]["sports"]), lang)
     return {**said, "line": with_voice(line, lang, "presenter")}
 
 @router.post("/call")
@@ -231,10 +288,10 @@ def call(request: Request, data: str = Form()):
     a = ask(data)
     if not a.read.strip():
         raise HTTPException(422, "call needs read")
-    got = sarvam.call(a.read, a.lang, a.names)
+    got = sarvam.phone(a.read, a.lang, a.names, a.name)
     if not got:
         raise HTTPException(503, "The call was not good enough, use the prepared one")
-    return {"who": got["who"], "line": with_voice(got["line"], a.lang, got["voice"])}
+    return {"who": got["who"], "line": with_voice(got["line"], a.lang, got["role"])}
 
 @router.post("/new_ball")
 def new_ball(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):

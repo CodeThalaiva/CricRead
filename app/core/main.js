@@ -13,7 +13,7 @@ import { menu, nameIt } from "./menu.js";
 import { place as scenery } from "./place.js";
 
 const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio"];
-const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
+const bags = {}, box = document.getElementById("screen"), query = new URLSearchParams(location.search);
 let stop = null, ticket = 0, here = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the way back ----------
@@ -65,6 +65,7 @@ async function still(name, id) {
 
 export const game = {
   state, save, forget, reset, today, rules, api, account, sound, mic, mybooks, art,
+  aired: "",                                             // what the commentators said last, in English, so that they don't say it again
   quiet: query.has("quiet"),                             // ?quiet is the same book with no cricket, to compare against
   demo: query.has("demo") ? {} : null,                   // the website inside the frame of screens/demo.js: a sample book, and nothing is saved, counted or uploaded
   lines: null,                                           // shared/lines.json
@@ -88,18 +89,25 @@ export const game = {
   /* the text of the last leaf they have finished. This is all the umpire may talk about. */
   finished() { const i = game.inn.done ? game.inn.i : game.inn.i - 1; return i >= 0 ? rules.textOf(game.book.pages[i]) : game.book.so_far || ""; },
 
-  /* a prepared line from lines.json, filled in, in the reader's commentary style: { show, speak, en, lang } */
-  line(key, more = {}) {
-    const all = game.lines.say[key][state.box] || game.lines.say[key].sports, raw = all[Math.floor(Math.random() * all.length)], inn = game.inn;
+  /* a prepared line from lines.json, filled in, in the reader's commentary style: { show, speak, en, lang }. All of them are heard before one comes again.
+     sure: only one without a name or a number in it. Those are recorded already, so they have a voice at once, also without a key or when Sarvam is slow */
+  line(key, more = {}, sure = !api.live) {
+    const lists = game.lines.say[key], own = lists[state.box] ? state.box : "sports", bag = (bags[key + own + sure] ||= []), inn = game.inn;
+    if (!bag.length) { const spoken = lists[own].filter(l => !sure || !l.speak.includes("{")); bag.push(...(spoken.length ? spoken : lists[own]).map(l => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map(x => x[1])); if (bag.at(-1) === bags[key]) bag.reverse(); }
+    const raw = (bags[key] = bag.pop());
     const fill = { n: state.name || "Batter", r: inn?.runs ?? 0, p: game.leaf?.page ?? 0, mark: 50, turns: 1, ...more }, f = s => s.replace(/\{(\w+)\}/g, (_, k) => fill[k]);
     const l = { key, show: f(raw.show), speak: f(raw.speak), en: f(raw.en), lang: "hi-IN" };
     return state.lang === "en-IN" ? { key, show: l.en, speak: l.en, en: "", lang: "en-IN" } : l;
   },
-  /* asks the server to record a line now, so it can start at once later:  const soon = game.ready(line); ... game.say(await soon) */
+  /* asks Sarvam for a line that nobody has heard before, for one moment of the game: "why", "wicket", "start", "morning", "safe", "held", "stumps_day", "finish", "reel_open" or "reel_close". The promise of it, or of null.
+     Ask early, and take what is there:  const soon = game.live("wicket", { cues }); ... game.say(await game.either(soon, 800, "wicket")) */
+  live: (key, more = {}) => api.moment({ name: state.name || "Batter", runs: game.inn?.runs ?? 0, page: game.leaf?.page ?? 0, lang: state.lang, box: state.box, title: game.book?.title || "", key, ...more }).then(l => ({ ...l, key }), () => null),
+  async either(soon, ms, key, more) { return (soon && (await Promise.race([soon, wait(ms)]))) || game.line(key, more, true); },
+  /* gets the voice of a line now, so it can start at once later:  const soon = game.ready(line); ... game.say(await soon) */
   async ready(line) { if (line.audio) return line; try { const l = await api.say({ name: state.name || "Batter", lang: state.lang, box: state.box, key: line.key || "", line: { show: line.show, speak: line.speak, en: line.en || line.show } }); return { ...line, ...l, ...(state.lang === "en-IN" ? { en: "" } : {}) }; } catch { return line; } },
   /* speaks a line, unless the reader has already moved to another screen. Resolves when it has been said.
      Our prepared lines are in Hindi and English. In the other nine languages the server translates them, and put(line) gets the new words to show. */
-  async say(line, put) { const mine = ticket, l = await game.ready(line); if (mine !== ticket) return; if (l.show !== line.show) put?.(l); return sound.say(l); },
+  async say(line, put, seat) { const mine = ticket, l = await game.ready(line); if (mine !== ticket) return; if (l.show !== line.show) put?.(l); return sound.say(l, seat); },
 
   /* an uploaded book arrives leaf by leaf. This saves it in the browser until it is complete, even while they are already reading. tell(status) is called every time. */
   async follow(id, tell = () => {}) {

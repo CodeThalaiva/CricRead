@@ -32,9 +32,9 @@
     "He called back."
    ],
    "line": {
-    "show": "Do run! Apne hi number se missed call? Aur usne wapas phone laga diya!",
-    "speak": "दो रन! अपने ही नंबर से मिस्ड कॉल? और उसने वापस फ़ोन लगा दिया!",
-    "en": "Two runs! A missed call from his own number? And he called back!"
+    "show": "Apne hi number se missed call? Aur usne wapas phone laga diya!",
+    "speak": "अपने ही नंबर से मिस्ड कॉल? और उसने वापस फ़ोन लगा दिया!",
+    "en": "A missed call from his own number? And he called back!"
    },
    "next": {
     "ball": "yorker"
@@ -55,9 +55,9 @@
     "It was shaking."
    ],
    "line": {
-    "show": "Aur yeh lagaya chauka! Ghanti almaari ke andar se aa rahi hai!",
-    "speak": "और ये लगाया चौका! घंटी अलमारी के अंदर से आ रही है!",
-    "en": "That's four! The ringing is coming from inside the cupboard!"
+    "show": "Ghanti almaari ke andar se aa rahi hai!",
+    "speak": "घंटी अलमारी के अंदर से आ रही है!",
+    "en": "The ringing is coming from inside the cupboard!"
    },
    "next": {
     "ball": "bouncer"
@@ -79,9 +79,9 @@
     "The screen was wet."
    ],
    "line": {
-    "show": "Chhakka! Jo phone Yamuna mein dooba tha, woh almaari mein baj raha hai!",
-    "speak": "छक्का! जो फ़ोन यमुना में डूबा था, वो अलमारी में बज रहा है!",
-    "en": "Six! The phone that sank in the Yamuna is ringing in the cupboard!"
+    "show": "Jo phone Yamuna mein dooba tha, woh almaari mein baj raha hai!",
+    "speak": "जो फ़ोन यमुना में डूबा था, वो अलमारी में बज रहा है!",
+    "en": "The phone that sank in the Yamuna is ringing in the cupboard!"
    },
    "next": {
     "ball": "slower"
@@ -102,9 +102,9 @@
     "At the far end of the corridor, very politely, somebody rang the doorbell."
    ],
    "line": {
-    "show": "Ek run. Message cupboard ke baare mein tha hi nahi! Ab darwaze par kaun hai?",
-    "speak": "एक रन। मैसेज अलमारी के बारे में था ही नहीं! अब दरवाज़े पर कौन है?",
-    "en": "A single. The message was never about the cupboard! So who is at the door?"
+    "show": "Message cupboard ke baare mein tha hi nahi! Ab darwaze par kaun hai?",
+    "speak": "मैसेज अलमारी के बारे में था ही नहीं! अब दरवाज़े पर कौन है?",
+    "en": "The message was never about the cupboard! So who is at the door?"
    },
    "next": {
     "ball": "googly",

@@ -37,9 +37,9 @@
     "One. Two. Three. The key would not turn in any of them."
    ],
    "line": {
-    "show": "Do run! Chowkidar kehta hai das darwaze. Dekhte hain!",
-    "speak": "दो run! चौकीदार कहता है दस दरवाज़े। देखते हैं!",
-    "en": "Two runs! The watchman says ten doors. We'll see!"
+    "show": "Chowkidar kehta hai das darwaze. Dekhte hain!",
+    "speak": "चौकीदार कहता है दस दरवाज़े। देखते हैं!",
+    "en": "The watchman says ten doors. We'll see!"
    },
    "next": {
     "ball": "yorker"
@@ -67,9 +67,9 @@
     "left"
    ],
    "line": {
-    "show": "Chauka! Teen seedhiyan, seedha andhere mein!",
-    "speak": "चौका! तीन सीढ़ियाँ, सीधा अँधेरे में!",
-    "en": "Four! Three steps, straight into the dark!"
+    "show": "Teen seedhiyan, seedha andhere mein!",
+    "speak": "तीन सीढ़ियाँ, सीधा अँधेरे में!",
+    "en": "Three steps, straight into the dark!"
    },
    "next": {
     "ball": "bouncer"
@@ -101,9 +101,9 @@
     "left"
    ],
    "line": {
-    "show": "Chhakka! Chaabi uthi bhi nahi, aur taala andar se khul gaya!",
-    "speak": "छक्का! चाबी उठी भी नहीं, और ताला अंदर से खुल गया!",
-    "en": "Six! She never lifted the key, and the lock opened from the inside!"
+    "show": "Chaabi uthi bhi nahi, aur taala andar se khul gaya!",
+    "speak": "चाबी उठी भी नहीं, और ताला अंदर से खुल गया!",
+    "en": "She never lifted the key, and the lock opened from the inside!"
    },
    "next": {
     "ball": "googly",
@@ -135,9 +135,9 @@
     "right"
    ],
    "line": {
-    "show": "Ek run! Khaali kamre mein Papa ki awaaz! Par yeh toh bas ek tape hai!",
-    "speak": "एक run! ख़ाली कमरे में पापा की आवाज़! पर ये तो बस एक tape है!",
-    "en": "One run! Her father's voice in an empty room! But it is only a tape!"
+    "show": "Khaali kamre mein Papa ki awaaz! Par yeh toh bas ek tape hai!",
+    "speak": "ख़ाली कमरे में पापा की आवाज़! पर ये तो बस एक tape है!",
+    "en": "Her father's voice in an empty room! But it is only a tape!"
    },
    "next": {
     "ball": "slower"
@@ -195,9 +195,9 @@
     "Last Tuesday."
    ],
    "line": {
-    "show": "Do run! Pichhla mangalvaar? Yeh kaise ho sakta hai!",
-    "speak": "दो run! पिछला मंगलवार? ये कैसे हो सकता है!",
-    "en": "Two runs! Last Tuesday? How can that be!"
+    "show": "Pichhla mangalvaar? Yeh kaise ho sakta hai!",
+    "speak": "पिछला मंगलवार? ये कैसे हो सकता है!",
+    "en": "Last Tuesday? How can that be!"
    }
   }
  ],

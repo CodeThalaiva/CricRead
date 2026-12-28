@@ -20,5 +20,7 @@ export default function finish(el, game) {
   el.querySelector("[data-radio]").onclick = () => game.go("radio");
   el.querySelector("[data-home]").onclick = () => game.go("home");
   if (guest) el.querySelector("[data-save]").onclick = () => game.go("login", { save: true });
-  if (!game.note?.back) { game.sound.play("roar"); game.sound.play("dhol", .6); }      // not again when they come back from the radio
+  if (game.note?.back) return; game.sound.play("roar"); game.sound.play("dhol", .6); game.sound.ground(.6);      // not again when they come back from the radio
+  let gone = false; const soon = game.note?.soon || game.live("finish"), host = setTimeout(() => game.either(soon, 2500, "finish").then(l => gone || game.say(l)), 1300);      // the crowd first, then the man who has watched it all
+  return () => { gone = true; clearTimeout(host); game.sound.hush(.3); };
 }

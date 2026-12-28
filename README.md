@@ -21,7 +21,7 @@ cd CricRead
 python start.py
 ```
 
-It sets itself up the first time, and opens the game. Without a Sarvam key it still runs, with a simple stand-in for the umpire and your browser's own voice. To hear the real one, paste your key into `.env` and start again.
+It sets itself up the first time, and opens the game. Without a Sarvam key it still runs, with a simple stand-in for the umpire and the voices that are already recorded. To hear everything, paste your key into `.env` and start again.
 
 ## What Sarvam does here
 
@@ -29,7 +29,7 @@ Take Sarvam out, and there is no commentator, no umpire and no game.
 
 | In the game | Sarvam |
 |---|---|
-| Two commentators, one of them in rhyme, and the umpire's voice | Bulbul v4 Flash |
+| Nine voices: a caller or a poet, a friend next to him, the umpire, the presenter and the people of the show | Bulbul v4 Flash |
 | What they say, written live about the page you've just read | Sarvam 105B Conversations |
 | Hearing your excuse in 22 Indian languages and English | Saaras v4 |
 | Judging your excuse, and which stumps are still standing | Prism |

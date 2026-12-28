@@ -1,22 +1,23 @@
 """The phone call: somebody from the story phones before the book opens again. Written from finished pages only."""
 import json
-from types import SimpleNamespace
 import pytest
 from helpers import *
-from voice import sarvam
+from voice import prompts as P, sarvam
 
 READ = "Tara found an eleventh door. The lock turned from the inside."
 NOTE = {"who": "Tara", "moment": "Tara hears the lock turn from the inside.", "detail": "It is the eleventh door.", "mood": "scared"}
-LINE = "SPEAK: Hello? The lock just turned from the inside! Who is there? Please come back!\nSHOW: Hello? The lock just turned from the inside! Who is there? Please come back!\nEN: Hello? The lock just turned from the inside! Who is there? Please come back!"
+LINE = "Hello? The lock just turned from the inside! Who is there? Please come back!"
 C = {"name": "Asha", "runs": 11, "page": 28, "lang": "en-IN", "box": "sports", "read": READ, "names": ["Tara"]}
 
 @pytest.fixture
 def story(monkeypatch):
-    note = dict(NOTE); monkeypatch.setattr(sarvam, "as_json", lambda *a: dict(note)); fake.S["line"] = LINE; return note
+    note, asked = dict(NOTE), []
+    monkeypatch.setattr(sarvam, "as_json", lambda task, text, *a: dict(note) if task == P.PHONE_NOTE else (asked.append(f"{task}\n{text}"), {"line": LINE})[1])
+    note["asked"] = asked; return note
 
 def test_the_main_person_phones_with_a_voice(story):
     r = send("call", **C).json(); assert r["who"] == "Tara" and "lock" in r["line"]["show"] and r["line"]["audio"]
-    prompts = [c[2] for c in calls("chat")]; assert prompts and all("Tara hears the lock turn" in p and "found an eleventh door" not in p for p in prompts), "the call is written from the checked note, not from the pages"
+    prompts = story["asked"]; assert prompts and all("Tara hears the lock turn" in p and "found an eleventh door" not in p for p in prompts), "the call is written from the checked note, not from the pages"
 
 def test_what_is_not_on_the_pages_is_never_said(story, monkeypatch):
     fake.S["ahead"] = .9; assert send("call", **C).status_code == 503, "a line that tells more than they have read is refused"

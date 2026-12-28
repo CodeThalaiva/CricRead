@@ -120,9 +120,9 @@ The first thing a judge sees. In this order: the stands, the title, one sentence
 - A new reader who picks any book goes through the toss first. A reader we know goes straight to the page.
 - **Done when** a stranger clicks the red button within five seconds, and a returning reader is back on their page in one click.
 
-### How a new reader comes in
+### The guest's tour
 
-The address of the site opens the landing page (`/welcome/`). Its last part has **Take a demo**, which opens the shelf, and **Start reading (sign in)**, which opens the login page. There a reader can **Continue as guest**, log in, or sign up with an email. A guest picks a book and gets the toss first, and the last page offers to save the innings to an account. **Try the demo** on home is the quick way in, and saves nothing. The offer is the main button once, after a guest's first finished book. After that it is a small link.
+**Play as guest** on the login page starts it for a new guest: how it works (`/welcome/?tour`, which plays by itself until someone touches it), the toss, the Super Over, and then the last page offers to save the innings to an account. **Try the demo** on home is the quick way in, and saves nothing. The offer is the main button once, after a guest's first finished book. After that it is a small link.
 
 ### 4.2 The toss (`toss.js`, already done)
 
@@ -245,7 +245,7 @@ Both are our own characters. **We don't imitate any real commentator, and we don
 2. **Prepared with the book:** every leaf has one line in the book's file.
 3. **Prepared for the moment:** `shared/lines.json` has lines for every event.
 
-If there's no voice from Bulbul, the words are only shown. The browser never reads. The show always goes on.
+And if there's no voice from Bulbul, a prepared line that is already recorded takes its place, or the words are only shown. The browser's own voice never speaks. The show always goes on.
 
 **Languages.** Hindi first, then English. In the other nine, our prepared lines are translated by Mayura, and live lines are written in that language directly.
 
@@ -276,7 +276,7 @@ You drop in a PDF, an EPUB, a text file or photos of pages. Two groundsmen roll 
 
 ## 9. How it's built
 
-Plain HTML, CSS and JavaScript in the browser, with no framework and no build step. Python with FastAPI on the server. An account is optional: an email, a password and a recovery code. We send no emails. On a laptop there is no database to set up. Everything a reader has read and scored lives in their own browser. For someone who is logged in, their settings, scores and pages are also saved to their account, and so are the books they added, so that another device carries on from there. Voice recordings are not. They can change the password, or delete the account and everything in it, on the login page. The server also keeps a small count of pages read, with no names.
+Plain HTML, CSS and JavaScript in the browser, with no framework and no build step. Python with FastAPI on the server. An account is optional: a username, a password and a recovery code, with no email. On a laptop there is no database to set up. Everything a reader has read and scored lives in their own browser. For someone who is logged in, their settings, scores and pages are also saved to their account, and so are the books they added, so that another device carries on from there. Voice recordings are not. They can change the password, or delete the account and everything in it, on the login page. The server also keeps a small count of pages read, with no names.
 
 ```
 Browser                                          Server (FastAPI)                     Sarvam

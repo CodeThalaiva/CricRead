@@ -14,7 +14,6 @@ from books import read_file
 from voice import sarvam
 
 log = logging.getLogger("books")
-SAY = json.loads((sarvam.ROOT / "shared/lines.json").read_text(encoding="utf-8"))["say"]
 RUNS = {2: 2, 4: 4, 6: 6, 8: 1}
 BALL_WAIT = 4                                             # seconds. Prism takes half a second, but now and then it hangs, and a plain ball is better than a reader who waits
 
@@ -155,7 +154,9 @@ def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace:
             page["stumps"] = stumps
     else:
         r = RUNS[n % 10]
-        page["line"] = sarvam.READY and twice(lambda: call(sarvam.commentary, text, r), tries=3) or dict(random.choice(SAY[f"r{r}"]["sports"]))      # about one line in five is refused, so three tries
+        line = sarvam.READY and twice(lambda: call(sarvam.commentary, text, r), tries=3)      # about one in five is refused, so three tries
+        if line:                                          # without it, he only shouts the shot. A line about any page would be the same words again and again
+            page["line"] = line
     if not last:
         page["next"] = {"ball": ball}
         a = ask and twice(lambda: call(sarvam.as_json, GOOGLY, f"FIRST PASSAGE\n{text}\n\nSECOND PASSAGE\n{words_of(parts[i + 1])}",

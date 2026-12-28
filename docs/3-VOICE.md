@@ -112,9 +112,13 @@ $("#excuse").oninput = () => { game.mic.stop(); $("[data-mic]").hidden = true; }
 
 ## Step 6. The live commentary. 1.5 hours
 
-1. Print live lines for all the leaves of both stories, in both styles, and time them.
-2. Tune `LINE`. Each line needs one real thing from the page, the way people really talk, and no hint of what's next. 105B writes only that. The shot is ours, in `SHOT`, and `commentary()` joins them. When 105B did both, Prism refused every third line, and the couplets rhymed but made no sense.
-3. Check how often `is_fine()` refuses a line. If it's more than one in five, the prompt is wrong, not the check.
+Since 28 December it works like a real commentary box. One voice shouts the shot, short and at once. When there is time, he tells the biggest moment of the page, and his friend answers him.
+
+- **The shot and the couplets are ours**, in `shared/lines.json`. 105B is good at saying what happens on a page and weak at jokes and rhymes, so it writes only that part.
+- **The telling is live**, from `BOX` in `voice/prompts.py`, in one of three shapes (`SHAPES`), so that two in a row are never built alike.
+- **Prism is asked twice about the facts:** does the page say this, and is any part of it wrong? One question alone let "Baba opens the door" through, on a page where only his voice is there.
+- **Everybody has a voice of their own**, in `LANGS` in `voice/sarvam.py`, with a note on how they were chosen.
+- What to do next: listen to twenty of them, and write down the ones that sound wrong.
 
 **Done when** 8 out of 10 lines make you want to hear the next one, and a line takes under three seconds from the call to the voice. Person 3 plays them.
 
@@ -130,7 +134,7 @@ $("#excuse").oninput = () => { game.mic.stop(); $("[data-mic]").hidden = true; }
 
 ## Step 8. Faster. 1 hour
 
-1. Run `python start.py -m voice.prepare`. It records every line that never changes into `voice/recorded`: 378 of them, about Rs 51 the first time, and after that only the new ones. Commit that folder. Now his first question comes at once.
+1. Run `python start.py -m voice.prepare`. It records every line that never changes into `voice/recorded`: 863 of them, about Rs 83 the first time, and after that only the new ones. Saaras listens to each one, and the ones it can't follow are recorded again. Commit that folder. Now his first question comes at once.
 2. In the umpire's route, check the line and record the voice at the same time, and throw the voice away if the check fails.
 3. Most excuses are weak. Start writing the "not out" answer while Prism is still deciding, and throw it away if he decides something else.
 

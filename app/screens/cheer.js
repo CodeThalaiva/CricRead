@@ -1,9 +1,10 @@
-/* THE STADIUM: about four seconds, now only in the tour (demo.js). In the game the runs fly over the book instead, see score() in crease.js. OWNER: person 3. Picture: docs/screens/04-cheer.png. Tasks: docs/5-MATCH.md
-   WORKS NOW: big words that say what you scored, a different celebration for no run, 1, 2, 4, 6 and fifty or a hundred, the live line from Sarvam or the prepared one, sports or shayari, a score that ticks up, floodlights. Any key skips it.
+/* THE STADIUM: a few seconds, now only in the tour (demo.js). In the game the runs fly over the book instead, see score() and speak() in crease.js. OWNER: person 3. Picture: docs/screens/04-cheer.png. Tasks: docs/5-MATCH.md
+   The commentary box: the caller shouts the shot, tells in one line what happened on the page, and his friend answers him. Every part has a voice of its own.
+   Big words that say what you scored, a different celebration for no run, 1, 2, 4, 6 and fifty or a hundred, sports or shayari, a score that ticks up, floodlights. Any key skips it.
    Everything that runs here is stopped in the last line, so that nothing of it is left while someone reads. */
-export const sample = { kind: "runs", page: 26, runs: 6, score: 38, mark: 0, guess: "", last: false, line: { show: "Chhakka! Gyarahva darwaza! Poora stadium khada ho gaya hai!", speak: "छक्का! ग्यारहवाँ दरवाज़ा! पूरा स्टेडियम खड़ा हो गया है!", en: "Six! An eleventh door! The whole stadium is on its feet!" } };
+export const sample = { kind: "runs", page: 26, runs: 6, score: 38, mark: 0, guess: "", last: false, line: { show: "Tara ne deewar chhui... aur wahan gyarahwan darwaza!", speak: "तारा ने दीवार छुई... और वहाँ ग्यारहवाँ दरवाज़ा!", en: "Tara touches the wall... and there is an eleventh door!", reply: { show: "Mere ghar mein toh do hi hain, aur dono atakte hain!", speak: "मेरे घर में तो दो ही हैं, और दोनों अटकते हैं!", en: "My house has two, and both of them stick!" } } };
 
-/* wild: how many arms are up. ms: how long it lasts. sounds: [name, volume, when]. The bat always comes first. */
+/* wild: how many arms are up. ms: how long it lasts at least. sounds: [name, volume, when]. The bat always comes first. */
 const SHOTS = {
   none: { wild: 0, ms: 3000, sounds: [] },
   1: { wild: .04, ms: 3000, sounds: [["bat", .5, 0], ["clap", .5, 280]] },
@@ -76,23 +77,31 @@ export default function cheer(el, game) {
     if (gone) return; $("[data-show]").textContent = l.show; $("[data-en]").textContent = l.en === l.show ? "" : l.en;
     for (let px = Math.max(20, Math.min(38, Math.round(innerHeight * .046))); px >= 20; px -= 2) { $("h1").style.fontSize = px + "px"; if (document.documentElement.scrollHeight <= innerHeight) break; }
   }
-  const english = l => (state.lang === "en-IN" && l.show !== l.en && l.en ? { ...l, show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi
-  const general = () => game.line(kind === "none" ? "fast" : kind === "mark" ? (note.mark === 50 ? "fifty" : "hundred") : "r" + kind, { r: note.score });
-  const own = kind !== "none" && kind !== "mark" && note.line ? english(note.line) : null;      // written for this page. Fifty and no run have lines of their own
-  async function tell(line) {                   // shows it, gets the voice, and speaks after the bat has been heard. Resolves when it has been said
-    const mine = ++turnNo; put(line); const [l] = await Promise.all([game.ready(line), wait(450)]); if (gone || mine !== turnNo) return; put(l); await game.sound.say(l);
+  const english = l => (l && state.lang === "en-IN" && l.show !== l.en && l.en ? { show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi
+  const own = note.line && { ...english(note.line), reply: english(note.line.reply) };      // written for this page when the book was made
+  const quick = line => Promise.race([game.ready(line), wait(1800).then(() => line)]);      // its voice, or only its words when the server takes too long
+
+  /* ---------- the commentary box ----------
+     A single goes by in one sentence. For more he shouts first, then he tells the page, and his friend answers him. After a couplet she enjoys the couplet */
+  async function talk(again) {                  // again: they have just picked the other commentator
+    const mine = ++turnNo, old = () => gone || mine !== turnNo, bat = wait(again ? 0 : 450), HER = .3, poem = state.box === "shayari" && kind > 2;
+    async function say(soon, seat = 0) { const l = await soon; if (!l || old()) return; put(l); await bat; if (old()) return; await game.sound.say(l, seat); if (!old()) await wait(seat ? 60 : 160); }
+    const pool = (key, more) => quick(game.line(key, more));
+    if (kind === "none") return say(pool("fast"));
+    if (kind === "mark") { await say(pool({ 50: "fifty", 100: "hundred" }[note.mark] || "milestone", { r: note.score, mark: note.mark })); return old() || say(pool("bravo"), HER); }
+    if (kind > 1 || !own) await say(pool("r" + kind, { r: note.score })); if (old()) return;
+    if (poem) return say(pool("waah"), HER);
+    const reply = own?.reply && kind > 2 ? quick(own.reply) : null; if (own) await say(quick(own)); if (reply && !old()) await say(reply, HER);
   }
-  /* the live line was asked for when the page opened. If it isn't here half a second from now, the prepared one plays, and nobody can tell */
-  async function first() { const live = own && note.soon ? await Promise.race([note.soon, wait(500)]) : null; if (!gone && !turnNo) await tell(live || own || general()); }
 
   /* ---------- the end: the lights go down slowly by themselves, and at once for someone who wants to read on ---------- */
   const leave = () => game.go(note.last ? "finish" : note.dayDone && game.inn.today === game.inn.target ? "stumps" : "crease");
   function on(ms = 180) { if (gone) return; gone = true; game.sound.hush(ms / 1000); $(".lights").animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in", fill: "forwards" }); after(ms, leave); }
-  function countdown() { const mine = said; after(shot.ms - 900, async () => { await Promise.race([mine, wait(11400 - shot.ms)]); if (mine === said) on(900); }); }      // he finishes his sentence. Ten seconds or so at the most
+  function countdown() { const mine = said; Promise.all([Promise.race([mine, wait(13000)]), wait(shot.ms - 900)]).then(() => { if (mine === said) on(900); }); }      // everybody finishes their sentence
 
   /* ---------- sports or shayari ---------- */
   const mark = () => el.querySelectorAll("[data-box]").forEach(b => b.setAttribute("aria-pressed", b.dataset.box === state.box));
-  el.querySelectorAll("[data-box]").forEach(b => { b.onclick = e => { if (e.detail) b.blur(); if (gone || state.box === b.dataset.box) return; state.box = b.dataset.box; game.save(); mark(); said = tell(state.box === "sports" && own ? own : general()); countdown(); }; });
+  el.querySelectorAll("[data-box]").forEach(b => { b.onclick = e => { if (e.detail) b.blur(); if (gone || state.box === b.dataset.box) return; state.box = b.dataset.box; game.save(); mark(); said = talk(true); countdown(); }; });
 
   /* ---------- any key skips it, except the ones that move between buttons, press one, or belong to the computer ---------- */
   const keys = e => {
@@ -104,6 +113,6 @@ export default function cheer(el, game) {
   for (const [name, volume, ms] of shot.sounds) after(ms, () => { if (!gone) game.sound.play(name, volume); });
   if (note.guess === "right") after(700, () => { if (!gone) game.sound.play("bell", .7); });
   if (!calm) for (let k = 1; k <= (note.runs || 0); k++) after(500 + k * 110, () => { $("[data-score]").textContent = from + k + "*"; if (!gone) game.sound.play("key", .8); });
-  said = first(); countdown();
+  if (kind !== "none") game.sound.ground(); said = talk(); countdown();
   return () => { gone = true; later.forEach(clearTimeout); removeEventListener("keydown", keys); };
 }
