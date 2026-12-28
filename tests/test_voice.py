@@ -361,7 +361,7 @@ def test_the_umpire_screen_with_a_pretend_microphone():
             game.api.hear = async () => { log.push("hear"); if (hearing) throw Object.assign(new Error("x"), { status: hearing }); return { heard: "khana khane ja raha hoon", heard_en: "Going to eat", lang: "hi-IN", lang_name: "Hindi" }; };
             game.api.umpire = async ctx => { log.push("asked " + ctx.round); sent = ctx; if (!answer) throw new Error("down"); return answer; }; window.answer = { heard: "x", lang_name: "Hindi", verdict: "retired_hurt", line: { show: "Aaram se khaiye!", speak: "x", en: "Enjoy your meal!", bye: "Khana khane" } };
             return game.go("umpire"); }""")
-        page.wait_for_timeout(150); assert page.evaluate("(log.splice(0, log.length - 2), log)") == ["says hold", "says why"], "the first screen may still have been talking, and the microphone opens only when they press it"
+        page.wait_for_function("log.slice(-2).join() === 'says hold,says why'"); page.wait_for_timeout(150); assert "mic" not in page.evaluate("log"), "the microphone opens only when they press it"      # the first screen may have said something before
         talk = lambda: (page.click("[data-talk]"), page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"), page.click("[data-heard-all]"), page.wait_for_function("!document.querySelector('[data-form]').hidden"))
         talk(); page.wait_for_function("document.querySelector('#excuse').value"); assert page.input_value("#excuse") == "khana khane ja raha hoon" and page.evaluate("sent") is None, "it was sent before they saw it"
         assert "Hindi" in page.inner_text("[data-hint]"); page.click("[data-send]"); page.get_by_role("button", name="Khana khane").wait_for()
@@ -376,8 +376,8 @@ def test_the_umpire_screen_with_a_pretend_microphone():
         assert "hear" not in page.evaluate("log") and page.evaluate("document.body.dataset.screen") == "umpire", "cancel throws the recording away and stays here"
         page.evaluate("() => { answer = null; return game.go('umpire'); }"); page.fill("#excuse", "khana"); page.keyboard.press("Enter"); page.locator("[data-do=again]").wait_for(); assert page.evaluate("game.inn.runs") == 10
         page.evaluate("() => { answer = { heard: 'khana', lang_name: 'Hindi', verdict: 'retired_hurt' }; }"); page.locator("[data-do=again]").click(); page.locator("[data-do=close]").wait_for(); page.wait_for_timeout(150)
-        page.evaluate("""() => { log.length = 0; late = 600; answer = { heard: "papa hospital mein hain", lang_name: "Hindi", verdict: "serious" }; return game.go("umpire"); }""")
-        page.fill("#excuse", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_timeout(200); kind = page.inner_text("[data-show]"); page.wait_for_timeout(900)
+        page.evaluate("""() => { log.length = 0; late = 3000; answer = { heard: "papa hospital mein hain", lang_name: "Hindi", verdict: "serious" }; return game.go("umpire"); }""")
+        page.fill("#excuse", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_function("log.includes('asked 1')"); page.wait_for_timeout(200); kind = page.inner_text("[data-show]"); page.wait_for_timeout(3000)
         assert page.inner_text("[data-show]") == kind and page.evaluate("log") == ["asked 1"], "his old question came back after a serious answer"
         page.evaluate("""() => { late = 0; game.mic.ok = false; const long = "mujhe aaj bahut kaam hai yaar ".repeat(10), tamil = "பதினோராவது கதவுக்குப் பின்னாடி யாரோ மூச்சு விடுற சத்தம் ".repeat(3); answer = { heard: long, heard_en: long, lang_name: "Tamil", verdict: "not_out", line: { show: tamil, speak: tamil, en: long.slice(0, 150) } }; return game.go("umpire"); }""")
         page.click("[data-talk]"); assert "isn't available" in page.inner_text("[data-hint]"); page.fill("#excuse", "x"); page.keyboard.press("Enter"); page.wait_for_timeout(600); box = page.locator("[data-do=leaving]").bounding_box()
