@@ -101,6 +101,9 @@ export default function umpire(el, game) {
   const arrive = () => { $("[data-stage]").scrollTop = 0; $("[data-stage]").querySelectorAll(":scope > *").forEach(e => { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; }); };
   const back = () => game.go("crease"), page = `${game.book.id}/${game.inn.no}/${game.inn.i}`; let soon = null, verdict = "";
   /* He has decided, and they read on: first somebody from the story phones. Never after a serious reason, and never before he has decided. */
+  /* The last three pages they have finished, so that there is enough to find an open question in, whatever book it is. It is asked for while he thinks, so that it is there when they press */
+  const story = () => game.book.pages.slice(Math.max(0, game.inn.i - 3), game.inn.i).map(rules.textOf).join("\n\n").slice(-6000) || game.finished();
+  const phone = () => { if (phoned !== page && story().trim()) soon ||= game.api.call({ ...game.ctx(), read: story() }).catch(() => null); };
   const readOn = () => { if (!soon) return back(); phoned = page; game.go("call", { soon, how: { short_time: "retired_hurt", wrong_book: "wrong_book", retired_hurt: "retired_hurt" }[verdict] || "retired_out" }); };
   const out = how => { game.play("leave", how); game.api.log("leave", game.leaf.page); game.go("home"); };
 
@@ -151,7 +154,7 @@ export default function umpire(el, game) {
   async function tell(text) {
     const mine = next(), then = picks; let r; asking = false; game.sound.hush(.2); answer(""); paint.buttons(); put({ show: "" }); said(text); paint.big(); arrive();
     paint.live("thinking", game.api.live); game.sound.play("heart"); beat = setInterval(() => game.sound.play("heart"), 1100); late = setTimeout(() => paint.live("slow", game.api.live), 7000);
-    const keep = game.state.speak?.lang === game.state.lang;      // they picked this language themselves, so he answers in it. Two languages on one page look broken
+    phone(); const keep = game.state.speak?.lang === game.state.lang;      // they picked this language themselves, so he answers in it. Two languages on one page look broken
     const sure = known?.text === text ? { said_en: known.said_en, said_lang: known.said_lang } : {};
     try { r = await game.api.umpire({ ...game.ctx(), text, ...sure, keep, round, before, near, now, read: game.finished() }); } catch (e) { console.error(e); }
     if (gone || mine !== turn) return;
@@ -171,7 +174,7 @@ export default function umpire(el, game) {
       next(); game.sound.hush(1); paint.score(true); soon = null;
       return paint.buttons(["close", true, () => out("serious")]);
     }
-    verdict = r.verdict; if (phoned !== page && game.finished().trim()) soon ||= game.api.call({ ...game.ctx(), read: game.finished() }).catch(() => null);      // asked for now, so that it is there when they press
+    verdict = r.verdict; phone();
     if (r.verdict === "not_out") {                       // he asks twice. The third time, you walk.
       game.sound.play("chant", .8);
       if (round === 1) { round = 2; box.value = ""; known = null; answer("write"); paint.hint(); choices(); return speak(line, !r.line); }

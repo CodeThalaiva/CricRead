@@ -296,7 +296,7 @@ def call(request: Request, data: str = Form()):
     a = ask(data)
     if not a.read.strip():
         raise HTTPException(422, "call needs read")
-    got = sarvam.phone(a.read, a.lang, a.names, a.name)
+    got = sarvam.phone(a.read, a.lang, a.names, a.name) or sarvam.phone(a.read, a.lang, a.names, a.name)      # it rings long enough for a second try
     if not got:
         raise HTTPException(503, "The call was not good enough, use the prepared one")
     return {"who": got["who"], "line": with_voice(got["line"], a.lang, got["role"])}

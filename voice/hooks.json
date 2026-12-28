@@ -1,0 +1,215 @@
+{
+ "98384d0f08de2725": [
+  {
+   "at": "band-haveli 1",
+   "who": "Tara",
+   "moment": "Tara fails to turn the key in any of the ten doors.",
+   "hook": "What hides behind the ten doors on the corridor?",
+   "mood": "anxious",
+   "role": "woman",
+   "roman": "Tara"
+  },
+  {
+   "at": "band-haveli 1",
+   "who": "Tara",
+   "moment": "Tara tries three doors and the key will not turn.",
+   "hook": "What is behind the ten doors on the corridor?",
+   "mood": "worried",
+   "role": "woman",
+   "roman": "Tara"
+  }
+ ],
+ "5a434f6934081351": [
+  {
+   "at": "band-haveli 2",
+   "who": "Tara",
+   "moment": "Tara steps into the dark gap beyond the tenth door as her lamp goes out.",
+   "hook": "Why did the watchman look at the key instead of her?",
+   "mood": "uneasy",
+   "role": "woman",
+   "roman": "Tara"
+  },
+  {
+   "at": "band-haveli 2",
+   "who": "Tara",
+   "moment": "Tara steps into the cold gap beyond the tenth door and the lamp goes out.",
+   "hook": "What does the red thread on the key mean?",
+   "mood": "tense",
+   "role": "woman",
+   "roman": "Tara"
+  }
+ ],
+ "7f47507bb7149e46": [
+  {
+   "at": "band-haveli 3",
+   "who": "Tara",
+   "moment": "Tara finds an eleventh door and hears Baba's voice, and the lock turns from inside.",
+   "hook": "What is behind the eleventh door that Baba opens?",
+   "mood": "terrified",
+   "role": "woman",
+   "roman": "Tara"
+  },
+  {
+   "at": "band-haveli 3",
+   "who": "Tara",
+   "moment": "Tara opens an eleventh door and hears Baba's voice on the other side.",
+   "hook": "What lies behind the eleventh door?",
+   "mood": "tense",
+   "role": "woman",
+   "roman": "Tara"
+  }
+ ],
+ "7c19883924858450": [
+  {
+   "at": "band-haveli 4",
+   "who": "Tara",
+   "moment": "Tara opens the eleventh door and finds her father's voice on a tape recorder.",
+   "hook": "Who wound the tape and lit the new candle?",
+   "mood": "shocked",
+   "role": "woman",
+   "roman": "Tara"
+  },
+  {
+   "at": "band-haveli 4",
+   "who": "Tara",
+   "moment": "The tape recorder speaks Baba's voice and invites her to continue.",
+   "hook": "Who left the new candle and the blue chair here?",
+   "mood": "uneasy",
+   "role": "woman",
+   "roman": "Tara"
+  }
+ ],
+ "bb46aa8f05ea2e93": [
+  {
+   "at": "devdas 1",
+   "who": "Devdas",
+   "moment": "Devdas decides to stop studying and look for a way to escape the school.",
+   "hook": "Should I sneak out to fly kites with the other boys?",
+   "mood": "restless",
+   "role": "boy",
+   "roman": "Devdas"
+  },
+  {
+   "at": "devdas 1",
+   "who": "Devdas",
+   "moment": "Devdas decides to skip playing kites to stay in school.",
+   "hook": "What will Sardar-puro Bhulo do while guarding me?",
+   "mood": "restless",
+   "role": "boy",
+   "roman": "Devdas"
+  }
+ ],
+ "d9271a13d4b62f4a": [
+  {
+   "at": "devdas 2",
+   "who": "Devdas",
+   "moment": "Devdas stands with a slate and calls out to Bholu about math.",
+   "hook": "Can I get my slate back from Bholu now?",
+   "mood": "restless",
+   "role": "boy",
+   "roman": "Devdas"
+  }
+ ],
+ "9fc24794c9e2f83c": [
+  {
+   "at": "devdas 3",
+   "who": "Devdas",
+   "moment": "Devdas pushes the broken bench into the lime pile, making Bholanath look like a ghost.",
+   "hook": "Will Bholanath get punished for guarding the lime?",
+   "mood": "mischievous",
+   "role": "boy",
+   "roman": "Devdas"
+  },
+  {
+   "at": "devdas 3",
+   "who": "Devdas",
+   "moment": "Devdas pushes the broken bench into the lime pile, making Parvati scream and laugh.",
+   "hook": "Will the angry Gobinda punish me for ruining the lime pile?",
+   "mood": "worried",
+   "role": "boy",
+   "roman": "Devdas"
+  }
+ ],
+ "958f78e9b272694a": [
+  {
+   "at": "devdas 4",
+   "who": "ভুলো",
+   "moment": "ভুলো cries after Devadas pushes the white lime and breaks the bench.",
+   "hook": "Will the landlord punish my friend Devadas now?",
+   "mood": "scared",
+   "role": "boy",
+   "roman": "Vulo"
+  }
+ ],
+ "e90d0f69a74673d1": [
+  {
+   "at": "idgah 3",
+   "who": "Hamid",
+   "moment": "Hamid walks to the Eidgah with the other boys.",
+   "hook": "Do I spend my few coins on toys or food?",
+   "mood": "hopeful",
+   "role": "boy",
+   "roman": "Hamid"
+  },
+  {
+   "at": "idgah 3",
+   "who": "Hamid",
+   "moment": "Hamid walks to the city with other boys for the Eid fair.",
+   "hook": "How will Grandma Amina cook sewai without any money?",
+   "mood": "hopeful",
+   "role": "boy",
+   "roman": "Hamid"
+  }
+ ],
+ "60f06df9080a2b5a": [
+  {
+   "at": "indulekha 1",
+   "who": "Madhavan",
+   "moment": "Madhavan goes to his uncle Sankaramenon's room.",
+   "hook": "What does Sankaramenon want to tell me?",
+   "mood": "worried",
+   "role": "man",
+   "roman": "Madhavan"
+  }
+ ],
+ "c8f6b03bc134550b": [
+  {
+   "at": "indulekha 2",
+   "who": "Madhavan",
+   "moment": "Madhavan decides to take Chinnan away to teach him English.",
+   "hook": "Do I obey the elders or take Chinnan with me?",
+   "mood": "confused",
+   "role": "man",
+   "roman": "Madhavan"
+  },
+  {
+   "at": "indulekha 2",
+   "who": "madhavan",
+   "moment": "Madhavan goes to his uncle's room after a servant calls him.",
+   "hook": "Should I teach Chinnan or obey the elders?",
+   "mood": "worried",
+   "role": "man",
+   "roman": "madhavan"
+  }
+ ],
+ "ea6ddc7b1fa3e122": [
+  {
+   "at": "indulekha 3",
+   "who": "Madhavan",
+   "moment": "Madhavan goes to his uncle Shankara Menon's room after being called.",
+   "hook": "What did Shankara Menon want to tell me?",
+   "mood": "curious",
+   "role": "man",
+   "roman": "Madhavan"
+  },
+  {
+   "at": "indulekha 3",
+   "who": "Madhavan",
+   "moment": "Madhavan goes to his uncle Sankaramenon's room after being summoned.",
+   "hook": "What does uncle Sankaramenon want to tell me?",
+   "mood": "worried",
+   "role": "man",
+   "roman": "Madhavan"
+  }
+ ]
+}

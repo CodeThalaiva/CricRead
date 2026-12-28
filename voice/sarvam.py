@@ -327,32 +327,52 @@ def thing(told: str, lang: str) -> dict | None:
         return None
     return {k: v[:1].upper() * (k == "show") + v[k == "show":] for k, v in ((k, v.strip(" .!?।")) for k, v in got.items())}
 
-def phone(read: str, lang: str, names: list[str] = [], name: str = "Batter") -> dict | None:
-    """Somebody from the story phones: {who, line}. None if nothing was good enough.
-    A note about the pages first, checked by Prism. The call is written from the note alone, so it can't tell what comes later in a book that 105B knows."""
+SAD = re.compile(r"\b(die[sd]?|dying|dead|death|kill\w*|sick\w*|ill|illness|disease|funeral|corpse|suicide|murder\w*|orphan\w*|widow\w*)\b", re.I)
+
+def _note(read: str, names: list[str]) -> dict | None:
+    """Who could phone after these pages, and with which open question: {who, moment, hook, mood, score}. Checked by Prism."""
     known = set(re.findall(r"\w+", f"{read} {' '.join(names)}".lower()))
-    def look(_):
-        n = {k: " ".join(str(v).split()) for k, v in as_json(P.PHONE_NOTE, (f"People in this book: {', '.join(names[:12])}\n\n" if names else "") + read, dict.fromkeys(("who", "moment", "detail", "mood"), "")).items()}
-        own = re.fullmatch(r"(?i)the \w+", n["who"]) or not re.search("[a-z]", read, re.I)
-        if not 2 <= len(n["who"]) <= 24 or not own and not set(re.findall(r"\w+", n["who"].lower())) <= known or len(n["moment"]) > 160:
-            return None                                   # a name that is not on the pages came from our example
-        moment, detail = are_stated([n["moment"], n["detail"]], read)
-        return {**n, "detail": n["detail"] if detail and len(n["detail"]) < 160 else "", "score": 1 + detail} if moment else None
-    note = best([together.submit(look, k) for k in range(tries())], 8)
-    if not note:
+    n = {k: " ".join(str(v).split()) for k, v in as_json(P.PHONE_NOTE, (f"People in this book: {', '.join(names[:12])}\n\n" if names else "") + read, dict.fromkeys(("who", "moment", "secret", "danger", "wish", "mood"), "")).items()}
+    own = re.fullmatch(r"(?i)the \w+", n["who"]) or not re.search("[a-z]", read, re.I)
+    if not 2 <= len(n["who"]) <= 24 or not own and not set(re.findall(r"\w+", n["who"].lower())) <= known or len(n["moment"]) > 160:
+        return None                                       # a name that is not on the pages came from our example
+    if SAD.search(n["moment"]) or not are_stated([n["moment"]], read)[0]:
+        return None                                       # nobody phones a reader about a death to win a page
+    asks = {k: P.PHONE_OPEN.format(hook=n[k]) for k in ("secret", "danger", "wish") if "?" in n[k] and len(n[k]) < 120 and not SAD.search(n[k])}
+    still = judge({"pages": read}, asks | {"mine": P.PHONE_OWN.format(**n)}); mine = still.pop("mine")
+    if mine < .4:
         return None
+    hook = max(still, key=still.get, default="")
+    good = hook and still[hook] >= .35      # measured on five books: questions with something invented in them score 0.3 or less, and mostly 0.2
+    return {"who": n["who"], "moment": n["moment"], "hook": n[hook] if good else "", "mood": n["mood"], "score": round(1 + (still[hook] if good else 0), 2)}      # the strongest open question wins
+
+def _caller(note: dict, read: str) -> dict:
+    """The same note, with the voice for this person, and their name in Roman letters."""
     role = client.decisions.create(model="sarvam-prism", state={"pages": read, "person": note["who"]}, questions={"v": {"type": "choice", "instructions": P.PHONE_VOICE, "criteria": P.PHONE_VOICES}}).answers["v"].choice
-    facts, a = {"WHAT HAS JUST HAPPENED TO YOU": note["moment"], "AND ALSO": note["detail"], "YOU FEEL": note["mood"]}, "a woman" if role in ("woman", "girl") else "a man"
-    line = best([together.submit(says, P.PHONE.format(who=note["who"], a=a), P.PHONE_JOB, lang, role, facts, name=name, read=f"{note['who']} is on the phone and says I. {note['moment']} {note['detail']}", most=28, examples=[P.PHONE_EXAMPLE], must=r"\?.*\?") for _ in range(tries())], 8)
-    if not line:
-        return None
-    who = note["who"]
-    if lang in ("hi-IN", "en-IN") and re.search(INDIC, who):      # the pages are Bengali or Tamil, and the reader reads Roman letters
+    roman = note["who"]
+    if re.search(INDIC, roman):                           # the pages are Bengali or Tamil, and the reader may read Roman letters
         try:
-            who = client.text.transliterate(input=who, source_language_code="auto", target_language_code="en-IN").transliterated_text
+            roman = client.text.transliterate(input=roman, source_language_code="auto", target_language_code="en-IN").transliterated_text
         except Exception:
             log.warning("the caller's name stays as the book writes it")
-    return {"who": who, "role": role, "line": line}
+    return {**note, "role": role, "roman": roman}
+
+page_key = lambda read: hashlib.sha1("".join(read.split()).encode()).hexdigest()[:16]
+HOOKS = json.loads((Path(__file__).parent / "hooks.json").read_text(encoding="utf-8")) if (Path(__file__).parent / "hooks.json").exists() else {}      # for the books on our shelf, made by voice/hooks.py
+
+def phone(read: str, lang: str, names: list[str] = [], name: str = "Batter") -> dict | None:
+    """Somebody from the story phones: {who, role, line}. None if nothing was good enough. It works for any book.
+    A note about the pages first, with a question that they leave open. The call is written from the note alone, so it can't tell what comes later in a book that 105B knows."""
+    ours = HOOKS.get(page_key(read))
+    note = random.choice(ours) if ours else best([together.submit(_note, read, names) for _ in range(tries())], 8)
+    if not note:
+        return None
+    if not ours:
+        note = _caller(note, read)
+    role, facts = note["role"], {"WHAT HAS JUST HAPPENED TO YOU": note["moment"], "THE QUESTION YOU CAN'T STOP THINKING ABOUT": note["hook"], "YOU FEEL": note["mood"]}
+    a = "a woman" if role in ("woman", "girl") else "a man"
+    line = best([together.submit(says, P.PHONE.format(who=note["who"], a=a), P.PHONE_JOB.format(end=random.choice(P.PHONE_ENDS)), lang, role, facts, name=name, read=f"{note['who']} is on the phone and says I. {note['moment']} {note['hook']}", most=28, examples=[P.PHONE_EXAMPLE], must=r"\?.*\?") for _ in range(tries())], 8)
+    return line and {"who": note["roman"] if lang in ("hi-IN", "en-IN") else note["who"], "role": role, "line": line}
 
 def now(read: str, lang: str) -> dict | None:
     """Where the story stands, for the umpire: {lines, score}, one or two plain sentences from the end of what they read. None on a page where somebody is dying or crying, because he makes jokes."""
