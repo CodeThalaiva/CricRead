@@ -95,7 +95,7 @@ async def translate(request: Request):
 async def tts(request: Request):
     b = await request.json(); CALLS.append(("tts", b["speaker"], b["language_code"], b["text"], b["pace"]))
     if b["speaker"] not in SPEAKERS or b["model"] != "bulbul:v4-flash": return bad("speaker or model")
-    if not (.5 <= b["pace"] <= 2 and .01 <= b["temperature"] <= 1 and len(b["text"]) <= 2500) or b["output_audio_codec"] != "mp3": return bad("range")
+    if not (.5 <= b["pace"] <= 2 and -.5 <= b["pitch"] <= .5 and .01 <= b["temperature"] <= 1 and len(b["text"]) <= 2500) or b["output_audio_codec"] != "mp3": return bad("range")
     return Response(TONE, media_type="audio/mpeg")
 
 @app.post("/doc-ai/v1/job/parse")

@@ -2,7 +2,7 @@
 Run it after you change lines.json, a book's lines or a voice, and after a book is marked checked. It records only what is new. Then push the folder voice/recorded.
 Saaras listens to every new recording and writes down what it hears. When that is not our line, the line is recorded again, three times at most, and the clearest one stays.
 Lines with a name or a score in them, such as "{n}, {r} not out", can't be recorded early. They are made while people play."""
-import json, re, sys
+import json, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from dotenv import load_dotenv
@@ -77,11 +77,13 @@ def main():
                     break
             except Exception as e:
                 print(f"  {type(e).__name__}, trying again: {text[:70]}", flush=True)
+                if "TooMany" in type(e).__name__:         # asking again at once would use up the next minute as well
+                    time.sleep(20)
         if takes:
             sure, audio = max(takes, key=lambda t: t[0]); (folder / f"{k}.mp3").write_bytes(audio)
             print(f"  {voice}: {text[:70]}" + ("" if sure >= CLEAR else f"   LISTEN TO THIS ONE: {k}.mp3, only {sure:.0%} was heard"), flush=True)
         return bool(takes)
-    with ThreadPoolExecutor(5) as pool:                   # each one is also listened to, so five at a time stays under Sarvam's 150 a minute
+    with ThreadPoolExecutor(2) as pool:                   # every sentence is its own call, and each line is also listened to, so two at a time stays under Sarvam's 150 a minute
         lost = list(pool.map(make, todo)).count(False)
     print(f"{lost} lines didn't work. Run this again, it records only what is missing." if lost else "Done. Now push the folder voice/recorded.")
 
