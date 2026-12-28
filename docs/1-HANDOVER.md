@@ -245,7 +245,7 @@ Both are our own characters. **We don't imitate any real commentator, and we don
 2. **Prepared with the book:** every leaf has one line in the book's file.
 3. **Prepared for the moment:** `shared/lines.json` has lines for every event.
 
-And if there's no voice from Bulbul, the browser's own voice reads it. The show always goes on.
+And if there's no voice from Bulbul, a prepared line that is already recorded takes its place, or the words are only shown. The browser's own voice never speaks. The show always goes on.
 
 **Languages.** Hindi first, then English. In the other nine, our prepared lines are translated by Mayura, and live lines are written in that language directly.
 

@@ -9,7 +9,7 @@ Read [HANDOVER.md](../HANDOVER.md) first. Your files, your recipes and your trap
 - He hears 22 Indian languages and English, and answers in 11, in 1 to 3 seconds.
 - All 9 serious excuses on our list are caught, and the other 33 are judged right.
 - 120 typed memories about nine books: nobody wrongly out, nobody wrongly let off.
-- Two commentators with live lines, and 378 lines that are already recorded.
+- Nine voices in Hindi and nine in English, each with its own part. The lines about the story are written live, and 863 short ones are already recorded.
 - He asks a second time when Sarvam doesn't answer, and says bad light when it still doesn't.
 
 - 36 spoken tests with computer voices in six languages, some with a fan and people talking: 35 right. Real microphones are still to do.

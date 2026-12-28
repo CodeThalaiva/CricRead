@@ -25,17 +25,18 @@ All are `POST /api/<name>` with a form. The form has one field, `data`, which is
 
 | Call | In the browser | Also send | Comes back |
 |---|---|---|---|
-| `line` | `api.line(ctx)` | `hit`: 1, 2, 4 or 6. `runs` after the hit. `read`: the leaf they are on now | `show`, `speak`, `en`, `lang`, `audio` |
-| `say` | `api.say(ctx)`, usually through `game.say(line)` | `line`: `{show, speak, en}`, and its `key` from lines.json if it has one | `show`, `speak`, `en`, `lang`, `audio` |
+| `line` | `api.line(ctx)` | `hit`: 1, 2, 4 or 6. `read`: the leaf it is about. `before`: what they said last, 300 letters at most, so that they don't say it again (`game.aired`) | `show`, `speak`, `en`, `lang`, `audio`, `mood`, and `reply`: what his friend answers, a line of its own with its own voice, or null |
+| `live` | `api.moment(ctx)`, usually through `game.live(key, more)` | A line for one moment that nobody has heard before. `key`: `why`, `wicket` (with `cues`, the three stumps), `start`, `morning`, `safe` and `held` (with `text`, what they remembered), `stumps_day` and `finish` (with `today` and `read`), `reel_open` or `reel_close`. `title`: the book | `show`, `speak`, `en`, `lang`, `audio`. With `why` also `now`: one more sentence about the page. Send it to `umpire` |
+| `say` | `api.say(ctx)`, usually through `game.say(line)` | `line`: `{show, speak, en}`, and its `key` from lines.json if it has one. The key decides whose voice it is. `free: true`: only a voice that is recorded already, so it costs nothing and needs no key | `show`, `speak`, `en`, `lang`, `audio` |
 | `hear` | `api.hear(ctx, audio)` | `names`. Only writes down the recording, so that the reader can check it before sending. Nothing is judged or kept | `heard`, `heard_en`, `lang`, `lang_name` |
-| `umpire` | `api.umpire(ctx, audio)` | `text` or `audio`. If the text came from `hear` and was not changed, also `said_en` and `said_lang` from it. `round`: 1 or 2. `before`: what they said in round 1. `near`: `{mark, turns, runs}` or null. `read`: `game.finished()` | see below |
+| `umpire` | `api.umpire(ctx, audio)` | `text` or `audio`. If the text came from `hear` and was not changed, also `said_en` and `said_lang` from it. `round`: 1 or 2. `before`: what they said in round 1. `near`: `{mark, turns, runs}` or null. `now`: from `live`, if it was there. `read`: `game.finished()` | see below |
 | `stumps` | `api.stumps(ctx, audio)` | `stumps`: three of `{cue, idea}` | see below |
 | `presenter` | `api.presenter(ctx, audio)` | The talk after the day's play. `round`: 0 for his first question, then 1, 2 and 3 with what they answered. `read`: today's finished pages, the last 6,000 letters. `text` or `audio` from round 1 on | `heard`, `heard_en`, `lang`, `lang_name`, `verdict` and `line`: his next question, or good night after round 3. The third question is always "What do you think happens next?" When `verdict` is `serious` there is no `line`: show `presenter_serious` and nothing else |
 | `meaning` | `api.meaning(ctx)` | `read`: the words to explain, 1,000 letters at most. For an English book and an English reader also `explain: true` and `text`, the words around them | `text` |
 
 - `show` is what we print (Hindi in Roman letters), `speak` is what the voice reads (Hindi in its own script), `en` is the English meaning.
-- `audio` is an MP3 in base64. It can be missing. Then the browser's own voice reads the line, and `sound.say(line)` already does that.
-- `line` answers 503 when the live line wasn't good enough. Then use the line that came with the page.
+- `audio` is an MP3 in base64. It can be missing. Then the line is only shown, and `sound.say(line)` waits as long as somebody needs to read it. The browser's own voice never speaks: one robot spoils the whole stadium.
+- `line` and `live` answer 503 when the live line wasn't good enough. Then use the line that came with the page, or a prepared one. `game.either(...)` does that by itself.
 
 **`umpire` returns**
 
@@ -123,7 +124,7 @@ What a guest played moves into a new account, or joins an account they already h
   "start": { "page": 22, "runs": 26 }, "so_far": "What happened before the first page, or empty",
   "names": ["Tara", "Baba"],
   "pages": [ { "page": 22, "left": ["paragraph", "paragraph"], "right": ["paragraph"],
-      "line": { "show": "...", "speak": "...", "en": "..." },
+      "line": { "show": "...", "speak": "...", "en": "...", "reply": { "show": "...", "speak": "...", "en": "..." } },
       "next": { "ball": "googly", "ask": "Who is behind the door?", "options": ["Her father", "Nobody"], "right": 1 } } ] }
 ```
 
@@ -136,7 +137,7 @@ What a guest played moves into a new account, or joins an account they already h
 | `names` | Up to 50 |
 | `pages[]` | One leaf each: `page` is the left page number, always even and going up by two. `left` and `right` are lists of paragraphs, together up to 2,000 letters, and about the same amount on every leaf. On a laptop the reading page treats both as one text and fills them to the last line, so only the end of a leaf has to be the end of a sentence |
 | `on` | The sides that start in the middle of a paragraph: `["left", "right"]`, one of them, or missing |
-| `line` | The prepared commentary for finishing this leaf. Not on pages ending in 0 |
+| `line` | The prepared commentary for this leaf: what happened, without the shout. `reply`, what his friend says to that, is not on every leaf. Not on pages ending in 0, and missing in an uploaded book when Sarvam had no good one |
 | `stumps` | Only on pages ending in 0. Exactly three `{cue, idea}` about the last five leaves. The cue must not give the idea away |
 | `next.ball` | `length`, `full_toss`, `yorker`, `bouncer`, `slower` or `googly`. Not on the last leaf |
 | `next.ask` | On some googlies: one question, two `options`, and `right` (0 or 1) |
@@ -147,9 +148,15 @@ Check every book with `python start.py -m books.check_book <id>`.
 
 ## 5. Prepared lines: `shared/lines.json`
 
-`balls` has the warning for each kind of ball. `say` has a list of lines for each moment, for `sports` and sometimes for `shayari`. Each line is `{show, speak, en}` and may have holes: `{n}` name, `{r}` runs, `{p}` page, `{mark}` fifty or hundred, `{turns}` page turns to it. You may reword a line or add more. Never rename a key.
+`balls` has the warning for each kind of ball. `say` has a list of lines for each moment, for `sports` and sometimes for `shayari`. Each line is `{show, speak, en}` and may have holes: `{n}` name, `{r}` runs, `{p}` page, `{mark}` fifty or hundred, `{turns}` page turns to it. You may reword a line or add more. Never rename a key. Every list needs a few lines without a hole: those are recorded, so they are there at once when Sarvam is slow or there is no key.
 
-`toss_six toss_out rule start r1 r2 r4 r6 fifty hundred wicket safe call out review free_hit why why_near not_out_1 not_out_2 retired_hurt short_time wrong_book serious walk chant stumps_day fast bad_light held missed morning`
+- The caller: `c1 c2 c4 c6 c50 c100` are his short calls while the leaf turns. `over over_out` open the talk after five pages. `r1 r2 r4 r6 fifty hundred milestone fast wicket again pardon safe call out review free_hit bad_light held missed start chant`
+- His friend: `near waah bravo friend_safe friend_call friend_free_hit friend_review friend_out friend_held friend_missed`
+- The umpire: `hold why why_near not_out_1 not_out_2 retired_hurt short_time wrong_book walk`
+- The others: `toss_six toss_out rule` (the toss), `presenter_first presenter_second presenter_next presenter_bye` (the presenter), `morning`, `stumps_day finish reel_open reel_close` (the host of the night)
+- Never spoken: `serious presenter_serious`
+
+Who that is in each language is in `LANGS` in `voice/sarvam.py`, and which key belongs to whom is in `WHOSE` in `voice/routes.py`.
 
 ## 6. The `game` object, which every screen gets
 
@@ -163,11 +170,14 @@ Check every book with `python start.py -m books.check_book <id>`.
 | `game.state` | `name, lang, box, paper, size, mute`. After changing one, call `game.save()` |
 | `game.ctx()` | The fields every Sarvam call needs |
 | `game.finished()` | The text of the last leaf they have finished |
-| `game.line(key, more)` | A prepared line, filled in |
+| `game.line(key, more, sure)` | A prepared line, filled in. All of them are heard before one comes again. `sure`: only one that is recorded already |
+| `game.live(key, more)` | Asks Sarvam for a new line for this moment. A promise of it, or of null. Ask early |
+| `game.either(soon, ms, key, more)` | The live line if it is there in time, or else a prepared one that is recorded already |
 | `game.ready(line)` | Gets the voice now, so that it can start at once later |
-| `game.say(line, put)` | Speaks it. `put(line)` runs if the words changed because of the language |
+| `game.say(line, put, seat)` | Speaks it. `put(line)` runs if the words changed because of the language. `seat`: 0 is the caller, .3 is his friend, a little to the right |
 | `game.follow(id, tell)` | Collects an uploaded book until it's complete |
 | `game.sound.play("roar")` | `bat page key roar cheer clap groan chant thud crash heart dhol bell` |
+| `game.sound.ground(0.3)` | The far away murmur of a full ground, under the voices, until the next hush. Only between pages |
 | `game.sound.hush(0.5)` | Fades everything out. The router does this by itself before the crease |
 | `game.mic.listen({onLevel})` | Records until they stop talking, and returns the audio. Throws if there is no microphone |
 | `game.rules.near(inn, book)` | `{mark, turns, runs, left, at}` when a fifty or hundred is within three turns, or null |

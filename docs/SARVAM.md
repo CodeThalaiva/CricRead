@@ -10,8 +10,8 @@ The exact calls this project makes, checked against the Python SDK `sarvamai` 0.
 
 | In the game | Model | Our function | Price |
 |---|---|---|---|
-| Commentators, umpire, presenter | Bulbul, `bulbul:v4-flash` | `speak()` | Rs 2 per 1,000 letters |
-| Scriptwriter | `sarvam-105b-conversations` | `write()` | Rs 10 in and Rs 25 out per million tokens |
+| Everybody who speaks: nine people in Hindi and in English | Bulbul, `bulbul:v4-flash` | `speak()` | Rs 2 per 1,000 letters |
+| Scriptwriter | `sarvam-105b` | `commentary()`, `now()`, `says()`, `thing()` | Rs 10 in and Rs 25 out per million tokens |
 | Stump mic | Saaras, `saaras:v4` | `hear()` | Rs 0.49 a minute |
 | Judge | Prism, `sarvam-prism` | `umpire()`, `stumps()`, `is_fine()`, `ball()` | Rs 4 per million tokens |
 | Twelfth man, and lines in nine more languages | Mayura, `mayura:v1` | `translate()`, `localise()` | per letter, see Sarvam's price list |
@@ -86,15 +86,20 @@ r = client.chat.completions(model="sarvam-105b", temperature=0.3, max_tokens=120
         messages=[...], response_format={"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": {...}}})
 ```
 - `reasoning_effort=None` turns off its thinking. Thinking is on by default, it's slow, and it counts towards `max_tokens`, so with a small `max_tokens` you can get an empty answer. If you want better stumps and don't mind waiting, use `"low"` with `max_tokens=4000`.
-- `sarvam-105b-conversations` never thinks, which is why it's the one that writes live lines.
+- End the task with "Answer in JSON, all of it on one line." Without it, one answer in eight was empty lines until the tokens ran out.
+- It is good at saying what is on a page, in one plain sentence. It is weak at jokes, shouts and rhymes. So those are ours, in `voice/prompts.py` and `shared/lines.json`, and it only writes the part that changes with the story.
 
 **Speak (Bulbul).**
 
 ```python
-r = client.text_to_speech.convert(text="नमस्कार!", language_code="hi-IN", model="bulbul:v4-flash",
-        speaker="ratan_hi_sports", pace=1.1, temperature=0.8, output_audio_codec="mp3", speech_sample_rate=24000)
-r.audios[0]                          # base64
+mp3 = b"".join(client.text_to_speech.convert_stream(text="नमस्कार!", language_code="hi-IN", model="bulbul:v4-flash", speaker="ratan_hi_sports",
+        pace=1.0, temperature=0.6, output_audio_codec="mp3", output_audio_bitrate="64k", speech_sample_rate=24000))
 ```
+- There is no switch for a mood, so the mood is in the voice and in the words. "!" lifts the voice, "..." makes it wait, a full stop calms it down. Short sentences sound alive, long ones sound like a news reader.
+- Each voice was made for one kind of talk, and its name says which: `sports`, `social`, `latenight`, `interview`. A sports voice that has to console somebody sounds wrong, so every part has its own. They are in `LANGS`, with a note on how we chose them.
+- English words in a Hindi line stay in English letters: `क्या timing! चौका!` It says numbers right by itself: 48 becomes "adtaalis".
+- Now and then one call hangs for ten seconds while the next one takes one. `quickly()` starts a second one after two and a half seconds and plays whichever is there first.
+- To check a voice without listening to it, let Saaras write down what it hears. `python start.py -m voice.prepare` does that for every line that it records.
 - Speaks 11 languages: hi en ta te bn mr gu kn pa ml od, each followed by `-IN`.
 - Write Hindi in its own script. Roman letters sound wrong.
 - A speaker belongs to one model. Voices are listed at https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices
