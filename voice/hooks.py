@@ -1,24 +1,24 @@
 """Finds the hooks for the phone call in every book on our shelf, once, and keeps them in voice/hooks.json. OWNER: person 1.
-    python start.py -m voice.hooks            only the pages that have none yet
+    python start.py -m voice.hooks godaan     only this book, and only the pages that have none yet. Without a name it is every book
 Then READ the file: nothing in it may tell what comes later. A page without a hook, and every uploaded book, is worked out live.
-It spends Sarvam credits, eight notes for every page. Look at the balance first: with none left, the umpire on the public site stops too."""
-import json, time
+It spends Sarvam credits, six notes for every page, and only for the first ten leaves of a book. Look at the balance first: with none left, the umpire on the public site stops too."""
+import json, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock
 from voice import sarvam
 
 ROOT = Path(__file__).resolve().parent.parent
-FILE = ROOT / "voice/hooks.json"
+FILE, FIRST = ROOT / "voice/hooks.json", 10
 
 def pages_before(book: dict, i: int) -> str:
     """What the reader has finished when they are on leaf i. The same as story() in app/screens/umpire.js."""
     return "\n\n".join(" ".join(p["left"] + p["right"]) for p in book["pages"][max(0, i - 3):i])[-6000:]
 
 def find(book: dict, i: int) -> list[dict]:
-    """The two strongest hooks out of eight tries for one page."""
+    """The two strongest hooks out of six tries for one page."""
     read, found = pages_before(book, i), {}
-    for _ in range(8):
+    for _ in range(6):
         time.sleep(3)                                     # with four books at once about 25 calls a minute, because the players need the others
         try:
             note = sarvam._note(read, book.get("names", []))
@@ -34,7 +34,7 @@ def main():
     kept, one_at_a_time = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}, Lock()
     def through(path: Path):
         book = json.loads(path.read_text(encoding="utf-8"))
-        for i in range(1, len(book["pages"])):
+        for i in range(1, min(len(book["pages"]), FIRST + 1)):
             key = sarvam.page_key(pages_before(book, i)); good = [] if key in kept else find(book, i)
             for g in good:
                 print(book["id"], i, "|", g["roman"], "|", g["moment"], "|", g["hook"], flush=True)
@@ -42,7 +42,7 @@ def main():
                 with one_at_a_time:
                     kept[key] = good; FILE.write_text(json.dumps(dict(sorted(kept.items(), key=lambda x: (x[1][0]["at"].split()[0], int(x[1][0]["at"].split()[1])))), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(through, sorted((ROOT / "shared/books").glob("*.json"))))
+        list(pool.map(through, [p for p in sorted((ROOT / "shared/books").glob("*.json")) if p.stem in sys.argv[1:] or not sys.argv[1:]]))
 
 if __name__ == "__main__":
     main()

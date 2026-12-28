@@ -39,7 +39,7 @@ async def prism(request: Request):
         if set(q) - {"type", "instructions", "criteria"}: return bad("unknown key", 422)
         if q["type"] == "choice":
             pick = ("wrong_book" if re.search("hate|bakwas", said) else "short_time" if re.search("minute", said) else "real" if re.search("neend|sleep|exam|tired", said) else "weak") if k == "why" else \
-                   next((name for word, name in KINDS[k].items() if word in said), "other") if k in KINDS else ("googly" if "twist" in str(b["state"]).lower() else "length")
+                   next((name for word, name in KINDS[k].items() if word in said), "other") if k in KINDS else ("googly" if "twist" in str(b["state"]).lower() else "length" if "length" in q["criteria"] else next(iter(q["criteria"])))
             p = {o: .02 for o in q["criteria"]}; p[pick] = 1 - .02 * (len(p) - 1)
             out[k] = {"type": "choice", "choice": pick, "confidence": .8, "probabilities": p}
         else:

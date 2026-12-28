@@ -125,7 +125,7 @@ def prepare(j: dict, files: list[tuple[str, bytes]]):
             return i < len(parts) and j["id"] in jobs
         words = lambda a, b: "\n\n".join(make_book.words_of(p) for p in parts[a:b])
         names = make_book.names_in(words(0, 5), lang)
-        for page in make_book.make_pages(parts, there=there, pace=pace):
+        for page in make_book.make_pages(parts, there=there, pace=pace, names=lambda: names):
             done = len(j["pages"]) + 1
             if done == 5:
                 j["batting"] = True

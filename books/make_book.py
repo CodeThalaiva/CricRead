@@ -15,6 +15,7 @@ from voice import sarvam
 
 log = logging.getLogger("books")
 RUNS = {2: 2, 4: 4, 6: 6, 8: 1}
+CAST_WAIT = 3, 25                                         # seconds more than the rest of a page takes: in the first over, where somebody waits, and after it. Without a caller, the call is worked out live
 BALL_WAIT = 4                                             # seconds. Prism takes half a second, but now and then it hangs, and a plain ball is better than a reader who waits
 
 def sentences(para: str) -> list[str]:
@@ -142,12 +143,16 @@ def stumps_for(text: str, call: Callable = lambda job, *a: job(*a)) -> list[dict
         if len(got) == 3:
             return [got[j] for j in (1, 2, 3)]
 
-def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace: Callable) -> dict:
+casts = ThreadPoolExecutor(8)
+
+def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace: Callable, names: list[str] = [], cast: dict | None = None) -> dict:
     n, text = 2 * (i + 1), words_of(parts[i])
     page = {"page": n, **parts[i]}
     def call(job, *a, **k):
         pace()
         return job(*a, **k)
+    # who phones when they want to leave after this page. It reads three leaves, so after the first over every second leaf is enough
+    phone = casts.submit(lambda: call(sarvam.casting, "\n\n".join(words_of(p) for p in parts[max(0, i - 2):i + 1])[-6000:], names, {} if cast is None else cast)) if sarvam.READY and (i < 5 or i % 2) else None
     if n % 10 == 0:
         stumps = sarvam.READY and stumps_for("\n\n".join(words_of(p) for p in parts[max(0, i - 4):i + 1]), call)
         if stumps:                                        # without stumps the game calls bad light on this page
@@ -167,12 +172,18 @@ def make_page(parts: list[dict], i: int, last: bool, ball: str, ask: bool, pace:
             options = [a["wrong"], a["wrong"]]
             options[right] = a["right"]
             page["next"].update(ask=a["question"], options=options, right=right)
+    try:
+        found = phone and phone.result(CAST_WAIT[i > 4])
+    except Exception as e:                                # also when it takes too long
+        log.info("no caller for this page: %s", type(e).__name__); found = None
+    if found:
+        page["call"] = found
     return page
 
-def make_pages(parts: list[dict], first: int = 0, there: Callable[[int], bool] | None = None, pace: Callable = lambda: None) -> Iterator[dict]:
+def make_pages(parts: list[dict], first: int = 0, there: Callable[[int], bool] | None = None, pace: Callable = lambda: None, names: Callable[[], list[str]] = lambda: []) -> Iterator[dict]:
     """Yields finished pages in order. The first over is made all at once, because somebody is waiting for it. After that, one at a time.
     there(i) says if leaf i exists, and may wait until it has been read. pace() waits for a turn to call 105B, once the first over is done."""
-    there, last_ask, i = there or (lambda i: i < len(parts)), -9, first
+    there, last_ask, i, cast = there or (lambda i: i < len(parts)), -9, first, {}      # cast: the voice of everybody who has phoned from this book
     with ThreadPoolExecutor(10) as pool:                   # five leaves at once, and room for five balls that hang
         while there(i):
             group = [k for k in range(i, 5 if i == 0 else i + 1) if there(k)]
@@ -184,7 +195,7 @@ def make_pages(parts: list[dict], first: int = 0, there: Callable[[int], bool] |
             for k, m, ball in zip(group, more, balls):
                 ask = m and ball == "googly" and k - last_ask >= 4
                 last_ask = k if ask else last_ask
-                jobs.append(pool.submit(make_page, parts, k, not m, ball, ask, pace if i else lambda: None))
+                jobs.append(pool.submit(make_page, parts, k, not m, ball, ask, pace if i else lambda: None, names(), cast))
             for job in jobs:
                 yield job.result()
             i += len(group)

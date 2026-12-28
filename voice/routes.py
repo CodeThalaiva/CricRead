@@ -3,6 +3,7 @@ Every call carries all it needs, so nothing here looks up a book. If a call fail
 import json, logging, random, re, time
 from collections import defaultdict, deque
 from pathlib import Path
+from typing import Literal
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError
 import accounts
@@ -32,6 +33,10 @@ class Stump(BaseModel):
 class Near(BaseModel):
     mark: int; turns: int; runs: int = 0
 
+class Caller(BaseModel):
+    """Who phones from an added book: `call` on its pages, made by books/make_book.py."""
+    who: str = Field(max_length=24); roman: str = Field(max_length=40); role: Literal["woman", "man", "girl", "boy"]; moment: str = Field(max_length=160); hook: str = Field("", max_length=120); mood: str = Field("", max_length=40)
+
 class Ask(BaseModel):
     """What the app may send. API.md says which call needs which field."""
     name: str = "Batter"; runs: int = 0; page: int = 0
@@ -45,6 +50,7 @@ class Ask(BaseModel):
     keep: bool = False                                    # umpire: they picked lang themselves, so he answers in it, whatever they speak
     round: int = 1; before: str = Field("", max_length=300); near: Near | None = None
     stumps: list[Stump] = Field([], max_length=3)
+    caller: Caller | None = None                          # call: who phones, when the book knows it
     now: Line | None = None                               # umpire: where the story stands, as /live "why" gave it
     title: str = Field("", max_length=300); today: int = 0; cues: list[str] = Field([], max_length=3)      # live
     free: bool = False                                    # say: only if it is recorded already. The stand-in asks like this
@@ -296,7 +302,7 @@ def call(request: Request, data: str = Form()):
     a = ask(data)
     if not a.read.strip():
         raise HTTPException(422, "call needs read")
-    got = sarvam.phone(a.read, a.lang, a.names, a.name) or sarvam.phone(a.read, a.lang, a.names, a.name)      # it rings long enough for a second try
+    got = sarvam.phone(a.read, a.lang, a.names, a.name, a.caller and a.caller.model_dump()) or sarvam.phone(a.read, a.lang, a.names, a.name)      # it rings long enough for a second try
     if not got:
         raise HTTPException(503, "The call was not good enough, use the prepared one")
     return {"who": got["who"], "line": with_voice(got["line"], a.lang, got["role"])}

@@ -101,7 +101,8 @@ export default function umpire(el, game) {
   let soon = null, verdict = "", decided = false;
   /* The last three pages they have finished, so that there is enough to find an open question in, whatever book it is. It is asked for while he thinks, so that it is there when they press */
   const story = () => game.book.pages.slice(Math.max(0, game.inn.i - 3), game.inn.i).map(rules.textOf).join("\n\n").slice(-6000) || game.finished();
-  const phone = () => { if (story().trim()) soon ||= game.api.call({ ...game.ctx(), read: story() }).catch(() => null); };
+  const caller = () => game.book.pages.slice(Math.max(0, game.inn.i - 2), game.inn.i).findLast(p => p.call)?.call;      // a book they added has decided who phones, when it was made
+  const phone = () => { if (story().trim()) soon ||= game.api.call({ ...game.ctx(), read: story(), caller: caller() }).catch(() => null); };
   /* He has decided. Whatever they press now, in every book and every time, the phone rings first: somebody from the story, or the book itself when Sarvam can't. They can always hang up and go.
      Only a serious reason never gets a call, and nobody phones before he has decided. */
   const ring = how => game.go("call", { soon: soon || Promise.resolve(null), how }), readOn = () => (decided ? ring({ short_time: "retired_hurt", wrong_book: "wrong_book", retired_hurt: "retired_hurt" }[verdict] || "retired_out") : back());

@@ -1,6 +1,6 @@
 """Every call to Sarvam lives in this file, one function per job. Nothing else in the project imports sarvamai.
 OWNER: person 1. Person 2 uses ball(), as_json(), are_stated(), commentary() and scan() from here, so keep their names."""
-import base64, hashlib, io, json, logging, os, random, re, time
+import base64, difflib, hashlib, io, json, logging, os, random, re, time
 from collections import deque
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, as_completed, wait
 from functools import lru_cache
@@ -341,14 +341,16 @@ def _note(read: str, names: list[str]) -> dict | None:
         return None                                       # nobody phones a reader about a death to win a page
     asks = {k: P.PHONE_OPEN.format(hook=n[k]) for k in ("secret", "danger", "wish") if "?" in n[k] and len(n[k]) < 120 and not SAD.search(n[k])}
     still = judge({"pages": read}, asks | {"mine": P.PHONE_OWN.format(**n)}); mine = still.pop("mine")
-    if mine < .4:
+    if mine < .25:                                        # a story told by "I" gets about .3, also when it is right
         return None
     hook = max(still, key=still.get, default="")
     good = hook and still[hook] >= .35      # measured on five books: questions with something invented in them score 0.3 or less, and mostly 0.2
     return {"who": n["who"], "moment": n["moment"], "hook": n[hook] if good else "", "mood": n["mood"], "score": round(1 + (still[hook] if good else 0), 2)}      # the strongest open question wins
 
-def _caller(note: dict, read: str) -> dict:
-    """The same note, with the voice for this person, and their name in Roman letters."""
+def _caller(note: dict, read: str, cast: dict | None = None) -> dict:
+    """The same note, with the voice for this person, and their name in Roman letters. cast: who has phoned from this book before, so that everybody keeps their voice."""
+    if cast is not None and note["who"] in cast:
+        return {**note, **cast[note["who"]]}
     role = client.decisions.create(model="sarvam-prism", state={"pages": read, "person": note["who"]}, questions={"v": {"type": "choice", "instructions": P.PHONE_VOICE, "criteria": P.PHONE_VOICES}}).answers["v"].choice
     roman = note["who"]
     if re.search(INDIC, roman):                           # the pages are Bengali or Tamil, and the reader may read Roman letters
@@ -356,15 +358,24 @@ def _caller(note: dict, read: str) -> dict:
             roman = client.text.transliterate(input=roman, source_language_code="auto", target_language_code="en-IN").transliterated_text
         except Exception:
             log.warning("the caller's name stays as the book writes it")
+        english = re.match(r"[A-Z][a-z]+", note["moment"]); near = english and difflib.SequenceMatcher(None, english[0].lower(), roman.lower()).ratio() > .6
+        roman = english[0] if near else roman[:1].upper() + roman[1:]      # "Hori", as the note writes it, and not "hoori", letter by letter
+    if cast is not None:
+        cast[note["who"]] = {"role": role, "roman": roman}
     return {**note, "role": role, "roman": roman}
+
+def casting(read: str, names: list[str], cast: dict) -> dict | None:
+    """For a book that somebody adds: who could phone after these pages, about what, and in whose voice. Nothing about the book is known before. None: it is worked out live."""
+    note = _note(read, names)
+    return note and note["hook"] and {k: v[:40] if k in ("mood", "roman") else v for k, v in _caller(note, read, cast).items() if k != "score"} or None
 
 page_key = lambda read: hashlib.sha1("".join(read.split()).encode()).hexdigest()[:16]
 HOOKS = json.loads((Path(__file__).parent / "hooks.json").read_text(encoding="utf-8")) if (Path(__file__).parent / "hooks.json").exists() else {}      # for the books on our shelf, made by voice/hooks.py
 
-def phone(read: str, lang: str, names: list[str] = [], name: str = "Batter") -> dict | None:
+def phone(read: str, lang: str, names: list[str] = [], name: str = "Batter", kept: dict | None = None) -> dict | None:
     """Somebody from the story phones: {who, role, line}. None if nothing was good enough. It works for any book.
-    A note about the pages first, with a question that they leave open. The call is written from the note alone, so it can't tell what comes later in a book that 105B knows."""
-    ours = HOOKS.get(page_key(read))
+    A note about the pages first, with a question that they leave open. kept: one that was made when the book was added. The call is written from the note alone, so it can't tell what comes later in a book that 105B knows."""
+    ours = [kept] if kept else HOOKS.get(page_key(read))
     note = random.choice(ours) if ours else best([together.submit(_note, read, names) for _ in range(tries())], 8)
     if not note:
         return None

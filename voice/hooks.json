@@ -141,6 +141,201 @@
    "roman": "Vulo"
   }
  ],
+ "3e6d52721b072b85": [
+  {
+   "at": "godaan 1",
+   "who": "होरी",
+   "moment": "होरी leaves quickly to meet the master without drinking water.",
+   "hook": "Should I flatter the master or stand my ground?",
+   "mood": "worried",
+   "role": "man",
+   "roman": "Hori"
+  }
+ ],
+ "bedd803b1e7046fe": [
+  {
+   "at": "godaan 2",
+   "who": "होरी",
+   "moment": "होरी hurriedly leaves for the landlord without eating or drinking anything.",
+   "hook": "Should I obey my wife or keep serving the landlord?",
+   "mood": "worried",
+   "role": "man",
+   "roman": "Hori"
+  }
+ ],
+ "728d9b329e1d0e93": [
+  {
+   "at": "godaan 3",
+   "who": "Hori",
+   "moment": "Hori leaves his home quickly with his stick to meet the landlord before it is too late.",
+   "hook": "Should I ignore my wife's advice and rush to the master?",
+   "mood": "worried",
+   "role": "man",
+   "roman": "Hori"
+  }
+ ],
+ "b747d696ae922f88": [
+  {
+   "at": "godaan 6",
+   "who": "होरी",
+   "moment": "होरी sees भोला coming with cows and longs to buy one from him.",
+   "hook": "Do I have enough money to buy a cow today?",
+   "mood": "hopeful",
+   "role": "man",
+   "roman": "Hori"
+  }
+ ],
+ "e5939be3ec3d66d7": [
+  {
+   "at": "godaan 7",
+   "who": "होरी",
+   "moment": "होरी longs for भोला's new cows despite his empty pockets.",
+   "hook": "Should I beg भोला for a cow now?",
+   "mood": "eager",
+   "role": "man",
+   "roman": "Hori"
+  }
+ ],
+ "8288b26aaf1c53ff": [
+  {
+   "at": "hound-of-the-baskervilles 1",
+   "who": "Watson",
+   "moment": "Watson holds the stick and Holmes guesses his thoughts without looking.",
+   "hook": "Who are the C.C.H. friends giving Mortimer this stick?",
+   "mood": "curious",
+   "role": "man",
+   "roman": "Watson"
+  },
+  {
+   "at": "hound-of-the-baskervilles 1",
+   "who": "Watson",
+   "moment": "Watson holds Mortimer's stick and Holmes guesses his thoughts.",
+   "hook": "Do I tell Holmes my guess now?",
+   "mood": "curious",
+   "role": "man",
+   "roman": "Watson"
+  }
+ ],
+ "6da025dbb04f9358": [
+  {
+   "at": "hound-of-the-baskervilles 2",
+   "who": "Watson",
+   "moment": "Watson guesses Dr Mortimer is a country doctor who walks a lot.",
+   "hook": "What does the C.C.H. really stand for?",
+   "mood": "curious",
+   "role": "man",
+   "roman": "Watson"
+  },
+  {
+   "at": "hound-of-the-baskervilles 2",
+   "who": "Watson",
+   "moment": "Watson guesses Dr. Mortimer's life from his walking stick.",
+   "hook": "What is the C.C.H. and what do its friends want?",
+   "mood": "curious",
+   "role": "man",
+   "roman": "Watson"
+  }
+ ],
+ "e1dd221d53fc84b7": [
+  {
+   "at": "hound-of-the-baskervilles 3",
+   "who": "Watson",
+   "moment": "Watson reconstructs Mortimer from the stick and Holmes praises him.",
+   "hook": "What errand did Mortimer leave unsaid?",
+   "mood": "pleased",
+   "role": "man",
+   "roman": "Watson"
+  },
+  {
+   "at": "hound-of-the-baskervilles 3",
+   "who": "Watson",
+   "moment": "Watson correctly guesses details about Mortimer from his walking stick.",
+   "hook": "What is the C.C.H. that gave Mortimer his stick?",
+   "mood": "pleased",
+   "role": "man",
+   "roman": "Watson"
+  }
+ ],
+ "79c489c7e982b1fa": [
+  {
+   "at": "hound-of-the-baskervilles 4",
+   "who": "Watson",
+   "moment": "Holmes says my conclusions were mostly wrong and I only stimulated him by noting my fallacies.",
+   "hook": "What does the convex lens reveal on the stick that I missed?",
+   "mood": "confused",
+   "role": "man",
+   "roman": "Watson"
+  },
+  {
+   "at": "hound-of-the-baskervilles 4",
+   "who": "Watson",
+   "moment": "Holmes says most of Watson's conclusions about the stick were erroneous.",
+   "hook": "What do the initials C.C.H. truly mean on the stick?",
+   "mood": "confused",
+   "role": "man",
+   "roman": "Watson"
+  }
+ ],
+ "f0798f1dfca05daf": [
+  {
+   "at": "hound-of-the-baskervilles 5",
+   "who": "Watson",
+   "moment": "Holmes says my conclusions were mostly wrong and only my fallacies guided him to truth.",
+   "hook": "Do I keep trying to guess, or stay quiet now?",
+   "mood": "confused",
+   "role": "man",
+   "roman": "Watson"
+  },
+  {
+   "at": "hound-of-the-baskervilles 5",
+   "who": "Watson",
+   "moment": "Holmes corrects Watson's deductions about the walking stick and its owner.",
+   "hook": "What is the true identity of the unknown visitor with the cane?",
+   "mood": "pleased",
+   "role": "man",
+   "roman": "Watson"
+  }
+ ],
+ "57c122053d0c9267": [
+  {
+   "at": "hound-of-the-baskervilles 6",
+   "who": "Watson",
+   "moment": "Watson learns Holmes deduces the cane belongs to a young doctor under thirty.",
+   "hook": "Should I ask Holmes about the dog he mentioned?",
+   "mood": "amazed",
+   "role": "man",
+   "roman": "Watson"
+  },
+  {
+   "at": "hound-of-the-baskervilles 6",
+   "who": "Watson",
+   "moment": "Holmes reveals the unknown visitor is a young house-surgeon, not a middle-aged country doctor.",
+   "hook": "What does the dog on the stick signify?",
+   "mood": "amazed",
+   "role": "man",
+   "roman": "Watson"
+  }
+ ],
+ "66b0a217226625eb": [
+  {
+   "at": "hound-of-the-baskervilles 7",
+   "who": "Watson",
+   "moment": "Watson reads the Medical Directory and confirms Holmes's guess about Mortimer.",
+   "hook": "Do I find more facts about the stick's owner?",
+   "mood": "curious",
+   "role": "man",
+   "roman": "Watson"
+  },
+  {
+   "at": "hound-of-the-baskervilles 7",
+   "who": "Watson",
+   "moment": "Watson reads the Medical Directory and confirms Holmes's guess about Mortimer.",
+   "hook": "What is the meaning of the local hunt mentioned by Holmes?",
+   "mood": "curious",
+   "role": "man",
+   "roman": "Watson"
+  }
+ ],
  "e90d0f69a74673d1": [
   {
    "at": "idgah 3",

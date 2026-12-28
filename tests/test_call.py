@@ -77,3 +77,20 @@ def test_every_book_phones_also_on_its_first_page_and_without_sarvam():
             page.wait_for_function("document.querySelector('[data-who]').textContent === 'Your book'", timeout=15000); assert page.inner_text("[data-talk]").startswith("Hello?"), book
             page.click("[data-hang]"); page.click("[data-on]"); at("home")
         assert not page.mistakes, page.mistakes
+
+def test_an_added_book_decides_by_itself_who_phones(monkeypatch):
+    """Nothing about this book is known before: a story nobody has prepared, and another person in the middle of it."""
+    from books import make_book
+    text = " ".join(f"Kirti counted boat {k} at the ghat and it had no owner. She wrote the number down and waited for the tide to turn again." for k in range(120)); asked = []
+    def note(read, names): asked.append(read); who = "Bhanu" if "boat 60 " in read else "Kirti"; return {"who": who, "moment": f"{who} counts a boat with no owner.", "hook": "Whose boat is this?", "mood": "curious", "score": 1.8}
+    monkeypatch.setattr(sarvam, "_note", note)
+    parts = make_book.leaves(text); pages = list(make_book.make_pages(parts, names=lambda: ["Kirti"])); have = [i for i, p in enumerate(pages) if p.get("call")]
+    assert have == [i for i in range(len(pages)) if i < 5 or i % 2], "every leaf of the first over, and then every second one"
+    assert {p["call"]["who"] for p in pages if "call" in p} == {"Kirti", "Bhanu"} and all(p["call"]["role"] in P.PHONE_VOICES and p["call"]["roman"] for p in pages if "call" in p)
+    assert all(make_book.words_of(parts[-1]) not in r for r in asked if r != asked[-1] and not r.endswith(make_book.words_of(parts[-1]))), "never a later leaf"
+    monkeypatch.setattr(sarvam, "as_json", lambda *a, **k: {"line": LINE}); monkeypatch.setattr(sarvam, "_note", lambda *a: 1 / 0); r = send("call", **{**C, "read": make_book.words_of(pages[2]), "caller": pages[2]["call"]}).json(); assert r["who"] == "Kirti" and r["line"]["audio"], "the line is live, the caller is from the book"
+    monkeypatch.undo(); monkeypatch.setattr(sarvam, "casting", lambda *a: 1 / 0); assert all("call" not in p for p in make_book.make_pages(parts[:3])), "a caller that fails never stops a book"
+
+def test_everybody_in_an_added_book_keeps_their_voice(monkeypatch):
+    cast = {}; one = {"who": "Mini", "moment": "Mini hides a coin.", "hook": "Who saw me?", "mood": "scared"}
+    first = sarvam._caller(one, READ, cast); monkeypatch.setattr(sarvam, "client", None); assert sarvam._caller({**one, "hook": "Where do I hide it?"}, READ, cast)["role"] == first["role"]

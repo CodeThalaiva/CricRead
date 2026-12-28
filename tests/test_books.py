@@ -37,7 +37,7 @@ def test_text_becomes_a_playable_book():
 
 def test_the_first_over_is_ready_before_the_rest_is_made():
     pages = make_book.make_pages(make_book.leaves(STORY)); first = [next(pages) for _ in range(5)]
-    assert [p["page"] for p in first] == [2, 4, 6, 8, 10] and first[4]["stumps"] and len(calls("chat")) <= 6
+    assert [p["page"] for p in first] == [2, 4, 6, 8, 10] and first[4]["stumps"] and len(calls("chat")) <= 11
 
     assert len(list(pages)) == len(make_book.leaves(STORY)) - 5
 
