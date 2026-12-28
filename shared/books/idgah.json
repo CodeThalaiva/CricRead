@@ -36,9 +36,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Bachchon ko Eid ki jaldi, aur abbajaan ko paison ki!",
-    "speak": "दो run! बच्चों को ईद की जल्दी, और अब्बाजान को पैसों की!",
-    "en": "Two runs! The boys are in a hurry for Eid, and their fathers for money!"
+    "show": "Bachchon ko Eid ki jaldi, aur abbajaan ko paison ki!",
+    "speak": "बच्चों को ईद की जल्दी, और अब्बाजान को पैसों की!",
+    "en": "The boys are in a hurry for Eid, and their fathers for money!"
    },
    "next": {
     "ball": "slower"
@@ -60,9 +60,9 @@
     "right"
    ],
    "line": {
-    "show": "Chauka! Paanv mein joote nahi, aur daadi se kehta hai, tum darna nahi!",
-    "speak": "चौका! पाँव में जूते नहीं, और दादी से कहता है, तुम डरना नहीं!",
-    "en": "Four! No shoes on his feet, and he tells his grandmother, don't be afraid!"
+    "show": "Paanv mein joote nahi, aur daadi se kehta hai, tum darna nahi!",
+    "speak": "पाँव में जूते नहीं, और दादी से कहता है, तुम डरना नहीं!",
+    "en": "No shoes on his feet, and he tells his grandmother, don't be afraid!"
    },
    "next": {
     "ball": "full_toss"
@@ -82,9 +82,9 @@
     "right"
    ],
    "line": {
-    "show": "Chhakka! Hamid ki jeb mein teen paise. Bas teen! Aur woh chala mele!",
-    "speak": "छक्का! हामिद की जेब में तीन पैसे। बस तीन! और वो चला मेले!",
-    "en": "Six! Three paise in Hamid's pocket. Just three! And off he goes to the fair!"
+    "show": "Hamid ki jeb mein teen paise. Bas teen! Aur woh chala mele!",
+    "speak": "हामिद की जेब में तीन पैसे। बस तीन! और वो चला मेले!",
+    "en": "Three paise in Hamid's pocket. Just three! And off he goes to the fair!"
    },
    "next": {
     "ball": "full_toss"
@@ -113,9 +113,9 @@
     "right"
    ],
    "line": {
-    "show": "Ek run! Aadhi raat ko jinnaat aate hain, aur saari mithai khareed le jaate hain!",
-    "speak": "एक run! आधी रात को जिन्नात आते हैं, और सारी मिठाई ख़रीद ले जाते हैं!",
-    "en": "One run! The jinn come at midnight and buy up all the sweets!"
+    "show": "Aadhi raat ko jinnaat aate hain, aur saari mithai khareed le jaate hain!",
+    "speak": "आधी रात को जिन्नात आते हैं, और सारी मिठाई ख़रीद ले जाते हैं!",
+    "en": "The jinn come at midnight and buy up all the sweets!"
    },
    "next": {
     "ball": "googly"
@@ -171,9 +171,9 @@
     "लोग आपस में गले मिल रहे हैं। तब मिठाई और खिलौने की दूकानों पर धावा होता है। ग्रामीणों का यह दल इस विषय में बालकों से कम उत्साही नहीं है। यह देखो, हिंडोला है। एक पैसा देकर चढ़ जाओ। कभी आसमान पर जाते हुए मालूम होगे, कभी जमीन पर गिरते हुए। यह चर्खी है, लकड़ी के हाथी, घोड़े, ऊँट छड़ों से लटके हुए हैं। एक पैसा देकर बैठ जाओ और पच्चीस चक्करों का मजा लो। महमूद और मोहसिन और नूरे और सम्मी इन घोड़ों और ऊँटों पर बैठते हैं। हामिद दूर खड़ा है।"
    ],
    "line": {
-    "show": "Do run! Laakhon sir ek saath jhuke. Yahan na koi ameer, na koi gareeb.",
-    "speak": "दो run! लाखों सिर एक साथ झुके। यहाँ न कोई अमीर, न कोई ग़रीब।",
-    "en": "Two runs! A sea of heads bows together. Here nobody is rich and nobody is poor."
+    "show": "Laakhon sir ek saath jhuke. Yahan na koi ameer, na koi gareeb.",
+    "speak": "लाखों सिर एक साथ झुके। यहाँ न कोई अमीर, न कोई ग़रीब।",
+    "en": "A sea of heads bows together. Here nobody is rich and nobody is poor."
    },
    "next": {
     "ball": "full_toss"
@@ -200,9 +200,9 @@
     "right"
    ],
    "line": {
-    "show": "Chauka! Sipahi bika, vakeel bika! Aur Hamid kehta hai, mitti hi ke toh hain!",
-    "speak": "चौका! सिपाही बिका, वकील बिका! और हामिद कहता है, मिट्टी ही के तो हैं!",
-    "en": "Four! The soldier's sold, the lawyer's sold! And Hamid says, they're only clay!"
+    "show": "Sipahi bika, vakeel bika! Aur Hamid kehta hai, mitti hi ke toh hain!",
+    "speak": "सिपाही बिका, वकील बिका! और हामिद कहता है, मिट्टी ही के तो हैं!",
+    "en": "The soldier's sold, the lawyer's sold! And Hamid says, they're only clay!"
    },
    "next": {
     "ball": "googly",
@@ -235,9 +235,9 @@
     "left"
    ],
    "line": {
-    "show": "Chhakka! Rewdi dikhayi Hamid ko, aur kha gaya Mohsin khud!",
-    "speak": "छक्का! रेवड़ी दिखाई हामिद को, और खा गया मोहसिन ख़ुद!",
-    "en": "Six! He held the sweet out to Hamid, and then Mohsin ate it himself!"
+    "show": "Rewdi dikhayi Hamid ko, aur kha gaya Mohsin khud!",
+    "speak": "रेवड़ी दिखाई हामिद को, और खा गया मोहसिन ख़ुद!",
+    "en": "He held the sweet out to Hamid, and then Mohsin ate it himself!"
    },
    "next": {
     "ball": "slower"
@@ -265,9 +265,9 @@
     "right"
    ],
    "line": {
-    "show": "Ek run! Dukandaar bola paanch paise. Hamid bola teen! Sauda atka hai!",
-    "speak": "एक run! दुकानदार बोला पाँच पैसे। हामिद बोला तीन! सौदा अटका है!",
-    "en": "One run! The shopkeeper says five paise. Hamid says three! No deal yet!"
+    "show": "Dukandaar bola paanch paise. Hamid bola teen! Sauda atka hai!",
+    "speak": "दुकानदार बोला पाँच पैसे। हामिद बोला तीन! सौदा अटका है!",
+    "en": "The shopkeeper says five paise. Hamid says three! No deal yet!"
    },
    "next": {
     "ball": "googly",
@@ -336,9 +336,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Sher aaya toh sipahi bhaagega, aur chimta uski gardan par sawaar!",
-    "speak": "दो run! शेर आया तो सिपाही भागेगा, और चिमटा उसकी गर्दन पर सवार!",
-    "en": "Two runs! If a lion comes, the soldier will run, and the tongs will ride on its neck!"
+    "show": "Sher aaya toh sipahi bhaagega, aur chimta uski gardan par sawaar!",
+    "speak": "शेर आया तो सिपाही भागेगा, और चिमटा उसकी गर्दन पर सवार!",
+    "en": "If a lion comes, the soldier will run, and the tongs will ride on its neck!"
    },
    "next": {
     "ball": "bouncer"
@@ -361,9 +361,9 @@
     "हामिद को स्वीकार करना पड़ा कि खिलौनों को देखकर किसी की माँ इतनी खुश न होंगी, जितनी दादी चिमटे को देखकर होंगी। तीन पैसों ही में तो उसे सब कुछ करना था, और उन पैसों के इस उपयोग पर पछतावे की बिलकुल जरूरत न थी।"
    ],
    "line": {
-    "show": "Chauka! Teen paise ka chimta, aur poora maidan Hamid ke naam!",
-    "speak": "चौका! तीन पैसे का चिमटा, और पूरा मैदान हामिद के नाम!",
-    "en": "Four! Three paise worth of tongs, and the whole field belongs to Hamid!"
+    "show": "Teen paise ka chimta, aur poora maidan Hamid ke naam!",
+    "speak": "तीन पैसे का चिमटा, और पूरा मैदान हामिद के नाम!",
+    "en": "Three paise worth of tongs, and the whole field belongs to Hamid!"
    },
    "next": {
     "ball": "bouncer"
@@ -387,9 +387,9 @@
     "right"
    ],
    "line": {
-    "show": "Chhakka! Miyan bhishti neeche gire aur khel khatam! Do-do chaante alag se!",
-    "speak": "छक्का! मियाँ भिश्ती नीचे गिरे और खेल ख़त्म! दो-दो चाँटे अलग से!",
-    "en": "Six! Down goes the water carrier, and that's the end of him! And two slaps each on top!"
+    "show": "Miyan bhishti neeche gire aur khel khatam! Do-do chaante alag se!",
+    "speak": "मियाँ भिश्ती नीचे गिरे और खेल ख़त्म! दो-दो चाँटे अलग से!",
+    "en": "Down goes the water carrier, and that's the end of him! And two slaps each on top!"
    },
    "next": {
     "ball": "slower"
@@ -416,9 +416,9 @@
     "left"
    ],
    "line": {
-    "show": "Ek run! Saara gussa pighal gaya! Daadi ro rahi hai, aur duaayein de rahi hai!",
-    "speak": "एक run! सारा ग़ुस्सा पिघल गया! दादी रो रही है, और दुआएँ दे रही है!",
-    "en": "One run! All the anger has melted! She is crying, and blessing him!"
+    "show": "Saara gussa pighal gaya! Daadi ro rahi hai, aur duaayein de rahi hai!",
+    "speak": "सारा ग़ुस्सा पिघल गया! दादी रो रही है, और दुआएँ दे रही है!",
+    "en": "All the anger has melted! She is crying, and blessing him!"
    }
   }
  ],

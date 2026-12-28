@@ -37,9 +37,9 @@
     "आई म्हणाली, 'पाय नको रे चेपायला. मेले रोज चेपायचे तरी किती? तू सुध्दा कंटाळला असशील हो. पण मी तरी काय करू?'"
    ],
    "line": {
-    "show": "Do run! Bargad ke ek sau aath chakkar lagaane hain, aur Shyam ki maa beemaar hain!",
-    "speak": "दो run! बरगद के एक सौ आठ चक्कर लगाने हैं, और श्याम की माँ बीमार हैं!",
-    "en": "Two runs! There are a hundred and eight rounds of the banyan tree to walk, and Shyam's mother is ill!"
+    "show": "Bargad ke ek sau aath chakkar lagaane hain, aur Shyam ki maa beemaar hain!",
+    "speak": "बरगद के एक सौ आठ चक्कर लगाने हैं, और श्याम की माँ बीमार हैं!",
+    "en": "There are a hundred and eight rounds of the banyan tree to walk, and Shyam's mother is ill!"
    },
    "next": {
     "ball": "slower"
@@ -60,9 +60,9 @@
     "आईची म्लान मुद्रा खिन्न झाली. ती म्हणाली 'श्याम आईचे काम करावयास कसली रे लाज? हे देवाचे काम. ते करीत असता तुला कोणी हसले तर तेच वेडे ठरतील."
    ],
    "line": {
-    "show": "Chauka! Maa boleen, teen chakkar main lagaungi, baaki ke tum laga do, Shyam!",
-    "speak": "चौका! माँ बोलीं, तीन चक्कर मैं लगाऊँगी, बाक़ी के तुम लगा दो, श्याम!",
-    "en": "Four! Mother said, I will walk three rounds, you walk the rest for me, Shyam!"
+    "show": "Maa boleen, teen chakkar main lagaungi, baaki ke tum laga do, Shyam!",
+    "speak": "माँ बोलीं, तीन चक्कर मैं लगाऊँगी, बाक़ी के तुम लगा दो, श्याम!",
+    "en": "Mother said, I will walk three rounds, you walk the rest for me, Shyam!"
    },
    "next": {
     "ball": "full_toss"
@@ -86,9 +86,9 @@
     "right"
    ],
    "line": {
-    "show": "Chhakka! Maa ne poochha, naariyal chupke se khaaya tab sharm nahin aayi, aur ab aati hai?",
-    "speak": "छक्का! माँ ने पूछा, नारियल चुपके से खाया तब शर्म नहीं आई, और अब आती है?",
-    "en": "Six! Mother asked, you felt no shame when you sneaked the coconut, and now you do?"
+    "show": "Maa ne poochha, naariyal chupke se khaaya tab sharm nahin aayi, aur ab aati hai?",
+    "speak": "माँ ने पूछा, नारियल चुपके से खाया तब शर्म नहीं आई, और अब आती है?",
+    "en": "Mother asked, you felt no shame when you sneaked the coconut, and now you do?"
    },
    "next": {
     "ball": "slower"
@@ -111,9 +111,9 @@
     "right"
    ],
    "line": {
-    "show": "Ek run! Gaon ke bachche kuen mein dhadadhad kood rahe hain, aur Shyam wahan se bhaag nikla!",
-    "speak": "एक run! गाँव के बच्चे कुएँ में धड़ाधड़ कूद रहे हैं, और श्याम वहाँ से भाग निकला!",
-    "en": "One run! The village children are jumping into the well one after another, and Shyam has run away!"
+    "show": "Gaon ke bachche kuen mein dhadadhad kood rahe hain, aur Shyam wahan se bhaag nikla!",
+    "speak": "गाँव के बच्चे कुएँ में धड़ाधड़ कूद रहे हैं, और श्याम वहाँ से भाग निकला!",
+    "en": "The village children are jumping into the well one after another, and Shyam has run away!"
    },
    "next": {
     "ball": "googly",
@@ -180,9 +180,9 @@
     "left"
    ],
    "line": {
-    "show": "Do run! Shyam anaaj ki kothi ke peeche billi jaisa chhipa tha, par Bhaskar ne dekh liya!",
-    "speak": "दो run! श्याम अनाज की कोठी के पीछे बिल्ली जैसा छिपा था, पर भास्कर ने देख लिया!",
-    "en": "Two runs! Shyam was hiding like a cat behind the grain bin, but Bhaskar saw him!"
+    "show": "Shyam anaaj ki kothi ke peeche billi jaisa chhipa tha, par Bhaskar ne dekh liya!",
+    "speak": "श्याम अनाज की कोठी के पीछे बिल्ली जैसा छिपा था, पर भास्कर ने देख लिया!",
+    "en": "Shyam was hiding like a cat behind the grain bin, but Bhaskar saw him!"
    },
    "next": {
     "ball": "bouncer"
@@ -211,9 +211,9 @@
     "right"
    ],
    "line": {
-    "show": "Chauka! Shyam hilne ko taiyaar nahin, aur aaj maa bhi maanne waali nahin.",
-    "speak": "चौका! श्याम हिलने को तैयार नहीं, और आज माँ भी मानने वाली नहीं.",
-    "en": "Four! Shyam won't move, and today his mother won't give in either."
+    "show": "Shyam hilne ko taiyaar nahin, aur aaj maa bhi maanne waali nahin.",
+    "speak": "श्याम हिलने को तैयार नहीं, और आज माँ भी मानने वाली नहीं.",
+    "en": "Shyam won't move, and today his mother won't give in either."
    },
    "next": {
     "ball": "bouncer"
@@ -243,9 +243,9 @@
     "right"
    ],
    "line": {
-    "show": "Chhakka! Pehle kisi ne dhakka diya, aur phir Shyam khud kood gaya! Shaabaash!",
-    "speak": "छक्का! पहले किसी ने धक्का दिया, और फिर श्याम खुद कूद गया! शाबाश!",
-    "en": "Six! First somebody pushed him, and then Shyam jumped in himself! Well done!"
+    "show": "Pehle kisi ne dhakka diya, aur phir Shyam khud kood gaya! Shaabaash!",
+    "speak": "पहले किसी ने धक्का दिया, और फिर श्याम खुद कूद गया! शाबाश!",
+    "en": "First somebody pushed him, and then Shyam jumped in himself! Well done!"
    },
    "next": {
     "ball": "slower"
@@ -271,9 +271,9 @@
     "right"
    ],
    "line": {
-    "show": "Ek run! Maa ne nishaanon par tel lagaaya, aur boleen, koi mere Shyam ko darpok na kahe.",
-    "speak": "एक run! माँ ने निशानों पर तेल लगाया, और बोलीं, कोई मेरे श्याम को डरपोक न कहे.",
-    "en": "One run! Mother put oil on the marks, and said, let nobody call my Shyam a coward."
+    "show": "Maa ne nishaanon par tel lagaaya, aur boleen, koi mere Shyam ko darpok na kahe.",
+    "speak": "माँ ने निशानों पर तेल लगाया, और बोलीं, कोई मेरे श्याम को डरपोक न कहे.",
+    "en": "Mother put oil on the marks, and said, let nobody call my Shyam a coward."
    }
   }
  ]

@@ -37,9 +37,9 @@
     "Nobody ever came back from there with a ball."
    ],
    "line": {
-    "show": "Two runs! And the ball is in the scariest garden in the street!",
-    "speak": "Two runs! And the ball is in the scariest garden in the street!",
-    "en": "Two runs! And the ball is in the scariest garden in the street!"
+    "show": "And the ball is in the scariest garden in the street!",
+    "speak": "And the ball is in the scariest garden in the street!",
+    "en": "And the ball is in the scariest garden in the street!"
    },
    "next": {
     "ball": "slower"
@@ -56,9 +56,9 @@
     "Gappu put out his hand and pulled the cloth away."
    ],
    "line": {
-    "show": "Four! He has opened the basket. What has he found?",
-    "speak": "Four! He has opened the basket. What has he found?",
-    "en": "Four! He has opened the basket. What has he found?"
+    "show": "He has opened the basket. What has he found?",
+    "speak": "He has opened the basket. What has he found?",
+    "en": "He has opened the basket. What has he found?"
    },
    "next": {
     "ball": "googly",
@@ -81,9 +81,9 @@
     "She picked up a red ball. Then a mischievous smile came to her face."
    ],
    "line": {
-    "show": "Six! A basket of lost balls, and Mrs. Pinto is right behind him!",
-    "speak": "Six! A basket of lost balls, and Mrs. Pinto is right behind him!",
-    "en": "Six! A basket of lost balls, and Mrs. Pinto is right behind him!"
+    "show": "A basket of lost balls, and Mrs. Pinto is right behind him!",
+    "speak": "A basket of lost balls, and Mrs. Pinto is right behind him!",
+    "en": "A basket of lost balls, and Mrs. Pinto is right behind him!"
    },
    "next": {
     "ball": "bouncer"
@@ -100,9 +100,9 @@
     "“Out,” said Mrs. Pinto, and for the first time in years, she laughed."
    ],
    "line": {
-    "show": "One run! Mrs. Pinto can bowl! The middle stump is gone!",
-    "speak": "One run! Mrs. Pinto can bowl! The middle stump is gone!",
-    "en": "One run! Mrs. Pinto can bowl! The middle stump is gone!"
+    "show": "Mrs. Pinto can bowl! The middle stump is gone!",
+    "speak": "Mrs. Pinto can bowl! The middle stump is gone!",
+    "en": "Mrs. Pinto can bowl! The middle stump is gone!"
    },
    "next": {
     "ball": "slower"

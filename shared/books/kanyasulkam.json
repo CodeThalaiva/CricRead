@@ -35,9 +35,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Saamaan ke bees rupaye naach-gaane par ud gaye, aur ab Girisam sabka karzdaar hai!",
-    "speak": "दो run! सामान के बीस रुपये नाच-गाने पर उड़ गए, और अब गिरीशम सबका कर्ज़दार है!",
-    "en": "Two runs! Twenty rupees meant for the shopping went on dancing girls, and now Girisam owes everyone!"
+    "show": "Saamaan ke bees rupaye naach-gaane par ud gaye, aur ab Girisam sabka karzdaar hai!",
+    "speak": "सामान के बीस रुपये नाच-गाने पर उड़ गए, और अब गिरीशम सबका कर्ज़दार है!",
+    "en": "Twenty rupees meant for the shopping went on dancing girls, and now Girisam owes everyone!"
    },
    "next": {
     "ball": "slower"
@@ -59,9 +59,9 @@
     "నీ మాష్టరుకి నన్ను చూస్తే కిట్టదు. అందుచాత నిన్ను ఫెయిల్‌ చేశాడు గాని, లేకుంటే నువ్వేవిఁటి ఫెయిల్‌ కావడవేఁవిటి! అతనికీ నాకూ యెందుకు విరోధం వొచ్చిందో తెలిసిందా?"
    ],
    "line": {
-    "show": "Chauka! Girisam shehar se bhaagne ki soch raha hai, aur tabhi chela Venkatesam aata dikha!",
-    "speak": "चौका! गिरीशम शहर से भागने की सोच रहा है, और तभी चेला वेंकटेशम आता दिखा!",
-    "en": "Four! Girisam is thinking of running away from town, and just then he sees his student Venkatesam!"
+    "show": "Girisam shehar se bhaagne ki soch raha hai, aur tabhi chela Venkatesam aata dikha!",
+    "speak": "गिरीशम शहर से भागने की सोच रहा है, और तभी चेला वेंकटेशम आता दिखा!",
+    "en": "Girisam is thinking of running away from town, and just then he sees his student Venkatesam!"
    },
    "next": {
     "ball": "bouncer"
@@ -83,9 +83,9 @@
     "left"
    ],
    "line": {
-    "show": "Chhakka! Girisam kehta hai, mujhse baat karna hi ek education hai!",
-    "speak": "छक्का! गिरीशम कहता है, मुझसे बात करना ही एक education है!",
-    "en": "Six! Girisam says, just talking to me is an education!"
+    "show": "Girisam kehta hai, mujhse baat karna hi ek education hai!",
+    "speak": "गिरीशम कहता है, मुझसे बात करना ही एक education है!",
+    "en": "Girisam says, just talking to me is an education!"
    },
    "next": {
     "ball": "full_toss"
@@ -112,9 +112,9 @@
     "left"
    ],
    "line": {
-    "show": "Ek run! Venkatesam pita ke gusse se dar raha hai, aur Girisam ke paas ek upaay hai!",
-    "speak": "एक run! वेंकटेशम पिता के गुस्से से डर रहा है, और गिरीशम के पास एक उपाय है!",
-    "en": "One run! Venkatesam is scared of his father's temper, and Girisam has a way out!"
+    "show": "Venkatesam pita ke gusse se dar raha hai, aur Girisam ke paas ek upaay hai!",
+    "speak": "वेंकटेशम पिता के गुस्से से डर रहा है, और गिरीशम के पास एक उपाय है!",
+    "en": "Venkatesam is scared of his father's temper, and Girisam has a way out!"
    },
    "next": {
     "ball": "googly",
@@ -176,9 +176,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Mithaai laao, gaadi taiyaar rakho, aur kisi ko khabar na ho! Girisam ka hukm hai!",
-    "speak": "दो run! मिठाई लाओ, गाड़ी तैयार रखो, और किसी को खबर न हो! गिरीशम का हुक्म है!",
-    "en": "Two runs! Bring sweets, keep the cart ready, and don't let anyone know! Those are Girisam's orders!"
+    "show": "Mithaai laao, gaadi taiyaar rakho, aur kisi ko khabar na ho! Girisam ka hukm hai!",
+    "speak": "मिठाई लाओ, गाड़ी तैयार रखो, और किसी को खबर न हो! गिरीशम का हुक्म है!",
+    "en": "Bring sweets, keep the cart ready, and don't let anyone know! Those are Girisam's orders!"
    }
   }
  ]

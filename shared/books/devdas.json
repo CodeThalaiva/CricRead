@@ -38,9 +38,9 @@
     "right"
    ],
    "line": {
-    "show": "Do run! Bhari dopahar mein Devdas ko padhna nahin hai, use patang udaani hai!",
-    "speak": "दो run! भरी दोपहर में देवदास को पढ़ना नहीं है, उसे पतंग उड़ानी है!",
-    "en": "Two runs! In the middle of a hot day Devdas doesn't want to study, he wants to fly kites!"
+    "show": "Bhari dopahar mein Devdas ko padhna nahin hai, use patang udaani hai!",
+    "speak": "भरी दोपहर में देवदास को पढ़ना नहीं है, उसे पतंग उड़ानी है!",
+    "en": "In the middle of a hot day Devdas doesn't want to study, he wants to fly kites!"
    },
    "next": {
     "ball": "full_toss"
@@ -67,9 +67,9 @@
     "right"
    ],
    "line": {
-    "show": "Chauka! Bhulo hisaab likh raha hai, aur uske theek peeche choone ka dher hai!",
-    "speak": "चौका! भुलो हिसाब लिख रहा है, और उसके ठीक पीछे चूने का ढेर है!",
-    "en": "Four! Bhulo is writing out the sum, and right behind him is a pile of lime!"
+    "show": "Bhulo hisaab likh raha hai, aur uske theek peeche choone ka dher hai!",
+    "speak": "भुलो हिसाब लिख रहा है, और उसके ठीक पीछे चूने का ढेर है!",
+    "en": "Bhulo is writing out the sum, and right behind him is a pile of lime!"
    },
    "next": {
     "ball": "googly",
@@ -102,9 +102,9 @@
     "ভুলো কহিল,—অ্যাঁ—অ্যাঁ—অ্যাঁ—"
    ],
    "line": {
-    "show": "Chhakka! Bhulo seedha choone mein gira, aur Paru hanste-hanste zameen par lot gayi!",
-    "speak": "छक्का! भुलो सीधा चूने में गिरा, और पारू हँसते-हँसते ज़मीन पर लोट गई!",
-    "en": "Six! Bhulo fell straight into the lime, and Paru is rolling on the floor with laughter!"
+    "show": "Bhulo seedha choone mein gira, aur Paru hanste-hanste zameen par lot gayi!",
+    "speak": "भुलो सीधा चूने में गिरा, और पारू हँसते-हँसते ज़मीन पर लोट गई!",
+    "en": "Bhulo fell straight into the lime, and Paru is rolling on the floor with laughter!"
    },
    "next": {
     "ball": "full_toss"
@@ -135,9 +135,9 @@
     "right"
    ],
    "line": {
-    "show": "Ek run! Bachche haanfte hue khaali haath laut aaye, Devdas pakda nahin gaya, aur wo to eenten phenkta hai!",
-    "speak": "एक run! बच्चे हाँफते हुए ख़ाली हाथ लौट आए, देवदास पकड़ा नहीं गया, और वो तो ईंटें फेंकता है!",
-    "en": "One run! The boys came back panting and empty-handed, they could not catch Devdas, and he throws bricks!"
+    "show": "Bachche haanfte hue khaali haath laut aaye, Devdas pakda nahin gaya, aur wo to eenten phenkta hai!",
+    "speak": "बच्चे हाँफते हुए ख़ाली हाथ लौट आए, देवदास पकड़ा नहीं गया, और वो तो ईंटें फेंकता है!",
+    "en": "The boys came back panting and empty-handed, they could not catch Devdas, and he throws bricks!"
    },
    "next": {
     "ball": "length"
@@ -204,9 +204,9 @@
     "তাহার পর আঁচলে মুড়ি বাঁধিয়া জমিদারদের একটা আমবাগানের ভিতর প্রবেশ করিল। বাগানটা তাহাদেরই বাটীর নিকটে, এবং ইহারই একান্তে একটা বাঁশঝাড় ছিল। সে জানিত, লুকাইয়া তামাক খাইবার জন্য দেবদাস এই বাঁশঝাড়ের মধ্যে কতকটা স্থান পরিষ্কার করিয়া রাখিয়াছিল। পলাইয়া লুকাইয়া থাকিতে হইলে ইহাই তাহার গুপ্তস্থান। ভিতরে প্রবেশ করিয়া পার্ব্বতী দেখিল, বাঁশঝোপের মধ্যে দেবদাস ছোট একটা হুঁকা হাতে বসিয়া আছে এবং বিজ্ঞের মতো ধূমপান করিতেছে। মুখখানা বড় গম্ভীর—যথেষ্ট দুর্ভাবনার চিহ্ন তাহাতে প্রকাশ পাইতেছে।"
    ],
    "line": {
-    "show": "Do run! Paru ki hansi rukti nahin, par Devdas ka pata wo nahin bataayegi!",
-    "speak": "दो run! पारू की हँसी रुकती नहीं, पर देवदास का पता वो नहीं बताएगी!",
-    "en": "Two runs! Paru can't stop laughing, but she won't tell where Devdas is!"
+    "show": "Paru ki hansi rukti nahin, par Devdas ka pata wo nahin bataayegi!",
+    "speak": "पारू की हँसी रुकती नहीं, पर देवदास का पता वो नहीं बताएगी!",
+    "en": "Paru can't stop laughing, but she won't tell where Devdas is!"
    },
    "next": {
     "ball": "slower"
@@ -243,9 +243,9 @@
     "আগে জল নিয়ে আয়—"
    ],
    "line": {
-    "show": "Chauka! Devdas baans ke jhurmut mein mila, aur Paru aanchal mein murmure laayi hai!",
-    "speak": "चौका! देवदास बाँस के झुरमुट में मिला, और पारू आँचल में मुरमुरे लाई है!",
-    "en": "Four! Devdas was in the bamboo grove, and Paru has brought puffed rice in her sari!"
+    "show": "Devdas baans ke jhurmut mein mila, aur Paru aanchal mein murmure laayi hai!",
+    "speak": "देवदास बाँस के झुरमुट में मिला, और पारू आँचल में मुरमुरे लाई है!",
+    "en": "Devdas was in the bamboo grove, and Paru has brought puffed rice in her sari!"
    },
    "next": {
     "ball": "slower"
@@ -275,9 +275,9 @@
     "বাড়ি গিয়া বিছানায় শুইয়া অনেকক্ষণ কাঁদিয়া-কাটিয়া ঘুমাইয়া পড়িল,—সে রাত্রে ভাত পর্য্যন্ত খাইল না।"
    ],
    "line": {
-    "show": "Chhakka! Paru ne wo baat gusse mein kahi thi, aur us raat usne khaana bhi nahin khaaya.",
-    "speak": "छक्का! पारू ने वो बात गुस्से में कही थी, और उस रात उसने खाना भी नहीं खाया.",
-    "en": "Six! Paru had said it in anger, and that night she did not even eat."
+    "show": "Paru ne wo baat gusse mein kahi thi, aur us raat usne khaana bhi nahin khaaya.",
+    "speak": "पारू ने वो बात गुस्से में कही थी, और उस रात उसने खाना भी नहीं खाया.",
+    "en": "Paru had said it in anger, and that night she did not even eat."
    }
   }
  ]

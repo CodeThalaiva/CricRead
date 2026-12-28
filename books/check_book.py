@@ -49,6 +49,9 @@ def problems(b: dict) -> list[str]:
                 if not HINDI.search(l["speak"]): say("speak must be in Hindi script")
                 if HINDI.search(l["show"]): say("show must be in Roman letters")
                 if len(l["speak"]) > 260: say("the line is too long to say between pages")
+                r = l.get("reply")                         # what his friend answers. Not every line has one
+                if r and (not all(r.get(k) for k in ("show", "speak", "en")) or not HINDI.search(r["speak"]) or HINDI.search(r["show"])):
+                    say("the reply needs show in Roman letters, speak in Hindi script, and en")
         q = p.get("next")
         if q and i == len(numbers) - 1: say("the last page has no next ball")
         if q and q["ball"] not in BALLS: say(f'unknown ball "{q["ball"]}"')
