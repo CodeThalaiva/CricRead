@@ -15,7 +15,7 @@ const css = `
 @media (prefers-reduced-motion:no-preference){.morning .wheel.bright{animation:wake .4s ease-out}@keyframes wake{from{opacity:.3}}}`;
 
 export default function morning(el, game) {
-  const { rules, art, inn, book } = game, ball = rules.newBall(inn, book), shots = rules.wheel(inn), hello = game.line("morning"); let gone = false, turn = 0, own = null;
+  const { rules, art, inn, book } = game, ball = rules.newBall(inn, book), shots = rules.wheel(inn), hello = game.live("morning"); let hers = null, gone = false, turn = 0, own = null;
   el.innerHTML = `<style>${css}</style><div class="morning"><header><a class="brand" href="#home">${art.brand}</a><span class="soft" style="text-align:right"><span class="title">${art.esc(book.title)}, </span><b style="color:var(--ball)">${inn.runs} not out</b></span></header>
     <main><section class="say" aria-live="polite"></section><div class="wheel">${art.wheel(shots, { faded: true })}</div></main></div>`;
   const $ = s => el.querySelector(s), start = `<button type="button" class="btn red" data-start>Start reading page ${game.leaf.page}</button>`;
@@ -48,7 +48,7 @@ export default function morning(el, game) {
   async function judge(text, audio) {
     const mine = next(); game.sound.hush(.2); $("form").hidden = true; $(".big").textContent = "Let me check."; let r, quiet;
     try { r = await game.api.newBall({ ...game.ctx(), text, stumps: [{ cue: ball.cue, idea: ball.idea }] }, audio); } catch (e) { quiet = audio && e.status === 422; if (!quiet) console.error(e); }
-    if (gone || mine !== turn) return; if (quiet) { $(".big").textContent = "Remember last time?"; return silence(); }
+    if (r?.held) hers = game.live("held", { text: ball.idea }); if (gone || mine !== turn) return; if (quiet) { $(".big").textContent = "Remember last time?"; return silence(); }
     result(!r ? "bad_light" : r.held ? "held" : "missed", r);
   }
   function result(kind, r) {
@@ -57,8 +57,11 @@ export default function morning(el, game) {
       ${kind === "bad_light" ? "" : `<p class="ask">${art.esc(ball.cue)}: ${art.esc(ball.idea)}.</p>`}<div><p data-show style="margin:0;font-weight:600"></p><p class="soft" data-en style="margin:4px 0 0"></p></div>${start}`;
     show(line); begin(); $("[data-start]").focus();
     if (kind === "held") { $(".wheel").innerHTML = art.wheel(shots, { bright: true }); $(".wheel").classList.add("bright"); game.sound.play("roar", .7); }
-    game.ready(line).then(l => { if (!gone && mine === turn) { show(l); game.sound.say(l); } });
+    (async () => {                               // the caller first, and then his friend
+      const old = () => gone || mine !== turn, l = await game.ready(line); if (old()) return; show(l); await game.sound.say(l); if (old() || kind === "bad_light") return;
+      const she = await game.ready(await game.either(hers, 1500, "friend_" + kind)); if (old()) return; show(she); game.sound.say(she, .3);
+    })();
   }
-  question(); game.sound.play("bell"); const first = turn; game.say(hello).then(() => { if (!gone && first === turn) listen(); });      // the microphone opens when he has finished
+  question(); game.sound.play("bell"); const first = turn; game.either(hello, 2600, "morning").then(l => gone || first !== turn || game.say(l)).then(() => { if (!gone && first === turn) listen(); });      // the microphone opens when he has finished
   return () => { gone = true; own?.stop(); game.mic.stop(); };
 }

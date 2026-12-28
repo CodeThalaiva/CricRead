@@ -1,5 +1,5 @@
 /* YOUR INNINGS ON RADIO, after the last page. The locked look: docs/screens/13-radio.png
-   The commentator opens, then the biggest shot from the beginning, the middle and the end of the book, then he says goodbye. The words are the lines that were written for those pages, so nothing about the story is made up here.
+   The host of the night opens the show, then come the biggest shots from the beginning, the middle and the end of the book, called and told by the commentator with his friend next to him, and the host says goodbye. Sarvam tells those pages again for this show, and only the words of the page are given to it, so nothing is made up here.
    The record: one line for every scoring page, in the order they were read. White is what plays now. */
 const RED = "#C8162C", LIGHT = "#7FB39A", INK = "#0F2A1E";
 const css = `
@@ -17,7 +17,7 @@ const css = `
 
 /* The biggest shot from each third of the book: { page, runs, line }. Only this innings, and only pages that have a line. The first one wins when two are equal. */
 export function best(inn, book) {
-  const shots = inn.shots.filter(s => s.no === inn.no && s.runs > 0).map(s => ({ page: s.page, runs: s.runs, line: book.pages.find(p => p.page === s.page)?.line })).filter(s => s.line), n = shots.length;
+  const shots = inn.shots.filter(s => s.no === inn.no && s.runs > 0).map(s => ({ page: s.page, runs: s.runs, leaf: book.pages.find(p => p.page === s.page) })).map(s => ({ ...s, line: s.leaf?.line })).filter(s => s.line), n = shots.length;
   return [0, 1, 2].map(k => shots.slice(Math.round(n * k / 3), Math.round(n * (k + 1) / 3))).filter(t => t.length).map(t => t.reduce((a, s) => (s.runs > a.runs ? s : a)));
 }
 /* What the innings says about the reader: [number, words]. Counted, never guessed. What has nothing kind to say is left out. */
@@ -39,35 +39,38 @@ function record(art, game, picks) {
 }
 
 export default function radio(el, game) {
-  const { art, inn, book, state } = game, picks = best(inn, book), english = l => (state.lang === "en-IN" ? { show: l.en, speak: l.en, en: "", lang: "en-IN" } : { lang: "hi-IN", ...l });
-  const parts = [{ title: "He opens the show", sub: "Your name and your score", line: game.line("reel_open"), sounds: [["bell", .7, 0], ["cheer", .5, 300]] },
-    ...picks.map((p, i) => ({ title: picks.length === 3 ? `Best shot, ${place[i]}` : "One of your best shots", sub: `Page ${p.page}, ${some(p.runs)}`, line: english(p.line), pick: i, sounds: [["bat", 1, 0], [p.runs === 6 ? "roar" : p.runs === 4 ? "cheer" : "clap", .55, 250]] })),
-    { title: "He closes the show", sub: "The crowd roars", line: game.line("reel_close"), sounds: [["dhol", .5, 0], ["roar", .7, 900]] }];
+  const { art, inn, book, state } = game, picks = best(inn, book), host = async key => game.ready(await game.either(game.live(key), 4000, key)), english = l => l && (state.lang === "en-IN" ? { show: l.en, speak: l.en, en: "", lang: "en-IN" } : { lang: "hi-IN", ...l });
+  /* that page told again, in words nobody has heard. The book's own line is there for when Sarvam is slow or there is no key */
+  const told = async p => { const live = game.api.line({ ...game.ctx(), page: p.page, hit: p.runs, read: game.rules.textOf(p.leaf) }).catch(() => null), l = (await Promise.race([live, new Promise(r => setTimeout(r, 9000))])) || { ...english(p.line), reply: english(p.line.reply) }; return [[game.ready(game.line("c" + p.runs))], [game.ready(l)], ...(l.reply ? [[game.ready(l.reply), .3]] : [])]; };
+  const parts = [{ title: "He opens the show", sub: "Your name and your score", says: [[host("reel_open")]], sounds: [["bell", .7, 0], ["cheer", .5, 300]] },
+    ...picks.map((p, i) => ({ title: picks.length === 3 ? `Best shot, ${place[i]}` : "One of your best shots", sub: `Page ${p.page}, ${some(p.runs)}`, says: told(p), pick: i, sounds: [["bat", 1, 0], [p.runs === 6 ? "roar" : p.runs === 4 ? "cheer" : "clap", .55, 250]] })),
+    { title: "He closes the show", sub: "The crowd roars", says: [[host("reel_close")]], sounds: [["dhol", .5, 0], ["roar", .7, 900]] }];
   let at = 0, playing = false, turn = 0, gone = false; const timers = [];
   el.innerHTML = `<style>${css}</style><div class="reel"><main><section class="left"><h1>Your innings,<br>on record.</h1><p class="soft">${picks.length === 3 ? "Your biggest shot from the beginning, middle and end." : "Your innings, as the whole ground heard it."}</p>
       <ol>${parts.map((p, i) => `<li><button type="button" data-part="${i}"><i></i><span><b>${p.title}</b><small>${p.sub}</small></span><time></time></button></li>`).join("")}</ol>
       <div class="go"><button type="button" class="btn red" data-play>Play</button><button type="button" class="link" data-ticket>Back to my ticket</button></div></section>
     <section class="right">${record(art, game, picks)}<p class="key"><span><i style="--c:${RED}"></i>4 or 6 runs</span><span><i style="--c:${LIGHT}"></i>1 or 2 runs</span><span><i style="--c:#fff;box-shadow:0 0 0 2px var(--ink)"></i>playing now</span></p></section></main>
     <section class="facts" aria-label="What your innings says">${facts(inn).map(([n, w]) => `<div><b>${n}</b><span>${w}</span></div>`).join("")}</section></div>`;
-  const $ = s => el.querySelector(s), rows = [...el.querySelectorAll("li")], voices = parts.map(p => game.ready(p.line)), wait = ms => new Promise(r => timers.push(setTimeout(r, ms)));
+  const $ = s => el.querySelector(s), rows = [...el.querySelectorAll("li")], wait = ms => new Promise(r => timers.push(setTimeout(r, ms)));
   function show() {
-    rows.forEach((li, i) => { const p = parts[i], now = i === at && at < parts.length && (playing || turn > 0); li.className = now ? "now" : i < at ? "done" : ""; li.querySelector("small").textContent = now ? `"${p.said || p.line.show}"` : p.sub; li.querySelector("button").setAttribute("aria-current", now); });
+    rows.forEach((li, i) => { const p = parts[i], now = i === at && at < parts.length && (playing || turn > 0); li.className = now ? "now" : i < at ? "done" : ""; li.querySelector("small").textContent = now ? `"${p.said || "..."}"` : p.sub; li.querySelector("button").setAttribute("aria-current", now); });
     el.querySelectorAll("[data-shot]").forEach(g => { const p = parts[at], on = playing && p?.pick !== undefined && +g.dataset.shot === p.pick, line = g.querySelector("path"), dot = g.querySelector("circle"), n = g.querySelector("text"); line.dataset.c ||= line.getAttribute("stroke"); line.setAttribute("stroke", on ? "#fff" : line.dataset.c); if (dot) { dot.dataset.c ||= dot.getAttribute("fill"); dot.setAttribute("fill", on ? "#fff" : dot.dataset.c); n.setAttribute("fill", on ? RED : "#fff"); } });
     $("[data-play]").textContent = playing ? "Pause" : at >= parts.length ? "Play again" : turn ? "Play on" : "Play";
   }
   /* A pause starts the same part again, because half a sentence helps nobody. */
   function pause() { turn++; playing = false; timers.splice(0).forEach(clearTimeout); game.sound.hush(.3); show(); }
   async function play(from) {
-    const mine = ++turn, old = () => gone || mine !== turn; timers.splice(0).forEach(clearTimeout); game.sound.hush(.1); at = from; playing = true;
+    const mine = ++turn, old = () => gone || mine !== turn; timers.splice(0).forEach(clearTimeout); game.sound.hush(.1); game.sound.ground(.45); at = from; playing = true;
     for (; at < parts.length; at++) {
-      const p = parts[at]; show(); const l = await voices[at]; if (old()) return; p.said = l.show; show();
+      const p = parts[at]; show(); const says = await p.says; await says[0][0]; if (old()) return;
       for (const [name, v, ms] of p.sounds) timers.push(setTimeout(() => { if (!old()) game.sound.play(name, v); }, ms));
-      await wait(p.pick === undefined ? 700 : 450); if (old()) return; await Promise.all([game.sound.say(l), wait(2200)]); if (old()) return; await wait(250); if (old()) return;      // 2.2 seconds at least, so that somebody without sound can read it
+      await wait(p.pick === undefined ? 700 : 450); for (const [soon, seat] of says) { const l = await soon; if (old()) return; p.said = l.show; show(); await game.sound.say(l, seat); if (old()) return; await wait(180); if (old()) return; }
     }
-    playing = false; show();
+    playing = false; show(); timers.push(setTimeout(() => game.sound.hush(2), 1500));
   }
   /* the times appear when every voice is here and we know how long it is */
-  Promise.all(voices.map(async v => { const l = await v; if (!l.audio) return 0; return new Promise(r => { const a = new Audio("data:audio/mpeg;base64," + l.audio); a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(0); }); })).then(d => { if (gone || !d.every(Boolean)) return; let t = 0; rows.forEach((li, i) => { li.querySelector("time").textContent = clock(t); t += Math.max(2.2, d[i]) + (parts[i].pick === undefined ? .95 : .7); }); });
+  const long = async v => { const l = await v; if (!l?.audio) return 0; return new Promise(r => { const a = new Audio("data:audio/mpeg;base64," + l.audio); a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(0); }); };
+  Promise.all(parts.map(async p => { const all = await Promise.all((await p.says).map(([v]) => long(v))); return all.every(Boolean) && all.reduce((a, b) => a + b + .18, 0); })).then(d => { if (gone || !d.every(Boolean)) return; let t = 0; rows.forEach((li, i) => { li.querySelector("time").textContent = clock(t); t += d[i] + (parts[i].pick === undefined ? .7 : .45); }); });
   $("[data-play]").onclick = () => (playing ? pause() : play(at >= parts.length ? 0 : at)); rows.forEach((li, i) => { li.querySelector("button").onclick = () => play(i); }); $("[data-ticket]").onclick = () => game.go("finish", { back: true });
   show(); play(0);
   return () => { gone = true; timers.forEach(clearTimeout); game.sound.hush(.3); };

@@ -63,9 +63,9 @@ export default function toss(el, game) {
     e.preventDefault(); const name = $("#who").value.replace(/[^\p{L}\p{M} ]/gu, "").trim(); if (!name) return $("#who").focus();
     form.querySelector(".red").disabled = true; state.name = name; game.save();
     try { await game.open(note.id || "super-over"); } catch (e) { $("[data-hello]").textContent = e.message; form.querySelector(".red").disabled = false; return; }
-    await Promise.race([game.mic.ask(), new Promise(r => setTimeout(r, 10000))]); if (gone) return;      // someone who ignores the browser's question still gets to play
-    const hello = game.line("start"); $("[data-hello]").textContent = hello.show;
-    await Promise.race([Promise.all([game.say(hello), new Promise(r => setTimeout(r, 1600))]), new Promise(r => setTimeout(r, 5000))]); if (!gone) game.go("crease");
+    const soon = game.live("start"); await Promise.race([game.mic.ask(), new Promise(r => setTimeout(r, 10000))]); if (gone) return;      // someone who ignores the browser's question still gets to play
+    const hello = await game.either(soon, 2600, "start"); if (gone) return; $("[data-hello]").textContent = hello.show;
+    await Promise.race([Promise.all([game.say(hello), new Promise(r => setTimeout(r, 1600))]), new Promise(r => setTimeout(r, 9000))]); if (!gone) game.go("crease");
   };
   const skip = e => { if (!asked && !(e.key === "Enter" && e.target.tagName === "A") && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key.length === 1 || /^(Arrow|Enter|Escape)/.test(e.key))) { e.preventDefault(); askName(); } }; $(".skip").onclick = askName;
   addEventListener("keydown", skip);

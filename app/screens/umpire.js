@@ -142,7 +142,7 @@ export default function umpire(el, game) {
     const mine = next(); let r; asking = false; game.sound.hush(.2); answer(""); paint.buttons(); put({ show: "" }); said(text); paint.big(); arrive();
     paint.live("thinking", game.api.live); game.sound.play("heart"); beat = setInterval(() => game.sound.play("heart"), 1100); late = setTimeout(() => paint.live("slow", game.api.live), 7000);
     const sure = known?.text === text ? { said_en: known.said_en, said_lang: known.said_lang } : {};
-    try { r = await game.api.umpire({ ...game.ctx(), text, ...sure, round, before, near, read: game.finished() }); } catch (e) { console.error(e); }
+    try { r = await game.api.umpire({ ...game.ctx(), text, ...sure, round, before, near, now, read: game.finished() }); } catch (e) { console.error(e); }
     if (gone || mine !== turn) return;
     next(); game.sound.hush(.2);
     if (r) return decide(r);
@@ -179,14 +179,19 @@ export default function umpire(el, game) {
   function choices() {
     paint.buttons(round === 1 ? ["stay", true, back] : ["last", true, back], [round === 1 ? "quiet" : "leaving", false, () => decide({ verdict: "not_out" })]);
   }
-  const ask = () => speak(near ? game.line("why_near", { mark: near.mark, turns: near.turns }) : game.line("why"), true);
+  /* He says "hold on" at once, and while he says it Sarvam finishes his question: about the page they have just closed, or how near the fifty is. So it is another one every time */
+  let now = null, why = game.note.why; const think = () => (near ? game.ready(game.line("why_near", { mark: near.mark, turns: near.turns })) : game.live("why", { read: game.finished() }));
+  async function ask() {
+    why ||= think(); const hold = speak(game.line("hold"), true), mine = turn; await hold; if (gone || mine !== turn) return;
+    const l = await game.either(why, 2600, "why"); if (gone || mine !== turn) return; now = l.now; if (l.audio) put(l); speak(l, !l.audio);
+  }
   const again_in = () => { for (const name in given) painters[name](...given[name]); fit(); };
   let picks = 0;
   /* They picked a language. The page stays as it is until the words are here, a second or two the first time. Then all of it changes at once */
   async function pick() {
     const mine = ++picks, free = $("[data-live]").hidden; if (free) paint.live("translating", game.api.live);
     await loadWords(game); if (gone || mine !== picks) return;
-    if (free && given.live[0] === "translating") paint.live(); again_in(); chip.redraw(); if (asking && !busy) ask(); else put(his);
+    if (free && given.live[0] === "translating") paint.live(); again_in(); chip.redraw(); if (asking && !busy) { why = think(); ask(); } else put(his);
   }
   const chip = languageChip(game, pick); $("[data-top]").append(chip);
   paint.fixed(); paint.score(); paint.big("ask"); paint.hint(); answer("write"); choices();

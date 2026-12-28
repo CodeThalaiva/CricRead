@@ -37,7 +37,7 @@ export default function wicket(el, game) {
   const next = what => (what?.last ? ["finish"] : what?.dayDone && game.inn.today === game.inn.target && game.inn.target < rules.OVER ? ["stumps"] : ["crease", { over: !!what }]);      // over: the reading page has a strip below the book, where they go on or stop. A day the umpire made shorter ends at once
   if (!three) { const what = leaf && rules.isWicketBall(leaf.page) ? game.play("badLight") : null; setTimeout(() => game.go(...next(what))); return; }      // an uploaded book whose stumps could not be made
 
-  let gone = false, turnNo = 0, silent = 0, beat = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
+  let hers = null, gone = false, turnNo = 0, silent = 0, beat = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
   el.innerHTML = `<style>${css}</style><div class="wkt"><header><b data-score></b><span data-top></span><span data-review></span></header>
     <div class="field"><section class="left" aria-label="The three stumps"><div class="signs"></div><div class="pitch"></div></section><section class="right" aria-live="polite"></section></div></div>`;
   const $ = s => el.querySelector(s), right = html => { $(".right").innerHTML = html; };
@@ -55,8 +55,8 @@ export default function wicket(el, game) {
 
   /* ---------- he asks, they answer ---------- */
   const put = l => { $("[data-show]").textContent = l.show; $("[data-show]").className = l.show.length > 60 ? "long" : ""; $("[data-en]").textContent = l.en === l.show ? "" : l.en || ""; };
-  async function ask(line, pause = 0) {          // the microphone opens when he has finished, never earlier, or it would hear him
-    const mine = step(); put(line); const [l] = await Promise.all([game.ready(line), wait(pause)]); if (gone || mine !== turnNo) return;
+  async function ask(line, pause = 0) {          // line: or the promise of one. The microphone opens when he has finished, never earlier, or it would hear him
+    const mine = step(); if (line.show) put(line); const [l] = await Promise.all([Promise.resolve(line).then(game.ready), wait(pause)]); if (gone || mine !== turnNo) return;
     put(l); await game.sound.say(l); if (!gone && mine === turnNo) listen();
   }
   function question() {
@@ -79,7 +79,7 @@ export default function wicket(el, game) {
     if (!old()) spoke ? judge("", audio) : nothing();
   }
   /* He heard nothing. That is not an answer, so nothing is lost. After two times he waits for typing. */
-  function nothing() { question(); const l = { show: "Phir se boliye?", speak: "फिर से बोलिए?", en: "Say that again? Or type it." }; if (++silent < 2) ask(l); else { step(); put(l); } }
+  function nothing() { question(); const l = game.line("pardon"); if (++silent < 2) ask(l); else { step(); put(l); } }
 
   async function judge(text, audio) {
     const mine = step(); game.sound.hush(.2); $("[data-form]").hidden = true; $("[data-show]").textContent = "Decision pending"; $("[data-show]").className = ""; $("[data-en]").textContent = text ? `"${text}"` : ""; let r, silence;
@@ -93,7 +93,8 @@ export default function wicket(el, game) {
 
   /* ---------- the ball rolls in, and the stumps answer one after another. An umpire's call comes last ---------- */
   async function decide(calls, r) {
-    const mine = step(), old = () => gone || mine !== turnNo, what = game.play("wicket", calls), hide = what.kind === "review", shown = ["", "", ""];      // the rules decide first, so that a refresh in the middle changes nothing
+    const mine = step(), old = () => gone || mine !== turnNo, what = game.play("wicket", calls), knew = three.filter((_, i) => calls[i] !== "gone").map(s => s.idea).join(". "), hide = what.kind === "review", shown = ["", "", ""];      // the rules decide first, so that a refresh in the middle changes nothing
+    if (what.kind === "safe" && !what.close) hers = game.live("safe", { text: knew.slice(0, 300) });      // while the stumps answer, his friend finds something to be surprised about
     const text = i => (hide && calls[i] === "gone" ? three[i].cue : three[i].idea), show = () => signs(three.map((s, i) => ({ ...s, call: shown[i], text: text(i) })));
     right(`<h2 class="two" data-word style="min-height:1.6em"></h2>${r?.heard ? `<div class="said"><small><span>You said</span><span>${r.lang_name ? "Heard: " + art.esc(r.lang_name) : ""}</span></small><b>"${art.esc(r.heard)}"</b>${r.heard_en && r.heard_en !== r.heard ? `<i>${art.esc(r.heard_en)}</i>` : ""}</div>` : ""}`);
     $("[data-top]").textContent = "Lose two stumps and you're out"; draw(["", "", ""]); show(); await wait(r?.heard ? 900 : 300); if (old()) return;
@@ -107,7 +108,8 @@ export default function wicket(el, game) {
   }
 
   function result(what, calls) {
-    const BIG = { safe: "Not out!", free_hit: "Free hit!", review: "Review?", out: "Out!", bad_light: "Bad light" }[what.kind], line = game.line({ safe: what.close ? "call" : "safe", free_hit: "free_hit", review: "review", out: "out", bad_light: "bad_light" }[what.kind]);
+    const BIG = { safe: "Not out!", free_hit: "Free hit!", review: "Review?", out: "Out!", bad_light: "Bad light" }[what.kind], how = what.kind === "safe" && what.close ? "call" : what.kind, line = game.line(how);
+    const [to, note] = next(what), soon = to === "crease" || what.kind === "review" || game.demo ? null : game.live(to === "finish" ? "finish" : "stumps_day", { today: rules.dayReport(game.inn).pages, read: game.finished() });      // the host has until they press the button
     const rest = s => (s || "").replace(/^(Not out!|Out!|Free hit!|Bad light!|Umpire's call!)\s*/i, "").replace(/\s*Not out!$/i, "");      // the big word is already on screen
     const again = what.kind === "review", say = l => { $("[data-line]").textContent = rest(l.show); $("[data-line-en]").textContent = l.en === l.show ? "" : rest(l.en); };
     const mine = step(); head(what.kind === "bad_light" ? "This ball doesn't count" : again ? "The red ones are what you missed" : "What each stump was about");
@@ -116,11 +118,14 @@ export default function wicket(el, game) {
       <div class="row">${again ? `<button type="button" class="btn red" data-again>Take the review</button>` : `<button type="button" class="btn red" data-on>${what.kind === "out" ? "Start a new innings here" : "Play on"}</button>`}</div>`);
     say(line); game.sound.play({ safe: "roar", free_hit: "roar", review: "groan", out: "groan" }[what.kind] || "thud", .9);
     const button = $("[data-again]") || $("[data-on]"); button.focus();
-    button.onclick = again ? () => { game.play("useReview"); before = calls; silent = 0; game.sound.hush(.3); question(); ask(game.line("wicket"), 300); } : () => game.go(...next(what));
-    Promise.all([game.ready(line), wait(500)]).then(([l]) => { if (!gone && mine === turnNo) { say(l); game.sound.say(l); } });
+    button.onclick = again ? () => { game.play("useReview"); before = calls; silent = 0; game.sound.hush(.3); question(); ask(game.line("again"), 300); } : () => game.go(to, { ...note, ...(soon ? { soon } : {}) });
+    (async () => {                               // he calls it, and then his friend has something to say
+      const old = () => gone || mine !== turnNo, [l] = await Promise.all([game.ready(line), wait(500)]); if (old()) return; say(l); await game.sound.say(l); if (old() || how === "bad_light") return;
+      const she = await game.ready(await game.either(how === "safe" && hers, 700, "friend_" + how)); await wait(150); if (old()) return; say(she); game.sound.say(she, .3);
+    })();
   }
   const keys = e => { if (e.key === "ArrowRight" && !e.repeat && e.target.id !== "memory") ($("[data-again]") || $("[data-on]"))?.click(); }; addEventListener("keydown", keys);
 
-  game.sound.hush(.3); question(); later.push(setTimeout(() => { if (turnNo === 1) game.sound.play("heart", .8); }, 350)); ask(game.line("wicket"), 1500);      // the hush, one heartbeat, then he asks
+  game.sound.hush(.3); question(); later.push(setTimeout(() => { if (turnNo === 1) game.sound.play("heart", .8); }, 350)); ask(game.either(game.note.soon, 1400, "wicket"), 1500);      // the hush, one heartbeat, then he asks
   return () => { gone = true; game.mic.stop(); clearInterval(beat); later.forEach(clearTimeout); removeEventListener("keydown", keys); };
 }

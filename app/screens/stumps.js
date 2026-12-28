@@ -93,12 +93,12 @@ export default function stumps(el, game) {
   $("[data-skip]").onclick = () => { round++; question(game.line(round === 1 ? "presenter_second" : "presenter_next")); };
   $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = $("[data-hear]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.demo?.ask || game.line("presenter_next")); };
   $("[data-home]").onclick = () => game.go("home"); $("[data-more]").onclick = () => game.go("crease");
-  write(""); game.sound.play("bell"); const day_line = game.line("stumps_day"); main(talk ? null : $("[data-home]"));
+  write(""); game.sound.play("bell"); const day_line = game.demo ? null : game.either(game.note.soon || game.live("stumps_day", { today: day.pages, read: game.finished() }), 2800, "stumps_day"), close = day_line?.then(l => gone || turn || game.say(l)); main(talk ? null : $("[data-home]"));
   if (game.demo) { round = 2; question(game.demo.ask); }      // one question is enough there
-  else if (!talk) { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); big("Good night!", rest(day_line.en || day_line.show)); game.say(day_line); }
+  else if (!talk) { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); big("Good night!"); day_line.then(l => gone || big("Good night!", rest(l.en || l.show))); }
   else {                                                 // he works out his first question while the commentator ends the day
     big("One moment.", "The presenter has a question about today's pages."); const me = turn, first = game.api.presenter({ ...game.ctx(), round: 0, read }).catch(e => (console.error(e), null));
-    Promise.all([first, game.say(day_line)]).then(([r]) => { if (gone || me !== turn) return; r?.line ? question(r.line) : cut(); });
+    Promise.all([first, close]).then(([r]) => { if (gone || me !== turn) return; r?.line ? question(r.line) : cut(); });
   }
   return () => { gone = true; game.mic.stop(); playing?.stop(); };
 }

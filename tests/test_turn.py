@@ -1,6 +1,6 @@
 """Turning a page, in a real browser with the stand-in: the book never leaves the screen, the runs fly while the leaf turns, and he speaks only after five pages."""
-import pytest
-from browser import URL
+import json, pytest
+from browser import ROOT, URL
 from test_devices import at, chrome, device, play
 
 WATCH = """() => { window.seen = []; window.heard = []; const go = game.go, say = game.sound.say, now = Date.now; let skip = 0;
@@ -16,12 +16,16 @@ def reading(device, leaves, book="band-haveli", **size):
 def turn(page, read=True):
     if read: page.evaluate("minute()")
     page.keyboard.press("ArrowRight")
+SAY = json.loads((ROOT / "shared/lines.json").read_text(encoding="utf-8"))["say"]
+def said(page, *keys):
+    """What he said, one after another. Each of keys is a list of lines.json, because he has more than one way to say it."""
+    heard = page.evaluate("heard"); assert len(heard) == len(keys) and all(h in [l["show"] for l in SAY[k]["sports"]] for h, k in zip(heard, keys)), heard; return True
 quiet = lambda page: page.wait_for_function("document.body.dataset.screen === 'crease' && !document.querySelector('.scored')")
 
 def test_the_book_stays_and_the_runs_fly(device):
     page = reading(device, 1); page.evaluate("window.word = game.book.pages[2].right.at(-1).slice(-12)"); turn(page); quiet(page); page.wait_for_function("game.inn.i === 2 && landed.length")
     [land] = page.evaluate("landed"); assert page.evaluate("flew") == ["4"] and land["dot"] == "4" and land["h1"] == "Asha 41*" and land["page"] == "26", land
-    assert page.evaluate("seen") == ["crease"], "no other screen"; assert page.evaluate("heard") == ["Chauka!"], "one word, and never a sentence"
+    assert page.evaluate("seen") == ["crease"], "no other screen"; assert said(page, "c4"), "a short call, and never a sentence"
     assert land["at"] and page.evaluate("spot(word)") == land["at"], "the words must not move when it goes quiet"; assert not page.query_selector(".fly, .pause") and page.inner_text(".top .no").strip() == "26"
 
 def test_a_key_or_back_ends_it_at_once_and_never_turns_a_second_page(device):
@@ -30,24 +34,33 @@ def test_a_key_or_back_ends_it_at_once_and_never_turns_a_second_page(device):
 
 def test_the_time_of_the_new_page_starts_when_it_lies_there(device):
     page = reading(device, 1); turn(page); quiet(page); turn(page, read=False); assert page.is_visible(".quick.on") and page.evaluate("game.inn.i") == 2, "too quick"
-    turn(page, read=False); quiet(page); assert page.evaluate("game.inn.runs") == 41 and "No run this time" in page.inner_text(".quick") and page.evaluate("heard") == ["Chauka!"], "nobody is told off aloud"
+    turn(page, read=False); quiet(page); assert page.evaluate("game.inn.runs") == 41 and "No run this time" in page.inner_text(".quick") and said(page, "c4"), "nobody is told off aloud"
 
 def test_a_guess_is_answered_on_the_next_page(device):
     page = reading(device, 2); page.evaluate("game.play('guess', 28, game.leaf.next.right)"); turn(page); quiet(page); assert page.evaluate("game.leaf.page") == 28; turn(page); quiet(page)
     assert "You guessed right!" in page.inner_text(".quick") and page.evaluate("game.inn.freeHit")
 
 def test_fifty(device):
-    page = reading(device, 1); page.evaluate("game.inn.runs = 47"); page.evaluate("game.go('crease')"); page.wait_for_timeout(200); turn(page); quiet(page); page.wait_for_function("landed.length"); assert page.evaluate("flew") == ["50"] and page.evaluate("heard") == ["Fifty!"]
+    page = reading(device, 1); page.evaluate("game.inn.runs = 47"); page.evaluate("game.go('crease')"); page.wait_for_timeout(200); turn(page); quiet(page); page.wait_for_function("landed.length"); assert page.evaluate("flew") == ["50"] and said(page, "c50")
 
 def over(device, calls, **size):
     page = reading(device, 4, **size); page.evaluate("game.api.stumps = async () => ({ stumps: %s.map(call => ({ call })) })" % calls); page.evaluate("game.play('useReview')")
     turn(page); at(page, "wicket"); page.fill("#memory", "the voice was a tape"); page.keyboard.press("Enter"); page.click("[data-on]", timeout=20000); page.wait_for_selector(".pause [data-show]:not(:empty)"); page.evaluate("seen.length = 0"); return page
 def test_after_five_pages_he_speaks_below_the_book(device):
     page = over(device, ["safe"] * 3); assert page.evaluate("document.body.dataset.screen") == "crease" and page.inner_text(".top .no").strip() == "32", "the book is already open at the next page"
-    assert page.inner_text(".tally").split() == ["2", "4", "6", "1", "W", "13", "runs", "this", "over"]; assert "Chaabi uthi bhi nahi" in page.inner_text("[data-show]"), "the best shot of the over"
+    assert page.inner_text(".tally").split() == ["2", "4", "6", "1", "W", "13", "runs", "this", "over"]; line = page.evaluate("game.book.pages.find(l => l.page === 26).line.show")
     book, strip = (page.eval_on_selector(s, "n => { const r = n.getBoundingClientRect(); return [r.top, r.bottom]; }") for s in ("article", ".pause")); assert strip[0] >= book[1], "it never covers the page"
-    page.wait_for_function("heard.at(-1)?.startsWith('Chhakka!')"); turn(page, read=False); assert not page.query_selector(".pause") and page.is_visible("footer") and page.evaluate("game.inn.i") == 5, "the key is for the next over, not for the page"
+    page.wait_for_function("line => heard.at(-1) === line", arg=line); assert page.inner_text("[data-show]") == line and page.evaluate("heard.at(-2)") in [l["show"] for l in SAY["over"]["sports"]], "he closes the over, and tells its best shot once more"
+    turn(page, read=False); assert not page.query_selector(".pause") and page.is_visible("footer") and page.evaluate("game.inn.i") == 5, "the key is for the next over, not for the page"
     assert not page.evaluate("seen.length")
+
+def test_a_fifty_in_this_over_comes_first_and_his_friend_answers(device):
+    page = reading(device, 4); line = page.evaluate("""() => { window.seats = []; game.sound.say = async (l, seat = 0) => { heard.push(l.show); seats.push(seat); }; const { line } = game.book.pages.find(p => p.page === 26); line.reply = { show: "Her answer", speak: "x", en: "" };
+        game.play("wicket", ["safe", "safe", "safe"]); game.inn.runs = 58; heard.length = 0; game.go("crease", { over: true }); return line.show; }"""); page.wait_for_function("heard.length > 3"); first, bravo, *rest = page.evaluate("heard")
+    assert first in [l["show"].replace("{n}", "Asha") for l in SAY["fifty"]["sports"]] and bravo in [l["show"] for l in SAY["bravo"]["sports"]] and rest == [line, "Her answer"] and page.evaluate("seats") == [0, .3, 0, .3]
+
+def test_after_a_wicket_nobody_cheers(device):
+    page = reading(device, 4); page.evaluate("() => { game.play('useReview'); game.play('wicket', ['gone', 'gone', 'gone']); heard.length = 0; game.go('crease', { over: true }); }"); page.wait_for_function("heard.length"); assert page.evaluate("heard[0]") in [l["show"] for l in SAY["over_out"]["sports"]]
 
 def test_someone_who_has_read_on_turns_the_page_at_once(device):
     page = over(device, ["safe"] * 3); turn(page); page.wait_for_function("game.inn.done")

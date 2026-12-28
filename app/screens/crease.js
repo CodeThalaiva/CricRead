@@ -89,10 +89,10 @@ const css = `
 /* These outlive the screen, because it is built again for every page. */
 let spent = { page: "", ms: 0 };                // time already spent on this page, so that a talk with the umpire doesn't start it again
 let fitted = { key: "", set: {} };            // which text sizes fit every leaf of this book in this window, and the line height for each: { 21: 1.74 }
-let asked = { key: "", soon: null };           // the live line about the best shot of this over. Each one costs money, so coming back to the page doesn't ask again
+const kept = {}, once = (what, key, ask) => (kept[what]?.key === key ? kept[what] : (kept[what] = { key, soon: ask() })).soon;      // what was asked for this page. Each one costs money, so coming back to the page doesn't ask again
 let lit = "day";                                // the paper to go back to when N turns the night off
 
-/* What is heard while the leaf turns, and how long until it is silent again. sounds: [name, volume, when]. The crowd is far away, well under his voice. His word ends before 1.1 seconds, so no ms may be shorter than that */
+/* What is heard while the leaf turns, and how long until it is silent again, or a moment longer when he hasn't finished. sounds: [name, volume, when]. The crowd is far away, well under his voice */
 const HIT = {
   0: { ms: 700, sounds: [] },
   1: { ms: 1150, sounds: [["bat", .4, 60], ["clap", .25, 260]] },
@@ -102,9 +102,8 @@ const HIT = {
   mark: { ms: 1700, sounds: [["bat", .6, 60], ["roar", .35, 260], ["dhol", .25, 420]] },
 };
 const FLIGHT = 850;                             // how long the number is in the air
-/* The one word he calls out. His whole sentence waits for the end of the over */
-const CALL = { 1: ["Ek run!", "एक रन!", "One run!"], 2: ["Do run!", "दो रन!", "Two runs!"], 4: ["Chauka!", "चौका!", "Four!"], 6: ["Chhakka!", "छक्का!", "Six!"], 50: ["Fifty!", "फ़िफ़्टी!", "Fifty!"], 100: ["Sau!", "शतक!", "A hundred!"] };
-const calls = new Map();                        // the recordings of those words, so that each is fetched once
+/* What he calls out is in lines.json, c1 to c100: a few words, another one every time. His whole sentence waits for the end of the over. This is for a screen reader */
+const HEARD = { 1: "One run!", 2: "Two runs!", 4: "Four!", 6: "Six!", 50: "Fifty!", 100: "A hundred!" };
 /* the biggest shot, and the later one of two that are equal */
 const best = shots => shots.reduce((a, s) => (s.runs && s.runs >= (a?.runs || 0) ? s : a), null);
 
@@ -119,11 +118,13 @@ export default function crease(el, game) {
   const next = plain ? "" : rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Guess what comes next: " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
   const run = rules.runsFor(page), short = game.inn.target < rules.OVER, rest = !plain && !game.demo && game.note.over;      // short: a day made shorter by the umpire. rest: they have just finished five pages
   const about5 = shot => ({ shot, leaf: game.book.pages.find(l => l.page === shot.page), key: [state.current, shot.page, game.inn.no, state.box, state.lang].join(" ") });
+  /* While they read, the commentary box gets ready, so that nobody ever waits for a voice: the call of this ball, the umpire's question, and on the last page before the break the whole talk about this over */
+  let call = null, question = null;
   if (!plain && !game.demo) {
-    const word = CALL[rules.toMark(game.inn, game.book)?.left <= run ? rules.toMark(game.inn, game.book).mark : run], call = [word?.[0], state.lang, state.box].join(" ");
-    if (word && !calls.has(call)) calls.set(call, game.ready(state.lang === "en-IN" ? { show: word[2], speak: word[2], en: "", lang: "en-IN" } : { show: word[0], speak: word[1], en: word[2], lang: "hi-IN" }));
-    const top = best([...game.inn.shots.slice(-4), { page, runs: run }]);      // the last page before the break: ask for his line now, and nobody ever waits for it. No key, or not good enough: the prepared line plays
-    if (top && (rules.isWicketBall(page) || (game.inn.today + 1 === game.inn.target && !short))) { const a = about5(top); if (asked.key !== a.key) asked = { key: a.key, soon: game.api.line({ ...game.ctx(), page: top.page, hit: top.runs, read: rules.textOf(a.leaf) }).catch(() => null) }; }
+    const now = [id, game.inn.no, game.inn.runs, state.box, state.lang].join(" "), five = [...game.inn.shots.slice(-4), { page, runs: run }], top = best(five), big = mark?.turns === 1 && "c" + mark.mark;
+    if (run) call = once("call", now, () => game.ready(game.line(game.lines.say[big] ? big : "c" + run)));
+    if (leaf.stumps && rules.isWicketBall(page)) question = once("question", now, () => game.live("wicket", { cues: leaf.stumps.map(s => s.cue) }));
+    if (top && (rules.isWicketBall(page) || (game.inn.today + 1 === game.inn.target && !short))) { opener(five, game.inn.runs + run); replay(top); }
   }
   const latin = /^en/.test(game.book.lang), lang = latin ? "en" : game.book.lang;      // browsers know where to break an English word only when it is called "en"
   const minutes = list => Math.round(list.reduce((n, l) => n + rules.textOf(l).length, 0) / 1000 * 2) / 2, about = m => (m < 1 ? "half a minute" : m < 1.5 ? "a minute" : `${Math.round(m)} minutes`);      // a calm reader, about 180 words a minute
@@ -328,7 +329,7 @@ export default function crease(el, game) {
     if (fast && !warned) return warn();
     turned = true; game.api.log("page", page); if (plain) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
     const what = game.play("turn", { fast });
-    if (what.kind === "wicket_ball") return game.go("wicket", { page });
+    if (what.kind === "wicket_ball") return game.go("wicket", { page, soon: question });
     calmDown(); if (game.demo) return flip().then(() => { if (!gone) game.go("cheer", { ...what, line: leaf.line }); });      // the demo still tells its story with the whole stadium
     score(what);
   }
@@ -340,14 +341,14 @@ export default function crease(el, game) {
     const go = () => { if (gone || left) return; left = true; if (what.last) return game.go("finish"); const day = what.dayDone && inn.today === inn.target; day && short ? game.go("stumps") : game.go("crease", { since: landed, tell, over: day }); };
     hurry = () => { if (landed) go(); else hurry = go; };                 // any key, and Back: straight to the new page
     root.classList.add("scored"); for (const [name, volume, when] of sounds) after(when, () => game.sound.play(name, volume)); if (what.guess === "right") after(700, () => game.sound.play("bell", .6));
-    if (kind) after(300, async () => { const l = await Promise.race([calls.get([CALL[what.mark || what.runs]?.[0], state.lang, state.box].join(" ")), wait(150)]); if (l && !gone && !left) game.sound.say(l); });
+    let said = null; if (kind) after(300, async () => { const l = await Promise.race([call, wait(150)]); if (l && !gone && !left) said = game.sound.say(l); });
     const flown = kind && !calm ? fly(what.mark || what.runs) : wait(300), soon = hurry; await flip(); if (gone) return; landed = Date.now();
     if (small.matches || calm) { root.classList.remove("asking"); article.innerHTML = sides(next).join(""); article.scrollTop = 0; $(".after")?.remove(); article.getAnimations().forEach(a => a.cancel()); article.animate({ opacity: [0, 1] }, { duration: 200 }); }
     if (hurry !== soon) return go();
     await flown; if (gone) return;
     if (!inn.done) $("header .dots").outerHTML = art.dots(game, page);
-    $("h1").textContent = `${state.name || "Batter"} ${inn.runs}*`; $(".heard").textContent = kind ? `${CALL[what.mark || what.runs]?.[2] || `${what.runs} runs!`} ${inn.runs} not out.` : "No run.";
-    after(Math.max(250, began + ms - Date.now()), go);
+    $("h1").textContent = `${state.name || "Batter"} ${inn.runs}*`; $(".heard").textContent = kind ? `${HEARD[what.mark] || HEARD[what.runs]} ${inn.runs} not out.` : "No run.";
+    after(Math.max(250, began + ms - Date.now()), async () => { await Promise.race([said, wait(1000)]); go(); });
   }
   /* the red digit leaves the page, grows into the ball, and lands on its place in the over. Resolves when it is there */
   function fly(text) {
@@ -366,21 +367,37 @@ export default function crease(el, game) {
     return `<div class="pause" role="region" aria-label="End of the over"><div class="tally"><ol class="dots">${five.map(s => `<li class="${s.out ? "out" : "done"}" aria-label="${ball(s) ? (s.out ? "out" : "wicket ball") : s.runs}">${ball(s) ? "W" : s.runs}</li>`).join("")}</ol><p>${end?.out ? "<b>0*</b> new innings" : `<b>${sum} run${sum === 1 ? "" : "s"}</b> ${end && ball(end) ? "this over" : "today"}`}</p></div>
       <div class="words" aria-live="polite"><p data-show></p><p data-en></p></div><div class="go"><button type="button" class="btn red" data-on>Next over ${art.arrow}</button><button type="button" class="link" data-stop>Stop for today</button></div></div>`;
   }
+  /* He opens the talk: somebody is out, a fifty in this over, or an over like any other. five: the last shots. total: the score after them */
+  function opener(five, total) {
+    const out = five.at(-1).out, runs = five.slice(five.findLastIndex(s => s.out) + 1).reduce((n, s) => n + s.runs, 0), up = Math.floor(total / 50) * 50, mark = !out && up > total - runs ? up : 0;
+    return { mark, soon: once("opener", [state.current, five.at(-1).page, total, runs, out, state.box, state.lang].join(" "), () => game.ready(game.line(out ? "over_out" : mark ? { 50: "fifty", 100: "hundred" }[mark] || "milestone" : "over", { r: runs, mark }))) };
+  }
+  /* the best shot of the over once more, in Sarvam's words. Null when there is no key, or when they were not good enough */
+  function replay(top) { const a = about5(top); return once("replay", a.key, () => game.api.line({ ...game.ctx(), page: top.page, hit: top.runs, read: rules.textOf(a.leaf), before: game.aired }).catch(() => null)); }
+  /* Like on television: he closes the over, tells its best shot once more, and his friend answers him. When a fifty is near, she thinks of nothing else. The poet has a couplet first, and she enjoys it */
   async function speak() {
-    const top = best(game.inn.shots.slice(-5)), mine = strip, old = () => gone || strip !== mine, english = l => (state.lang === "en-IN" && l.en && l.show !== l.en ? { ...l, show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi
+    const five = game.inn.shots.slice(-5), top = best(five), mine = strip, old = () => gone || strip !== mine, HER = .3, poem = state.box === "shayari", english = l => (l && state.lang === "en-IN" && l.en && l.show !== l.en ? { show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi
     const put = l => { const p = $("[data-show]"), box = $(".words"); p.textContent = l.show; $("[data-en]").textContent = l.en === l.show ? "" : l.en || ""; for (let px = small.matches ? 18 : 21; px >= 15; px--) { p.style.fontSize = px + "px"; if (small.matches || box.offsetHeight <= 78) break; } };
+    const quick = line => Promise.race([game.ready(line), wait(1800).then(() => line)]), her = (key, more) => quick(game.line(key, more));      // its voice, or only its words when the server takes too long
+    async function say(soon, seat = 0) { const l = await soon; if (!l || old()) return; put(l); game.aired = `${game.aired} ${l.en || l.show}`.slice(-200); await game.sound.say(l, seat); if (!old()) await wait(seat ? 60 : 160); }
     if (!top) return put({ show: "Five pages done. A new over starts here." });
-    const a = about5(top), live = asked.key === a.key ? await Promise.race([asked.soon, wait(500)]) : null; if (old()) return;
-    const line = live || (state.box === "sports" && a.leaf?.line ? english(a.leaf.line) : game.line("r" + top.runs)); put(line); game.sound.play("clap", .5);
-    const [l] = await Promise.all([game.ready(line), wait(500)]); if (old()) return; put(l); game.sound.say(l);
+    game.sound.play("clap", .5); game.sound.ground(.3); const { mark, soon } = opener(five, game.inn.runs); replay(top);
+    const couplet = poem && !mark ? quick(game.line("r" + top.runs)) : null, waah = couplet && her("waah");
+    await say(soon); if (mark && !old()) await say(her("bravo"), HER); if (couplet) { if (!old()) await say(couplet); if (!old()) await say(waah, HER); } if (old()) return;
+    const line = about5(top).leaf?.line, tale = (await Promise.race([replay(top), wait(2500)])) || (!poem && (line ? { ...english(line), reply: english(line.reply) } : game.line("r" + top.runs))), near = rules.near(game.inn, game.book);
+    const answer = near && !mark && !poem && Math.random() < .6 ? her("near", { mark: near.mark }) : !poem && tale.reply && quick(tale.reply); if (tale) await say(quick(tale)); if (answer && !old()) await say(answer, HER);
+    if (!old()) game.sound.hush(1.5);           // and it is silent again, because the next page is already there
   }
   function goOn() { if (!strip) return; strip.remove(); strip = null; root.classList.remove("rest"); game.sound.hush(.3); wake(); if (game.note.tell) hint(game.note.tell); }
   const home = () => { game.api.log("leave", page); game.go("home"); };
-  const leave = () => hurry ? hurry() : turned || (plain ? home() : rules.dayDone(game.inn) ? game.go("stumps") : game.go("umpire"));
+  const leave = () => hurry ? hurry() : turned || (plain ? home() : game.go(rules.dayDone(game.inn) ? "stumps" : "umpire", steps || {}));
+  /* The umpire or the host hears them coming: a hand that rests on the button is enough, and he thinks of what to say */
+  let steps = null, near = 0; const come = () => { near = setTimeout(() => { if (steps || plain || game.demo || !game.inn.shots.length) return; const read = game.finished(); steps = rules.dayDone(game.inn) ? { soon: game.live("stumps_day", { today: rules.dayReport(game.inn).pages, read }) } : rules.near(game.inn, game.book) ? {} : { why: game.live("why", { read }) }; }, 150); };      // near a fifty he talks about that, and thinks of it on his own screen
+  for (const b of el.querySelectorAll("[data-leave],[data-stop]")) { b.onpointerenter = b.onfocus = come; b.onpointerleave = b.onblur = () => clearTimeout(near); }
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 
   $("[data-aa]").onclick = () => aa(!root.classList.contains("aa")); $("[data-guide]").onclick = guide; for (const k of ["face", "air"]) el.querySelectorAll(`[data-${k}]`).forEach(b => { b.onclick = () => type(k, b.dataset[k]); }); $("[data-back]").onclick = back;      // on a phone these stay out of the way until they are asked for
-  if (rest) { strip = $(".pause"); root.classList.add("rest"); $("[data-on]").onclick = goOn; $("[data-stop]").onclick = () => leave(); $("[data-on]").focus({ preventScroll: true }); speak(); } else if (game.note.tell) hint(game.note.tell);
+  if (rest) { strip = $(".pause"); root.classList.add("rest"); $("[data-on]").onclick = goOn; $("[data-stop]").onclick = () => leave(); $("[data-on]").focus({ preventScroll: true }); speak(); if (rules.dayDone(game.inn)) come(); } else if (game.note.tell) hint(game.note.tell);
   $("[data-turn]").onclick = turn; $("[data-leave]").onclick = leave;
   el.querySelectorAll("[data-paper]").forEach(b => { b.onclick = () => paper(b.dataset.paper); });
   el.querySelectorAll("[data-size]").forEach(b => { b.onclick = () => resize(+b.dataset.size); });
