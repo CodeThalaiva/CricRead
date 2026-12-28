@@ -229,6 +229,7 @@ export default function crease(el, game) {
     n.remove(); return (fitted.set[k] = { left: left.join(""), right: right.join(""), line: s.line, pad: k ? 0 : Math.max(0, h - fitted.head - s.left * s.line) });
   }
   function fit() {
+    if (turned) return;                         // the leaf is in the air, and the new page already lies there: this would write the old words onto it. The next screen measures for itself
     root.style.setProperty("--face", FACE[state.face][1]); const boxes = el.querySelectorAll("[data-text]"), title = $(".title"), end = $(".end"); if (end) end.hidden = true; if (title && !small.matches) title.hidden = true;
     const w = boxes[0].clientWidth, h = small.matches ? 0 : boxes[0].clientHeight - 2, key = [state.current, game.book.pages.length, w, h, state.face, state.air].join(" "); if (title) title.hidden = false;
     if (fitted.key !== key) { fitted = { key, w, h, set: {}, size: 0, biggest: most }; if (!small.matches) measure(w, h); }

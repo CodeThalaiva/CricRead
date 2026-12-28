@@ -12,7 +12,7 @@ WATCH = """() => { window.seen = []; window.heard = []; const go = game.go, say 
 def reading(device, leaves, book="band-haveli", **size):
     page = device(); page.goto(URL + "?fake"); at(page, "home")
     if size: page.set_viewport_size(size)
-    play(page, book, leaves); page.evaluate(WATCH); page.evaluate("game.go('crease')"); at(page, "crease"); page.evaluate("seen.length = 0"); return page
+    play(page, book, leaves); page.evaluate(WATCH); page.evaluate("game.go('crease')"); at(page, "crease"); page.evaluate("document.fonts.ready.then(() => { seen.length = 0; })"); return page      # with the real letters, or a slow computer measures twice
 def turn(page, read=True):
     if read: page.evaluate("minute()")
     page.keyboard.press("ArrowRight")
@@ -27,6 +27,12 @@ def test_the_book_stays_and_the_runs_fly(device):
     [land] = page.evaluate("landed"); assert page.evaluate("flew") == ["4"] and land["dot"] == "4" and land["h1"] == "Asha 41*" and land["page"] == "26", land
     assert page.evaluate("seen") == ["crease"], "no other screen"; assert said(page, "c4"), "a short call, and never a sentence"
     assert land["at"] and page.evaluate("spot(word)") == land["at"], "the words must not move when it goes quiet"; assert not page.query_selector(".fly, .pause") and page.inner_text(".top .no").strip() == "26"
+
+@pytest.mark.parametrize("late", ["dispatchEvent(new Event('resize'))", "arrive()"])
+def test_letters_that_arrive_while_the_leaf_turns_leave_the_new_page_alone(device, late):
+    page = reading(device, 1); page.evaluate("() => { for (const [k, value] of [['status', 'loading'], ['ready', new Promise(r => { window.arrive = r; })]]) Object.defineProperty(document.fonts, k, { value, configurable: true }); return game.go('crease'); }")
+    page.wait_for_timeout(1400); page.evaluate("window.word = game.book.pages[2].right.at(-1).slice(-12)"); turn(page); page.wait_for_selector(".leaf", state="attached"); page.wait_for_function("!!spot(word)")
+    assert page.evaluate(f"async () => {{ {late}; await new Promise(r => setTimeout(r, 60)); return [!!document.querySelector('.scored'), !!spot(word)]; }}") == [True, True]
 
 def test_a_key_or_back_ends_it_at_once_and_never_turns_a_second_page(device):
     page = reading(device, 1); page.evaluate("() => { minute(); for (const _ of [1, 2, 3]) document.querySelector('[data-turn]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); }"); quiet(page); assert page.evaluate("game.inn.i") == 2

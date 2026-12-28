@@ -91,8 +91,8 @@ def test_the_menu_shows_the_name_at_once(device):
 def test_the_menu_fits_and_covers_nothing_at_the_end(device, width):
     page = start(device); page.set_viewport_size({"width": width, "height": 640}); play(page, "super-over", 9)
     for screen in MAIN:
-        go(page, screen); page.evaluate("scrollTo(0, 99999)"); page.wait_for_timeout(250)
-        bad = page.evaluate("""() => { const m = document.querySelector('.menu'), r = m.getBoundingClientRect(), out = [];
+        go(page, screen); page.evaluate("""async () => { for (let was = 0, same = 0, k = 0; same < 3 && k < 50; k++) { scrollTo(0, 99999); await new Promise(r => setTimeout(r, 100)); const h = document.documentElement.scrollHeight; same = h === was ? same + 1 : 0; was = h; } }""")      # pictures and books still arrive, and the page grows
+        bad = page.evaluate("""() => { scrollTo(0, 99999); const m = document.querySelector('.menu'), r = m.getBoundingClientRect(), out = [];
           if (r.left < 0 || r.right > innerWidth || (innerWidth > 330 && document.documentElement.scrollWidth > innerWidth)) out.push('too wide');
           for (const b of m.children) if (b.scrollWidth > b.clientWidth + 1) out.push('cut: ' + b.textContent);
           if (innerWidth <= 760) for (const e of document.querySelectorAll('#screen :is(button, a, input, p)')) { const x = e.getBoundingClientRect(); if (!m.contains(e) && e.offsetParent && x.height && x.bottom > r.top + 1 && x.top < r.bottom) out.push('under the menu: ' + (e.innerText || e.tagName)); }
