@@ -16,6 +16,7 @@
 | 28 Dec | Umpire screen, "The score" | Three: the book, one question, the score | The score. Left: the runs, how far the next fifty is, fifty marks. Right: one question and one white box to speak or type in | "i like the 3rd one", and the team agreed | approved, replaces the door |
 | 28 Dec | Language of the umpire screen | Hinglish, same as the book, or one of 11 | All three, in a chip with a globe. Hinglish until they pick. Sarvam translates the words live, so a new line is there in every language. Only this screen for now | "keep dynamic translation not static", "dont do changes to the whole website as of now" | approved |
 | 28 Dec | Credit for Sarvam | Three: a live label, a signature, a list of products | The live label, only while Sarvam is really listening, thinking or speaking, and the small signature. Never on the reading page | "A + B" | approved |
+| 28 Dec | A voice you can see, and credit for Sarvam everywhere | One | A badge with bars that follow the real sound, in Sarvam's orange and indigo, "Speaking" or "Listening", and "Powered by Sarvam" under it. On every screen that speaks or listens, only while it does. On the reading page only during the call after a page turn | "every page where we are listening or where we are speaking, make an animation of voice, and right below that powered by Sarvam" | asked for, waiting for a look at the pictures. Replaces "only on the umpire screen" |
 
 ## The three rules
 

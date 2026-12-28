@@ -19,12 +19,11 @@ const css = `
 .ump .said{background:none;box-shadow:none;border-radius:0;padding:0;margin-bottom:18px;color:var(--ink-soft);font-size:18px}.ump .said p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.ump .said p+p{font-size:16px;-webkit-line-clamp:1}
 .ump .line{margin-top:22px;font-size:22px;line-height:1.5;max-width:26em}.ump .line.long{font-size:19px}.ump .en{margin-top:10px;color:var(--ink-soft);max-width:34em}.ump :is(.line,.en):empty{display:none}
 .ump .live{display:flex;align-items:center;gap:10px;min-width:0;font-size:17px;line-height:1.35;color:var(--ink-soft)}.ump .live b{font-weight:600;color:var(--ink)}.ump .stage .live{margin-top:24px}
-.ump .live u{flex:none;width:3px;height:18px;border-radius:2px;background:var(--green);animation:ump-wave .9s ease-in-out infinite alternate}.ump .live u+u{margin-left:-7px;animation-delay:-.5s}.ump .live u+u+u{animation-delay:-.25s}.ump .live u+u+u+u{animation-delay:-.7s}@keyframes ump-wave{from{transform:scaleY(.25)}}
 .ump .ask{flex:none;background:var(--face);border-radius:22px;padding:12px 18px 12px 12px;min-height:72px;display:flex;align-items:center;gap:14px}.ump .ask:focus-within{box-shadow:0 0 0 2px var(--green)}
 .ump textarea{flex:1;min-width:0;height:28px;max-height:84px;border:0;background:none;resize:none;outline:0;padding:0;font:400 18px/28px var(--ui);color:var(--ink)}.ump textarea::placeholder{color:var(--ink-soft);opacity:1}
 .ump .rnd{flex:none;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;padding:0;background:var(--bg);color:var(--ink);transition:background .15s}.ump .rnd:hover{background:var(--field)}.ump .rnd.stop{background:var(--ball);color:#fff}.ump .rnd:disabled{opacity:.5;cursor:default}
 .ump .tx{flex:none;min-height:44px;border:0;padding:0 6px;background:none;color:var(--green);font:600 17px/1.2 var(--ui)}.ump .tx.dim{color:var(--ink-soft)}
-.ump .ear .live{flex:1}.ump .ear .bars{flex:none;gap:3px;color:var(--ball)}.ump .ear .bars i{width:3px}.ump .time{flex:none;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.ump .ear .live{flex:1}.ump .ear .bars{flex:none}.ump .time{flex:none;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .ump .hint{flex:none;padding:12px 0 0 4px;min-height:44px;font-size:16px;line-height:1.45;color:var(--ink-soft)}.ump .hint.ask-again{color:var(--ink)}
 .ump .acts{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding-top:10px}
 .ump .go{min-height:54px;border:0;border-radius:99px;padding:10px 28px;background:var(--green);color:#fff;font:600 17px/1.25 var(--ui);transition:background .15s}.ump .go:hover{background:#0A4830}
@@ -58,7 +57,7 @@ export default function umpire(el, game) {
           <h1 data-big aria-live="polite"></h1>
           <p class="line" data-show aria-live="polite"></p>
           <p class="en" data-en></p>
-          <p class="live" data-live role="status" hidden></p>
+          <p class="live" data-live role="status" hidden></p><div class="live" data-voice></div>
         </div>
         <form class="ask" data-form><button type="button" class="rnd" data-talk>${pic.mic}</button><textarea id="excuse" rows="1" maxlength="${MOST}" autocomplete="off" enterkeyhint="send" aria-describedby="hint"></textarea><button class="tx" data-send disabled hidden></button></form>
         <div class="ask ear" data-mic hidden><button type="button" class="rnd stop" data-heard-all>${pic.stop}</button>${art.bars()}<p class="live" data-ear role="status"></p><span class="time" data-time>0:00</span><button type="button" class="tx dim" data-drop></button></div>
@@ -71,10 +70,10 @@ export default function umpire(el, game) {
 
   /* ---------- the words ----------
      Everything with words in it is painted by name, and remembers what it was given. So when they pick another language, all of it is painted again. */
-  const given = {}, by = `<b>Sarvam</b> `;
+  const given = {};
   const painters = {
     fixed() {
-      room.lang = htmlLang(); box.placeholder = words("ph"); box.setAttribute("aria-label", words("ask")); $("[data-send]").textContent = words("send"); $("[data-drop]").textContent = words("cancel");
+      room.lang = htmlLang(); $("[data-voice]").dataset.voice = words("speaking"); box.placeholder = words("ph"); box.setAttribute("aria-label", words("ask")); $("[data-send]").textContent = words("send"); $("[data-drop]").textContent = words("cancel");
       for (const [s, key] of [["[data-talk]", "talk"], ["[data-heard-all]", "stop"]]) { $(s).title = words(key); $(s).setAttribute("aria-label", words(key)); }
     },
     score(calm) {                                        // calm: this is no moment to count what is missing
@@ -84,8 +83,8 @@ export default function umpire(el, game) {
     },
     big(key, fill) { $("[data-big]").textContent = key ? words(key, fill) : ""; $("[data-big]").hidden = !key; },
     hint(key, again, fill) { $("[data-hint]").textContent = key ? words(key, fill) : ""; $("[data-hint]").classList.toggle("ask-again", !!again); },
-    live(key, sarvam) { $("[data-live]").hidden = !key; $("[data-live]").innerHTML = key ? (sarvam ? `<u></u><u></u><u></u><u></u>${by}` : "") + `<span>${words(key)}</span>` : ""; },
-    ear(key) { $("[data-ear]").innerHTML = (game.api.live ? by : "") + `<span>${words(key)}</span>`; },
+    live(key, sarvam) { $("[data-live]").hidden = !key; $("[data-live]").innerHTML = key ? sarvam ? art.voice(words(key)) : `<span>${words(key)}</span>` : ""; },
+    ear(key) { $("[data-ear]").innerHTML = game.api.live ? art.credit(words(key)) : `<span>${words(key)}</span>`; },
     buttons(...list) { $("[data-buttons]").replaceChildren(...list.map(([key, main, then, fill, own]) => { const b = document.createElement("button"); b.type = "button"; b.className = main ? "go" : "no"; b.dataset.do = key; b.textContent = own || words(key, fill); b.onclick = then; return b; })); },
   };
   const paint = Object.fromEntries(Object.entries(painters).map(([name, f]) => [name, (...args) => { given[name] = args; f(...args); }]));
@@ -111,7 +110,7 @@ export default function umpire(el, game) {
     const mine = next(), old = () => gone || mine !== turn; if (ours) put(waits() ? { show: "" } : line);
     const l = await game.ready(line); if (old()) return;      // the server took so long that something else has happened
     if (ours && waits() && l.lang !== game.state.lang) return put({ show: "" });      // nobody could translate it. The big words are in their language, and they say enough
-    if (ours || l.show !== line.show) put(l); if (game.api.live && l.audio && !game.state.mute) paint.live("speaking", true);
+    if (ours || l.show !== line.show) put(l);
     await game.sound.say(l); if (!old()) paint.live();
   }
 

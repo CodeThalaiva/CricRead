@@ -28,7 +28,7 @@ const css = `
 .stumps-day .right{order:1;flex:1.35 1 560px;min-width:0;display:flex;flex-direction:column;gap:min(14px,1.6vh);padding:4vh var(--side) 3.4vh 56px}.stumps-day .right>*{margin:0}.stumps-day .soft{color:var(--ink-soft)}
 .stumps-day h2{margin:0;font:450 min(5.2vw,9vh,70px)/1 var(--title);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}.stumps-day h2.long{font-size:min(3.2vw,5.6vh,42px);line-height:1.12;letter-spacing:-.035em}.stumps-day h2.very{font-size:min(2.6vw,4.4vh,33px);line-height:1.15;letter-spacing:-.03em}
 .stumps-day .page{flex:1 1 180px;min-height:0;padding-bottom:1.4vh;display:grid;place-items:center}.stumps-day .page svg{display:block;width:100%;height:100%;max-height:470px;overflow:visible}
-.stumps-day .talk{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.stumps-day .ear{display:flex;align-items:center;gap:14px;font-weight:600}.stumps-day .ear strong{display:flex;align-items:center;gap:12px}
+.stumps-day .talk{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.stumps-day .ear{display:flex;align-items:center;gap:14px;font-weight:600}
 .stumps-day form{flex:1 1 320px;display:flex;align-items:center;height:54px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 24px}.stumps-day form input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;outline:0;color:var(--ink)}.stumps-day form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--field)}.stumps-day form input::placeholder{color:var(--ink-soft);opacity:1}.stumps-day form button{min-height:44px;padding:0 16px;border:0;background:none;font-weight:600;color:var(--ink)}
 .stumps-day .buttons{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
 @media (max-height:760px) and (min-width:761px){.stumps-day .page{flex-basis:120px}.stumps-day .numbers span,.stumps-day .left>p{font-size:15px}}
@@ -44,7 +44,7 @@ export default function stumps(el, game) {
     <section class="right" aria-live="polite">
       <p class="soft" data-no></p><h2 data-big></h2><p class="soft" data-en style="font-size:19px"></p>
       <div class="page"><svg viewBox="0 0 800 432" role="img" aria-label="An open book. Page ${page} is still empty">${BOOK}<g data-written transform="matrix(3.748 1.874 -3.748 1.874 527.400 160.900)"></g></svg></div>
-      <div class="talk"><div class="ear" data-mic hidden><button type="button" class="mic" data-done aria-label="I have finished speaking">${art.mic(26)}</button><strong role="status">Listening ${art.bars()}</strong></div>
+      <div class="talk"><div class="ear" data-mic hidden><button type="button" class="mic" data-done aria-label="I have finished speaking">${art.mic(26)}</button><span role="status">${art.voice("Listening")}</span></div><div class="voice-at" data-voice></div>
         <form hidden><input id="answer" maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${game.mic.ok ? "Say it in any language, or type it" : "Type it in any language"}"><button>Answer</button></form></div>
       <div class="buttons"><button type="button" class="btn red" data-keep hidden>Keep my guess</button><button type="button" class="link" data-hear hidden>Hear it</button><button type="button" class="link" data-again hidden>Say it again</button><button type="button" class="btn" data-home>Done</button><button type="button" class="link" data-skip hidden>Skip</button><button type="button" class="link" data-more>Read on</button><button type="button" class="link" data-talk hidden>Talk about the story</button></div>
     </section>
@@ -66,8 +66,8 @@ export default function stumps(el, game) {
     const me = next(), old = () => gone || me !== turn, l = await game.ready(line); if (old()) return; await game.sound.say(l); if (!old() && listening) listen();
   }
   async function listen() {
-    if (!game.mic.ok || box.value) return; const me = turn, old = () => gone || me !== turn; let audio, spoke = false; $(".bars").style.setProperty("--v", 0);
-    try { audio = await game.mic.listen({ quiet: 1800, onLevel: v => { spoke ||= v > .1; if (!old()) { $("[data-mic]").hidden = false; $(".bars").style.setProperty("--v", v); } } }); } catch { if (!old()) $("[data-mic]").hidden = true; return; }
+    if (!game.mic.ok || box.value) return; const me = turn, old = () => gone || me !== turn; let audio, spoke = false; $("[data-mic] .bars").style.setProperty("--v", 0);
+    try { audio = await game.mic.listen({ quiet: 1800, onLevel: v => { spoke ||= v > .1; if (!old()) { $("[data-mic]").hidden = false; $("[data-mic] .bars").style.setProperty("--v", v); } } }); } catch { if (!old()) $("[data-mic]").hidden = true; return; }
     if (!old()) spoke ? answer("", audio) : nothing();
   }
   /* no word was heard. That is not an answer, and after two times we wait for typing */

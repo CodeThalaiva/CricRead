@@ -9,8 +9,8 @@ const css = `
 .call .from{color:var(--field)}.call h1{font:800 min(84px,11vh)/1 var(--title);letter-spacing:-.045em}.call h1.long{font-size:min(50px,7.4vh)}
 .call .face{flex:none;display:grid;place-items:center;width:min(170px,20vh);height:min(170px,20vh);border-radius:50%;background:var(--ball);border:6px solid var(--ink);font:800 min(88px,10.4vh)/1 var(--title)}
 .call .talk{min-height:5.2em;display:grid;align-content:center;font:700 min(26px,3.6vh)/1.3 var(--title);letter-spacing:-.01em}.call .talk.long{font-size:min(21px,3vh)}.call .talk b{font-weight:inherit;color:#FF9AA6}
-.call .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px}.call .cost{font-size:16px;color:var(--field)}
-@media (max-width:760px){.call .phone{padding:20px 18px;gap:10px;border-radius:44px}.call h1{font-size:min(60px,8vh)}.call h1.long{font-size:min(30px,4.4vh);line-height:1.15}.call .face{width:12vh;height:12vh;font-size:6vh}.call .talk{min-height:9.2em;font-size:min(22px,3.2vh)}.call .talk.long{min-height:10.6em;font-size:min(18px,2.5vh)}.call .cost{font-size:15px}.call .from{font-size:16px}.call .row{gap:10px}.call .row{width:100%}.call .row .btn{flex:1 1 100%}}
+.call .voice-at{align-items:flex-end;height:0;min-height:0;margin-top:calc(-1*min(18px,2.2vh));z-index:1}@media (min-height:700px){.call .voice{transform:translateY(38%)}}.call .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px}.call .cost{font-size:16px;color:var(--field)}
+@media (max-width:760px){.call .talk{padding-top:14px}.call .phone{padding:20px 18px;gap:10px;border-radius:44px}.call h1{font-size:min(60px,8vh)}.call h1.long{font-size:min(30px,4.4vh);line-height:1.15}.call .face{width:12vh;height:12vh;font-size:6vh}.call .talk{min-height:9.2em;font-size:min(22px,3.2vh)}.call .talk.long{min-height:10.6em;font-size:min(18px,2.5vh)}.call .cost{font-size:15px}.call .from{font-size:16px}.call .row{gap:10px}.call .row{width:100%}.call .row .btn{flex:1 1 100%}}
 @media (prefers-reduced-motion:no-preference){.call .phone{animation:call-up .5s cubic-bezier(.2,1.25,.4,1) both}.call.rings .face{animation:call-shake .5s .5s infinite}.call.rings .waves circle{animation:call-wave 1.6s infinite ease-out}
 @keyframes call-up{from{transform:translateY(100vh)}}@keyframes call-shake{20%,60%{transform:rotate(-7deg)}40%,80%{transform:rotate(7deg)}}@keyframes call-wave{0%{opacity:.7}100%{transform:scale(1.25);opacity:0}}}`;
 const RING = 2600, PATIENCE = 8000;      // it rings at least this long, and nobody waits longer than that for a line
@@ -19,7 +19,7 @@ export default function call(el, game) {
   const { art, inn } = game, how = game.note.how || "retired_out", costs = how === "retired_out" && inn.runs > 0, wait = ms => new Promise(r => setTimeout(r, ms)); let gone = false, bell = 0;
   const before = game.book.pages[inn.i - 1]?.page;
   el.innerHTML = `<style>${css}</style><div class="call rings"><svg class="waves" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[250, 350, 450, 550, 650].map(r => `<circle cx="720" cy="400" r="${r}"/>`).join("")}</svg>
-    <div class="phone"><p class="from" data-from></p><h1 data-who></h1><div class="face" data-face aria-hidden="true">?</div><p class="talk" data-talk aria-live="polite"></p>
+    <div class="phone"><p class="from" data-from></p><h1 data-who></h1><div class="face" data-face aria-hidden="true">?</div><div class="voice-at" data-voice></div><p class="talk" data-talk aria-live="polite"></p>
       <div class="row"><button type="button" class="btn red" data-on></button><button type="button" class="btn" data-hang disabled></button></div><p class="cost" data-cost></p></div></div>`;
   const $ = s => el.querySelector(s), root = $(".call"); let who = "";
   function paint() {
