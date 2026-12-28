@@ -5,7 +5,7 @@
    sound.voice(v)  is called while a voice plays, with how loud it is now, 0 to 1, and with null when it ends. main.js draws it.
    A line without audio is never read out by the browser, because one robot spoils the whole stadium. Then say() waits as long as somebody needs to read it. */
 let ac, out, crowd, booth, muted = false, turn = 0, hushed = 0, quit = () => {}; const files = {}, playing = new Set();
-const NAMES = ["bat", "page", "key", "roar", "cheer", "clap", "groan", "chant", "thud", "crash", "heart", "dhol", "bell", "ring"], UNDER = .3;      // how loud the crowd is while somebody speaks
+const NAMES = ["bat", "page", "key", "roar", "cheer", "clap", "groan", "chant", "thud", "crash", "heart", "dhol", "bell", "ring"], UNDER = .3, LOUD = .72;      // how loud the crowd is while somebody speaks, and how loud everything is together
 const load = name => (files[name] ||= fetch(`/sounds/${name}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null));
 const node = (kind, more, to) => { const n = new window[kind](ac, more); n.connect(to); return n; };
 const add = (s, g) => { const p = { s, g }; playing.add(p); s.onended = () => playing.delete(p); };
@@ -17,7 +17,7 @@ export const sound = {
   start() {                                              // main.js calls this on the first click or key: browsers allow no sound before that
     if (ac) return ac.resume();
     try { navigator.audioSession.type = "playback"; } catch {}      // an iPhone on silent would play nothing at all
-    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ac.destination); NAMES.forEach(load); crowd = node("GainNode", {}, out);
+    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = muted ? 0 : LOUD; out.connect(ac.destination); NAMES.forEach(load); crowd = node("GainNode", {}, out);
     /* what a commentary box does to a voice: no rumble, a little more of what makes words clear, and quiet and loud words closer together */
     booth = node("BiquadFilterNode", { type: "highpass", frequency: 90 }, node("BiquadFilterNode", { type: "peaking", frequency: 3200, Q: .8, gain: 3 }, node("DynamicsCompressorNode", { threshold: -24, knee: 12, ratio: 3, attack: .004, release: .18 }, out)));
   },
@@ -46,5 +46,5 @@ export const sound = {
   hush(seconds = .6) {                                   // fade everything out. crease.js calls it, because reading is silent
     turn++; hushed++; quit(seconds); for (const { s, g } of playing) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, seconds / 4); s.stop(ac.currentTime + seconds); }
   },
-  mute(m) { muted = m; if (out) out.gain.value = m ? 0 : 1; if (m) sound.hush(.05); },
+  mute(m) { muted = m; if (out) out.gain.value = m ? 0 : LOUD; if (m) sound.hush(.05); },
 };
