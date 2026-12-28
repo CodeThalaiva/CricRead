@@ -271,7 +271,8 @@ def presenter(request: Request, data: str = Form(), audio: UploadFile | None = F
     said = answer(a, audio) if a.round else {"heard": "", "heard_en": "", "lang": a.lang}
     lang, job, words = sarvam.can_speak(said["lang"], a.lang), a.round if a.round in P.ASKS else 2, both(said)
     ways = random.sample(P.ASKS[job], min(2, len(P.ASKS[job])))
-    facts = {"THE PAGES THEY READ TODAY": a.read or "(nothing yet)", "YOU ASKED": a.before, "THE READER ANSWERED": words}
+    facts = {"THE PAGES THEY READ TODAY": a.read or "(nothing yet)", "YOU ASKED": re.split(r"(?<=[.!?।])\s+", a.before.strip())[-1] if a.round > 1 else a.before, "THE READER ANSWERED": words}
+    # only the question from round 2 on. With the reaction before it, 105B said the same reaction again to the next answer
     jobs = [sarvam.together.submit(sarvam.says, P.PRESENTER, todo, lang, "presenter", facts, name=a.name, said=words, most=22, examples=[example if a.round else example[1:]],
                                    read=f"{a.read}\n{words}\nThe reader is called {a.name}.") for todo, *example in (ways * 2)[:min(2, sarvam.tries())]]
     if a.round:                                            # real trouble? Then there is no question and no show

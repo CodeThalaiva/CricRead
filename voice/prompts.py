@@ -304,7 +304,7 @@ EXAMPLE, for another story
 PHONE_VOICE = "Who is this person in the story? Judge by their name, by he or she, and by what others call them."
 PHONE_VOICES = {"woman": "A grown woman or a mother.", "man": "A grown man or a young man.", "girl": "A little girl.", "boy": "A little boy, or a schoolboy who is still a child."}
 PHONE = "{who}, {a} from a story, who is alone now and phones the reader, because the reader has just put the book down and left them there. It sounds like a real phone call, never like a book."
-PHONE_JOB = "Say \"Hello?\", then what has just happened to you, as I, then a short question you ask yourself about it, then ask the reader to come back. Say only what stands above: no other thing, person, place or plan. Never say your own name or the reader's name."
+PHONE_JOB = "Say \"Hello?\", then what has just happened to you, as I, then a short question you ask yourself about it, then ask the reader to come back. Say only what stands above: no other thing, person, place or plan. Never say your own name or the reader's name. You are out of breath and talk like a friend, never formal: no कृपया, no 'kindly'."
 PHONE_EXAMPLE = ("Hello? My train has just left without me! Somebody behind me called my name. Who is it? Please, come back quickly!", "हेलो? मेरी train मेरे बिना ही निकल गई! किसी ने पीछे से मेरा नाम पुकारा. कौन है वो? जल्दी वापस आइए ना!", "Hello? Meri train mere bina hi nikal gayi! Kisi ne peeche se mera naam pukaara. Kaun hai woh? Jaldi wapas aaiye na!")
 
 # ---------- the wicket ball ----------

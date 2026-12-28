@@ -442,3 +442,10 @@ def test_a_voice_that_hangs_is_asked_for_again(monkeypatch):
     monkeypatch.setattr(sarvam, "record", lambda *a: seen.append(a) or 1 / 0); seen.clear()
     with pytest.raises(ZeroDivisionError): sarvam.quickly("x", "hi-IN", "v", 1)
     assert len(seen) == 1
+
+def test_a_word_that_shows_who_the_reader_is_counts_in_every_spelling():
+    assert all(sarvam._tells(f"आप अंदर {w}") for w in ("जाएँगे", "जाएंगे", "जायेंगे")) and not sarvam._tells("आप अंदर जाइए") and not sarvam._tells("वो अंदर जाएँगे")
+
+def test_the_presenter_does_not_see_the_last_reaction_again():
+    send("presenter", round=3, text="Tara's father is alive", before="So the watchman lied... what a twist! What happens next?", **C)
+    asked = [c[3] for c in calls("chat") if "YOU ASKED" in c[3]]; assert asked and all("What happens next?" in t and "watchman lied" not in t for t in asked)

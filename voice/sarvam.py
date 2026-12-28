@@ -293,8 +293,9 @@ def _here(f, *a) -> Future:
     return j
 
 WRONG = {"रहे", "रही", "गए", "गई", "चले", "चली", "करेंगे", "करेंगी", "पढ़ेंगे", "पढ़ेंगी", "जाएँगे", "जाएँगी", "करते", "करती", "पढ़ते", "पढ़ती", "सकते", "सकती", "चाहते", "चाहती", "होते", "होती"}      # with "aap" these say if the reader is a man or a woman
+_same = lambda word: word.replace("ँ", "ं").replace("ये", "ए")      # जाएँगे, जाएंगे and जायेंगे are one word
 def _tells(hindi: str) -> bool:
-    return any("आप" in words and WRONG & set(words) for words in (part.split() for part in re.split("[.!?।,]", hindi)))
+    return any("आप" in words and {_same(w) for w in WRONG} & {_same(w) for w in words} for words in (part.split() for part in re.split("[.!?।,]", hindi)))
 
 def says(who: str, job: str, lang: str, role: str, facts: dict, *, name: str = "Batter", read: str = "", said: str = "", most: int = 22, examples: list[tuple] = [], must: str = "") -> dict | None:
     """One person says one thing, written for this moment, judged by Prism and spoken by the voice of that part: {show, speak, en, audio, score}. None if it may not go on air.
