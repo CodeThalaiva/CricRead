@@ -1,10 +1,10 @@
 /* THE BOOK ON THE DESK: everything behind the words of the reading page. crease.js puts the text on it.
    It is drawn once for a page and then stands still. The desk, the lamp and the red cover are the same by day, in the evening and at night. Only the paper changes.
-   leather.jpg and grain.jpg are our own: a small program made them out of noise. Without them the book is only a little smoother. */
+   desk.jpg, leather.jpg and grain.jpg are our own: a small program made them out of noise. Without them the book is only a little smoother. */
 const load = name => { const i = new Image(); i.src = new URL(name + ".jpg", import.meta.url); return i; };
-const LEATHER = load("leather"), GRAIN = load("grain");
+const DESK = load("desk"), LEATHER = load("leather"), GRAIN = load("grain");
 export let ready = false;
-export const loaded = Promise.allSettled([LEATHER, GRAIN].map(i => i.decode())).then(() => { ready = true; });
+export const loaded = Promise.allSettled([DESK, LEATHER, GRAIN].map(i => i.decode())).then(() => { ready = true; });
 
 const usable = i => i.complete && i.naturalWidth > 0, mix = (a, b, t) => a + (b - a) * t;
 const rgb = v => `rgb(${v.map(x => Math.max(0, Math.min(255, Math.round(x)))).join()})`, bytes = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -30,10 +30,10 @@ function desk(at, one, s) {
   const { L, R, T, B, W, H, mid } = at, key = [L, R, T, B, W, H, one, s, ready].join(" "); if (kept.key === key) return kept;
   const canvas = document.createElement("canvas"), g = context(canvas, W, H, s);
   g.fillStyle = "#30292A"; g.fillRect(0, 0, W, H);
-  const glow = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .62); glow.addColorStop(0, "#0B4A30"); glow.addColorStop(1, "#041A11"); g.fillStyle = glow; g.fillRect(0, 0, W, H);      // the dark green of the stadium at night
+  if (usable(DESK)) { const k = Math.max(W / DESK.naturalWidth, H / DESK.naturalHeight); g.drawImage(DESK, 0, 0, DESK.naturalWidth * k, DESK.naturalHeight * k); }
   const c = one ? 5 : 13, X0 = L - (one ? c : 25), X1 = R + (one ? c + 2 : 25), Y0 = T - (one ? 4 : 9), Y1 = B + (one ? 5 : 24), cover = (down = 0) => { g.beginPath(); g.roundRect(X0, Y0 + down, X1 - X0, Y1 - Y0, one ? 5 : 7); };
   for (const [blur, x, y, a] of [[90, 26, 40, .42], [34, 12, 18, .42], [10, 4, 7, .5]]) { g.save(); g.shadowColor = `rgba(12,6,2,${a})`; g.shadowBlur = blur * s; g.shadowOffsetX = x * s; g.shadowOffsetY = y * s; cover(3); g.fill(); g.restore(); }
-  g.fillStyle = "#22060B"; cover(one ? 3 : 5); g.fill(); g.fillStyle = "#C41F38"; cover(); g.fill();
+  g.fillStyle = "#22060B"; cover(one ? 3 : 5); g.fill(); g.fillStyle = "#6E1824"; cover(); g.fill();
   g.save(); cover(); g.clip();
   if (usable(LEATHER)) { g.globalCompositeOperation = "multiply"; g.fillStyle = g.createPattern(LEATHER, "repeat"); g.fillRect(X0, Y0, X1 - X0, Y1 - Y0); g.globalCompositeOperation = "source-over"; }
   g.fillStyle = fade(g, 0, Y0, 0, Y0 + 5, [[0, "rgba(255,255,255,.35)"], [1, "rgba(255,255,255,0)"]]); g.fillRect(X0, Y0, X1 - X0, 5); g.fillStyle = fade(g, X0, 0, X0 + 5, 0, [[0, "rgba(255,255,255,.28)"], [1, "rgba(255,255,255,0)"]]); g.fillRect(X0, Y0, 5, Y1 - Y0);

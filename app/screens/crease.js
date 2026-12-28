@@ -15,7 +15,7 @@ const AIR = { snug: [1.4, 1.38, 4], normal: [1.5, 1.52, 6], airy: [1.8, 1.8, 8.5
 const PHONE = 16, TINY = 10;                    // on a phone: the size it starts with, and the smallest
 const BIG = 26, SMALL = 13, STEP = 2, EASY = 17, ROOMY = 25;          // text sizes: the biggest, the smallest, how much one press changes, the size from which the lines may come closer so that nothing scrolls, and the size a book starts with
 const css = `
-.crease{--room:#052115;--say:#FFF6E0;--hush:#BFEBD6;--edge:#6FA88C;position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
+.crease{--room:#0D0A0C;--say:#F0DBB0;--hush:#CDB68C;--edge:#B79F78;position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
 .crease .bed{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.crease header,.crease main,.crease footer{position:relative;z-index:1}.crease :focus-visible{outline-color:var(--say)}.crease article :focus-visible,.crease .card :focus-visible{outline-color:var(--on-paper)}.crease kbd{border-color:var(--edge)}
 .crease.bare :is(article,.card,.leaf section){background:var(--paper)}
 .crease.still{cursor:none}.crease.still *{cursor:none!important}
