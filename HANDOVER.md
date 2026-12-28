@@ -158,7 +158,7 @@ Also check, all four of you: is your email on the leaderboard?
 
 1. **Edit only your own files.** The list is in [CLAUDE.md](CLAUDE.md). For anything shared, write in the group first.
 2. **Run `python start.py test` before every push.** If the check on GitHub turns red, the last one who pushed fixes it first.
-3. **Only person 1 pushes to `live`,** and only what is on `main`. Every push there restarts the site, and the recorded voices and the counts are gone.
+3. **Only person 1 pushes to `live`,** and only what is on `main`. Every push there restarts the site, and the voices recorded while people played are gone.
 4. **Don't run the scripts that call Sarvam while people are playing.** The account has 60 calls a minute for everybody.
 5. **The Sarvam key stays in `.env` and in Render.** Never in the repo, a chat or a picture.
 6. **Never use `--force`.**

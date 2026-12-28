@@ -54,7 +54,7 @@ Hosting always has a surprise in it, so meet it early.
 5. The free plan has only a tenth of a processor. If the umpire or the uploads feel slow there and not on your laptop, the next plan up has five times as much and never sleeps. It costs money, so look at the price and ask the others first.
 6. To put a new version live: make sure `python start.py test` passes on `main`, then `git push origin main:live`. Never push anything else to `live`.
 
-Good to know: each new version starts with an empty disk, so the voices recorded while people played, and the counts in `/api/stats`, are gone. Look at the counts before you push.
+Good to know: each new version starts with an empty disk, so the voices recorded while people played are gone. The counts in `/api/stats` stay, because they are in the same database as the accounts.
 
 **Done when** all four of you have played on the link.
 

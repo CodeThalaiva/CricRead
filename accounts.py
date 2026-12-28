@@ -21,6 +21,7 @@ TABLES = (
     "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), until DOUBLE PRECISION NOT NULL)",
     "CREATE TABLE IF NOT EXISTS saves (user_id TEXT PRIMARY KEY REFERENCES users(id), version INTEGER NOT NULL, data TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS books (user_id TEXT NOT NULL REFERENCES users(id), id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (user_id, id))",
+    "CREATE TABLE IF NOT EXISTS log (visitor TEXT, variant TEXT, event TEXT, page INTEGER, at DOUBLE PRECISION)",      # how people play, for /results/. voice/routes.py fills it
 )
 made: set[str] = set()                                    # the databases that already have their tables
 

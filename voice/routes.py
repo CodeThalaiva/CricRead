@@ -1,10 +1,11 @@
 """The voice half of the server. shared/API.md is the contract. OWNER: person 1.
 Every call carries all it needs, so nothing here looks up a book. If a call fails, the app shows bad light and nobody loses anything."""
-import json, logging, random, re, sqlite3, threading, time
+import json, logging, random, re, time
 from collections import defaultdict, deque
 from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError
+import accounts
 from voice import prompts as P, sarvam, words as ours
 
 log = logging.getLogger("voice")
@@ -317,24 +318,20 @@ def meaning(request: Request, data: str = Form()):
 
 
 # ---------- how people play. It proves whether the cricket works: /?quiet is the same book with no cricket. ----------
-db = sqlite3.connect(ROOT / "game.db", check_same_thread=False)
-one_at_a_time = threading.Lock()                          # the requests come from many threads, and share this one connection
-db.execute("CREATE TABLE IF NOT EXISTS log (visitor TEXT, variant TEXT, event TEXT, page INT, at REAL)")
-
+# The counts are kept beside the accounts, so a restart doesn't lose them. No names, and no link to an account.
 @router.post("/log")
-def record(visitor: str = Form(), variant: str = Form(), event: str = Form(), page: int = Form()):
-    with one_at_a_time, db:
-        db.execute("INSERT INTO log VALUES (?,?,?,?,?)", (visitor[:20], variant[:8], event[:8], page, time.time()))
+def record(request: Request, visitor: str = Form(), variant: str = Form(), event: str = Form(), page: int = Form(ge=0, le=100_000)):
+    accounts.limit(f"log {address(request)}", 1000)       # a whole hostel can share one address, but nobody may fill the database
+    with accounts.database() as run:
+        run("INSERT INTO log VALUES (?,?,?,?,?)", visitor[:20], variant[:8], event[:8], page, time.time())
     return {"ok": True}
 
 @router.get("/stats")
 def stats():
     """Do people read further with cricket than without it?"""
-    out = {}
-    with one_at_a_time:
-        for variant, people, pages in db.execute("""SELECT variant, COUNT(*), AVG(n) FROM (SELECT variant, visitor,
-                COUNT(DISTINCT CASE WHEN event='page' THEN page END) n FROM log GROUP BY variant, visitor) GROUP BY variant"""):
-            out[variant] = {"people": people, "pages_each": round(pages, 1)}
-        asked, stayed = db.execute("""SELECT COUNT(*), COALESCE(SUM(EXISTS(SELECT 1 FROM log p WHERE p.visitor=a.visitor AND p.event='page' AND p.at>a.at)),0)
-                FROM (SELECT visitor, MIN(at) at FROM log WHERE event='ask' GROUP BY visitor) a""").fetchone()
-    return {**out, "tried_to_quit": asked, "then_read_on": stayed}
+    with accounts.database() as run:
+        rows = run("""SELECT variant, COUNT(*), AVG(n) FROM (SELECT variant, visitor,
+                COUNT(DISTINCT CASE WHEN event='page' THEN page END) AS n FROM log GROUP BY variant, visitor) AS each_reader GROUP BY variant""")
+        asked, stayed = run("""SELECT COUNT(*), COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM log p WHERE p.visitor=a.visitor AND p.event='page' AND p.at>a.first) THEN 1 ELSE 0 END),0)
+                FROM (SELECT visitor, MIN(at) AS first FROM log WHERE event='ask' GROUP BY visitor) AS a""")[0]
+    return {**{variant: {"people": people, "pages_each": round(float(pages), 1)} for variant, people, pages in rows}, "tried_to_quit": asked, "then_read_on": stayed}

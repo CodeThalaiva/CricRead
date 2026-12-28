@@ -276,14 +276,18 @@ def test_every_voice_exists():
     for lang in sarvam.LANGS.values():
         assert all(v in fake.SPEAKERS for k, v in lang.items() if k != "name"), lang
 
-def test_stats_compare_cricket_with_the_plain_reader(monkeypatch):
-    import sqlite3
-    d = sqlite3.connect(":memory:", check_same_thread=False); d.execute("CREATE TABLE log (visitor TEXT, variant TEXT, event TEXT, page INT, at REAL)"); monkeypatch.setattr(routes, "db", d)
+def test_stats_compare_cricket_with_the_plain_reader(tmp_path, monkeypatch):
+    import accounts
+    monkeypatch.delenv("DATABASE_URL", raising=False); monkeypatch.setattr(accounts, "FILE", tmp_path / "accounts.db"); accounts.tries.clear()
+    assert web.get("/api/stats").json() == {"tried_to_quit": 0, "then_read_on": 0}, "nobody has played yet"
     def log(v, var, e, p): web.post("/api/log", data={"visitor": v, "variant": var, "event": e, "page": p}); time.sleep(.01)
     for p in (22, 24, 26): log("a", "cricket", "page", p)
     log("a", "cricket", "ask", 28); log("a", "cricket", "page", 28); log("b", "cricket", "ask", 22); log("c", "quiet", "page", 22); log("c", "quiet", "leave", 24)
     r = web.get("/api/stats").json()
     assert r["cricket"] == {"people": 2, "pages_each": 2.0} and r["quiet"]["pages_each"] == 1.0 and (r["tried_to_quit"], r["then_read_on"]) == (2, 1)
+    accounts.made.clear(); assert web.get("/api/stats").json() == r, "a restart loses nothing"
+    for _ in range(1000): accounts.tries["log testclient"].append(time.time())
+    assert web.post("/api/log", data={"visitor": "d", "variant": "quiet", "event": "page", "page": 2}).status_code == 429 and web.get("/api/stats").json() == r
 
 def test_try_it_reports_every_call(capsys, tmp_path, monkeypatch):
     from voice import try_it
@@ -421,18 +425,17 @@ def test_every_word_on_the_umpires_page_is_in_the_list():
     assert all(w["en"] and w["hinglish"] and sorted(re.findall(r"{\w+}", w["en"])) == sorted(re.findall(r"{\w+}", w["hinglish"])) for w in ours.values())
     assert set(re.findall(r'words\("(\w+)"', page)) | set(re.findall(r'paint\.(?:big|hint|live|ear)\("(\w+)"[,)]', page)) | set(re.findall(r'again\("(\w+)"', page)) <= set(ours)
 
-def test_a_crowd_of_readers_at_once(monkeypatch):
-    """Every judge turns a page in the same second. One connection to the counter can't do two things at a time, and it used to fall over."""
-    import sqlite3
+def test_a_crowd_of_readers_at_once(tmp_path, monkeypatch):
+    """Every judge turns a page in the same second. The counter used to fall over."""
+    import accounts
     from concurrent.futures import ThreadPoolExecutor
-    from voice import routes
-    mine = sqlite3.connect(":memory:", check_same_thread=False); mine.execute("CREATE TABLE log (visitor TEXT, variant TEXT, event TEXT, page INT, at REAL)"); monkeypatch.setattr(routes, "db", mine)
+    monkeypatch.delenv("DATABASE_URL", raising=False); monkeypatch.setattr(accounts, "FILE", tmp_path / "accounts.db"); accounts.tries.clear()
     def one(i):
-        try: routes.record(f"crowd{i}", "cricket", "page", 2) if i % 3 else routes.stats()
-        except Exception as e: return repr(e)
+        r = web.post("/api/log", data={"visitor": f"crowd{i}", "variant": "cricket", "event": "page", "page": 2}) if i % 3 else web.get("/api/stats")
+        return None if r.status_code == 200 else r.text
     with ThreadPoolExecutor(16) as pool: bad = [r for r in pool.map(one, range(900)) if r]
     assert not bad, (len(bad), bad[:2])
-    assert mine.execute("SELECT COUNT(*) FROM log").fetchone()[0] == 600
+    assert web.get("/api/stats").json()["cricket"]["people"] == 600
 
 def test_a_voice_that_hangs_is_asked_for_again(monkeypatch):
     """The second call is played when the first one hangs, and one that fails at once is not asked for twice."""

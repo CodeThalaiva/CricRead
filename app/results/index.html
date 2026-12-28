@@ -26,6 +26,6 @@ try {
   const row = (x, name, cls) => `<div class="bar ${cls}"><span>${name}<small>${x ? people(x.people) : "Nobody yet"}</small></span><div><i style="width:${(x?.pages_each || 0) / most * 100}%"></i></div><b data-turns>${x ? x.pages_each : "-"}</b></div>`;
   out.innerHTML = `<div class="rows" style="--most:${most}"><p>Page turns for each reader</p>${row(a, "With cricket", "with")}${row(b, "Plain reading, no cricket", "")}</div>
     <p class="quit" style="margin:34px 0 14px">${s.tried_to_quit ? `${people(s.tried_to_quit)} tried to stop. ${s.then_read_on} of them read on.` : "Nobody has tried to stop yet."}</p>
-    <p>${few ? "We need at least 10 readers in each row before this says anything. " : ""}Counted since our last update. No names are kept.</p>`;
+    <p>${few ? "We need at least 10 readers in each row before this says anything. " : ""}No names are kept.</p>`;
 } catch { out.innerHTML = `<p data-turns>The counts aren't answering. Please refresh the page.</p>`; }
 </script></body></html>
