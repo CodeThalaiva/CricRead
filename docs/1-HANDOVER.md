@@ -517,7 +517,7 @@ Please don't suggest these again. We've been through them.
 
 1. **People read silently.** Nobody has to read aloud to move forward.
 2. **The full text, always.** No summaries and no shortened versions.
-3. **No chatbot beside the book.** The umpire speaks when you leave, the presenter at stumps. That's all.
+3. **No chatbot beside the book.** The umpire speaks when you leave, the presenter at stumps. That's all. The Book Specialist and Selection Day (28 Dec) are on the shelf page, before a book is open, and never beside a page.
 4. **No points besides runs.** No coins, levels, badges or streak counters. No betting.
 5. **Nobody needs an account.** A guest plays with a name only. An account is optional (changed on 27 December).
 6. **Laptop first.**

@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError
 import accounts
-from voice import prompts as P, sarvam, words as ours
+from voice import prompts as P, sarvam, show, words as ours
 
 log = logging.getLogger("voice")
 router = APIRouter()
@@ -331,6 +331,95 @@ def meaning(request: Request, data: str = Form()):
 
 # ---------- how people play. It proves whether the cricket works: /?quiet is the same book with no cricket. ----------
 # The counts are kept beside the accounts, so a restart doesn't lose them. No names, and no link to an account.
+# ---------- Selection Day: the Book Specialist, and the books that fight. voice/show.py does the work ----------
+class Book(BaseModel):
+    id: str = Field(max_length=80); title: str = Field(max_length=200); author: str = Field("", max_length=200); lang: str = Field("en-IN", max_length=8); about: str = Field("", max_length=400)
+    pages: int = 0; text: str = Field("", max_length=6000)      # text: the first pages. Needed only for an added book, because ours are here
+
+class Look(BaseModel):
+    colour: str; eyes: str; mouth: str; head: str; extra: str; holds: str
+class Card(BaseModel):
+    id: str = Field(max_length=80); title: str = Field(max_length=200); kind: str = Field(max_length=60); habit: str = Field(max_length=160); facts: list[str] = Field([], max_length=3); suits: str = Field("", max_length=120)
+    voice: Literal["woman", "man", "girl", "boy"]; lines: dict[Literal["boast", "jab", "exit", "win"], str]; look: Look | None = None
+
+class Show(BaseModel):
+    """What the app sends. The server keeps nothing about a show."""
+    lang: str = "hi-IN"; name: str = Field("", max_length=16); wish: str = Field("", max_length=600); said: str = Field("", max_length=600); answer: str = Field("", max_length=300)
+    books: list[Book] = Field([], max_length=60); cards: list[Card] = Field([], max_length=6); out: list[Card] = Field([], max_length=6); before: list[str] = Field([], max_length=30)
+    stage: Literal["open", "middle", "final", "end"] = "open"; stay: int = Field(2, ge=1, le=5); win: str = Field("", max_length=80); most: int = Field(5, ge=2, le=5); decide: bool = False; keep: bool = False
+
+def on_shelf(b: dict) -> dict:
+    """A book of ours, as the show needs it."""
+    return {**{k: b.get(k, "") for k in ("id", "title", "author", "lang", "about")}, "pages": len(b["pages"]) * 2, "text": " ".join(" ".join(p["left"] + p["right"]) for p in b["pages"][:12])[:3500]}
+
+def the_show(request: Request, data: str) -> tuple[Show, list[dict]]:
+    guard(request)
+    try:
+        s = Show.model_validate_json(data or "{}")
+    except ValidationError as e:
+        raise HTTPException(422, f"The app sent something wrong: {e.errors()[0]['loc']} {e.errors()[0]['msg']}")
+    s.lang, s.before = s.lang if s.lang in sarvam.LANGS else "hi-IN", [b[:300] for b in s.before]
+    books = []
+    for b in s.books:
+        file = ROOT / "shared/books" / f"{re.sub('[^a-z0-9-]', '', b.id)}.json"
+        books.append(on_shelf(json.loads(file.read_text(encoding="utf-8"))) if not b.id.startswith("my-") and file.exists() else b.model_dump())
+    return s, books
+
+@router.post("/show/cast")
+def show_cast(request: Request, data: str = Form()):
+    """Who this book is: a character with a joke, a voice and a cartoon. One book for each call, so that they walk in one by one."""
+    s, books = the_show(request, data)
+    if len(books) != 1:
+        raise HTTPException(422, "cast needs one book")
+    return show.cast(books[0])
+
+@router.post("/show/rank")
+def show_rank(request: Request, data: str = Form()):
+    """Who comes on the stage, out of all the books that the reader lets in."""
+    s, books = the_show(request, data)
+    return {"ids": show.rank(s.wish, books, s.most)}
+
+@router.post("/show/act")
+def show_act(request: Request, data: str = Form()):
+    s, _ = the_show(request, data)
+    cards, out = [c.model_dump() for c in s.cards], [c.model_dump() for c in s.out]
+    if not cards or s.stage == "end" and s.win not in {c["id"] for c in cards}:
+        raise HTTPException(422, "act needs the books on the stage")
+    round_ = show.act(s.stage, cards, out, s.lang, s.wish, s.before, s.answer, s.said, s.win, s.name)
+    ask = round_["ask"]
+    if ask:
+        spoken = ask.pop("speak", ask["q"]); ask["voice"] = show.keep(show.uuid.uuid4().hex[:16], spoken, s.lang if spoken != ask["q_en"] else "en-IN", "presenter")
+    return {**round_, "lines": show.voiced(round_["lines"], cards + out), "ask": ask}
+
+@router.post("/show/leave")
+def show_leave(request: Request, data: str = Form()):
+    """Who goes home, after everything that the reader has said."""
+    s, _ = the_show(request, data)
+    return {"ids": show.leave([c.model_dump() for c in s.cards], s.said, s.stay)}
+
+@router.get("/show/voice/{ticket}")
+def show_voice(ticket: str):
+    try:
+        return {"audio": show.voice(ticket)}
+    except Exception:
+        return {"audio": None}                             # no key, no credits or too late: then the line is only text
+
+@router.post("/show/talk")
+def show_talk(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
+    """One turn with the Book Specialist. said: what they typed, or audio. They may speak any language, and he answers in it."""
+    s, books = the_show(request, data)
+    said = answer(Ask(lang=s.lang, text=s.said[:300], names=[b["title"] for b in books][:20]), audio) if audio or s.said else {"heard": "", "heard_en": "", "lang": s.lang}
+    words, lang = both(said), s.lang if s.keep else sarvam.can_speak(said["lang"], s.lang)
+    trouble = sarvam.together.submit(sarvam.in_trouble, words, "They are choosing a book. Ghosts, sad stories and murders are what they want to read about.") if sarvam.READY and words else None
+    got = show.talk(words or "Hello!", books, s.before, lang, s.decide)
+    try:
+        if trouble and trouble.result(timeout=5):
+            return {**said, "verdict": "serious"}
+    except Exception:
+        log.exception("nobody could look for trouble")
+    line = got["line"]
+    return {**said, "verdict": "go_on", "next": got["next"], "book": got["book"], "line": {k: v for k, v in line.items() if k != "speak"} | {"voice": show.keep(show.uuid.uuid4().hex[:16], line["speak"], line["lang"], "presenter")}}
+
 @router.post("/log")
 def record(request: Request, visitor: str = Form(), variant: str = Form(), event: str = Form(), page: int = Form(ge=0, le=100_000)):
     accounts.limit(f"log {address(request)}", 1000)       # a whole hostel can share one address, but nobody may fill the database

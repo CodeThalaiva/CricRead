@@ -1,0 +1,228 @@
+{
+ "f4bbb3ff56cdd3c5": {
+  "kind": "The nosy watchman",
+  "habit": "counts doors and stares at shoes",
+  "suits": "a spooky but cozy mystery about a girl exploring an old haveli corridor",
+  "facts": [
+   "Tara finds a corridor with ten doors and an eleventh hidden door.",
+   "A red-threaded brass key opens the eleventh door from the inside.",
+   "A candle glows in the hidden room with no person behind it."
+  ],
+  "voice": "woman",
+  "lines": {
+   "boast": "Eleven doors. I counted them twice.",
+   "jab": "Nice shoes. Did you steal them?",
+   "exit": "Fine, I am leaving. Door twelve is stuck.",
+   "win": "I knew it. Check the hidden door, page one."
+  },
+  "look": {
+   "colour": "brown",
+   "eyes": "sly",
+   "mouth": "frown",
+   "head": "detective_hat",
+   "extra": "bindi",
+   "holds": "key",
+   "head_2": "white_cap",
+   "colour_2": "cream",
+   "extra_2": "bow_tie"
+  },
+  "at": "band-haveli"
+ },
+ "323d7f3277ed2437": {
+  "kind": "The bored schoolboy",
+  "habit": "puts slates in lime and starts wild calculations",
+  "suits": "a warm, odd tale about childhood mischief and schoolroom secrets",
+  "facts": [
+   "Devdas sits on a torn mat and feels very thoughtful.",
+   "Parvati draws a picture of the sleeping teacher on his last page.",
+   "A pile of cheap white powder is guarded by the old bench."
+  ],
+  "voice": "man",
+  "lines": {
+   "boast": "I have the most slates in my lime.",
+   "jab": "Your cover is clean. What secret math are you hiding?",
+   "exit": "Fine, I'm leaving. My slate calculations are ruined now.",
+   "win": "I knew it. Open page one and check my sums."
+  },
+  "look": {
+   "colour": "yellow",
+   "eyes": "sleepy",
+   "mouth": "smirk",
+   "head": "turban",
+   "extra": "moustache",
+   "holds": "kite",
+   "head_2": "white_cap",
+   "colour_2": "orange",
+   "extra_2": "nothing"
+  },
+  "at": "devdas"
+ },
+ "b45de3a453d6cffe": {
+  "kind": "The worried farmer",
+  "habit": "worries about the landlord and his rent",
+  "suits": "a warm, realistic story about rural poverty and family life",
+  "facts": [
+   "Hori leaves his wife Dhaniya to meet the landlord.",
+   "The couple argues about pleasing the rich landlord."
+  ],
+  "voice": "man",
+  "lines": {
+   "boast": "My landlord will take everything, I swear on page one twenty.",
+   "jab": "You think your plot is heavy? Try carrying my rent.",
+   "exit": "I am going to sulk. My wife is yelling for rent.",
+   "win": "I knew it. Open me to the rent chapter now."
+  },
+  "look": {
+   "colour": "brown",
+   "eyes": "wide",
+   "mouth": "frown",
+   "head": "turban",
+   "extra": "moustache",
+   "holds": "broom",
+   "head_2": "white_cap",
+   "colour_2": "green",
+   "extra_2": "beard"
+  },
+  "at": "godaan"
+ },
+ "cc1ac1abd75f9fa8": {
+  "kind": "The detective host",
+  "habit": "examines random objects and deduces entire life stories",
+  "suits": "a sharp, clever mystery with a famous sleuth and loyal friend",
+  "facts": [
+   "Holmes deduces a doctor's habits from his walking stick.",
+   "Watson correctly guesses the doctor is a country practitioner on foot.",
+   "The stick bears an engraved silver band and date from 1884."
+  ],
+  "voice": "man",
+  "lines": {
+   "boast": "I can read your whole life from a pen cap. Try me.",
+   "jab": "Your bookmark is crooked. You clearly hate order.",
+   "exit": "I'm leaving. That teacup says you are a fraud.",
+   "win": "I won. The dust on your spine proves you lied."
+  },
+  "look": {
+   "colour": "brown",
+   "eyes": "monocle",
+   "mouth": "smirk",
+   "head": "detective_hat",
+   "extra": "moustache",
+   "holds": "magnifier",
+   "head_2": "top_hat",
+   "colour_2": "cream",
+   "extra_2": "cape"
+  },
+  "at": "hound-of-the-baskervilles"
+ },
+ "f36bb9981ea8bdfe": {
+  "kind": "The brilliant student",
+  "habit": "argues with elders and wins every time",
+  "suits": "a warm, funny comedy about a handsome young scholar",
+  "facts": [
+   "Madhavan passes his exams with first class honors.",
+   "Madhavan argues with his elders."
+  ],
+  "voice": "man",
+  "lines": {
+   "boast": "I taught the golden boy and got first class.",
+   "jab": "Your plot is slower than a lazy afternoon.",
+   "exit": "I'm leaving. Your English is totally rubbish.",
+   "win": "First class honors. Try to keep up."
+  },
+  "look": {
+   "colour": "orange",
+   "eyes": "glasses",
+   "mouth": "smile",
+   "head": "graduation_cap",
+   "extra": "moustache",
+   "holds": "exam_paper",
+   "head_2": "turban",
+   "colour_2": "yellow",
+   "extra_2": "beard"
+  },
+  "at": "indulekha"
+ },
+ "21ea7700c5947a0c": {
+  "kind": "The indebted tutor",
+  "habit": "promises holidays to students who fail exams",
+  "suits": "a warm, odd tale about small-town debts and school rivalries",
+  "facts": [
+   "He spent twenty rupees on singers instead of groceries."
+  ],
+  "voice": "man",
+  "lines": {
+   "boast": "I gave holidays to fifty students. Your marks prove it.",
+   "jab": "You failed? Take a loan from me. I will give holidays.",
+   "exit": "I am leaving. My twenty rupees are gone.",
+   "win": "Open page forty. I promised holidays. Now pay up."
+  },
+  "look": {
+   "colour": "crimson",
+   "eyes": "sly",
+   "mouth": "smirk",
+   "head": "turban",
+   "extra": "moustache",
+   "holds": "broom",
+   "head_2": "white_cap",
+   "colour_2": "yellow",
+   "extra_2": "beard"
+  },
+  "at": "kanyasulkam"
+ },
+ "f498f0e3fab2abbd": {
+  "kind": "The exhausted warrior",
+  "habit": "rides a tired horse while counting the seventy-four sluice gates",
+  "suits": "a grand, historical adventure full of travel and ancient Tamil landscapes, for readers who love epic journeys ",
+  "facts": [
+   "A young man travels along the shore of the massive Veeranam lake.",
+   "Farmers happily sing while working in the fields watered by the lake.",
+   "The hero admires the ancient lake built by a Chola prince."
+  ],
+  "voice": "man",
+  "lines": {
+   "boast": "I count seventy-four gates while my horse naps.",
+   "jab": "Your hero did not even reach the first gate, yaar.",
+   "exit": "Fine, I am leaving. My horse needs a chai break.",
+   "win": "I knew it. Now count these seventy-four gates."
+  },
+  "look": {
+   "colour": "yellow",
+   "eyes": "wide",
+   "mouth": "smile",
+   "head": "crown",
+   "extra": "bindi",
+   "holds": "letter",
+   "head_2": "turban",
+   "colour_2": "orange",
+   "extra_2": "nothing"
+  },
+  "at": "ponniyin-selvan"
+ },
+ "d4b6e2556e05c869": {
+  "kind": "The devoted mother",
+  "habit": "takes her son's hand and walks around the banyan tree",
+  "suits": "a warm, heartfelt memoir about childhood, duty, and maternal love",
+  "facts": [
+   "The boy worries that schoolmates and women will laugh at him."
+  ],
+  "voice": "woman",
+  "lines": {
+   "boast": "I take his hand around the banyan tree. Every time.",
+   "jab": "Your cover is torn. Who dropped you?",
+   "exit": "I am leaving. Stop pulling my son away.",
+   "win": "I am chosen. Hold my son's hand and walk."
+  },
+  "look": {
+   "colour": "cream",
+   "eyes": "wide",
+   "mouth": "smile",
+   "head": "flowers",
+   "extra": "bindi",
+   "holds": "heart",
+   "head_2": "nothing",
+   "colour_2": "green",
+   "extra_2": "nothing"
+  },
+  "at": "shyamchi-aai"
+ }
+}

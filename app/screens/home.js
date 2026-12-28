@@ -83,6 +83,7 @@ export default function home(el, game) {
         <h1 class="thick">Pick <i>a book.</i></h1>
         <p class="tag">Every page you read scores runs.</p>
       </section>
+      <section class="ask" aria-label="Book Specialist"><h2>Talk to our Sarvam AI powered Book Specialist</h2><div><button type="button" class="btn red" data-talk>Talk</button><span class="bars" aria-hidden="true">${art.bars()}</span><button type="button" class="link" data-fight>Let the books fight</button></div></section>
       <section data-overnight aria-label="The book you are reading"></section>
       <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><small>The demo takes three minutes. No sign-up.</small><button type="button" class="link" data-bring>You can also add a book of your own.</button></div>
     </div>
@@ -157,6 +158,8 @@ export default function home(el, game) {
     if (b.dataset.yes) takeOff(b.dataset.yes);
     if ("bring" in b.dataset) game.go("pitch");
     if ("demo" in b.dataset) game.go("demo");
+    if ("talk" in b.dataset) game.go("talk");
+    if ("fight" in b.dataset) game.go("selection");
     if ("login" in b.dataset) game.go("login");
     if (b.dataset.box) { state.box = b.dataset.box; game.save(); show(); }
     if ("mute" in b.dataset) { state.mute = !state.mute; game.sound.mute(state.mute); game.save(); show(); }

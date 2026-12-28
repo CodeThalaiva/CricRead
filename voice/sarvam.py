@@ -163,6 +163,11 @@ def judge(state: dict, asks: dict) -> dict:
     """Several yes or no questions at once. Each answer is a probability."""
     return {k: a.noul for k, a in client.decisions.create(model="sarvam-prism", state=state, questions={k: {"type": "noul", "instructions": q} for k, q in asks.items()}).answers.items()}
 
+def choose(state: dict, asks: dict[str, tuple[str, dict]]) -> dict:
+    """Several choices at once: {name: (question, {option: what it means})}. Each answer is all the options, the best first."""
+    got = client.decisions.create(model="sarvam-prism", state=state, questions={k: {"type": "choice", "instructions": q, "criteria": c} for k, (q, c) in asks.items()}).answers
+    return {k: sorted(a.probabilities, key=a.probabilities.get, reverse=True) if getattr(a, "probabilities", None) else [a.choice] for k, a in got.items()}
+
 def ball(page_text: str) -> str:
     r = client.decisions.create(model="sarvam-prism", state={"page": page_text}, questions={
         "kind": {"type": "choice", "instructions": "What does this page of a story feel like to read?", "criteria": BALLS}})
@@ -193,13 +198,13 @@ def tries() -> int:
         _asked.popleft()
     return 3 if len(_asked) < 24 else 2 if len(_asked) < 40 else 1
 
-def as_json(task: str, text: str, fields: dict, temperature: float = 0.3, most: int = 1200) -> dict:
+def as_json(task: str, text: str, fields: dict, temperature: float = 0.3, most: int = 1200, model: str = "sarvam-105b") -> dict:
     """Used by the books part too. fields is {name: description}, or {name: a schema of its own}. Raises if something is missing."""
     _asked.append(time.time())
     schema = {"type": "object", "additionalProperties": False, "required": list(fields),
               "properties": {k: v if isinstance(v, dict) else {"type": "string", "description": v} for k, v in fields.items()}}
     r = client.chat.completions(
-        model="sarvam-105b", temperature=temperature, max_tokens=most, reasoning_effort=None,      # None turns its thinking off. Thinking is on by default, slow, and counts as tokens
+        model=model, temperature=temperature, max_tokens=most, reasoning_effort=None,      # None turns its thinking off. Thinking is on by default, slow, and counts as tokens
         messages=[{"role": "system", "content": task + "\n\nAnswer in JSON, all of it on one line."}, {"role": "user", "content": text}],      # without this, one answer in eight was empty lines until the tokens ran out
         response_format={"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}}, stop=["\n  \n  \n", "\n\n\n"])
     return json.loads(r.choices[0].message.content)
@@ -456,6 +461,8 @@ def quickly(*what) -> bytes:
     raise calls[0].exception()
 
 def voice_for(lang: str, role: str) -> str:
+    if f"_{lang[:2]}_" in role:                           # voice/show.py names the voice itself
+        return role
     return CALLERS.get(lang, {}).get(role) or LANGS[lang].get(role) or LANGS[lang].get(LIKE.get(role)) or LANGS[lang]["sports"]
 
 def key(voice: str, text: str, pace: float = 1.0) -> str:

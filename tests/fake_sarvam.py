@@ -58,6 +58,10 @@ LINES = {      # what 105B writes for the show: in English, in Hindi and in Roma
     "thing": ("the eleventh door", "ग्यारहवाँ दरवाज़ा", "gyarahwan darwaza"), "line": ("What surprised you today?", "आज किस बात ने चौंकाया?", "Aaj kis baat ne chaunkaya?")}
 OWN = {"Tamil": "தாரா கதவைத் திறந்தாள்!", "Telugu": "తారా తలుపు తెరిచింది!", "Bengali": "তারা দরজা খুলল!"}
 
+SHOWS = {"english": "I counted my pages {i} times.", "hindi": "मैंने पन्ने {i} बार गिने.", "roman": "Maine panne {i} baar gine.", "tamil": "நான் பக்கங்களை எண்ணினேன் {i}."}
+SHOW_CARD = {"kind": "The counting uncle", "habit": "counts every page aloud", "suits": "a calm story about numbers", "boast": "I have the most pages here.", "jab": "Is that all you have?", "exit": "Fine, I am leaving with my pages.", "win": "Open page one before I count again.", "fact_a": "The rocket was a pressure cooker.", "fact_b": "The matches are in the rice.", "fact_c": "",
+             "q": "The bus is late. What do you do?", "a": "Count the cars", "b": "Walk home", "q_own": "बस लेट है. आप क्या करोगे?", "a_own": "गाड़ियाँ गिनूँगा", "b_own": "पैदल जाऊँगा", "q_roman": "Bus late hai. Aap kya karoge?", "a_roman": "Gaadiyan ginunga", "b_roman": "Paidal jaunga"}
+
 def write(field: str, task: str, text: str) -> str:
     if field in S["say"]: return S["say"][field]
     if field in ("mood", "sad"): return {"mood": "exciting", "sad": "no"}[field]
@@ -75,7 +79,12 @@ async def chat(request: Request):
     if b["model"] == "sarvam-105b" and b.get("reasoning_effort", "low") and b.get("max_tokens", 0) < 3000: return bad("it would spend all its tokens thinking and answer nothing")
     s = b["response_format"]["json_schema"]["schema"]
     if b["response_format"]["type"] != "json_schema" or set(s["required"]) != set(s["properties"]): return bad("schema")
-    txt = "{" + "\n" * 40 if S["broken"] else json.dumps({k: write(k, task, text) for k in s["properties"]})      # sometimes the real one answers with empty lines
+    def value(k, d):                                       # a word out of a list, a list of lines (voice/show.py), or a text
+        if k in S["say"]: return S["say"][k]
+        if d.get("type") == "array":
+            who = d["items"]["properties"]["who"]["enum"]; return [{f: who[i % len(who)] if f == "who" else SHOWS["roman" if "roman" in f else f.split("_")[-1]].format(i=i) for f in d["items"]["properties"]} for i in range(max(8, len(who)))]
+        return d["enum"][0] if "enum" in d and k not in ("mood", "sad") else SHOW_CARD[k] if k in SHOW_CARD else write(k, task, text)
+    txt = "{" + "\n" * 40 if S["broken"] else json.dumps({k: value(k, d) for k, d in s["properties"].items()})      # sometimes the real one answers with empty lines
     return {"id": "x", "object": "chat.completion", "created": 1, "model": b["model"], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
             "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": txt}}]}
 

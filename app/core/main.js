@@ -12,7 +12,7 @@ import * as art from "./art.js";
 import { menu, nameIt } from "./menu.js";
 import { place as scenery } from "./place.js";
 
-const SCREENS = ["home", "login", "innings", "leaders", "toss", "pitch", "crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio"];
+const SCREENS = ["home", "login", "innings", "leaders", "toss", "pitch", "crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio", "demo", "talk", "selection"], NEED_A_BOOK = ["crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio"];
 const bags = {}, box = document.getElementById("screen"), query = new URLSearchParams(location.search);
 let stop = null, ticket = 0, here = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -31,7 +31,7 @@ function settle({ y = 0, x = 0 } = {}) {
   late.observe(box, { childList: true, subtree: true }); events.forEach(e => addEventListener(e, end, { passive: true })); settled = end;
 }
 /* The pages of the website come up softly under the menu. Never the page of a book: that is still from the first moment */
-const SOFT = ["home", "login", "innings", "leaders", "pitch", "finish", "radio", "demo"];
+const SOFT = ["home", "login", "innings", "leaders", "pitch", "finish", "radio", "demo", "talk"];
 function soften() { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) box.querySelectorAll(":scope > div > :not(header, style)").forEach(part => part.animate({ opacity: [0, 1] }, { duration: 180, easing: "ease-out" })); }
 /* writes a move into the browser's history */
 async function mark(name, known, instead) {
@@ -165,7 +165,7 @@ export const game = {
     }
     if (mine !== ticket) return; const was = document.body.dataset.screen; if (was) spot[was] = place();
     await mark(name, direct || back, note.instead); if (mine !== ticket) return;
-    try { stop?.(); } catch (e) { console.error(e); } stop = null; mic.stop(); if (name === "crease") sound.hush(.5);     // reading is silent
+    try { stop?.(); } catch (e) { console.error(e); } stop = null; game.level = null; mic.stop(); if (name === "crease") sound.hush(.5);     // reading is silent
     game.note = direct && screen.sample ? { ...screen.sample } : note;     // a screen opened alone uses its own sample
     box.replaceChildren(); document.body.dataset.screen = name; scenery(name);
     try { stop = screen.default(box, game) || null; } catch (e) { return trouble(`The ${name} screen has a mistake in it.`, e); }
@@ -191,7 +191,7 @@ async function demo() {
 }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", login: "3", innings: "3", leaders: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", call: "1", wicket: "3", stumps: "4", finish: "round 2", radio: "round 2", demo: "round 2" };
+const OWNER = { home: "4", login: "3", innings: "3", leaders: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", call: "1", wicket: "3", stumps: "4", finish: "round 2", radio: "round 2", demo: "round 2", talk: "1", selection: "1" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;
@@ -221,6 +221,7 @@ addEventListener("pagehide", () => { if (!game.demo) try { sessionStorage.setIte
 /* While a voice plays, the screen shows it in its <div data-voice>, and that Sarvam speaks. data-voice may hold other words than "Speaking". In the demo the voice comes from this frame, and the umpire stands on the page around it */
 let badge = null, last = 0; const seen = n => n.getClientRects().length;
 sound.voice = v => {
+  game.level?.(v);                                       // a screen that moves with the voice: talk.js and selection.js
   clearTimeout(last); if (v === null) { last = setTimeout(() => badge?.remove(), 350); return; }      // his friend answers at once, and it must not blink between them
   if (!badge?.isConnected || !seen(badge)) { badge?.remove(); const at = [document, ...(game.demo ? [parent.document] : [])].flatMap(d => [...d.querySelectorAll("[data-voice]")]).findLast(seen); if (!at) return; at.setAttribute("aria-hidden", "true"); at.innerHTML = art.voice(at.dataset.voice || "Speaking"); badge = at.firstElementChild; }
   badge.firstElementChild.style.setProperty("--v", v);

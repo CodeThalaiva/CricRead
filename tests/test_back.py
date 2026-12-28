@@ -61,10 +61,10 @@ def test_a_typed_address_and_the_demo_keep_the_way_back(device):
     n = page.evaluate("history.length"); go(page, "demo"); page.wait_for_selector("[data-play]"); page.click("[data-play]"); page.wait_for_timeout(2000); assert page.evaluate("history.length") <= n + 1; back(page, "home")
 
 # ---------- the menu ----------
-MAIN = ["home", "login", "innings", "pitch", "finish", "radio", "leaders"]
+MAIN = ["home", "login", "innings", "pitch", "finish", "radio", "leaders", "talk", "selection"]
 def test_the_menu_is_on_every_main_page_and_reaches_the_others(device):
     page = start(device); play(page, "super-over", 9)
-    for screen, lit in zip(MAIN, ["Books", "Log in", "My innings", "Add a book", "My innings", "My innings", "Leaderboard"]):
+    for screen, lit in zip(MAIN, ["Books", "Log in", "My innings", "Add a book", "My innings", "My innings", "Leaderboard", "Books", "Books"]):
         go(page, screen); assert page.inner_text(".menu [aria-current]") == lit and page.locator(".menu > *").all_inner_texts() == ["Home", "Books", "Add a book", "My innings", "Leaderboard", "How it works", "Log in"], screen
         assert page.locator("header a.brand").count() == 1
         for text, to in [("My innings", "innings"), ("Log in", "login"), ("Books", "home")]:

@@ -49,6 +49,9 @@ export const api = {
   call: ctx => (api.live ? send("call", ctx) : Promise.reject(new Error("no key"))),            // { who, line }: somebody from the story phones
   newBall: (ctx, audio) => (api.live ? send("new_ball", ctx, audio, 30000) : fake.newBall(ctx)),
   presenter: (ctx, audio) => (api.live ? send("presenter", ctx, audio, 30000) : fake.presenter(ctx)),
+  /* Selection Day. These also answer without a key, from the lines on the books' own cards. voice/show.py */
+  show: (what, ctx, audio) => send("show/" + what, ctx, audio, 25000),      // what: "talk", "cast", "rank", "act" or "leave"
+  showVoice: ticket => get("/api/show/voice/" + ticket).then(r => r.audio, () => null),
   stats: () => get("/api/stats"),
   leaders: (runs = 0) => get("/api/account/leaders?runs=" + runs),      // runs: a guest's own, to see where they would be
   meaning: ctx => (api.live ? send("meaning", ctx) : fake.meaning(ctx)),
