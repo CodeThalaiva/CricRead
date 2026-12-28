@@ -84,7 +84,7 @@ export default function home(el, game) {
         <p class="tag">Every page you read scores runs.</p>
       </section>
       <section data-overnight aria-label="The book you are reading"></section>
-      <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><button type="button" class="btn" data-bring>Add your own book</button><small>The demo takes six minutes. No sign-up.</small></div>
+      <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><small>The demo takes six minutes. No sign-up.</small><button type="button" class="link" data-bring>You can also add a book of your own.</button></div>
     </div>
     <p data-note aria-live="polite"></p>
     <section class="shelf">
