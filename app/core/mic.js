@@ -2,11 +2,12 @@
    const audio = await mic.listen({ onLevel: v => ... })   v is 0 to 1, for the bars. Throws if there is no microphone or it was refused. */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let finish = null, dropped = false;
+const session = type => { try { navigator.audioSession.type = type; } catch {} };      // an iPhone wants to know what the sound is for
 export const mic = {
   ok: !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder),
   async listen({ onLevel = () => {}, max = 15000, quiet = 1300 } = {}) {
-    mic.stop(); dropped = false;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }), close = () => stream.getTracks().forEach(t => t.stop());
+    mic.stop(); dropped = false; session("play-and-record");
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(e => { session("playback"); throw e; }), close = () => { stream.getTracks().forEach(t => t.stop()); session("playback"); };
     if (dropped) { close(); throw new Error("stopped"); }
     const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t)), rec = new MediaRecorder(stream, type ? { mimeType: type } : {}), parts = [];
     rec.ondataavailable = e => parts.push(e.data);
@@ -20,7 +21,7 @@ export const mic = {
     return new Blob(parts, { type: rec.mimeType });
   },
   /* asks for permission early, at the toss, so the browser's question doesn't spoil the umpire's */
-  async ask() { if (!mic.ok) return false; try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; } catch { return false; } },
+  async ask() { if (!mic.ok) return false; session("play-and-record"); try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; } catch { return false; } finally { session("playback"); } },
   done() { finish?.(); },                                // the reader pressed "that's all"
   stop() { dropped = true; finish?.(); },                // leave the screen: throw the recording away
 };
