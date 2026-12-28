@@ -10,6 +10,9 @@ const STORY = 'The phone rang once at 2:17 and stopped. Aarav had slept through 
 const NAME = { idgah: 'ईदगाह', devdas: 'দেবদাস', 'ponniyin-selvan': 'பொன்னியின் செல்வன்', kanyasulkam: 'కన్యాశుల్కం', indulekha: 'ഇന്ദുലേഖ', 'shyamchi-aai': 'श्यामची आई', kabuliwala: 'কাবুলিওয়ালা' }
 const NUM = [12, 24, 36], FLY = [.14, .42], LAND = .345, TURN = [[.54, .568], [.592, .62]], SHOT = .702, UPAT = .79, UPLEN = .085, REST = [0, .205, .425, .515, .58, .64, .765, 1], NF = CAM.length
 let shelf = null, books = [], W, H, S, ph, p = 0, raf = 0, clock = 0, shot = 0, seen = 0, last = null, roll = 0, bw, bh, bx, by, P, C, TC, ink = {}, pen, sg
+/* how much scrolling each part of the film takes: [from, to, times]. 1 is the normal speed, less is faster */
+const SPEED = [[0, .42, .45], [.42, 1, 1]], LONG = SPEED.reduce((s, [a, b, k]) => s + (b - a) * k, 0)
+const toP = t => { let s = t * LONG; for (const [a, b, k] of SPEED) { if (s <= (b - a) * k) return a + s / k; s -= (b - a) * k } return 1 }, toT = q => SPEED.reduce((s, [a, b, k]) => s + (Math.min(Math.max(q, a), b) - a) * k, 0) / LONG
 const ballEl = $('#ball'), shEl = $('#ball .sh'), caps = $$('.c'), fallen = wicket(), show = (e, o) => { e.style.opacity = o; e.style.visibility = o > .004 ? 'visible' : 'hidden' }
 
 /* ---------- a camera ---------- */
@@ -102,7 +105,7 @@ function draw() {
 }
 
 /* ---------- one loop, only while something moves ---------- */
-const max = () => $('#film').offsetHeight - H, aim = () => { const t = cut(scrollY, 0, max()); return still ? REST.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a) : t }, playing = () => p >= SHOT && shot < END || p < .655 && shot > 0
+const max = () => $('#film').offsetHeight - H, aim = () => { const t = toP(cut(scrollY, 0, max())); return still ? REST.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a) : t }, playing = () => p >= SHOT && shot < END || p < .655 && shot > 0
 function step(t) {
   raf = 0; const dt = clock ? Math.min(.05, (t - clock) / 1000) : .016, q = aim(); clock = t; p = still || Math.abs(q - p) < .00015 ? q : p + (q - p) * (1 - Math.exp(-dt * 8))
   if (p < .655) shot = 0; else if (p >= SHOT) shot = still || p > .885 ? END : Math.min(END, shot + dt * (p > UPAT + .02 ? 2.5 : 1)) // the ball is bowled in real time, not by the scroll
@@ -111,8 +114,8 @@ function step(t) {
 const wake = () => { raf ||= requestAnimationFrame(step) }, fresh = () => { size(); p = aim(); if (p > .885) shot = END; draw(); wake() }
 addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { if (document.documentElement.clientWidth !== W || $('#stage').clientHeight !== H || $('#safe').clientHeight !== S && S < H) fresh() }) // not when a phone's address bar slides away
 let ride = 0; const stop = () => { cancelAnimationFrame(ride); ride = 0 }; for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, stop, { passive: true })
-function play() { stop(); if (still) return jump(.425); const a = scrollY, b = max(), t0 = performance.now(), ms = 30000 * (1 - a / b), f = t => { const k = cut(t, t0, t0 + ms); scrollTo(0, mix(a, b, k)); if (k < 1) ride = requestAnimationFrame(f) }; ride = requestAnimationFrame(f) }
-function jump(k) { stop(); scrollTo(0, max() * k); p = aim(); shot = 0; last = null; draw(); wake(); if (!still) $('#stage').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }) }
+function play() { stop(); if (still) return jump(.425); const a = scrollY, b = max(), t0 = performance.now(), ms = 23000 * (1 - a / b), f = t => { const k = cut(t, t0, t0 + ms); scrollTo(0, mix(a, b, k)); if (k < 1) ride = requestAnimationFrame(f) }; ride = requestAnimationFrame(f) }
+function jump(k) { stop(); scrollTo(0, max() * toT(k)); p = aim(); shot = 0; last = null; draw(); wake(); if (!still) $('#stage').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }) }
 document.addEventListener('click', e => { const t = e.target.closest('button'); if (t && 'ride' in t.dataset) play(); if (t?.dataset.go) jump(+t.dataset.go) })
 
 /* ---------- the shelf: only the books the game really offers ---------- */
