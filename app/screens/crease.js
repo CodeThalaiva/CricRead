@@ -92,14 +92,14 @@ let fitted = { key: "", set: {} };            // which text sizes fit every leaf
 let asked = { key: "", soon: null };           // the live line about the best shot of this over. Each one costs money, so coming back to the page doesn't ask again
 let lit = "day";                                // the paper to go back to when N turns the night off
 
-/* What is heard while the leaf turns, and how long until it is silent again. sounds: [name, volume, when] */
+/* What is heard while the leaf turns, and how long until it is silent again. sounds: [name, volume, when]. The crowd is far away, well under his voice. His word ends before 1.1 seconds, so no ms may be shorter than that */
 const HIT = {
   0: { ms: 700, sounds: [] },
-  1: { ms: 1250, sounds: [["bat", .5, 60], ["clap", .4, 260]] },
-  2: { ms: 1300, sounds: [["bat", .8, 60], ["clap", .7, 260]] },
-  4: { ms: 1500, sounds: [["bat", 1, 60], ["cheer", .8, 260]] },
-  6: { ms: 1700, sounds: [["bat", 1, 60], ["roar", .8, 260]] },
-  mark: { ms: 2300, sounds: [["bat", 1, 60], ["roar", .8, 260], ["dhol", .7, 420]] },
+  1: { ms: 1150, sounds: [["bat", .4, 60], ["clap", .25, 260]] },
+  2: { ms: 1150, sounds: [["bat", .5, 60], ["clap", .4, 260]] },
+  4: { ms: 1200, sounds: [["bat", .6, 60], ["cheer", .3, 260]] },
+  6: { ms: 1300, sounds: [["bat", .6, 60], ["roar", .28, 260]] },
+  mark: { ms: 1700, sounds: [["bat", .6, 60], ["roar", .35, 260], ["dhol", .25, 420]] },
 };
 const FLIGHT = 850;                             // how long the number is in the air
 /* The one word he calls out. His whole sentence waits for the end of the over */
