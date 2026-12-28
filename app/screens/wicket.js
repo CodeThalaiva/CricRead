@@ -1,5 +1,5 @@
 /* THE WICKET BALL: every page ending in 0. OWNER: person 3. Pictures: docs/screens/06-wicket.png and 07-umpires-call.png. Tasks: docs/5-MATCH.md
-   WORKS NOW: the hush, he asks and then the microphone opens by itself, typing, "I don't remember", the ball rolls in, the stumps answer one after another, and every result.
+   WORKS NOW: the hush, he asks, the microphone that opens when they press it, typing, "I don't remember", the ball rolls in, the stumps answer one after another, and every result.
    Without a key the microphone stays shut: the stand-in can't hear, and would call every stump missed. */
 const css = `
 .wkt{height:100vh;overflow:hidden;display:flex;flex-direction:column}

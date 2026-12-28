@@ -183,7 +183,7 @@ Who that is in each language is in `LANGS` in `voice/sarvam.py`, and which key b
 | `game.sound.play("roar")` | `bat page key roar cheer clap groan chant thud crash heart dhol bell` |
 | `game.sound.ground(0.3)` | The far away murmur of a full ground, under the voices, until the next hush. Only between pages |
 | `game.sound.hush(0.5)` | Fades everything out. The router does this by itself before the crease |
-| `game.mic.listen({onLevel})` | Records until they stop talking, and returns the audio. Throws if there is no microphone |
+| `game.mic.listen({onLevel})` | Records until they stop talking, and returns the audio. Call it only when they press the microphone, never by itself. Throws if there is no microphone |
 | `game.rules.near(inn, book)` | `{mark, turns, runs, left, at}` when a fifty or hundred is within three turns, or null |
 | `game.art` | Every drawing: `crowd chantCrowd umpire presenter paper wheel stumps roller cover mic bars arrow dots radio sun ball wave`, and `art.esc(text)` for anything a reader or a file typed |
 | `game.gsap()` | Loads the animation library |

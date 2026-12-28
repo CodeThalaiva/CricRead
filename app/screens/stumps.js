@@ -30,6 +30,7 @@ const css = `
 .stumps-day .page{flex:1 1 180px;min-height:0;padding-bottom:1.4vh;display:grid;place-items:center}.stumps-day .page svg{display:block;width:100%;height:100%;max-height:470px;overflow:visible}
 .stumps-day .talk{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.stumps-day .ear{display:flex;align-items:center;gap:14px;font-weight:600}
 .stumps-day form{flex:1 1 320px;display:flex;align-items:center;height:54px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 24px}.stumps-day form input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;outline:0;color:var(--ink)}.stumps-day form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--field)}.stumps-day form input::placeholder{color:var(--ink-soft);opacity:1}.stumps-day form button{min-height:44px;padding:0 16px;border:0;background:none;font-weight:600;color:var(--ink)}
+.stumps-day form .mic{width:42px;height:42px;min-height:0;padding:0;margin:0 12px 0 -16px}
 .stumps-day .buttons{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
 @media (max-height:760px) and (min-width:761px){.stumps-day .page{flex-basis:120px}.stumps-day .numbers span,.stumps-day .left>p{font-size:15px}}
 @media (max-height:620px) and (min-width:761px){.stumps-day h2,.stumps-day h2.long{font-size:34px}}
@@ -39,13 +40,13 @@ export default function stumps(el, game) {
   const { rules, art, inn, book } = game, day = rules.dayReport(inn), mine = inn.shots.filter(s => s.day === inn.day);
   // day.pages, day.runs, day.saved (wicket balls survived), day.out (true or false), day.lastPage.
   const read = mine.map(s => book.pages.find(p => p.page === s.page)).filter(Boolean).map(rules.textOf).join("\n").slice(-6000), talk = !game.quiet && game.leaf && read, page = (day.lastPage || 1) + 1;
-  let round = 0, turn = 0, gone = false, silent = 0, said = "", last = null, playing = null;
+  let round = 0, turn = 0, gone = false, said = "", last = null, playing = null;
   el.innerHTML = `<div class="stumps-day"><style>${css}</style>
     <section class="right" aria-live="polite">
       <p class="soft" data-no></p><h2 data-big></h2><p class="soft" data-en style="font-size:19px"></p>
       <div class="page"><svg viewBox="0 0 800 432" role="img" aria-label="An open book. Page ${page} is still empty">${BOOK}<g data-written transform="matrix(3.748 1.874 -3.748 1.874 527.400 160.900)"></g></svg></div>
       <div class="talk"><div class="ear" data-mic hidden><button type="button" class="mic" data-done aria-label="I have finished speaking">${art.mic(26)}</button><span role="status">${art.voice("Listening")}</span></div><div class="voice-at" data-voice></div>
-        <form hidden><input id="answer" maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${game.mic.ok ? "Say it in any language, or type it" : "Type it in any language"}"><button>Answer</button></form></div>
+        <form hidden>${game.mic.ok ? `<button type="button" class="mic" data-speak aria-label="Speak your answer" title="Speak your answer">${art.mic(22)}</button>` : ""}<input id="answer" maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${game.mic.ok ? "Press the mic, or type" : "Type it in any language"}"><button>Answer</button></form></div>
       <div class="buttons"><button type="button" class="btn red" data-keep hidden>Keep my guess</button><button type="button" class="link" data-hear hidden>Hear it</button><button type="button" class="link" data-again hidden>Say it again</button><button type="button" class="btn" data-home>Done</button><button type="button" class="link" data-skip hidden>Skip</button><button type="button" class="link" data-more>Read on</button><button type="button" class="link" data-talk hidden>Talk about the story</button></div>
     </section>
     <section class="left"><h1>So far</h1>
@@ -62,18 +63,18 @@ export default function stumps(el, game) {
     const lines = []; for (const w of String(text).split(/\s+/)) (lines.length && (lines.at(-1) + " " + w).length <= 13 ? lines[lines.length - 1] += " " + w : lines.push([...w].slice(0, 14).join(""))); const few = lines.slice(0, 5); if (lines.length > 5) few[4] += "…"; const size = few.length > 3 ? 5.8 : 7.2;
     $("[data-written]").innerHTML = `<text font-family="Literata, Kitab, serif" font-size="5.400" fill="#24523D">Page ${page}</text>` + few.map((l, i) => `<text y="${(12 + i * size * 1.25).toFixed(1)}" font-family="Literata, Kitab, 'Tiro Devanagari Hindi', serif" font-size="${size}" fill="${red ? "#E0263F" : "#07301F"}">${art.esc(l)}</text>`).join("");
   }
-  async function speak(line, listening) {
-    const me = next(), old = () => gone || me !== turn, l = await game.ready(line); if (old()) return; await game.sound.say(l); if (!old() && listening) listen();
-  }
+  async function speak(line) { const me = next(), l = await game.ready(line); if (!gone && me === turn) game.sound.say(l); }
+  /* only when they press the microphone. It never opens by itself */
   async function listen() {
-    if (!game.mic.ok || box.value) return; const me = turn, old = () => gone || me !== turn; let audio, spoke = false; $("[data-mic] .bars").style.setProperty("--v", 0);
-    try { audio = await game.mic.listen({ quiet: 1800, onLevel: v => { spoke ||= v > .1; if (!old()) { $("[data-mic]").hidden = false; $("[data-mic] .bars").style.setProperty("--v", v); } } }); } catch { if (!old()) $("[data-mic]").hidden = true; return; }
+    const me = next(), old = () => gone || me !== turn, no = $("[data-no]"); let audio, spoke = false, on = false; game.sound.hush(.1); no.textContent = "Your browser may ask for the microphone. Press Allow.";
+    try { audio = await game.mic.listen({ quiet: 3500, max: 27000, onLevel: v => { spoke ||= v > .04; if (old()) return; if (!on) { on = true; no.textContent = "Press the microphone when you are done."; $("form").hidden = true; $("[data-mic]").hidden = false; $("[data-done]").focus({ preventScroll: true }); } $("[data-mic] .bars").style.setProperty("--v", v); } }); }
+    catch (e) { if (!old()) { micOff(); $("form").hidden = false; no.textContent = e.message === "stopped" ? "" : "The microphone is blocked. Allow it next to the address, or type."; } return; }      // stopped: they began to type
     if (!old()) spoke ? answer("", audio) : nothing();
   }
-  /* no word was heard. That is not an answer, and after two times we wait for typing */
-  function nothing() { $("form").hidden = false; $("[data-no]").textContent = "I heard nothing. Say it again, or type it."; next(); if (++silent < 2) listen(); else box.focus(); }
+  /* no word was heard. That is not an answer */
+  function nothing() { $("form").hidden = false; $("[data-skip]").hidden = round > 1; $("[data-no]").textContent = "I heard nothing. Press the microphone and try again, or type."; next(); }
   function question(line) {
-    said = line.show; big(line.show, game.demo || line.en === line.show ? "" : line.en || "", game.demo ? "" : `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
+    said = line.show; big(line.show, game.demo || line.en === line.show ? "" : line.en || "", game.demo ? "" : `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; write(""); speak(line); if (matchMedia("(pointer:fine)").matches) box.focus();
   }
   async function answer(text, audio) {
     const me = next(), n = round + 1; game.sound.hush(.2); $("form").hidden = $("[data-skip]").hidden = true; big("Let me think.", "", text ? `You said: "${text}"` : ""); let r, quiet;
@@ -87,7 +88,7 @@ export default function stumps(el, game) {
   /* the line to the studio is gone. Nothing is lost, and they can go */
   function cut() { next(); big("Saved!", "The line to the studio is gone. Your score and your page are safe."); main($("[data-home]")); }
 
-  $("form").onsubmit = e => { e.preventDefault(); const t = box.value.trim(); if (t) answer(t); else if (!$("[data-mic]").hidden) game.mic.done(); }; box.oninput = micOff; $("[data-done]").onclick = () => game.mic.done();
+  $("form").onsubmit = e => { e.preventDefault(); const t = box.value.trim(); if (t) answer(t); }; box.oninput = micOff; if (game.mic.ok) $("[data-speak]").onclick = listen; $("[data-done]").onclick = () => game.mic.done();
   $("[data-keep]").onclick = async () => { const b = $("[data-keep]"); b.disabled = true; if (game.demo) game.demo.guess = last; if (!isSample()) try { await guess.keep(last); } catch (e) { console.warn(e); $("[data-en]").textContent = "This browser couldn't keep it. Your score is safe."; b.hidden = true; return main($("[data-home]")); } if (!gone) game.go("home"); };
   $("[data-hear]").onclick = () => { next(); game.sound.hush(.1); playing = guess.hear(last.audio); };
   $("[data-skip]").onclick = () => { round++; question(game.line(round === 1 ? "presenter_second" : "presenter_next")); };

@@ -97,7 +97,7 @@ So every ten page numbers are worth exactly **13 runs and one wicket ball**. Tha
 
 **The first book, 5 minutes.** It stands on the shelf. A complete mystery in five leaves, called *2:17*. Page 2 is two runs, page 4 is a four, page 6 is a six, page 8 is a single and asks you to guess a twist, and page 10 is a wicket ball. While she reads, it's dark and silent. Each time she turns, the crowd jumps up and the commentator shouts something about *this* page. At the end three stumps ask her what happened. She talks, two stay up. "Not out!"
 
-**She picks a real book.** After six minutes she wants to stop. She presses **B**. The stadium goes dark. The third umpire asks: "Ruko. Kyun jaana hai?" Her microphone is already listening. She says "kal padhungi yaar". He says: "Kal? Tara ka haath darwaze par hai. Ek panna. Bas ek!" She laughs, and reads one more page.
+**She picks a real book.** After six minutes she wants to stop. She presses **B**. The stadium goes dark. The third umpire asks: "Ruko. Kyun jaana hai?" She presses the microphone and says "kal padhungi yaar". He says: "Kal? Tara ka haath darwaze par hai. Ek panna. Bas ek!" She laughs, and reads one more page.
 
 **End of the day.** After five leaves the bell rings. **Stumps!** She sees her wagon wheel, with one line on the ground for every page that scored.
 
@@ -126,7 +126,7 @@ The first thing a judge sees. In this order: the stands, the title, one sentence
 
 ### 4.2 The toss (`toss.js`, already done)
 
-The notebook, six, out, the new rule, the name. It also asks for the microphone here, at a calm moment, so the browser's question doesn't spoil the umpire's. It takes the reader to the page.
+The notebook, six, out, the new rule, the name. It doesn't touch the microphone: the browser asks for it the first time they press it. It takes the reader to the page.
 
 ### 4.3 The crease (`crease.js`, person 3)
 
@@ -177,7 +177,7 @@ The heart of the project. He's a character: white hat, big moustache, one eyebro
 **How it goes**
 
 1. You press **B** before the day's play is done. All sound stops and the room goes dark. He asks "Ruko. Kyun jaana hai?" If a fifty or a hundred is within three turns, he opens with that instead.
-2. **You don't press anything.** The microphone opens by itself as soon as he has asked. Yellow bars move with your voice, and it stops when you go quiet. You can type instead, or press "I'd rather not say".
+2. **You press the microphone.** It never opens by itself, on any screen. Bars move with your voice, and it stops when you go quiet or press again. You can type instead, or press "I'd rather not say".
 3. The sign says **Decision pending**. Your own words appear, with the language he heard and the English.
 4. He decides, and answers **your exact words**, in **your language**.
 

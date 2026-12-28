@@ -46,7 +46,7 @@ const css = `
 .demo .ump{flex:1;display:flex;align-items:center;gap:min(6vw,84px);padding:0 var(--side)}.demo .ump>svg{flex:0 1 440px;min-width:0;align-self:flex-end;max-height:68vh;overflow:visible}.demo .ump>div{flex:1;min-width:0;display:grid;gap:22px;padding-bottom:3vh}.demo .bubble{position:relative;padding:min(34px,4vh) min(48px,4vw);border:var(--pen);border-radius:16px;background:#fff;min-height:min(250px,32vh);display:grid;gap:12px;align-content:center}.demo .bubble::before{content:"";position:absolute;left:-15px;top:62px;width:26px;height:26px;background:#fff;border:solid var(--ink);border-width:0 0 2px 2px;transform:rotate(45deg)}
 .demo .bubble h1{font-size:min(52px,7.4vh);line-height:1.08;overflow-wrap:anywhere}.demo .bubble h1.long{font-size:min(34px,5vh)}.demo .bubble p{font-size:21px;font-weight:600;line-height:1.4}.demo .bubble p.soft{font-size:17px;font-weight:400}.demo .bubble b{font-size:21px;color:var(--ball)}.demo .bubble b.good{color:var(--green)}.demo .bubble b:empty,.demo .bubble p:empty{display:none}
 .demo .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;font-weight:600}.demo .row .btn{min-width:190px}.demo form{display:flex;align-items:center;height:60px;max-width:640px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:0 8px 0 26px}.demo form input{flex:1;min-width:0;height:46px;border:0;background:none;padding:0;outline:0;color:inherit;font-size:18px}.demo form input::placeholder{color:var(--ink-soft);opacity:1}.demo form:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--quiet)}.demo form button{min-height:44px;padding:0 16px;border:0;background:none;font-weight:600;color:inherit}
-.demo .ear{display:flex;align-items:center;gap:14px;font-weight:600}.demo .ear .mic{width:56px;height:56px}
+.demo form .mic{width:46px;height:46px;min-height:0;padding:0;margin:0 14px 0 -18px;color:var(--ink)}.demo [data-ear]:empty{display:none}.demo .ear{display:flex;align-items:center;gap:14px;font-weight:600}.demo .ear .mic{width:56px;height:56px}
 .demo .end{flex:1;display:flex;align-items:center;gap:min(5vw,72px);padding:0 var(--side) 3vh}.demo .end>div{flex:1.3;min-width:0;display:grid;gap:20px;justify-items:start}.demo .end>svg{flex:1;min-width:0;max-height:58vh;overflow:visible}.demo .end .top{font-size:26px;font-weight:600;color:#FF8A98}.demo .end p{font-size:22px;line-height:1.4}.demo .end form{width:100%;background:none;box-shadow:inset 0 0 0 2px #fff}.demo .end form input::placeholder{color:#B4CABF}.demo .end .link{color:#fff}
 .demo .won{background:var(--ball);color:#fff}.demo .won .stand{flex:none;height:min(33vh,300px);border-bottom:2px solid #fff}.demo .won .stand svg{display:block;width:100%;height:100%}.demo .won>main{flex:1;display:flex;align-items:center;gap:40px;padding:2vh var(--side)}.demo .won main>div:first-child{flex:1;min-width:0;display:grid;gap:min(24px,2.6vh)}.demo .won h1{font-size:min(9.6vw,15vh,140px);line-height:.98}.demo .won p{font-size:22px;color:#FBDDE0}.demo .won .paper{flex:none;height:min(58vh,520px);aspect-ratio:4/5;margin-top:-14vh;transform:rotate(5deg)}.demo .won canvas{display:block;width:100%;height:100%}.demo .won .btn{box-shadow:none}.demo .won .link{color:#fff}
 .demo .strip{flex:none;display:flex;align-items:center;gap:8px 26px;min-height:96px;padding:10px var(--side);background:var(--ink);color:#fff}.demo .strip p{flex:1;font:700 min(39px,5vh)/1.05 Caveat,var(--ui);text-wrap:balance}.demo .strip small{font-size:16px;color:#B4CABF}.demo .strip i{width:120px;background-color:#5E7A6D}.demo .strip .link{color:#fff}
@@ -147,15 +147,16 @@ export default function demo(el, game) {
   }
 
   /* ---------- he asks, they answer by voice or by typing: the umpire and the last ball ---------- */
-  const answer = hint => `<form><input maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${g.api.live && g.mic.ok ? hint : "Type it in any language"}"><button>Send</button></form><div class="ear" hidden><button type="button" class="mic" aria-label="I have finished speaking">${art.mic(28)}</button><span role="status">${art.voice("Listening")}</span></div><div class="voice-at" data-voice></div>`;
-  function listenTo(send, quietFor) {
-    const box = $("[data-stage] input"), ear = $("[data-stage] .ear"); let silent = 0;
-    const listen = async () => {
-      if (!g.api.live || !g.mic.ok || box.value || $("[data-stage] form").hidden) return; const me = turn; let audio, spoke = false;
-      try { audio = await g.mic.listen({ quiet: quietFor, max: 27000, onLevel: v => { spoke ||= v > .1; if (!still(me)) { ear.hidden = false; $(".ear .bars").style.setProperty("--v", v); } } }); } catch { if (!still(me)) ear.hidden = true; return; }
-      if (still(me)) return; ear.hidden = true; if (spoke) send("", audio); else if (++silent < 2) listen();
+  const answer = hint => `<form>${g.api.live && g.mic.ok ? `<button type="button" class="mic" data-speak aria-label="Speak your answer" title="Speak your answer">${art.mic(24)}</button>` : ""}<input maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${g.api.live && g.mic.ok ? hint : "Type it in any language"}"><button>Send</button></form><div class="ear" hidden><button type="button" class="mic" aria-label="I have finished speaking">${art.mic(28)}</button><span role="status">${art.voice("Listening")}</span></div><p class="soft" data-ear role="status"></p><div class="voice-at" data-voice></div>`;
+  function listenTo(send) {
+    const form = $("[data-stage] form"), box = $("[data-stage] input"), ear = $("[data-stage] .ear"), hint = $("[data-ear]");
+    const listen = async () => {                         // only when they press the microphone. It never opens by itself
+      quiet(); const me = turn; let audio, spoke = false; hint.textContent = "Your browser may ask for the microphone. Press Allow.";
+      try { audio = await g.mic.listen({ quiet: 3500, max: 27000, onLevel: v => { spoke ||= v > .04; if (still(me)) return; if (ear.hidden) { form.hidden = true; ear.hidden = false; hint.textContent = "Press the microphone when you are done."; $(".ear button").focus({ preventScroll: true }); } $(".ear .bars").style.setProperty("--v", v); } }); }
+      catch (e) { if (!still(me)) { ear.hidden = true; form.hidden = false; hint.textContent = e.message === "stopped" ? "" : "The microphone is blocked. Allow it next to the address, or type."; } return; }
+      if (still(me)) return; ear.hidden = true; hint.textContent = ""; if (spoke) return send("", audio); form.hidden = false; hint.textContent = "I heard nothing. Press the microphone and try again, or type.";
     };
-    $("[data-stage] form").onsubmit = e => { e.preventDefault(); const text = box.value.trim(); if (text) send(text); }; box.oninput = () => g.mic.stop(); $(".ear button").onclick = () => g.mic.done(); return listen;
+    form.onsubmit = e => { e.preventDefault(); const text = box.value.trim(); hint.textContent = ""; if (text) send(text); }; if ($("[data-speak]")) $("[data-speak]").onclick = listen; box.oninput = () => g.mic.stop(); $(".ear button").onclick = () => g.mic.done();
   }
   async function speak(line, then) { const me = turn, l = await g.ready(line); if (still(me)) return; await g.sound.say(l); if (!still(me)) then?.(); }
   const english = l => (l.lang === "en-IN" || !l.en ? "" : l.en);
@@ -163,38 +164,38 @@ export default function demo(el, game) {
   function umpire(then) {
     const why = g.live("why", { read: g.finished() }), hold = g.line("hold"); let round = 1, last = "", now = null;
     scene(`<div class="light" style="flex:1;display:flex;flex-direction:column">${head("", pill())}<div class="ump"><svg viewBox="-58 -64 116 134" aria-hidden="true">${ICON.ump}</svg><div><div class="bubble" aria-live="polite"><h1>Why are you leaving?</h1><p data-say></p><p class="soft" data-en></p><b></b></div>
-      <div class="row" data-next hidden><button type="button" class="btn red">Next</button><span>or try one more excuse</span></div>${answer("Say it in any language, or type it")}<p class="soft">He knows real reasons from excuses, in 23 languages.</p></div></div></div>`);
+      <div class="row" data-next hidden><button type="button" class="btn red">Next</button><span>or try one more excuse</span></div>${answer("Press the mic, or type")}<p class="soft">He knows real reasons from excuses, in 23 languages.</p></div></div></div>`);
     tell("Try to trick him! He has heard every excuse."); const form = $("[data-stage] form"), box = $("[data-stage] input"), next = $("[data-next]");
     const put = (big, say = "", en = "", call = "") => { $(".bubble h1").textContent = big; $(".bubble h1").className = big.length > 34 ? "long" : ""; $("[data-say]").textContent = say; $("[data-en]").textContent = en; $(".bubble b").textContent = call; $(".bubble b").className = /^Not/.test(call) ? "" : "good"; };
-    const listen = listenTo(decide, 1300); put("Why are you leaving?", hold.show); next.querySelector("button").onclick = then;
+    listenTo(decide); put("Why are you leaving?", hold.show); next.querySelector("button").onclick = then;
     async function decide(text, audio) {
       quiet(); const me = turn; form.hidden = next.hidden = true; put("He is deciding."); g.sound.play("heart"); let r, silence;
       try { r = await g.api.umpire({ ...g.ctx(), text, round, before: last, near: null, now, read: g.finished() }, audio); } catch (e) { silence = audio && e.status === 422; if (!silence) console.error(e); }
       if (still(me)) return; form.hidden = false; box.value = "";
-      if (silence) { put("I didn't hear you.", "Say it again, or type it."); return listen(); }
+      if (silence) { return put("I didn't hear you.", "Press the microphone and try again, or type."); }
       next.hidden = false; if (!r) return put("Bad light.", "The line to the umpire is gone. You lose nothing.");
       if (r.verdict === "serious") {                     // no joke, no crowd, no voice and no persuading
         g.sound.hush(1); form.hidden = true; $(".ump .soft:last-child").hidden = true; strip.hidden = true; put("It's okay. Go.", "Take care of yourself. The book can wait."); next.innerHTML = `<button type="button" class="btn red">Close the demo</button><button type="button" class="link">Go on</button>`; next.firstChild.onclick = () => game.go("home"); next.lastChild.onclick = then; return;
       }
       round = 2; last = r.heard; const line = r.line || g.line({ not_out: "not_out_1" }[r.verdict] || r.verdict);
       put(`“${r.heard}”?`, line.show, english(line), { not_out: "Not out. Try again!", retired_hurt: "Good reason. You may go, and your runs are safe.", short_time: "Short of time? Then a short day is fine.", wrong_book: "Wrong book? Then pick a better one." }[r.verdict]);
-      if (r.verdict === "not_out") g.sound.play("chant", .7); speak(line, listen);
+      if (r.verdict === "not_out") g.sound.play("chant", .7); speak(line);
     }
-    speak(hold, async () => { const me = turn, l = await g.either(why, 2600, "why"); if (still(me)) return; now = l.now; put("Why are you leaving?", l.show); speak(l, listen); }); if (matchMedia("(pointer:fine)").matches) box.focus();
+    speak(hold, async () => { const me = turn, l = await g.either(why, 2600, "why"); if (still(me)) return; now = l.now; put("Why are you leaving?", l.show); speak(l); }); if (matchMedia("(pointer:fine)").matches) box.focus();
   }
 
   function lastBall() {
     const three = g.leaf.stumps, think = `Think of these: ${three.map(s => s.cue[0].toLowerCase() + s.cue.slice(1)).join(", ")}.`; let tries = 0;
     const ask = (big, small) => {
-      scene(`<div class="dark" style="flex:1;display:flex;flex-direction:column">${head("", pill())}<div class="end"><div aria-live="polite"><p class="top">The last ball</p><h1></h1><p class="soft"></p>${answer("Say it, or type it")}<button type="button" class="link" data-no>I don't remember</button></div><svg viewBox="770 170 550 480" aria-hidden="true">${SCENE}</svg></div></div>`);
-      tell("One answer between you and the win!"); $(".end h1").textContent = big; $(".end .soft").textContent = small; $("[data-no]").onclick = miss; const listen = listenTo(judge, 4000); if (matchMedia("(pointer:fine)").matches) $("[data-stage] input").focus(); return listen;
+      scene(`<div class="dark" style="flex:1;display:flex;flex-direction:column">${head("", pill())}<div class="end"><div aria-live="polite"><p class="top">The last ball</p><h1></h1><p class="soft"></p>${answer("Press the mic, or type")}<button type="button" class="link" data-no>I don't remember</button></div><svg viewBox="770 170 550 480" aria-hidden="true">${SCENE}</svg></div></div>`);
+      tell("One answer between you and the win!"); $(".end h1").textContent = big; $(".end .soft").textContent = small; $("[data-no]").onclick = miss; listenTo(judge); if (matchMedia("(pointer:fine)").matches) $("[data-stage] input").focus();
     };
     const say = (big, small, button, then) => { $("[data-stage] form").hidden = $(".ear").hidden = true; $("[data-no]")?.remove(); $(".end h1").textContent = big; $(".end .soft").textContent = small; if (button) { const b = Object.assign(document.createElement("button"), { type: "button", className: "btn red", textContent: button, onclick: then }); $(".end>div").append(b); b.focus(); } };
-    const first = () => speak(g.demo.last, ask("What do you remember?", `You have ${g.inn.runs} runs. Tell us the story, and you win.`));
+    const first = () => { ask("What do you remember?", `You have ${g.inn.runs} runs. Tell us the story, and you win.`); speak(g.demo.last); };
     async function judge(text, audio) {
       quiet(); const me = turn; $("[data-no]")?.setAttribute("hidden", ""); say("Decision pending.", text ? `“${text}”` : "The whole ground is silent."); g.sound.play("heart"); let r, silence;
       try { r = await g.api.stumps({ ...g.ctx(), text, stumps: three }, audio); } catch (e) { silence = audio && e.status === 422; if (!silence) console.error(e); }
-      if (still(me)) return; if (silence) return ask("I didn't hear you.", "Say it again, or type it.")();
+      if (still(me)) return; if (silence) return ask("I didn't hear you.", "Press the microphone and try again, or type.");
       if (!r) { g.play("badLight"); return say("Bad light.", "The line to the umpire is gone, so this ball doesn't count. Your runs are safe.", "Next", done); }
       if (r.stumps.some(s => s.call !== "gone")) return stay("Not out!", `You said: “${r.heard}”`);      // one thing remembered is enough here. The real game asks for two of three
       miss();

@@ -198,6 +198,28 @@ def test_the_innings_on_radio():
         page.click("[data-part='4']"); page.wait_for_function("document.querySelector('[data-play]').textContent === 'Play again'", timeout=20000)
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight"); page.click("[data-ticket]"); page.wait_for_function("document.body.dataset.screen === 'finish'"); assert not page.mistakes, page.mistakes
 
+# a microphone that counts how often it is opened, and hears what window.voice says
+MIC = """g => { window.opened = 0; window.voice = 1; let end = () => {}; g.mic.ok = true; g.mic.done = () => end(); g.mic.stop = () => end("stopped");
+    g.mic.listen = ({ onLevel }) => new Promise((yes, no) => { opened++; if (voice === "no") return no(Object.assign(new Error("x"), { name: "NotAllowedError" })); end = e => { end = () => {}; e ? no(new Error(e)) : yes(new Blob(["x"])); }; setTimeout(() => onLevel(voice), 30); }); }"""
+
+def test_the_microphone_opens_only_when_they_press_it():
+    """The talk about the story, both questions of the demo, and the toss, which never asks for it."""
+    from browser import URL, browser
+    with browser(1280, 640) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate(f"({MIC})(game)"); opened = lambda n, why: (page.wait_for_timeout(700), None)[1] or page.evaluate("opened") == n or pytest.fail(f"{why}: {page.evaluate('opened')}")
+        page.evaluate("async () => { game.state.name = 'Asha'; game.sound.say = async () => {}; window.sent = []; const p = game.api.presenter; game.api.presenter = (c, a) => { sent.push(!!a); return p({ ...c, text: c.text || 'the door' }); }; await game.open('band-haveli'); for (let k = 0; k < 4; k++) game.play('turn'); game.go('stumps'); }")
+        page.click("[data-talk]"); page.wait_for_selector("[data-speak]:visible"); opened(0, "he asked, and nobody pressed"); assert not page.is_visible("[data-mic]")
+        page.evaluate("voice = 0"); page.click("[data-speak]"); page.wait_for_selector("[data-done]:visible"); page.click("[data-done]"); page.wait_for_function("document.querySelector('[data-no]').textContent.includes('heard nothing')"); opened(1, "after silence it waits for them"); assert page.is_visible("#answer") and page.is_visible("[data-skip]")
+        page.evaluate("voice = 'no'"); page.click("[data-speak]"); page.wait_for_function("document.querySelector('[data-no]').textContent.includes('blocked')"); assert page.is_visible("#answer") and page.is_visible("[data-speak]")
+        page.evaluate("voice = 1"); page.click("[data-speak]"); page.wait_for_selector("[data-done]:visible"); page.click("[data-done]"); page.wait_for_function("document.querySelector('[data-no]').textContent === 'Question 2 of 3'"); opened(3, "the second question waits too"); assert page.evaluate("sent") == [False, True]
+        page.evaluate("game.go('toss', { id: 'band-haveli', title: 'x' })"); page.click(".skip"); page.fill("#who", "Asha"); page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => { opened++; return Promise.reject(new Error('x')); }; }"); page.click("form .red"); page.wait_for_function("document.body.dataset.screen === 'crease'", timeout=20000); opened(3, "the toss")
+        assert not page.mistakes, page.mistakes
+    with browser(1280, 640) as page:
+        page.goto(URL + "?fake#home"); page.click("[data-demo]"); page.click("[data-stop='5']"); page.wait_for_function("document.querySelector('iframe')?.contentWindow.game?.sound"); page.evaluate(f"() => {{ const g = document.querySelector('iframe').contentWindow.game; ({MIC})(g); g.sound.say = async () => {{}}; g.api.live = true; g.live = async k => g.line(k); g.api.umpire = async () => ({{ heard: 'homework', verdict: 'not_out', line: g.line('not_out_1') }}); }}")
+        page.click(".card .btn"); page.wait_for_selector("[data-speak]:visible"); page.wait_for_timeout(3500); assert page.evaluate("opened") == 0 and not page.is_visible(".ear"), "the demo's umpire asked, and nobody pressed"
+        page.click("[data-speak]"); page.wait_for_selector(".ear button:visible"); assert page.evaluate("opened") == 1 and not page.is_visible(".ump input"); page.click(".ear button"); page.wait_for_selector("[data-next]:visible"); page.wait_for_timeout(700); assert page.evaluate("opened") == 1 and page.is_visible("[data-speak]")
+        assert not page.mistakes, page.mistakes
+
 def test_the_demo():
     """One stop alone, a page turned too fast, the last ball with its hint, a sad reason, and nothing of it in the reader's own memory."""
     from browser import URL, browser
