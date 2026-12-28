@@ -168,3 +168,34 @@ def test_an_email_is_a_username_too():
 @pytest.mark.parametrize("email", ["asha@", "@example.com", "asha@example", "a sha@example.com", "a@b@example.com", "<b>@example.com", "a" * 250 + "@example.com"])
 def test_a_bad_email(email):
     assert call(device(), "register", username=email, password=PASSWORD).status_code == 400
+
+# ---------- the leaderboard ----------
+def innings(*pages, no=1, **more): return {"shots": [{"page": p, "runs": accounts.WORTH.get(p % 10, 0), "no": no, "day": "2026-12-28"} for p in pages], "done": False, "closed": False, **more}
+def bat(web, name, *pages, version=0, **data): return web.put("/api/account/save", json={"version": version, "data": {"name": name, "innings": {"b": innings(*pages)}, **data}})
+def board(web, **q): return web.get("/api/account/leaders", params=q).json()
+
+def test_the_leaderboard_ranks_every_run_they_ever_read():
+    accounts.top_now.clear(); asha, ravi, late, guest = device(), device(), device(), device()
+    join(asha, "asha.rao@example.com"); join(ravi, "Ravi"); join(late, "Late"); assert board(guest) == {"top": [], "readers": 0, "you": None}
+    bat(asha, "Asha", 2, 4, 6); bat(ravi, "रवि", 2, finished={"x": {**innings(2, 4, 6, 8, 10), "done": True}}); bat(late, "Late", 6, 4, 2)
+    b = board(asha); assert [(r["name"], r["runs"], r["books"], r["rank"], r["you"]) for r in b["top"]] == [("रवि", 15, 1, 1, False), ("Asha", 12, 0, 2, True), ("Late", 12, 0, 3, False)], "with the same runs, the first one there is ahead"
+    assert b["readers"] == 3 and b["you"] == {"on": True, "name": "Asha", "runs": 12, "rank": 2, "next": {"name": "रवि", "more": 4}} and board(ravi)["you"]["next"] is None
+    bat(asha, "Asha", 2, 4, 6, 8, 12, 14, version=1); assert board(late)["you"]["rank"] == 3 and board(guest)["top"][0]["name"] == "Asha", "it is there at once"
+    assert board(guest, runs=12)["you"] == {"on": False, "runs": 12, "rank": 4, "next": None} and not any(r["you"] for r in board(guest)["top"])
+    assert "example.com" not in str(b) and "asha.rao" not in str(b), "nobody sees an email"
+    call(asha, "delete", password=PASSWORD); assert [r["name"] for r in board(guest)["top"]] == ["रवि", "Late"]
+
+def test_the_ninth_reader_still_sees_their_own_place():
+    accounts.top_now.clear(); webs = [device() for _ in range(10)]
+    for i, web in enumerate(webs): join(web, f"reader{i}"); bat(web, f"R{i}", *[2 + 10 * k for k in range(10 - i)])
+    b = board(webs[9]); assert len(b["top"]) == 8 and b["you"]["rank"] == 10 and b["you"]["next"] == {"name": "R8", "more": 3}
+
+@pytest.mark.parametrize("data, want", [
+    ({"innings": {"b": {"shots": [{"page": 6, "runs": 600, "no": 1}, {"page": 7, "runs": 6, "no": 1}, {"page": 4, "runs": 4, "no": 1}, {"page": 4, "runs": 4, "no": 1}]}}}, 4),      # too many runs, an odd page, the same page twice
+    ({"innings": {"b": {"shots": [{"page": 4, "runs": 4, "no": 1}, {"page": 10, "runs": 0, "no": 1, "out": True}, {"page": 4, "runs": 4, "no": 2}], "runs": 9999}}}, 8),      # out, and a new innings: what they read still counts
+    ({"innings": {"b": {**innings(2, 4), "done": True, "id": "x"}}, "finished": {"x": innings(2, 4, done=True)}}, 6),      # the same innings is in both places
+    ({"innings": [1], "finished": {"x": "y", "z": {"shots": "no"}, "w": {"shots": [None, 3, {"page": "4", "runs": 4}, {"page": True, "runs": None, "no": 1}]}}}, 0)])
+def test_runs_are_counted_from_the_pages(data, want): assert accounts.lifetime(data)[1] == want
+
+@pytest.mark.parametrize("name, shown", [("asha@example.com", "asha"), ("  Asha   Rao ", "Asha Rao"), ("<b>x</b>", "bxb"), ("", "Reader"), (None, "Reader"), ("तारा", "तारा"), ("A" * 40, "A" * 16)])
+def test_the_name_on_the_board(name, shown): assert accounts.lifetime({"name": name})[0] == shown

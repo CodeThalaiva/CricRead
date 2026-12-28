@@ -1,8 +1,8 @@
 /* THE MENU, a scoreboard. main.js puts it on every page of the website, and never where somebody is reading.
    A screen only needs a <header> with the logo. What it had beside the logo goes, and a screen without a header gets one. */
-const ON = { home: "home", toss: "home", stumps: "home", pitch: "pitch", innings: "innings", finish: "innings", radio: "innings", login: "login" };      // the red button on each page
+const ON = { home: "home", toss: "home", stumps: "home", pitch: "pitch", innings: "innings", leaders: "leaders", finish: "innings", radio: "innings", login: "login" };      // the red button on each page
 /* The same buttons, with the same names, in the same order on every page. welcome/index.html and results/index.html have a copy: change all three */
-const ITEMS = [["/welcome/", "Home"], ["home", "Books"], ["pitch", "Add a book"], ["innings", "My innings"], ["/welcome/#how", "How it works"], ["login"]];
+const ITEMS = [["/welcome/", "Home"], ["home", "Books"], ["pitch", "Add a book"], ["innings", "My innings"], ["leaders", "Leaderboard"], ["/welcome/#how", "How it works"], ["login"]];
 let last = "";
 
 export const nameIt = (box, user) => { const b = box.querySelector(".menu [data-login]"); if (b) b.textContent = (b.title = user || "Log in").split("@")[0]; };

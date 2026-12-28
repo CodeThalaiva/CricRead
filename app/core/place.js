@@ -11,6 +11,7 @@ const PLACES = {
   home: () => `<rect x="-800" y="-450" width="1600" height="900" fill="${DEEP}"/><clipPath id="sky"><circle cy="-2572" r="2560"/></clipPath><g clip-path="url(#sky)">${rays(0, 60, LIGHT, PALE)}</g>${tier(40, 2600, 38, 100, 23)}<path d="M-800 366Q0 334 800 366V450H-800Z" fill="${GRASS}" stroke="${INK}" stroke-width="6"/>`,
   login: () => `<rect x="-800" y="-450" width="1600" height="900" fill="${DEEP}"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${-840 + i * 80} -450h80v150q-40 46 -80 0z" fill="${i % 2 ? "#fff" : RED}" stroke="${INK}" stroke-width="5"/>`).join("")}<rect x="-800" y="300" width="1600" height="150" fill="${GRASS}" stroke="${INK}" stroke-width="6"/><path d="M-800 336H800" stroke="${INK}" stroke-width="4" opacity=".4"/>`,
   innings: () => `<rect x="-800" y="-450" width="1600" height="900" fill="${NIGHT}"/><path d="M-420 -450L-800 450H100L-60 -450ZM420 -450L-20 450H800L60 -450Z" fill="#fff" opacity=".05"/>`,
+  leaders: () => `<rect x="-800" y="-450" width="1600" height="900" fill="#04140D"/>`,      // the screen draws its own stadium, because its lights go on
   toss: () => `${rays(0, 60, LIGHT, PALE)}<path d="M-800 140Q0 96 800 140V450H-800Z" fill="${GRASS}" stroke="${INK}" stroke-width="6"/><path d="M-800 176Q0 132 800 176" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 13" stroke-linecap="round"/>`,
   pitch: () => bars(LIGHT, PALE),
   cheer: () => "",

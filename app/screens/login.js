@@ -13,7 +13,7 @@ export default function login(el, game) {
   const FACES = {
     login: () => ({ big: "Your seat is saved.", say: "Log in, and carry on from the same page and the same score on any device.", kind: "Log in", stub: day(),
       body: `<form data-send="login">${user()}${pass("Password", "current-password")}${save ? bring : ""}${go("Log in", link("register", "New here? Sign up"))}</form>${link("recover", "Forgot your password?")}` }),
-    register: () => ({ big: save ? "Keep this innings." : "Take your seat.", say: "Sign up with your email and a password.", kind: "New account", stub: day(),
+    register: () => ({ big: save ? "Keep this innings." : "Take your seat.", say: "Sign up with your email and a password. Your name from the toss and your runs then show on the leaderboard, never your email.", kind: "New account", stub: day(),
       body: `<form data-send="register">${user("Email", "email")}${pass("Password, 8 characters or more", "new-password")}${bring}${go("Sign up", link("login", "Log in instead"))}</form>` }),
     recover: () => ({ big: "Lost your ticket?", say: "Your recovery code lets you choose a new password.", kind: "New password", stub: day(),
       body: `<form data-send="recover">${user()}${key}${pass("New password, 8 characters or more", "new-password")}${go("Save my new password", link("login", "Back"))}</form>` }),

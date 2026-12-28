@@ -106,6 +106,7 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 | `GET /api/account/me` | `{username}`, null for a guest |
 | `GET /api/account/save` | `{version, data}`. `data` is the whole `game.state`, or null when nothing has been saved |
 | `PUT /api/account/save` | Send `{version, data}` with the version you last saw. Comes back: `{version}`. 409 means another device has saved since: get it, join the two, send again |
+| `GET /api/account/leaders?runs=26` | `api.leaders(runs)`, the leaderboard. `{top, readers, you}`. `top`: the first eight, `{key, name, runs, books, rank, you}`. The name is the one from the toss, and never an email or a username. `you`: `{on, name, runs, rank, next: {name, more}}`, or null. For a guest who sends their own `runs`, `on` is false and `rank` is where they would be. The server counts the runs again from every page in the save |
 | `GET /api/account/books` | `{ids}`: the books this reader added |
 | `GET`, `PUT` and `DELETE /api/account/books/<id>` | One of them: the whole book, as in section 4. `PUT` takes 4 MB at most, and 20 books for each account |
 

@@ -50,6 +50,7 @@ export const api = {
   newBall: (ctx, audio) => (api.live ? send("new_ball", ctx, audio, 30000) : fake.newBall(ctx)),
   presenter: (ctx, audio) => (api.live ? send("presenter", ctx, audio, 30000) : fake.presenter(ctx)),
   stats: () => get("/api/stats"),
+  leaders: (runs = 0) => get("/api/account/leaders?runs=" + runs),      // runs: a guest's own, to see where they would be
   meaning: ctx => (api.live ? send("meaning", ctx) : fake.meaning(ctx)),
   log(event, page) { const f = new FormData(); Object.entries({ visitor, variant: params.has("quiet") ? "quiet" : "cricket", event, page }).forEach(([k, v]) => f.append(k, v)); fetch("/api/log", { method: "POST", body: f }).catch(() => {}); },
 };

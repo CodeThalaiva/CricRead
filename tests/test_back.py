@@ -61,11 +61,11 @@ def test_a_typed_address_and_the_demo_keep_the_way_back(device):
     n = page.evaluate("history.length"); go(page, "demo"); page.wait_for_selector("[data-stop]"); page.click("[data-stop='1']"); page.wait_for_timeout(1500); assert page.evaluate("history.length") <= n + 1; back(page, "home")
 
 # ---------- the menu ----------
-MAIN = ["home", "login", "innings", "pitch", "finish", "radio"]
+MAIN = ["home", "login", "innings", "pitch", "finish", "radio", "leaders"]
 def test_the_menu_is_on_every_main_page_and_reaches_the_others(device):
     page = start(device); play(page, "super-over", 9)
-    for screen, lit in zip(MAIN, ["Books", "Log in", "My innings", "Add a book", "My innings", "My innings"]):
-        go(page, screen); assert page.inner_text(".menu [aria-current]") == lit and page.locator(".menu > *").all_inner_texts() == ["Home", "Books", "Add a book", "My innings", "How it works", "Log in"], screen
+    for screen, lit in zip(MAIN, ["Books", "Log in", "My innings", "Add a book", "My innings", "My innings", "Leaderboard"]):
+        go(page, screen); assert page.inner_text(".menu [aria-current]") == lit and page.locator(".menu > *").all_inner_texts() == ["Home", "Books", "Add a book", "My innings", "Leaderboard", "How it works", "Log in"], screen
         assert page.locator("header a.brand").count() == 1
         for text, to in [("My innings", "innings"), ("Log in", "login"), ("Books", "home")]:
             page.click(f".menu >> text={text}"); at(page, to)

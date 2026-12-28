@@ -12,7 +12,7 @@ import * as art from "./art.js";
 import { menu, nameIt } from "./menu.js";
 import { place as scenery } from "./place.js";
 
-const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio"];
+const SCREENS = ["home", "login", "innings", "leaders", "toss", "pitch", "crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio"];
 const bags = {}, box = document.getElementById("screen"), query = new URLSearchParams(location.search);
 let stop = null, ticket = 0, here = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -31,7 +31,7 @@ function settle({ y = 0, x = 0 } = {}) {
   late.observe(box, { childList: true, subtree: true }); events.forEach(e => addEventListener(e, end, { passive: true })); settled = end;
 }
 /* The pages of the website come up softly under the menu. Never the page of a book: that is still from the first moment */
-const SOFT = ["home", "login", "innings", "pitch", "finish", "radio", "demo"];
+const SOFT = ["home", "login", "innings", "leaders", "pitch", "finish", "radio", "demo"];
 function soften() { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) box.querySelectorAll(":scope > div > :not(header, style)").forEach(part => part.animate({ opacity: [0, 1] }, { duration: 180, easing: "ease-out" })); }
 /* writes a move into the browser's history */
 async function mark(name, known, instead) {
@@ -183,7 +183,7 @@ async function demo() {
 }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", login: "3", innings: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", call: "1", wicket: "3", stumps: "4", finish: "round 2", radio: "round 2", demo: "round 2" };
+const OWNER = { home: "4", login: "3", innings: "3", leaders: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", call: "1", wicket: "3", stumps: "4", finish: "round 2", radio: "round 2", demo: "round 2" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;

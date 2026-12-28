@@ -5,7 +5,7 @@ import base64, hashlib, hmac, json, logging, os, re, secrets, sqlite3, threading
 from collections import defaultdict, deque
 from contextlib import contextmanager
 from pathlib import Path
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
 log = logging.getLogger("accounts")
@@ -21,6 +21,7 @@ TABLES = (
     "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), until DOUBLE PRECISION NOT NULL)",
     "CREATE TABLE IF NOT EXISTS saves (user_id TEXT PRIMARY KEY REFERENCES users(id), version INTEGER NOT NULL, data TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS books (user_id TEXT NOT NULL REFERENCES users(id), id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (user_id, id))",
+    "CREATE TABLE IF NOT EXISTS leaders (user_id TEXT PRIMARY KEY REFERENCES users(id), name TEXT NOT NULL, runs INTEGER NOT NULL, books INTEGER NOT NULL, at DOUBLE PRECISION NOT NULL)",
     "CREATE TABLE IF NOT EXISTS log (visitor TEXT, variant TEXT, event TEXT, page INTEGER, at DOUBLE PRECISION)",      # how people play, for /results/. voice/routes.py fills it
 )
 made: set[str] = set()                                    # the databases that already have their tables
@@ -216,9 +217,10 @@ def delete(t: Ticket, request: Request, response: Response):
     """Everything, at once. Nothing is kept, and the username is free again."""
     with database() as run:
         user_id = prove(run, request, t.password)
-        for table in ("books", "saves", "sessions"):
+        for table in ("books", "saves", "sessions", "leaders"):
             run(f"DELETE FROM {table} WHERE user_id = ?", user_id)
         run("DELETE FROM users WHERE id = ?", user_id)
+    top_now.clear()
     response.delete_cookie(COOKIE, path="/")
     return {"username": None}
 
@@ -261,7 +263,53 @@ def save(s: Save, request: Request):
             rows = run("UPDATE saves SET version = version + 1, data = ? WHERE user_id = ? AND version = ? RETURNING version", data, user_id, s.version)
         if not rows:
             raise HTTPException(409, "Another device has saved since.")
+        name, runs, books = lifetime(s.data)
+        run("""INSERT INTO leaders VALUES (?,?,?,?,?) ON CONFLICT (user_id) DO UPDATE SET name = excluded.name, books = excluded.books,
+               at = CASE WHEN leaders.runs = excluded.runs THEN leaders.at ELSE excluded.at END, runs = excluded.runs""", user_id, name, runs, books, time.time())
+    top_now.clear()
     return {"version": rows[0][0]}
+
+# ---- the leaderboard: every run an account has ever read. app/screens/leaders.js shows it
+
+WORTH = {2: 2, 4: 4, 6: 6, 8: 1}                          # the same as runsFor() in app/core/rules.js
+top_now: dict = {}                                        # the first lines, for a few seconds, so that a crowd of viewers is one question to the database
+
+def lifetime(data: dict) -> tuple[str, int, int]:
+    """The name from the toss, all their runs, and the books they have finished. It is counted again from every page, because the app could send any total. It can't prove that somebody has read."""
+    dicts = lambda x: [v for v in x.values() if isinstance(v, dict)] if isinstance(x, dict) else []
+    ended = dicts(data.get("finished")); going = [i for i in dicts(data.get("innings")) if not i.get("done") and not i.get("closed")]; runs = 0
+    for inn in ended + going:
+        seen = set()
+        for shot in inn["shots"] if isinstance(inn.get("shots"), list) else []:
+            page, no = (shot.get("page"), shot.get("no")) if isinstance(shot, dict) else (None, None)
+            if type(page) is int and 0 < page < 100_000 and isinstance(no, int) and (page, no) not in seen and shot.get("runs") == WORTH.get(page % 10):
+                seen.add((page, no)); runs += WORTH[page % 10]
+    name = "".join(c for c in str(data.get("name") or "").split("@")[0] if c == " " or unicodedata.category(c)[0] in "LMN")      # never an email, also when they typed one at the toss
+    return " ".join(name.split())[:16].strip() or "Reader", min(runs, 9_999_999), sum(bool(i.get("done")) for i in ended)
+
+@router.get("/leaders")
+def leaders(request: Request, response: Response, runs: int = Query(0, ge=0, le=9_999_999)):
+    """The first eight, and where this reader is. runs: a guest's own, to see where they would be. No usernames and no ids."""
+    limit(f"leaders {address(request)}", 3000); response.headers["Cache-Control"] = "no-store"
+    fresh = time.time() - top_now.get("at", 0) < 4
+    if fresh and not runs and COOKIE not in request.cookies:
+        return {"top": [{**r, "you": False} for r in top_now["rows"]], "readers": top_now["readers"], "you": None}
+    with database() as run:
+        if not fresh:
+            rows = run("SELECT user_id, name, runs, books FROM leaders WHERE runs > 0 ORDER BY runs DESC, at LIMIT 8")
+            top_now.update(at=time.time(), rows=[{"key": digest(i)[:12], "name": n, "runs": r, "books": b, "rank": k + 1} for k, (i, n, r, b) in enumerate(rows)],
+                           readers=run("SELECT COUNT(*) FROM leaders WHERE runs > 0")[0][0])
+        rows, readers, user, you = top_now["rows"], top_now["readers"], who(run, request), None
+        mine = user and run("SELECT name, runs, at FROM leaders WHERE user_id = ? AND runs > 0", user[0])
+        if mine:
+            name, runs, at = mine[0]
+            ahead = "FROM leaders WHERE runs > ? OR (runs = ? AND at < ?)"      # with the same runs, whoever got there first is ahead
+            following = run(f"SELECT name, runs {ahead} ORDER BY runs, at DESC LIMIT 1", runs, runs, at)
+            you = {"on": True, "name": name, "runs": runs, "rank": run(f"SELECT COUNT(*) {ahead}", runs, runs, at)[0][0] + 1, "next": {"name": following[0][0], "more": following[0][1] - runs + 1} if following else None}
+        elif not user and runs:
+            you = {"on": False, "runs": runs, "rank": run("SELECT COUNT(*) FROM leaders WHERE runs >= ?", runs)[0][0] + 1, "next": None}
+    key = digest(user[0])[:12] if user else ""
+    return {"top": [{**r, "you": r["key"] == key} for r in rows], "readers": readers, "you": you}
 
 # ---- the books they added. Each is one piece of JSON (shared/API.md, section 4), and only its owner can read it
 

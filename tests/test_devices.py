@@ -191,7 +191,7 @@ def sign_up(page, name):
 
 def test_the_site_opens_on_the_landing_page_and_a_link_to_a_screen_still_works(device):
     page = device(); page.goto(URL); page.wait_for_url("**/welcome/"); page.wait_for_selector("body[data-ready]"); page.wait_for_timeout(2200)
-    assert page.evaluate("scrollY") == 0 and page.locator("header .menu > *").all_inner_texts() == ["Home", "Books", "Add a book", "My innings", "How it works", "Log in"] and page.get_attribute("header [data-login]", "href") == "/#login"
+    assert page.evaluate("scrollY") == 0 and page.locator("header .menu > *").all_inner_texts() == ["Home", "Books", "Add a book", "My innings", "Leaderboard", "How it works", "Log in"] and page.get_attribute("header [data-login]", "href") == "/#login"
     page.goto(URL + "#home"); at(page, "home"); page.reload(); at(page, "home")
 
 def test_a_new_guest_goes_from_the_landing_page_to_a_saved_innings(device):
