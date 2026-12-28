@@ -1,15 +1,15 @@
 """A free stand-in for Sarvam's real server. It refuses anything the real one would refuse, so mistakes show up before they cost credits.
    python start.py tests/fake_sarvam.py      then set SARVAM_BASE=http://127.0.0.1:9011 in .env"""
-import base64, json, os, re, sys
+import json, os, re, sys
 from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 import sarvamai
 
 root = os.path.dirname(sarvamai.__file__)
-SPEAKERS = set(re.findall(r'"([a-z0-9_]+)"', open(f"{root}/types/text_to_speech_speaker.py", encoding="utf-8").read())) | {"sreejith_ml_customer", "ipsita_or_customer"}
+SPEAKERS = set(re.findall(r'"([a-z0-9_]+)"', open(f"{root}/types/text_to_speech_speaker.py", encoding="utf-8").read())) | {"sreejith_ml_customer", "ipsita_or_customer", "manas_or_customer", "rashmita_or_companion", "thenmozhi_ta_customer"}      # newer than the library. The real Bulbul knows them
 MODES = ("transcribe", "translate", "verbatim", "translit", "codemix")
-TONE = base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tone.mp3"), "rb").read()).decode()
-S = dict(heard="I have other projects to judge", lang="en-IN", english="I have other projects to judge", ahead=.05, rude=.02, line=None, down=False, deaf_to="", status=["running", "completed"], sure=None)
+TONE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tone.mp3"), "rb").read()
+S = dict(heard="I have other projects to judge", lang="en-IN", english="I have other projects to judge", ahead=.05, rude=.02, say={}, broken=False, down=False, deaf_to="", status=["running", "completed"], sure=None)
 CALLS = []
 app = FastAPI()
 bad = lambda m, code=400: JSONResponse({"error": {"message": m}}, status_code=code)
@@ -27,6 +27,8 @@ async def stt(file: UploadFile = File(...), model: str = Form(...), mode: str = 
     said = {"translate": S["english"], "translit": f"[roman] {S['heard']}"}.get(mode, S["heard"])
     return {"request_id": "1", "transcript": said, "language_code": S["lang"], "language_probability": .95}
 
+KINDS = {"excuse": {"kal": "later", "phone": "phone", "bore": "bored"}, "goodbye": {"neend": "sleep", "sleep": "sleep", "exam": "study", "khana": "food"}}
+GOOD = ("stated", "clear", "natural", "fit", "answers")   # for these questions, yes is what we hope for
 KNOWS = {"eleventh door": r"eleven|gyarah", "nobody was inside": r"nobody|no one|koi nahi|empty|khali", "tape": r"tape|record|papa|baba|father", "tuesday": r"tuesday|mangal|twelve|barah"}
 @app.post("/v2/systemone")
 async def prism(request: Request):
@@ -37,11 +39,11 @@ async def prism(request: Request):
         if set(q) - {"type", "instructions", "criteria"}: return bad("unknown key", 422)
         if q["type"] == "choice":
             pick = ("wrong_book" if re.search("hate|bakwas", said) else "short_time" if re.search("minute", said) else "real" if re.search("neend|sleep|exam|tired", said) else "weak") if k == "why" else \
-                   ("googly" if "twist" in str(b["state"]).lower() else "length")
+                   next((name for word, name in KINDS[k].items() if word in said), "other") if k in KINDS else ("googly" if "twist" in str(b["state"]).lower() else "length")
             p = {o: .02 for o in q["criteria"]}; p[pick] = 1 - .02 * (len(p) - 1)
             out[k] = {"type": "choice", "choice": pick, "confidence": .8, "probabilities": p}
         else:
-            n = S.get(k, .05)
+            plain = k.rstrip("0123456789"); n = S.get(k, S.get(plain, .9 if plain in GOOD else .05))      # fit0 and fit1 are two answers to the same question
             if k == "serious": n = .9 if re.search("hospital|died|bimar", said) else .03
             if re.fullmatch(r"s\d", k): n = S["sure"][int(k[1])] if S["sure"] else next((.92 for a, r in KNOWS.items() if a in q["instructions"].lower() and re.search(r, said)), .08)
             if k == "trouble": n = .9 if re.search("hospital|died|bimar", said) else .03
@@ -49,17 +51,31 @@ async def prism(request: Request):
             out[k] = {"type": "noul", "noul": n}
     return {"model": "sarvam-prism", "answers": out, "usage": {"input_tokens": 100, "output_tokens": 0}}
 
+LINES = {      # what 105B writes for the show: in English, in Hindi and in Roman letters. S["say"] changes any field of any answer
+    "build": ("Tara opens the last door", "तारा ने आख़िरी दरवाज़ा खोला", "Tara ne aakhri darwaza khola"), "turn": ("and there is nobody inside", "और अंदर कोई नहीं", "aur andar koi nahin"),
+    "reply_a": ("I would have run home!", "मैं तो घर भाग जाती!", "Main toh ghar bhaag jaati!"), "reply_b": ("Tara, shut that door!", "तारा, दरवाज़ा बंद करो!", "Tara, darwaza band karo!"),
+    "now_a": ("Tara is still at the door.", "तारा अभी दरवाज़े पर ही है.", "Tara abhi darwaze par hi hai."), "now_b": ("The lamp is still out.", "Lamp अब भी बुझा है.", "Lamp ab bhi bujha hai."),
+    "thing": ("the eleventh door", "ग्यारहवाँ दरवाज़ा", "gyarahwan darwaza"), "line": ("What surprised you today?", "आज किस बात ने चौंकाया?", "Aaj kis baat ne chaunkaya?")}
+OWN = {"Tamil": "தாரா கதவைத் திறந்தாள்!", "Telugu": "తారా తలుపు తెరిచింది!", "Bengali": "তারা দরজা খুলল!"}
+
+def write(field: str, task: str, text: str) -> str:
+    if field in S["say"]: return S["say"][field]
+    if field in ("mood", "sad"): return {"mood": "exciting", "sad": "no"}[field]
+    for end, which in (("_hi", 1), ("_roman", 2), ("", 0)):
+        if field.endswith(end) and field.removesuffix(end) in LINES: return LINES[field.removesuffix(end)][which]
+    if field.endswith("_own"): return next(w for name, w in OWN.items() if name in task)
+    if field.startswith("cue"): return f"The {field}"
+    if field.startswith("idea"): return ["he found a small key", "somebody left the old house", "there was a train at night"][int(field[-1]) - 1]
+    return " ".join(text.split()[:6]) if field.startswith("quote") else f"{field} thing"
+
 @app.post("/v1/chat/completions")
 async def chat(request: Request):
-    b = await request.json(); CALLS.append(("chat", b["model"], b["messages"][0]["content"], b["messages"][1]["content"]))
+    b = await request.json(); task, text = b["messages"][0]["content"], b["messages"][1]["content"]; CALLS.append(("chat", b["model"], task, text))
     if b["model"] not in ("sarvam-105b", "sarvam-105b-conversations"): return bad("model")
     if b["model"] == "sarvam-105b" and b.get("reasoning_effort", "low") and b.get("max_tokens", 0) < 3000: return bad("it would spend all its tokens thinking and answer nothing")
-    txt = S["line"] or "SPEAK: और ये लगाया चौका! क्या पन्ना था!\nSHOW: Aur yeh lagaya chauka! Kya panna tha!\nEN: That's four! What a page!"
-    rf = b.get("response_format")
-    if rf:
-        s = rf["json_schema"]["schema"]
-        if rf["type"] != "json_schema" or set(s["required"]) != set(s["properties"]): return bad("schema")
-        txt = json.dumps({k: f"The {k}" if k.startswith("cue") else ["he found a small key", "somebody left the old house", "there was a train at night"][int(k[-1]) - 1] if k.startswith("idea") else " ".join(b["messages"][1]["content"].split()[:6]) if k.startswith("quote") else f"{k} thing" for k in s["properties"]})
+    s = b["response_format"]["json_schema"]["schema"]
+    if b["response_format"]["type"] != "json_schema" or set(s["required"]) != set(s["properties"]): return bad("schema")
+    txt = "{" + "\n" * 40 if S["broken"] else json.dumps({k: write(k, task, text) for k in s["properties"]})      # sometimes the real one answers with empty lines
     return {"id": "x", "object": "chat.completion", "created": 1, "model": b["model"], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
             "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": txt}}]}
 
@@ -75,12 +91,12 @@ async def translate(request: Request):
     if b["model"] != "mayura:v1" or len(b["input"]) > 1000 or b["mode"] not in ("formal", "modern-colloquial", "classic-colloquial", "code-mixed"): return bad("translate")
     return {"request_id": "1", "translated_text": f"[{b['target_language_code']}] {b['input']}", "source_language_code": "en-IN"}
 
-@app.post("/text-to-speech")
+@app.post("/text-to-speech/stream")
 async def tts(request: Request):
-    b = await request.json(); CALLS.append(("tts", b["speaker"], b["language_code"], b["text"]))
+    b = await request.json(); CALLS.append(("tts", b["speaker"], b["language_code"], b["text"], b["pace"]))
     if b["speaker"] not in SPEAKERS or b["model"] != "bulbul:v4-flash": return bad("speaker or model")
-    if not (.5 <= b["pace"] <= 2 and .01 <= b["temperature"] <= 1 and len(b["text"]) <= 2500): return bad("range")
-    return {"request_id": "1", "audios": [TONE]}
+    if not (.5 <= b["pace"] <= 2 and .01 <= b["temperature"] <= 1 and len(b["text"]) <= 2500) or b["output_audio_codec"] != "mp3": return bad("range")
+    return Response(TONE, media_type="audio/mpeg")
 
 @app.post("/doc-ai/v1/job/parse")
 async def parse(request: Request):

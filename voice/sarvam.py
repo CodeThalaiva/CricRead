@@ -1,7 +1,8 @@
 """Every call to Sarvam lives in this file, one function per job. Nothing else in the project imports sarvamai.
-OWNER: person 1. Person 2 uses ball(), as_json(), write() and scan() from here, so keep their names."""
+OWNER: person 1. Person 2 uses ball(), as_json(), are_stated(), commentary() and scan() from here, so keep their names."""
 import base64, hashlib, io, json, logging, os, random, re, time
-from concurrent.futures import ThreadPoolExecutor
+from collections import deque
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, as_completed, wait
 from functools import lru_cache
 from pathlib import Path
 import httpx
@@ -13,6 +14,8 @@ log = logging.getLogger("sarvam")
 ROOT = Path(__file__).resolve().parent.parent
 RECORDED = Path(__file__).parent / "recorded"              # lines that never change, made by voice/prepare.py. In the repo.
 together = ThreadPoolExecutor(32)                        # these threads only wait for Sarvam
+takes = ThreadPoolExecutor(24)                            # one call for one voice each, see quickly()
+recording = ThreadPoolExecutor(12)                       # voices have their own, because a thread of the other one waits for them
 
 _base = os.environ.get("SARVAM_BASE")                     # set this to practise on the free stand-in
 CACHE = Path(__file__).parent / ("cache-practice" if _base else "cache")      # lines recorded while people play. Not in the repo.
@@ -37,27 +40,34 @@ _http = httpx.Client(transport=Twice(retries=2, limits=httpx.Limits(max_keepaliv
 client = SarvamAI(api_subscription_key=_key or "missing", timeout=httpx.Timeout(6, connect=1.5), httpx_client=_http,
                   **({"environment": SarvamAIEnvironment(base=_base, creative="", production="")} if _base else {}))
 
-# The 11 languages Bulbul can speak, and a voice for each job. All first guesses: audition them on Sarvam's Voices page.
+# The 11 languages Bulbul can speak, and who plays each part. In Hindi and English every part is another person. Chosen by recording the same lines with many voices and measuring them:
+# how far a voice climbs in a shout, how much it moves in a talk, and whether Saaras hears every word.
+# sports and shayari call the ball. friend sits next to them and answers, and soft is the same woman when the moment is sad, scary or warm. umpire and presenter talk with the reader.
+# toss tells the toss, morning opens the day, night closes it and has the radio show.
 LANGS = {
-    "hi-IN": {"name": "Hindi", "sports": "ratan_hi_sports", "shayari": "ashok_hi_character", "umpire": "mahesh_hi_documentary", "presenter": "kavya_hi_conversational"},
-    "en-IN": {"name": "English", "sports": "ashwin_en_sports_energetic", "shayari": "shubh_en_sports", "umpire": "rustom_en_suspense", "presenter": "roopa_en_conversational"},
-    "ta-IN": {"name": "Tamil", "sports": "aravind_ta_ads"},
-    "te-IN": {"name": "Telugu", "sports": "tarun_te_narration"},
-    "bn-IN": {"name": "Bengali", "sports": "arnab_bn_conversation"},
-    "mr-IN": {"name": "Marathi", "sports": "nilesh_mr_conversation"},
-    "gu-IN": {"name": "Gujarati", "sports": "bhavik_gu_conversation"},
-    "kn-IN": {"name": "Kannada", "sports": "chetan_kn_conversation"},
-    "pa-IN": {"name": "Punjabi", "sports": "anand_pa_conversation"},
+    "hi-IN": {"name": "Hindi", "sports": "ratan_hi_sports", "shayari": "nachiket_hi_devotional", "friend": "simran_hi_social_excited", "soft": "simran_hi_conversation", "umpire": "aditya_hi_conversational",
+              "presenter": "sanchita_hi_interview", "toss": "sunny_hi_reels", "morning": "roopa_hi_companion", "night": "ratan_hi_latenight_warm"},
+    "en-IN": {"name": "English", "sports": "ashwin_en_sports_energetic", "shayari": "shubh_en_audiobook", "friend": "ishita_en_social", "soft": "ishita_en_stories", "umpire": "ojas_en_social",
+              "presenter": "aparna_en_companion", "toss": "aditi_en_stories", "morning": "sanchita_en_companion", "night": "neha_en_latenight"},
+    "ta-IN": {"name": "Tamil", "sports": "aravind_ta_ads", "friend": "thenmozhi_ta_customer", "umpire": "gokul_ta_narration"},
+    "te-IN": {"name": "Telugu", "sports": "tarun_te_narration", "friend": "pooja_te_conversation", "presenter": "kavitha_te_conversation"},
+    "bn-IN": {"name": "Bengali", "sports": "arnab_bn_conversation", "friend": "roopa_bn_conversational", "umpire": "bimal_bn_suspense"},
+    "mr-IN": {"name": "Marathi", "sports": "nilesh_mr_conversation", "friend": "ishita_mr_conversational", "umpire": "mukul_mr_stories", "presenter": "rupali_mr_stories"},
+    "gu-IN": {"name": "Gujarati", "sports": "bhavik_gu_conversation", "friend": "pooja_gu_conversational"},
+    "kn-IN": {"name": "Kannada", "sports": "chetan_kn_conversation", "friend": "chaitra_kn_conversation"},
+    "pa-IN": {"name": "Punjabi", "sports": "anand_pa_conversation", "friend": "harpreet_pa_narration", "umpire": "jaspal_pa_banking"},
     "ml-IN": {"name": "Malayalam", "sports": "sreejith_ml_customer"},       # new from Sarvam on 23 December
-    "od-IN": {"name": "Odia", "sports": "ipsita_or_customer"},              # new from Sarvam on 23 December
+    "od-IN": {"name": "Odia", "sports": "manas_or_customer", "friend": "rashmita_or_companion", "presenter": "ipsita_or_customer"},      # new from Sarvam on 23 December
 }
+LIKE = {"soft": "friend", "presenter": "friend", "morning": "friend", "toss": "friend"}      # who takes the part in a language with fewer voices. Everything else is the caller
+PACE = {"shayari": .95, "soft": .95, "umpire": 1.08}      # everybody else speaks at their own speed. 1.0 is the voice's own
 # Saaras also understands these 12. Bulbul can't speak them, so the umpire answers in Hindi.
 ONLY_HEARD = {"as-IN": "Assamese", "ur-IN": "Urdu", "ne-IN": "Nepali", "kok-IN": "Konkani", "ks-IN": "Kashmiri", "sd-IN": "Sindhi",
               "sa-IN": "Sanskrit", "sat-IN": "Santali", "mni-IN": "Manipuri", "brx-IN": "Bodo", "mai-IN": "Maithili", "doi-IN": "Dogri"}
 
 SAFE, CLOSE = 0.45, 0.30   # a stump is safe from 0.45, and umpire's call from 0.30. Measured with voice/try_memories.py: wrong answers score 0.17 or less
 SERIOUS = 0.20             # above this there are no jokes. Measured on 80 excuses: serious ones score 0.30 or more, nearly all others 0.12 or less
-CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that the app uses the browser's own voice.
+CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that only what is recorded already can be heard, and the rest is text.
 
 def lang_name(code: str) -> str:
     return LANGS[code]["name"] if code in LANGS else ONLY_HEARD.get(code, "Hindi")
@@ -100,16 +110,19 @@ def language(text: str) -> str:
 
 # ---------- Prism: the third umpire. It returns probabilities, so there is no text to parse. ----------
 def umpire(said: str) -> dict:
+    """The verdict, how sure he is, and the kind of excuse or of good reason, which decides what his answer sounds like."""
+    kinds = {"excuse": (P.EXCUSES, P.EXCUSE_ASK), "goodbye": (P.GOODBYES, P.GOODBYE_ASK)}
     r = client.decisions.create(
         model="sarvam-prism",
         state={"situation": "A reader wants to close a book and was asked why.", "reader_said": said},
         questions={"why": {"type": "choice", "criteria": P.WHY, "instructions": P.WHY_ASK},
-                   "serious": {"type": "noul", "instructions": P.SERIOUS_ASK}})
+                   "serious": {"type": "noul", "instructions": P.SERIOUS_ASK},
+                   **{k: {"type": "choice", "criteria": {name: what for name, (what, _) in bank.items()}, "instructions": q} for k, (bank, q) in kinds.items()}})
     why, serious = r.answers["why"], r.answers["serious"].noul
     sure = why.probabilities[why.choice]
     pick = why.choice if sure >= 0.5 else "weak"
     verdict = {"weak": "not_out", "real": "retired_hurt"}.get(pick, pick)
-    return {"verdict": "serious" if serious >= SERIOUS else verdict, "sure": round(sure, 2)}
+    return {"verdict": "serious" if serious >= SERIOUS else verdict, "sure": round(sure, 2), "kind": r.answers["goodbye" if pick == "real" else "excuse"].choice}
 
 def stumps(said: dict, asked: list[tuple[str, str]]) -> list[float]:
     """All the stumps in one call, each as (cue, idea). Each answer is the probability that the reader really said that idea.
@@ -142,6 +155,10 @@ BALLS = {
     "googly": "A twist. Something is not what it seemed.",
 }
 
+def judge(state: dict, asks: dict) -> dict:
+    """Several yes or no questions at once. Each answer is a probability."""
+    return {k: a.noul for k, a in client.decisions.create(model="sarvam-prism", state=state, questions={k: {"type": "noul", "instructions": q} for k, q in asks.items()}).answers.items()}
+
 def ball(page_text: str) -> str:
     r = client.decisions.create(model="sarvam-prism", state={"page": page_text}, questions={
         "kind": {"type": "choice", "instructions": "What does this page of a story feel like to read?", "criteria": BALLS}})
@@ -162,65 +179,160 @@ def are_stated(ideas: list[str], pages: str) -> list[bool]:
     a = client.decisions.create(model="sarvam-prism", state={"pages": pages}, questions={f"s{i}": {"type": "noul", "instructions": P.STATED_ASK.format(idea=x)} for i, x in enumerate(ideas)}).answers
     return [a[f"s{i}"].noul >= 0.5 for i in range(len(ideas))]
 
-def is_fine(line: dict, read: str, leaving: str = "") -> bool:
-    """105B may already know a famous book, so check that the line stays on the page and is kind. leaving: the reason of somebody who may go. Then the line must also fit it."""
-    if len(line["speak"]) > 260:
-        return False
-    a = client.decisions.create(model="sarvam-prism", state={"has_read": read, "line": line["en"] or line["speak"], **({"reader_said": leaving} if leaving else {})},
-                                questions={"ahead": {"type": "noul", "instructions": P.LEAVE_ASK if leaving else P.AHEAD_ASK}, "rude": {"type": "noul", "instructions": P.RUDE_ASK},
-                                           **({"odd": {"type": "noul", "instructions": P.FIT_ASK}} if leaving else {})}).answers
-    return a["ahead"].noul < 0.5 and a["rude"].noul < 0.4 and not (leaving and a["odd"].noul >= 0.5)
-
 
 # ---------- Sarvam 105B: the scriptwriter ----------
-def write(prompt: str, lang: str, **facts) -> dict | None:
-    """Fills one of the prompts and returns {show, speak, en}, or None if the answer had the wrong shape."""
-    show = "the same line in Roman letters" if lang == "hi-IN" else "the same line again"
+_asked: deque = deque()                                   # when 105B was asked in the last minute
+
+def tries() -> int:
+    """How many lines are written at the same time, so that the best one can be chosen. Sarvam allows 60 calls a minute to 105B, for all our readers together."""
+    while _asked and time.time() - _asked[0] > 60:
+        _asked.popleft()
+    return 3 if len(_asked) < 24 else 2 if len(_asked) < 40 else 1
+
+def as_json(task: str, text: str, fields: dict, temperature: float = 0.3, most: int = 1200) -> dict:
+    """Used by the books part too. fields is {name: description}, or {name: a schema of its own}. Raises if something is missing."""
+    _asked.append(time.time())
+    schema = {"type": "object", "additionalProperties": False, "required": list(fields),
+              "properties": {k: v if isinstance(v, dict) else {"type": "string", "description": v} for k, v in fields.items()}}
     r = client.chat.completions(
-        model="sarvam-105b-conversations", temperature=0.8, max_tokens=300,
-        messages=[{"role": "system", "content": prompt.format(language=lang_name(lang), show=show, **{"example": "", "bye": "", **facts})}, {"role": "user", "content": "Your line, please."}])
-    got = dict(reversed(re.findall(r"^\W*(SPEAK|SHOW|EN|BYE)\W*:\s*(.+?(?:,\s*\n(?!\W*(?:SPEAK|SHOW|EN|BYE)\W*:).+)?)$", r.choices[0].message.content or "", flags=re.M)))      # it may write several tries, so keep the first
-    if "SPEAK" not in got:
+        model="sarvam-105b", temperature=temperature, max_tokens=most, reasoning_effort=None,      # None turns its thinking off. Thinking is on by default, slow, and counts as tokens
+        messages=[{"role": "system", "content": task + "\n\nAnswer in JSON, all of it on one line."}, {"role": "user", "content": text}],      # without this, one answer in eight was empty lines until the tokens ran out
+        response_format={"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}}, stop=["\n  \n  \n", "\n\n\n"])
+    return json.loads(r.choices[0].message.content)
+
+INDIC = "[\u0900-\u0963\u0966-\u0d7f]"                   # every Indian script, without the full stop that most of them share
+OWN = {"hi-IN": "\u0900-\u097f", "mr-IN": "\u0900-\u097f", "bn-IN": "\u0980-\u09ff", "pa-IN": "\u0a00-\u0a7f", "gu-IN": "\u0a80-\u0aff", "od-IN": "\u0b00-\u0b7f",
+       "ta-IN": "\u0b80-\u0bff", "te-IN": "\u0c00-\u0c7f", "kn-IN": "\u0c80-\u0cff", "ml-IN": "\u0d00-\u0d7f"}
+
+def readable(text: str, lang: str) -> bool:
+    """Only its own letters and English ones. A Bengali or Tamil book can leave its letters in the Hindi, Bulbul reads those badly, and nobody else can read them."""
+    found = re.findall(INDIC, text)
+    if lang not in OWN:
+        return not found
+    return bool(found) and all(re.match(f"[{OWN[lang]}]", c) for c in found) and not (lang == "hi-IN" and re.search("आहे|नाही|ळ", text))      # a Marathi book has the same letters, and these are never Hindi
+
+def written(task: str, facts: str, lang: str, parts: dict, first: dict = {}, most: int = 1200) -> dict:
+    """105B writes every part in English, and then again in their language. Each part comes back as {show, speak, en}, or None if its letters are wrong. first is asked for before the parts."""
+    ends = {"hi-IN": ("_hi", "_roman"), "en-IN": ()}.get(lang, ("_own",))
+    got = as_json(task, facts, {**first, **{p + e: d if not e else "" for e in ("", *ends) for p, d in parts.items()}}, .8, most)
+    out = {k: str(got[k]).strip() for k in first}
+    for p in parts:
+        en, speak, show = [" ".join(re.sub('["“”*]', "", str(got[p + e])).split()) for e in ("", *(ends[:1] or [""]), *(ends[-1:] or [""]))]
+        fine = en and readable(en, "en-IN") and readable(speak, lang) and (lang != "hi-IN" or readable(show, "en-IN"))
+        out[p] = {"show": show, "speak": speak, "en": en} if fine else None
+    return out
+
+BANNED = re.compile(r"goosebump|\bchills?\b|creepy|suspense|\bdrama\b|\bscene\b|रोंगटे|cricket|छक्का|चौका", re.I)
+NOBODY = re.compile(r"^(he|she|it|they|his|her|their|its)\b", re.I)      # a call that starts like this leaves everybody asking who
+RUNS = re.compile(r"\bi\b.*\b(run|ran|running|flee|fled|turned back|scream\w*)\b", re.I)      # her favourite answer. Every second one was "I'd have run away"
+CALM = ("sad", "scary", "warm", "calm")
+FLAT = re.compile(r"\bi (completely |totally |really )?(get it|understand|agree)\b|\bfair (call|enough)\b|\bi know\b", re.I)      # polite and empty
+
+def natural(line: dict, lang: str) -> str:
+    """The question for Prism: would anybody say it like this?"""
+    return P.ENGLISH.format(en=line["en"]) if lang == "en-IN" else P.NATURAL.format(language=lang_name(lang), own=line["speak"], en=line["en"])
+
+def _call(read: str, hit: int, lang: str, box: str, names: list[str], before: str) -> dict | None:
+    a, b = random.sample(list(P.ANGLES), 2); shape = random.choice(list(P.SHAPES)); between = P.SHAPES[shape][2]
+    got = written(P.box(lang, lang_name(lang), hit, box, names, before, a, b, random.sample(P.STORIES, 3), shape), "THE PAGE\n" + read, lang,
+                  {"build": "at most 7 words", "turn": "at most 8 words", "reply_a": "at most 9 words", "reply_b": "at most 9 words"},
+                  {"moment": "at most 12 words", "mood": {"type": "string", "enum": P.MOODS}, "who": "a name, 1 to 3 words"})
+    build, turn, mood = got["build"], got["turn"], got["mood"] if got["mood"] in P.MOODS else "exciting"
+    if not build or not turn or BANNED.search(build["en"] + turn["en"] + build["speak"] + turn["speak"]):
         return None
-    got = {k: " ".join(v.split()) for k, v in got.items()}              # the second half of a couplet sometimes comes on a line of its own
-    line = {"speak": got["SPEAK"].strip(), "show": got.get("SHOW", got["SPEAK"]).strip(), "en": got.get("EN", "").strip()}
-    bye = got.get("BYE", "").strip(" .!?।\"'“”")
-    if bye and len(bye) <= 28 and not (lang in ("hi-IN", "en-IN") and re.search("[\u0900-\u0d7f]", bye)):      # it goes on a button, so it is short and readable, or it isn't there
-        line["bye"] = bye
-    if lang not in ("hi-IN", "en-IN") and (not line["en"] or re.search("[\u0900-\u0d7f]", line["en"])):      # one time in four its English is half Tamil or Bengali, though the line itself is fine
-        line["en"] = translate(line["speak"], "en-IN")
-    roman = line["en"] + (line["show"] if lang == "hi-IN" else "")      # 105B sometimes writes these in an Indian script, and nobody could read them
-    if re.search("[\u0900-\u0d7f]", roman) or lang == "hi-IN" and (not re.search("[\u0900-\u097f]", line["speak"]) or re.search("[\u0980-\u0d7f]", line["speak"])):      # Bulbul reads Roman Hindi badly, and a Bengali or Tamil book can leave its own letters in the Hindi
+    tidy = lambda s: s.strip(" .…!?,।-"); quiet = mood in CALM and hit < 6; first = lambda s: s[:1].upper() + s[1:] if between != "..." else s
+    call = {k: f"{tidy(build[k])}{'...' if between == '!' and quiet else between} {first(tidy(turn[k]))}{'.' if quiet else '!'}" for k in ("show", "speak", "en")}
+    replies = [r for r in (got["reply_a"], got["reply_b"]) if r and not BANNED.search(r["en"] + r["speak"]) and not RUNS.search(r["en"])]
+    asks = {"stated": P.CALL_STATED.format(call=call["en"]), "wrong": P.CALL_WRONG.format(call=call["en"]), "clear": P.CALL_CLEAR.format(call=call["en"]), "natural": natural(call, lang)}
+    for i, r in enumerate(replies):
+        asks |= {f"fit{i}": P.REPLY_FIT.format(call=call["en"], reply=r["en"]), f"ahead{i}": P.REPLY_AHEAD.format(reply=r["en"]), f"rude{i}": P.REPLY_RUDE.format(reply=r["en"]), f"natural{i}": natural(r, lang)}
+    p = judge({"page": read}, asks)
+    if p["stated"] - p["wrong"] < .45 or p["natural"] < .3:       # it didn't happen like that, or nobody talks like that. One question alone let "Baba opens the door" through when only his voice is there
+        log.info("a call was refused: %s", p)
         return None
-    if lang not in ("hi-IN", "mr-IN") and re.search("[\u0900-\u0963]", line["speak"]):      # now and then a Hindi word slips into Bengali or Tamil
+    good = lambda i: p[f"fit{i}"] + .5 * p[f"natural{i}"] - (p[f"ahead{i}"] >= .5) - (p[f"rude{i}"] >= .4)
+    top = max(range(len(replies)), key=good, default=None)
+    reply = good(top) if top is not None else 0
+    long = max(0, len(call["speak"].split()) - 13)          # five seconds. Longer than that is a report, not a call
+    score = min(p["stated"], .9) + .5 * p["clear"] + .5 * p["natural"] + .5 * reply - .4 * bool(NOBODY.match(build["en"])) - .08 * long
+    if score < 1:                                           # read side by side, those under 1 were the clumsy ones. The line that came with the page is better
+        log.info("a clumsy call was left out: %.2f", score)
         return None
+    return {**call, "mood": mood, "reply": replies[top] if reply > .6 else None, "score": score}      # better nobody answers him than somebody who makes no sense
+
+def best(jobs: list[Future], seconds: float = 30) -> dict | None:
+    """The best line of those that are ready in time. Nobody waits for the last one if another one is there."""
+    done = wait(jobs, seconds).done or wait(jobs, 4, FIRST_COMPLETED).done
+    good = []
+    for j in done:
+        try:
+            good.append(j.result())
+        except Exception as e:
+            log.warning("a line failed: %s", type(e).__name__)      # broken JSON or a slow answer, about one in ten. The others are there for that
+    line = max((g for g in good if g), key=lambda g: g["score"], default=None)
+    return line and {k: v for k, v in line.items() if k != "score"}
+
+def commentary(read: str, hit: int, lang: str = "hi-IN", box: str = "sports", names: list[str] = [], before: str = "", times: int = 1) -> dict | None:
+    """One ball in the commentary box: {show, speak, en, mood, reply}. The caller tells the biggest moment of the page, and his friend answers him, or nobody does and reply is None.
+    before: what they said a minute ago. None if nothing was good enough."""
+    here = [n for n in names if n in read]                 # a name from a later page would tell too much
+    if times == 1:
+        return best([_here(_call, read, hit, lang, box, here, before)])
+    return best([together.submit(_call, read, hit, lang, box, here, before) for _ in range(times)])
+
+def _here(f, *a) -> Future:
+    """Does it in this thread. The books part has its own threads."""
+    j = Future()
+    try:
+        j.set_result(f(*a))
+    except Exception as e:
+        j.set_exception(e)
+    return j
+
+WRONG = {"रहे", "रही", "गए", "गई", "चले", "चली", "करेंगे", "करेंगी", "पढ़ेंगे", "पढ़ेंगी", "जाएँगे", "जाएँगी", "करते", "करती", "पढ़ते", "पढ़ती", "सकते", "सकती", "चाहते", "चाहती", "होते", "होती"}      # with "aap" these say if the reader is a man or a woman
+def _tells(hindi: str) -> bool:
+    return any("आप" in words and WRONG & set(words) for words in (part.split() for part in re.split("[.!?।,]", hindi)))
+
+def says(who: str, job: str, lang: str, role: str, facts: dict, *, name: str = "Batter", read: str = "", said: str = "", most: int = 22, examples: list[tuple] = [], must: str = "") -> dict | None:
+    """One person says one thing, written for this moment, judged by Prism and spoken by the voice of that part: {show, speak, en, audio, score}. None if it may not go on air.
+    facts: {heading: text}, all that is true. read: what Prism may take as known. must: what the English of the line has to have."""
+    line = written(P.one(lang, lang_name(lang), who, job, most, examples), "\n\n".join(f"{k}\n{v}" for k, v in facts.items() if v), lang, {"line": f"at most {most} words"}, most=600)["line"]
+    line = line and {k: v.replace("{n}", name) for k, v in line.items()}      # it can't spell the name in two scripts, so it never sees it
+    if not line or "{" in line["speak"] + line["show"] or len(line["speak"]) > 260 or not re.search(must, line["en"], re.I | re.S) or line["speak"].strip(' .?!।').lower() == said.strip(' .?!।').lower():      # now and then he only repeats them
+        return None
+    voice = recording.submit(speak, line["speak"], lang, role)      # recorded while Prism is reading, and thrown away if it may not go on air
+    p = judge({"has_read": read, "line": line["en"], **({"reader_said": said} if said else {})}, {"ahead": P.AHEAD_ASK, "rude": P.RUDE_ASK} | {"natural": natural(line, lang)} | ({"answers": P.ANSWERS.format(said=said, line=line["en"])} if said else {}))
+    if p["ahead"] >= .5 or p["rude"] >= .4 or p["natural"] < .3:
+        log.info("a line was refused: %s", p)              # the numbers only, never what was said
+        return None
+    line["score"] = p.get("answers", .5) + .5 * p["natural"] - .4 * _tells(line["speak"]) - .5 * bool(FLAT.search(line["en"])) - .3 * (len(line["en"].split()) > most + 6)
+    try:
+        line["audio"] = voice.result()
+    except Exception:
+        log.exception("no voice, so the line is only text")
     return line
 
-def commentary(read: str, hit: int, lang: str = "hi-IN", box: str = "sports", name: str = "") -> dict | None:
-    """One live line: what happened on the page, from 105B and checked by Prism, and the shot, from prompts.py. None if it wasn't good enough.
-    Without a name, as in a book's own lines, he doesn't use one."""
-    got = write(P.LINE, lang, read=read, example=P.EXAMPLE["line"] if lang == "hi-IN" else "")
-    if not got or not got["en"] or len(got["speak"].split()) > 17 or not is_fine(got, read):      # longer than that, he is still talking when the lights go down
+def thing(told: str, lang: str) -> dict | None:
+    """One small thing out of what the reader remembered: {show, speak, en}. His friend is surprised by it. None if it is a sad one, because she makes jokes, or if nobody would know what is meant."""
+    try:
+        answer = written(P.thing(lang, lang_name(lang)), told, lang, {"thing": "2 to 5 words"}, {"sad": {"type": "string", "enum": ["yes", "no"], "description": "is this about death, illness, crying or being hurt?"}}, 200)
+    except Exception as e:
+        log.warning("she has nothing to be surprised by: %s", type(e).__name__); return None      # she has lines without it
+    got = answer["thing"]
+    if answer["sad"] == "yes" or not got or len(got["en"].split()) > 6 or re.search(r"\b(it|this|that|them|something|someone|things?)\b", got["en"], re.I):
         return None
-    page = {k: re.sub(r'["“”]', "", got[k]).strip(" .!?।,") for k in ("speak", "show", "en")}
-    if lang == "en-IN" and box == "shayari":
-        shot = (random.choice(P.SHOT["shayari_en"][hit]),) * 3
-    elif lang in ("hi-IN", "en-IN"):
-        shot = random.choice([s for s in P.SHOT[box][hit] if name or "{n}" not in s[0]])
-    else:
-        shot = P.SHOT["sports"][hit][0]
-    said = shot if lang == "hi-IN" else (shot[2],) * 3
-    return {k: words.replace("{n}", name).replace("{}", page[k]) for k, words in zip(("speak", "show", "en"), said)}
+    return {k: v[:1].upper() * (k == "show") + v[k == "show":] for k, v in ((k, v.strip(" .!?।")) for k, v in got.items())}
 
-def as_json(task: str, text: str, fields: dict) -> dict:
-    """Used by the books part. fields is {name: description}. Every value comes back as a string."""
-    schema = {"type": "object", "additionalProperties": False, "required": list(fields),
-              "properties": {k: {"type": "string", "description": v} for k, v in fields.items()}}
-    r = client.chat.completions(
-        model="sarvam-105b", temperature=0.3, max_tokens=1200, reasoning_effort=None,      # None turns its thinking off. Thinking is on by default, slow, and counts as tokens
-        messages=[{"role": "system", "content": task}, {"role": "user", "content": text}],
-        response_format={"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}})
-    return json.loads(r.choices[0].message.content)
+def now(read: str, lang: str) -> dict | None:
+    """Where the story stands, for the umpire: {lines, score}, one or two plain sentences from the end of what they read. None on a page where somebody is dying or crying, because he makes jokes."""
+    got = written(P.now(lang, lang_name(lang)), "THE STORY STOPPED HERE\n" + read[-900:], lang, {"now_a": "at most 9 words", "now_b": "at most 9 words"},
+                  {"sad": {"type": "string", "enum": ["yes", "no"], "description": "is somebody here dying, ill, crying or mourning?"}}, 600)
+    lines = [got[k] for k in ("now_a", "now_b") if got[k] and len(got[k]["speak"].split()) <= 15 and not re.search(r"\b(text|story|page|book|author|narrator|reader)\b", got[k]["en"], re.I)]
+    if got["sad"] == "yes" or not lines:
+        return None
+    p = judge({"page": read}, {f"stated{i}": P.CALL_STATED.format(call=l["en"]) for i, l in enumerate(lines)} | {f"natural{i}": natural(l, lang) for i, l in enumerate(lines)})
+    good = sorted(((p[f"stated{i}"] + p[f"natural{i}"], l) for i, l in enumerate(lines) if p[f"stated{i}"] >= .5 and p[f"natural{i}"] >= .4), key=lambda x: -x[0])
+    return {"lines": [l for _, l in good], "score": sum(n for n, _ in good)} if good else None
 
 
 # ---------- Mayura: the twelfth man ----------
@@ -251,35 +363,46 @@ def localise(line: dict, lang: str) -> dict:
 # ---------- Bulbul: every voice ----------
 _spent = {"day": "", "chars": 0}
 
-def record(text: str, lang: str, voice: str) -> str:
-    r = client.text_to_speech.convert(text=text, language_code=lang, model="bulbul:v4-flash", speaker=voice,
-                                      pace=1.1, temperature=0.8, output_audio_codec="mp3", speech_sample_rate=24000)
-    return r.audios[0]
+def record(text: str, lang: str, voice: str, pace: float = 1.0) -> bytes:
+    """Bulbul sends it piece by piece here, and the file is half as big as from its other call. The rest of the delivery is in the words: "!" lifts the voice, "..." makes it wait."""
+    return b"".join(client.text_to_speech.convert_stream(text=text, language_code=lang, model="bulbul:v4-flash", speaker=voice, pace=pace, temperature=0.6,
+                                                         output_audio_codec="mp3", output_audio_bitrate="64k", speech_sample_rate=24000))
+
+def quickly(*what) -> bytes:
+    """Most voices are here in one second, but now and then a call hangs for ten while the next one is quick. So after two and a half a second one starts, and the first that is ready is played."""
+    calls = [takes.submit(record, *what)]
+    if not wait(calls, 2.5).done:
+        calls.append(takes.submit(record, *what))
+    for call in as_completed(calls):
+        if not call.exception():
+            return call.result()
+    raise calls[0].exception()
 
 def voice_for(lang: str, role: str) -> str:
-    return LANGS[lang].get(role) or LANGS[lang]["sports"]
+    return LANGS[lang].get(role) or LANGS[lang].get(LIKE.get(role)) or LANGS[lang]["sports"]
 
-def key(voice: str, text: str) -> str:
-    return hashlib.sha1(f"{voice}|{text}".encode()).hexdigest()
+def key(voice: str, text: str, pace: float = 1.0) -> str:
+    return hashlib.sha1(f"{voice}|{pace:g}|{text}".encode()).hexdigest()
 
-def speak(text: str, lang: str, role: str = "sports") -> str:
-    """role is sports, shayari, umpire or presenter. Returns base64 mp3. Every line is kept, so nothing is paid for twice."""
-    voice = voice_for(lang, role)
-    done, file = RECORDED / f"{key(voice, text)}.mp3", CACHE / f"{key(voice, text)}.b64"
-    if done.exists():
-        return base64.b64encode(done.read_bytes()).decode()
-    if file.exists():
-        return file.read_text()
+def speak(text: str, lang: str, role: str = "sports", pace: float = 0, free: bool = False) -> str:
+    """role is one of the parts in LANGS. Returns base64 mp3. Every line is kept, so nothing is paid for twice. free: only what is recorded already."""
+    voice, pace = voice_for(lang, role), pace or PACE.get(role, 1.0)
+    name = key(voice, text, pace) + ".mp3"
+    for file in (RECORDED / name, CACHE / name):
+        if file.exists():
+            return base64.b64encode(file.read_bytes()).decode()
+    if free or not READY:
+        raise LookupError("this line is not recorded, and nobody may record it now")
     day = time.strftime("%Y-%m-%d")
     if _spent["day"] != day:
         _spent.update(day=day, chars=0)
     if _spent["chars"] + len(text) > CHARS_A_DAY:
         raise RuntimeError("today's voice budget is used up")
     _spent["chars"] += len(text)
-    audio = record(text, lang, voice)
+    audio = quickly(text, lang, voice, pace)
     CACHE.mkdir(exist_ok=True)
-    file.write_text(audio)
-    return audio
+    (CACHE / name).write_bytes(audio)
+    return base64.b64encode(audio).decode()
 
 
 # ---------- Document AI: the ground staff ----------
