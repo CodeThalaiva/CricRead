@@ -133,3 +133,10 @@
   #screen .reel .left { padding: 10px 20px 8px; box-shadow: 0 19px 0 11px var(--ink); } #screen .reel .left > .soft { display: none; } #screen .reel li button { min-height: 40px; } #screen .reel main { padding-block: 6px 14px; } #screen .reel .left ol { margin: 6px 0; } #screen .reel h1 { font-size: 7vh; } #screen .reel .facts { padding-block: 7px; } #screen .reel .facts b { font-size: 30px; } #screen .reel .right svg { width: min(100%, 50vh); } }
 @media (max-width: 760px) { body[data-screen=home] #place { background: linear-gradient(var(--bg), var(--mint)); } body[data-screen=home] #place svg { display: none; } #screen .pitch h1 { font-size: 11.5vw; } #screen .reel h1 { font-size: 9vw; } }
 #screen .demo header .brand { flex: none; margin-right: auto; } #screen .demo h1 { font-weight: 800; }
+
+/* ---------- Swastik's page turn, in our colours: the runs that fly over the book, and the strip after five pages ---------- */
+#screen .crease .fly b { font-weight: 800; border: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); }
+#screen .crease .pause { border-top: 5px solid var(--ink); background: var(--green); color: #fff; } #screen .crease .pause .words [data-show] { font-weight: 800; } #screen .crease .pause .words [data-en], #screen .crease .pause .tally p { color: #CFEFDF; } #screen .crease .tally b { font-weight: 800; }
+#screen .crease .pause .dots li { background: var(--mint); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); font-weight: 800; } #screen .crease .pause .dots .out { background: var(--ball); color: #fff; }
+#screen .crease .go .btn { background: var(--ball); box-shadow: 0 6px 0 var(--ink), inset 0 2px 0 #ffffff59; min-height: 44px; margin-bottom: 5px; } #screen .crease .go .btn:active { box-shadow: 0 1px 0 var(--ink); } #screen .crease .go .link { color: #fff; }
+#screen .crease .btn:not(.pause *) { border: 0; margin: 0; }

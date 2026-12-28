@@ -14,17 +14,16 @@ def main():
         def arrive(name): page.wait_for_function(f"document.body.dataset.screen === '{name}'", timeout=15000)
         def read(): page.clock.fast_forward(60_000)       # a minute passes
         def turn(): page.keyboard.press("ArrowRight")
-        def back_to_book():
-            page.click("[data-on]"); arrive("crease")
+        def landed(leaf): page.wait_for_function(f"game.inn.i === {leaf} && document.body.dataset.screen === 'crease' && !document.querySelector('.scored')", timeout=15000)      # the page has turned, the runs have flown, and it is silent again
 
         page.goto(URL + "?fake"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book=band-haveli]"); say("home shows the shelf")
         page.click("[data-book=super-over]"); arrive("toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); arrive("crease"); say("toss, name, crease")
         assert runs() == 0
         turn(); assert at() == "crease"; say("turning too fast gives a warning first")
-        turn(); arrive("cheer"); assert runs() == 0; back_to_book(); say("turning again gives no run")
-        for want in (4, 10, 11):
-            read(); turn(); arrive("cheer"); assert runs() == want, runs(); back_to_book()
-        say("4, 6 and 1 make 11")
+        turn(); landed(1); assert runs() == 0 and "No run" in page.inner_text(".quick"); say("turning again gives no run")
+        for leaf, want in ((2, 4), (3, 10), (4, 11)):
+            read(); turn(); landed(leaf); assert runs() == want and f"{want}*" in page.inner_text("h1"), runs()
+        say("4, 6 and 1 make 11, and the book never leaves the screen")
 
         page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "kal padhunga"); page.keyboard.press("Enter"); page.wait_for_selector("#excuse:visible"); say("a weak excuse is not out, and he asks again")
         page.fill("#excuse", "mujhe neend aa rahi hai"); page.keyboard.press("Enter"); page.click("[data-do=more]"); arrive("crease"); assert runs() == 11; say("a good reason is retired hurt, and the score is safe")
@@ -40,11 +39,11 @@ def main():
         page.click("[data-start]"); arrive("crease"); assert page.evaluate("game.book.title") == "My story"; say("a book of your own opens after its first over")
         page.wait_for_function("!game.book.more", timeout=60000); page.goto("about:blank"); page.goto(URL + "?fake"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book^=my-]"); say("and it is still on the shelf after closing the site")
 
-        page.click("[data-shelf] [data-book=band-haveli]"); arrive("crease"); read(); turn(); arrive("cheer"); back_to_book()
-        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.click("[data-do=playshort]"); arrive("crease"); read(); turn(); arrive("cheer"); page.click("[data-on]"); arrive("stumps"); say("DLS makes the day shorter, and then it's stumps")
+        page.click("[data-shelf] [data-book=band-haveli]"); arrive("crease"); read(); turn(); landed(1)
+        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.click("[data-do=playshort]"); arrive("crease"); read(); turn(); arrive("stumps"); say("DLS makes the day shorter, and then it's stumps")
         page.click("[data-home]"); arrive("home"); score = runs(); page.click(f"[data-book=band-haveli]:not([data-shelf] *)"); arrive("crease"); assert runs() == score > 26; say("resume carries on from the same score")
         page.keyboard.press("b"); arrive("stumps"); say("after the day's play, you may leave without being asked")
-        page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); arrive("cheer"); back_to_book(); page.keyboard.press("b"); arrive("umpire")
+        page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); landed(1); page.keyboard.press("b"); arrive("umpire")
         for button in ("quiet", "leaving", "walk", "close"):
             page.click(f"[data-do={button}]")
         arrive("home"); assert page.evaluate("[game.inn.runs, game.inn.i, game.inn.no]") == [0, 1, 2]; say("you can always leave without a word: the score goes, the page stays")

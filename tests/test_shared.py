@@ -76,7 +76,7 @@ def test_the_reading_page_on_a_phone():
         page.click("[data-aa]"); buttons = boxes(".crease footer button"); assert len(buttons) == 16 and not any(a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1 for k, a in enumerate(buttons) for b in buttons[k + 1:]), "two buttons on top of each other"
         line = boxes("[data-text] p")[0]; page.evaluate("getSelection().selectAllChildren(document.querySelector('[data-text] p'))"); page.click(".middle .help"); page.wait_for_selector(".middle .note"); assert boxes("[data-text] p")[0] == line, "the text jumped"
         page.click("[data-turn]"); assert page.is_visible(".card")
-        page.click("[data-turn]"); assert page.is_visible(".quick.on") and boxes(".card")[0][3] <= boxes(".quick")[0][1], "it covers the page"; page.click("[data-turn]"); page.wait_for_function("document.body.dataset.screen === 'cheer'")
+        page.click("[data-turn]"); assert page.is_visible(".quick.on") and boxes(".card")[0][3] <= boxes(".quick")[0][1], "it covers the page"; page.click("[data-turn]"); page.wait_for_function("game.inn.i === 4 && document.body.dataset.screen === 'crease' && !document.querySelector('.scored')"); assert no() == "10"
         assert not page.mistakes, page.mistakes
 
 def test_a_phone_held_sideways():

@@ -1,4 +1,4 @@
-/* BETWEEN PAGES: about four seconds of stadium. OWNER: person 3. Picture: docs/screens/04-cheer.png. Tasks: docs/5-MATCH.md
+/* THE STADIUM: about four seconds, now only in the tour (demo.js). In the game the runs fly over the book instead, see score() in crease.js. OWNER: person 3. Picture: docs/screens/04-cheer.png. Tasks: docs/5-MATCH.md
    WORKS NOW: big words that say what you scored, a different celebration for no run, 1, 2, 4, 6 and fifty or a hundred, the live line from Sarvam or the prepared one, sports or shayari, a score that ticks up, floodlights. Any key skips it.
    Everything that runs here is stopped in the last line, so that nothing of it is left while someone reads. */
 export const sample = { kind: "runs", page: 26, runs: 6, score: 38, mark: 0, guess: "", last: false, line: { show: "Chhakka! Gyarahva darwaza! Poora stadium khada ho gaya hai!", speak: "छक्का! ग्यारहवाँ दरवाज़ा! पूरा स्टेडियम खड़ा हो गया है!", en: "Six! An eleventh door! The whole stadium is on its feet!" } };
