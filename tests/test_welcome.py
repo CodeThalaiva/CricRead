@@ -29,6 +29,6 @@ def test_the_shelf_never_names_a_book_the_server_does_not_have():
         assert (HERE.parent.parent / f"shared/books/{book}.json").exists(), book
 
 def test_the_landing_page_offers_the_demo_and_the_login():
-    page = web.get("/welcome/").text; hero, shelf, end = page[page.index('class="c l hero"'):page.index("Every book is a game")], page[page.index('id="shelf"'):page.index('id="caps"')], page[page.index("<footer>"):]
+    page = web.get("/welcome/").text; hero, shelf, end = page[page.index('class="c l hero"'):page.index("Now you’re on the pitch")], page[page.index('id="shelf"'):page.index('id="caps"')], page[page.index("<footer>"):]
     assert "See how it works" in hero and "Start reading" not in hero and "Start reading" not in shelf
     assert "Let’s dive in!" in end and 'href="/#home">Take a demo' in end and 'href="/#login">Start reading' in end
