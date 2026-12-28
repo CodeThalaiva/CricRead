@@ -44,8 +44,9 @@ def main():
         page.click("[data-home]"); arrive("home"); score = runs(); page.click(f"[data-book=band-haveli]:not([data-shelf] *)"); arrive("crease"); assert runs() == score > 26; say("resume carries on from the same score")
         page.keyboard.press("b"); arrive("stumps"); say("after five pages, you may leave without being asked")
         page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); landed(1); page.keyboard.press("b"); arrive("umpire")
-        for button in ("quiet", "leaving", "walk", "close"):
+        for button in ("quiet", "leaving", "walk"):
             page.click(f"[data-do={button}]")
+        arrive("call"); page.wait_for_selector("[data-hang]:enabled"); page.click("[data-hang]"); page.click("[data-on]")
         arrive("home"); assert page.evaluate("[game.inn.runs, game.inn.i, game.inn.no]") == [0, 1, 2]; say("you can always leave without a word: the score goes, the page stays")
 
         page.evaluate("s => { s.innings['band-haveli'].shots.push({ page: 30, runs: 0, day: '2020-01-01' }); s.innings['band-haveli'].i = 5; s.innings['band-haveli'].day = '2020-01-01'; game.save(); }", page.evaluate_handle("game.state"))

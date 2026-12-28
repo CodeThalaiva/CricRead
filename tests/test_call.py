@@ -58,8 +58,22 @@ def test_the_phone_screen():
         assert sarvam.page_key(page.evaluate("asked.at(-1)")) in sarvam.HOOKS, "the app and voice/hooks.py must cut the pages in the same way"
         assert page.evaluate("asked.every(t => !t.includes(game.leaf.left?.[0] || 'the next page'))"), "only pages they have finished"
         score = page.evaluate("game.inn.runs"); page.click("[data-on]"); at("crease"); assert page.evaluate("game.inn.runs") == score > 0
-        ask("not_out"); page.click("[data-do=last]"); at("crease"); assert page.evaluate("asked.length") == 1, "once for each page is enough"
+        ask("not_out"); page.click("[data-do=last]"); at("call"); assert page.evaluate("asked.length") == 2, "every time, also on the same page"; page.click("[data-on]"); at("crease")
+        for verdict, button in (("retired_hurt", "close"), ("wrong_book", "pick"), ("retired_hurt", "more")):
+            ask(verdict); page.click(f"[data-do={button}]"); at("call"); assert "runs" not in page.inner_text("[data-cost]"), "with a good reason it costs nothing"; page.click("[data-on]"); at("crease")
+        page.evaluate("game.api.umpire = () => Promise.reject(new Error('no internet')); game.go('umpire')"); at("umpire"); page.fill("#excuse", "bored"); page.keyboard.press("Enter"); page.click("[data-do=leave]"); at("call"); page.click("[data-on]"); at("crease"); page.mistakes.clear()      # the app writes down that the line was gone
         page.evaluate("game.go('call', { how: 'retired_hurt' })"); at("call"); assert "runs" not in page.inner_text("[data-cost]"); page.wait_for_selector("[data-hang]:enabled"); page.click("[data-hang]"); assert page.evaluate("game.inn.runs") == score; page.click("[data-on]"); at("home")
         page.evaluate("game.api.call = () => Promise.reject(new Error('no internet')); game.go('call', { how: 'retired_out' })"); at("call"); page.wait_for_function("document.querySelector('[data-talk]').textContent.toLowerCase().includes('your book')", timeout=9000)
         page.click("[data-hang]"); page.wait_for_function("document.querySelector('[data-who]').textContent === 'You hung up.'"); i = page.evaluate("[game.inn.runs, game.inn.i]"); assert i == [0, 3], "the runs go, the page stays"; page.go_back(); at("home")
+        assert not page.mistakes, page.mistakes
+
+def test_every_book_phones_also_on_its_first_page_and_without_sarvam():
+    from browser import URL, browser
+    with browser(1280, 800) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); at = lambda s: page.wait_for_function(f"document.body.dataset.screen === '{s}'", timeout=15000)
+        page.evaluate("game.state.name = 'Asha'; game.state.lang = 'en-IN'; game.state.mute = true; game.api.umpire = async () => ({ heard: 'x', lang: 'en-IN', lang_name: 'English', verdict: 'retired_hurt' })")
+        for book in page.evaluate("game.api.books().then(all => all.map(b => b.id))"):
+            page.evaluate("async id => { await game.open(id); return game.go('umpire'); }", book); at("umpire"); page.fill("#excuse", "sleepy"); page.keyboard.press("Enter"); page.click("[data-do=close]"); at("call")
+            page.wait_for_function("document.querySelector('[data-who]').textContent === 'Your book'", timeout=15000); assert page.inner_text("[data-talk]").startswith("Hello?"), book
+            page.click("[data-hang]"); page.click("[data-on]"); at("home")
         assert not page.mistakes, page.mistakes

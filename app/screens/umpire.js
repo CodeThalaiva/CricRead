@@ -43,7 +43,6 @@ const pic = {
   stop: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.500"/></svg>`,
 };
 const MOST = 300, LONGEST = 25000;      // letters the server takes, and milliseconds of talking. Saaras takes clips up to 30 seconds
-let phoned = "";                                         // the page that somebody has already phoned about. Once for each page is enough
 export default function umpire(el, game) {
   openWith(game); const { art, rules } = game, near = rules.near(game.inn, game.book);
   let round = 1, before = "", gone = false, turn = 0, late = 0, beat = 0, clock = 0, known = null, his = null, busy = false, asking = true;      // known: what Saaras heard, for as long as they don't change it. asking: his first question is still open
@@ -99,12 +98,14 @@ export default function umpire(el, game) {
     const t = en && to !== "hi-IN" ? await game.ready({ show: l.show, speak: l.speak || l.show, en }) : none; if (!gone && his === none && t.lang === to) put({ ...t, from: l });
   }
   const arrive = () => { $("[data-stage]").scrollTop = 0; $("[data-stage]").querySelectorAll(":scope > *").forEach(e => { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; }); };
-  const back = () => game.go("crease"), page = `${game.book.id}/${game.inn.no}/${game.inn.i}`; let soon = null, verdict = "";
-  /* He has decided, and they read on: first somebody from the story phones. Never after a serious reason, and never before he has decided. */
+  const back = () => game.go("crease");
+  let soon = null, verdict = "", decided = false;
   /* The last three pages they have finished, so that there is enough to find an open question in, whatever book it is. It is asked for while he thinks, so that it is there when they press */
   const story = () => game.book.pages.slice(Math.max(0, game.inn.i - 3), game.inn.i).map(rules.textOf).join("\n\n").slice(-6000) || game.finished();
-  const phone = () => { if (phoned !== page && story().trim()) soon ||= game.api.call({ ...game.ctx(), read: story() }).catch(() => null); };
-  const readOn = () => { if (!soon) return back(); phoned = page; game.go("call", { soon, how: { short_time: "retired_hurt", wrong_book: "wrong_book", retired_hurt: "retired_hurt" }[verdict] || "retired_out" }); };
+  const phone = () => { if (story().trim()) soon ||= game.api.call({ ...game.ctx(), read: story() }).catch(() => null); };
+  /* He has decided. Whatever they press now, in every book and every time, the phone rings first: somebody from the story, or the book itself when Sarvam can't. They can always hang up and go.
+     Only a serious reason never gets a call, and nobody phones before he has decided. */
+  const ring = how => game.go("call", { soon: soon || Promise.resolve(null), how }), readOn = () => (decided ? ring({ short_time: "retired_hurt", wrong_book: "wrong_book", retired_hurt: "retired_hurt" }[verdict] || "retired_out") : back());
   const out = how => { game.play("leave", how); game.api.log("leave", game.leaf.page); game.go("home"); };
 
   /* The place to answer is one of these: "write", "listen", "read" (it is being written down) or "" (nothing to answer now). */
@@ -161,7 +162,7 @@ export default function umpire(el, game) {
     next(); game.sound.hush(.2);
     if (r) { decide(r); if (then !== picks) follow(); return; }      // they changed the language while he was thinking
     paint.big("lost"); put({ show: "" }); answer("write"); $("[data-form]").hidden = true; paint.hint("lostline", true); arrive();      // bad light: nobody loses runs
-    paint.buttons(["again", true, () => tell(text)], ["leave", false, () => out("retired_hurt")], ["stay", false, back]);
+    paint.buttons(["again", true, () => tell(text)], ["leave", false, () => ring("retired_hurt")], ["stay", false, back]);
   }
   /* r is the server's answer. With only a verdict, they pressed a button and said nothing. */
   function decide(r) {
@@ -174,22 +175,18 @@ export default function umpire(el, game) {
       next(); game.sound.hush(1); paint.score(true); soon = null;
       return paint.buttons(["close", true, () => out("serious")]);
     }
-    verdict = r.verdict; phone();
+    verdict = r.verdict; decided = true; phone();
     if (r.verdict === "not_out") {                       // he asks twice. The third time, you walk.
       game.sound.play("chant", .8);
       if (round === 1) { round = 2; box.value = ""; known = null; answer("write"); paint.hint(); choices(); return speak(line, !r.line); }
       // the button that costs runs comes first, so that it never appears under a finger that is still clicking
-      paint.buttons(["walk", false, walk, { n: runs }], ["last", true, readOn]);
+      paint.buttons(["walk", false, readOn, { n: runs }], ["last", true, readOn]);
     }
     const bye = r.line?.bye, fits = bye && !(tongue() === "hi-IN" && /[a-z]/i.test(bye));      // bye is his, and fits their reason
-    if (r.verdict === "retired_hurt") paint.buttons(["close", true, () => out("retired_hurt"), {}, fits ? bye : ""], ["more", false, readOn]);
+    if (r.verdict === "retired_hurt") paint.buttons(["close", true, readOn, {}, fits ? bye : ""], ["more", false, readOn]);
     if (r.verdict === "short_time") { game.play("shortDay"); paint.buttons(["playshort", true, readOn]); }
-    if (r.verdict === "wrong_book") paint.buttons(["pick", true, () => out("wrong_book")], ["give", false, readOn]);
+    if (r.verdict === "wrong_book") paint.buttons(["pick", true, readOn], ["give", false, readOn]);
     speak(line, !r.line);
-  }
-  function walk() {
-    next(); const line = game.line("walk"); put(waits() ? { show: "" } : line); paint.big("walked"); said(""); arrive();
-    game.play("leave", "retired_out"); paint.score(true); paint.buttons(["close", true, () => game.go("home")]);
   }
   function choices() {
     paint.buttons(round === 1 ? ["stay", true, readOn] : ["last", true, readOn], [round === 1 ? "quiet" : "leaving", false, () => decide({ verdict: "not_out" })]);
