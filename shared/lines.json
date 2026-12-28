@@ -1026,14 +1026,24 @@
   "call": {
    "sports": [
     {
-     "show": "Hello? Main aapki kitaab. Aap mujhe beech mein chhod gaye! Aage kya hoga? Jaldi wapas aaiye na!",
-     "speak": "हेलो? मैं आपकी किताब। आप मुझे बीच में छोड़ गए! आगे क्या होगा? जल्दी वापस आइए ना!",
+     "show": "Hello? Main aapki kitaab. Aapne mujhe beech mein hi chhod diya! Aage kya hoga? Jaldi wapas aaiye na!",
+     "speak": "हेलो? मैं आपकी किताब। आपने मुझे बीच में ही छोड़ दिया! आगे क्या होगा? जल्दी वापस आइए ना!",
      "en": "Hello? It's me, your book. You left me right in the middle! What happens next? Please come back!"
     },
     {
-     "show": "Hello? Main aapki kitaab bol rahi hoon. Aapke bina yahan bahut shaanti hai! Kab aa rahe hain aap?",
-     "speak": "हेलो? मैं आपकी किताब बोल रही हूँ। आपके बिना यहाँ बहुत शांति है! कब आ रहे हैं आप?",
+     "show": "Hello? Aapki kitaab bol rahi hoon. Aapke bina yahan bahut shaanti hai! Wapas kab aana hoga?",
+     "speak": "हेलो? आपकी किताब बोल रही हूँ। आपके बिना यहाँ बहुत शांति है! वापस कब आना होगा?",
      "en": "Hello? Your book speaking. It's very quiet here without you! When are you coming back?"
+    },
+    {
+     "show": "Hello? Pehchaana? Aapki kitaab! Main wahin hoon jahan aapne chhoda tha. Ek page aur ho jaaye?",
+     "speak": "हेलो? पहचाना? आपकी किताब! मैं वहीं हूँ जहाँ आपने छोड़ा था। एक page और हो जाए?",
+     "en": "Hello? Guess who? It's your book! I'm right where you left me. Shall we do one more page?"
+    },
+    {
+     "show": "Hello? Yahan andhera ho gaya hai! Main hoon, aapki kitaab. Mujhe phir se kaun kholega? Aaiye na!",
+     "speak": "हेलो? यहाँ अँधेरा हो गया है! मैं हूँ, आपकी किताब। मुझे फिर से कौन खोलेगा? आइए ना!",
+     "en": "Hello? It has gone dark in here! It's me, your book. Who will open me again? Please come!"
     }
    ]
   },

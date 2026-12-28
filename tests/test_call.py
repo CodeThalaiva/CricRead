@@ -42,6 +42,6 @@ def test_the_phone_screen():
         score = page.evaluate("game.inn.runs"); page.click("[data-on]"); at("crease"); assert page.evaluate("game.inn.runs") == score > 0
         ask("not_out"); page.click("[data-do=last]"); at("crease"); assert page.evaluate("asked.length") == 1, "once for each page is enough"
         page.evaluate("game.go('call', { how: 'retired_hurt' })"); at("call"); assert "runs" not in page.inner_text("[data-cost]"); page.wait_for_selector("[data-hang]:enabled"); page.click("[data-hang]"); assert page.evaluate("game.inn.runs") == score; page.click("[data-on]"); at("home")
-        page.evaluate("game.api.call = () => Promise.reject(new Error('no internet')); game.go('call', { how: 'retired_out' })"); at("call"); page.wait_for_function("document.querySelector('[data-talk]').textContent.includes('your book')", timeout=9000)
+        page.evaluate("game.api.call = () => Promise.reject(new Error('no internet')); game.go('call', { how: 'retired_out' })"); at("call"); page.wait_for_function("document.querySelector('[data-talk]').textContent.toLowerCase().includes('your book')", timeout=9000)
         page.click("[data-hang]"); page.wait_for_function("document.querySelector('[data-who]').textContent === 'You hung up.'"); i = page.evaluate("[game.inn.runs, game.inn.i]"); assert i == [0, 3], "the runs go, the page stays"; page.go_back(); at("home")
         assert not page.mistakes, page.mistakes
