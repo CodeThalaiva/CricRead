@@ -212,3 +212,18 @@ def test_the_demo():
         page.click("[data-stop='8']"); page.wait_for_timeout(300); inside.locator("[data-turn]").wait_for(); page.wait_for_timeout(3500); inside.locator("[data-turn]").click(); page.click(".card .btn"); page.click("[data-no]"); page.wait_for_selector("text=Think of these"); page.fill(".end input", "no idea"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Out!')")
         page.click(".end .btn"); page.fill(".end input", "a basket full of lost cricket balls"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Not out!')"); page.click(".end .btn"); page.wait_for_selector("[data-stop='8']")
         page.click("[data-stop='9']"); page.click(".card .btn"); page.wait_for_selector("[data-dare]:enabled"); assert "13 runs" in page.inner_text(".won"); assert page.evaluate("localStorage.getItem('book-cricket')") == before; assert not page.mistakes, page.mistakes
+
+def test_a_voice_is_seen_and_so_is_who_makes_it():
+    from browser import URL, browser
+    WAV = """window.wav = seconds => { const n = 8000 * seconds, b = new DataView(new ArrayBuffer(44 + n * 2)), put = (at, s) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+        put(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); put(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); put(36, 'data'); b.setUint32(40, n * 2, true);
+        for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.sin(i / 3) * 9000, true); return btoa(String.fromCharCode(...new Uint8Array(b.buffer))); };"""
+    HERE = "() => { const v = [...document.querySelectorAll('[data-voice] .voice')].filter(n => n.getClientRects().length), r = v[0]?.getBoundingClientRect(); return v.length === 1 && /Powered by Sarvam/.test(v[0].innerText) && +v[0].querySelector('.bars').style.getPropertyValue('--v') > .1 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }"
+    for size in ((1280, 640), (390, 740)):
+        with browser(*size) as page:
+            page.add_init_script(WAV)
+            for name in ("crease", "cheer", "wicket", "umpire", "call", "stumps", "finish", "radio", "toss"):
+                page.goto(URL + "?fake&dev#" + name); page.reload(); page.wait_for_function(f"document.body.dataset.screen === '{name}'"); page.add_style_tag(content="#dev{display:none!important}"); page.wait_for_timeout(300)
+                page.evaluate("() => { game.sound.start(); const say = game.sound.say.bind(game.sound); game.sound.say = async () => {}; say({ show: 'x', audio: wav(2) }); window.finished = () => game.sound.hush(.05); }")
+                page.wait_for_function(HERE, timeout=5000); page.evaluate("finished()"); page.wait_for_function("!document.querySelector('[data-voice] .voice')", timeout=3000)
+            assert not page.mistakes, page.mistakes

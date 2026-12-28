@@ -270,7 +270,7 @@ You drop in a PDF, an EPUB, a text file or photos of pages. Two groundsmen roll 
 | Privacy | Only you can see it. A guest's book lives in their browser. With an account it is saved there too, for every device, until they take it off the shelf or delete the account |
 | Rights | The page says: upload only books you're allowed to use. The shelf has only our own stories and books that are out of copyright in India |
 
-**The shelf.** Ready now: *2:17* (the Super Over) and *Band Haveli* (two overs, and it begins at page 22 with 26 runs on the board, so that the fifty comes in one sitting). To add: Premchand's *Idgah* in Hindi first, then Poe's *The Tell-Tale Heart*, W. W. Jacobs's *The Monkey's Paw* and Conan Doyle's *The Speckled Band*. A person reads every line of a book before it goes on the shelf.
+**The shelf.** Since 28 December *The Hound of the Baskervilles* and Premchand's *Godaan* stand first, *Band Haveli* stands last and *2:17* is off the shelf. The first plan was: *2:17* (the Super Over) and *Band Haveli* (two overs, and it begins at page 22 with 26 runs on the board, so that the fifty comes in one sitting). To add: Premchand's *Idgah* in Hindi first, then Poe's *The Tell-Tale Heart*, W. W. Jacobs's *The Monkey's Paw* and Conan Doyle's *The Speckled Band*. A person reads every line of a book before it goes on the shelf.
 
 ---
 

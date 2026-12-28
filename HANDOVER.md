@@ -41,7 +41,7 @@ The first plan is still [docs/1-HANDOVER.md](docs/1-HANDOVER.md): the idea, the 
 | **Own book** | Bring a PDF, an EPUB, a text file, a scan or photos, and start after the first over |
 | **Phone** | Play every screen upright on a phone |
 
-**On the shelf:** *2:17* and *Band Haveli* in English, and the openings of *Devdas* (Bangla), *Indulekha* (Malayalam), *Kanyasulkam* (Telugu), *Ponniyin Selvan* (Tamil) and *Shyamchi Aai* (Marathi). **Waiting for a reader:** *Idgah* (Hindi) and *Kabuliwala* (Bangla).
+**On the shelf:** *The Hound of the Baskervilles* (Sherlock Holmes, chapters 1 to 5), *Godaan* in Hindi (Premchand, chapters 1 to 3), *Band Haveli*, and the openings of *Devdas* (Bangla), *Indulekha* (Malayalam), *Kanyasulkam* (Telugu), *Ponniyin Selvan* (Tamil) and *Shyamchi Aai* (Marathi). *2:17* left the shelf on 28 December. Its file stays, for readers who had started it and for the tests. The commentary and the questions of the two new books were read and corrected by Claude, not by a person yet. **Waiting for a reader:** *Idgah* (Hindi) and *Kabuliwala* (Bangla).
 
 ---
 

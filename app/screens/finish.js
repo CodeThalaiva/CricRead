@@ -12,7 +12,7 @@ export default function finish(el, game) {
   </style><div class="finish"><main>
     <div class="said-it"><h1 class="big">Your stadium <i>is full!</i></h1>
       <p>You finished the book: ${inn.shots.length * 2} pages, ${days === 1 ? "in one day" : `over ${days} days`}. ${first ? "This innings is only on this device." : "Your page numbers did the scoring."}</p>
-      <div class="go">${first ? `<button type="button" class="btn red" data-save>Save it to an account</button>` : ""}<button type="button" class="btn${first ? "" : " red"}" data-home>Pick the next book</button><button type="button" class="btn" data-share disabled aria-live="polite">Share my ticket</button><button type="button" class="link" data-radio>Hear your innings on radio</button>${guest && !first ? `<button type="button" class="link" data-save>Save it to an account</button>` : ""}</div></div>
+      <div class="go">${first ? `<button type="button" class="btn red" data-save>Save it to an account</button>` : ""}<button type="button" class="btn${first ? "" : " red"}" data-home>Pick the next book</button><button type="button" class="btn" data-share disabled aria-live="polite">Share my ticket</button><button type="button" class="link" data-radio>Hear your innings on radio</button>${guest && !first ? `<button type="button" class="link" data-save>Save it to an account</button>` : ""}</div><div class="voice-at" data-voice></div></div>
     <div class="card"></div>
   </main><div class="horizon">${art.horizon()}</div></div>`;
   const share = el.querySelector("[data-share]");

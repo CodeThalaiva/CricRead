@@ -22,7 +22,7 @@ const css = `
 .cheer .words .hit{margin:0;color:var(--ball);font:450 min(150px,17vh,10.5vw)/.9 var(--title);letter-spacing:-.03em}
 .cheer h1{margin:0;font:450 38px/1.2 var(--title);letter-spacing:-.03em;text-wrap:balance}.cheer .words p{margin:0;font-size:20px;line-height:1.35;color:var(--ink-soft)}
 .cheer .free{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.cheer .free b{font:450 30px/1.1 var(--title);letter-spacing:-.03em;color:var(--green)}
-.cheer .who>div{display:flex;gap:6px}.cheer .who button{min-height:44px;padding:0 18px;font-size:16px}
+@media (max-width:760px){.cheer .ground{position:relative}.cheer .who .voice-at{position:absolute;z-index:6;top:-34px;right:12px}}.cheer .who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.cheer .who>div:first-child{display:flex;gap:6px}.cheer .who button{min-height:44px;padding:0 18px;font-size:16px}
 .cheer .board{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-top:16px;border-top:var(--pen)}
 .cheer .board>div{display:flex;align-items:baseline;gap:18px;font-size:19px;font-weight:600}.cheer .board .score{font:450 54px/1 var(--title);letter-spacing:-.03em}
 .cheer .ball{position:absolute!important;pointer-events:none;opacity:0}.cheer .ball svg{display:block}
@@ -58,7 +58,7 @@ export default function cheer(el, game) {
           <p class="hit">${HIT}</p>
           <div aria-live="polite"><h1 data-show></h1><p data-en style="margin-top:8px"></p></div>
           ${note.guess === "right" ? `<div class="free"><b>You guessed right!</b><p>The next wicket ball can't get you out.</p></div>` : note.guess === "wrong" ? `<div class="free"><p>Your guess was wrong this time. You lose nothing.</p></div>` : ""}
-          <div class="who"><div role="group" aria-label="Commentator"><button type="button" class="btn" data-box="sports">Sports</button><button type="button" class="btn" data-box="shayari">Shayari</button></div></div>
+          <div class="who"><div role="group" aria-label="Commentator"><button type="button" class="btn" data-box="sports">Sports</button><button type="button" class="btn" data-box="shayari">Shayari</button></div><div class="voice-at" data-voice></div></div>
         </div>
       </div>
       <div class="board">

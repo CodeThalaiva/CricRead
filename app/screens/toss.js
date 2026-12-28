@@ -42,12 +42,12 @@ export default function toss(el, game) {
     </div>
     <form autocomplete="off"><div class="cov" style="position:relative;width:min(1000px,100%);padding:30px clamp(18px,4vw,44px) 26px;display:flex;flex-direction:column;gap:26px">
       <div class="label"><small><label for="who">Name</label></small><input id="who" maxlength="16" required placeholder="write it here"><small>Subject</small><b>${art.esc(note.title || "Reading")}</b></div>
-      <div class="start"><section><h2 id="boxname">Who shouts for you?</h2><div class="boxes" role="group" aria-labelledby="boxname">${[["sports", "Sports", "Loud and fast, like a match on TV."], ["shayari", "Shayari", "Every shot becomes a small rhyme."]].map(([k, t, what]) => `<div><button type="button" class="btn" data-box="${k}">${t}</button><small>${what}</small><button type="button" class="link" data-try="${k}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13L14 8z" fill="currentColor"/></svg><span>Hear ${t}</span></button></div>`).join("")}</div><p class="say" data-said role="status"></p></section>
+      <div class="start"><section><h2 id="boxname">Who shouts for you?</h2><div class="boxes" role="group" aria-labelledby="boxname">${[["sports", "Sports", "Loud and fast, like a match on TV."], ["shayari", "Shayari", "Every shot becomes a small rhyme."]].map(([k, t, what]) => `<div><button type="button" class="btn" data-box="${k}">${t}</button><small>${what}</small><button type="button" class="link" data-try="${k}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13L14 8z" fill="currentColor"/></svg><span>Hear ${t}</span></button></div>`).join("")}</div><p class="say" data-said role="status"></p><div class="voice-at" data-voice></div></section>
         <section><h2>What happens now</h2><ol class="next"><li><b>1</b>Read two pages. It is quiet.</li><li><b>2</b>Turn the page. Its last digit gives you runs.</li><li><b>3</b>A page that ends in 0 is a memory test.</li><li><b>4</b>Want to stop? The umpire asks you why.</li></ol></section></div>
       <p style="margin:0;font-size:15px;line-height:1.4">Your browser may ask for the microphone. We listen only when you press it. Sarvam turns it into words, and we don't keep the recording.</p>
       <button class="btn red" style="align-self:flex-start">Walk out to bat</button><p data-hello aria-live="polite" style="margin:0;font:450 26px/1.2 var(--title);letter-spacing:-.02em;min-height:1.2em"></p>
     </div></form>
-    <p class="cap" aria-live="polite"></p><button type="button" class="btn skip">Skip</button></div>`;
+    <div class="voice-at over" data-voice></div><p class="cap" aria-live="polite"></p><button type="button" class="btn skip">Skip</button></div>`;
   const $ = s => el.querySelector(s), stage = $(".stage"), form = $("form");
   /* upright, the whole notebook is in the picture */
   const fit = () => { stage.style.transform = `scale(${innerWidth < innerHeight ? innerWidth / 1240 : Math.max(innerWidth / 1920, innerHeight / 1080)})`; }; fit(); addEventListener("resize", fit);
@@ -55,7 +55,7 @@ export default function toss(el, game) {
   /* the name, on the cover of the notebook */
   const pick = () => el.querySelectorAll("[data-box]").forEach(b => { const on = b.dataset.box === state.box; b.setAttribute("aria-pressed", on); b.classList.toggle("white", on); });
   function askName() {
-    if (asked) return; asked = true; tl?.kill(); game.sound.hush(.4); $(".skip").hidden = $(".cap").hidden = true; $(".desk").hidden = $(".rule").hidden = $(".six").hidden = $(".out").hidden = true;
+    if (asked) return; asked = true; tl?.kill(); game.sound.hush(.4); $(".skip").hidden = $(".over").hidden = $(".cap").hidden = true; $(".desk").hidden = $(".rule").hidden = $(".six").hidden = $(".out").hidden = true;
     form.style.display = "grid"; $("#who").value = state.name; $("#who").focus(); pick();
   }
   el.querySelectorAll("[data-box]").forEach(b => { b.onclick = () => { state.box = b.dataset.box; pick(); }; });

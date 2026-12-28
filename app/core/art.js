@@ -108,8 +108,10 @@ export function roller(done = 0) {
 
 /* A book's cover: its title, and one thing from its story, drawn with the same pen. b: a card from the shelf, or a book. tall: 172 to 200, so that books on a shelf aren't all the same height.
    A new book: its title in its own script in NAMES (the lines, and a size that fits 100 wide), and its drawing in SIGNS, inside 90 by 90. */
-const NAMES = { idgah: [["ईदगाह"], 26], devdas: [["দেবদাস"], 26], "ponniyin-selvan": [["பொன்னியின்", "செல்வன்"], 13.8], kanyasulkam: [["కన్యాశుల్కం"], 19], indulekha: [["ഇന്ദുലേഖ"], 20], "shyamchi-aai": [["श्यामची", "आई"], 25], kabuliwala: [["কাবুলিওয়ালা"], 19] };
+const NAMES = { "hound-of-the-baskervilles": [["Sherlock", "Holmes"], 22], godaan: [["गोदान"], 30], idgah: [["ईदगाह"], 26], devdas: [["দেবদাস"], 26], "ponniyin-selvan": [["பொன்னியின்", "செல்வன்"], 13.8], kanyasulkam: [["కన్యాశుల్కం"], 19], indulekha: [["ഇന്ദുലേഖ"], 20], "shyamchi-aai": [["श्यामची", "आई"], 25], kabuliwala: [["কাবুলিওয়ালা"], 19] };
 const SIGNS = {
+  "hound-of-the-baskervilles": `<path d="M12 84 V58 Q12 46 24 44 L46 40 L52 20 L60 30 L72 32 L84 40 L80 50 L68 52 Q66 62 60 66 V84 M52 84 V68 L28 66 L22 72 V84 M12 58 Q4 54 6 42"/><path d="M69 40 h.1 M8 84 H82"/><circle cx="20" cy="16" r="9"/>`,
+  godaan: `<path d="M22 30 Q10 28 12 14 Q18 22 30 22 Q45 16 60 22 Q72 22 78 14 Q80 28 68 30 M22 30 Q8 32 6 42 Q18 46 26 38 M68 30 Q82 32 84 42 Q72 46 64 38 M26 38 L32 66 Q34 80 45 80 Q56 80 58 66 L64 38 M32 66 Q45 58 58 66"/><path d="M34 44 h.1 M56 44 h.1 M40 71 h.1 M50 71 h.1 M45 26 V36"/>`,
   "super-over": `<path d="M31 8 H59 Q65 8 65 14 V76 Q65 82 59 82 H31 Q25 82 25 76 V14 Q25 8 31 8Z M25 20 H65 M25 68 H65 M41 75 H49"/><path d="M14 34 Q8 45 14 56 M76 34 Q82 45 76 56"/>`,
   "band-haveli": `<path d="M18 84 V38 Q18 8 45 8 Q72 8 72 38 V84"/><path d="M26 84 V40 Q26 16 45 16 Q64 16 64 40 V84 M26 84 L48 76 V26 Q34 24 26 40 M8 84 H82"/><circle cx="43" cy="52" r="1.800"/>`,
   devdas: `<path d="M48 6 L74 30 L44 62 L22 26Z M48 6 L44 62 M22 26 Q48 18 74 30 M44 62 Q34 70 44 76 T36 88"/><path d="M38 68 l-7 0 l4 6z M46 77 l8 -1 l-4 7z"/>`,
@@ -123,7 +125,7 @@ const SIGNS = {
 };
 /* The same sign, alone, for the first page of the book */
 export const sign = (b, size = 54) => `<svg width="${size}" height="${size}" viewBox="0 0 90 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g></svg>`;
-const COVER = { "super-over": ["#fff", 0], "band-haveli": [RED, 1], devdas: [GREEN, 1], indulekha: [MINT, 0], kanyasulkam: ["#177A50", 1], "ponniyin-selvan": [RED, 1], "shyamchi-aai": [CREAM, 0], idgah: [GREEN, 1], kabuliwala: [MINT, 0] };      // [colour, 1 when the words on it are white]
+const COVER = { "super-over": ["#fff", 0], "hound-of-the-baskervilles": ["#fff", 0], godaan: [RED, 1], "band-haveli": [RED, 1], devdas: [GREEN, 1], indulekha: [MINT, 0], kanyasulkam: ["#177A50", 1], "ponniyin-selvan": [RED, 1], "shyamchi-aai": [CREAM, 0], idgah: [GREEN, 1], kabuliwala: [MINT, 0] };      // [colour, 1 when the words on it are white]
 export function cover(b, tall = 186) {
   const [fill, dark] = COVER[b.id] || (b.mine ? [CREAM, 0] : ["#fff", 0]), ink = dark ? "#fff" : INK, line = dark ? "#ffffff88" : QUIET; let [lines, size] = NAMES[b.id] || [[]];
   if (!size) {
@@ -161,7 +163,10 @@ export const pages = () => `<svg width="92" height="78" viewBox="0 0 92 78" aria
 
 /* Small shared pieces */
 export const mic = (size = 38) => `<svg width="${Math.round(size * .68)}" height="${size}" viewBox="0 0 26 38" aria-hidden="true"><rect x="7" y="1" width="12" height="21" rx="6" fill="#07301F"/><path d="M2 17 a11 11 0 0 0 22 0 M13 28 v8 M6 36 h14" stroke="#07301F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-export const bars = () => `<span class="bars" aria-hidden="true">${[10, 18, 26, 14, 32, 20, 12, 24, 10].map(h => `<i style="--h:${h}"></i>`).join("")}</span>`;
+export const bars = () => `<span class="bars" aria-hidden="true">${[10, 18, 26, 14, 32, 20, 12, 24, 10].map((h, i) => `<i style="--h:${h};--c:color-mix(in srgb,#4F46E5 ${i * 12.5}%,#F9730F);--d:${-i * .17}s"></i>`).join("")}</span>`;      // Sarvam's own colours, orange into indigo
+/* Somebody speaks or listens, and Sarvam does it. word: what is happening now. Set --v on its .bars, from 0 to 1. A screen with an empty <div class="voice-at" data-voice></div> gets one while a voice plays: main.js */
+export const credit = word => `<span class="by"><b>${esc(word)}</b><small>Powered by <strong>Sarvam</strong></small></span>`;
+export const voice = word => `<span class="voice">${bars()}${credit(word)}</span>`;
 export const arrow = `<svg width="22" height="18" viewBox="0 0 20 17" aria-hidden="true"><path d="M2 8.500 H17 M11 2.500 L17 8.500 L11 14.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 export const dots = (game, just) => `<ol class="dots" aria-label="This over">${over(game.inn, game.book).map(d => `<li class="${d.page === just ? "just" : d.state}" aria-label="${d.label === "W" ? "wicket ball" : d.label}${d.state === "now" ? ", you are here" : ""}">${d.label}</li>`).join("")}</ol>`;
 export const radio = () => `<svg width="190" height="150" viewBox="0 0 190 150" role="img" aria-label="An old transistor radio" style="flex: none"><path d="M150 40 L182 4" stroke="#C3CBC6" stroke-width="4" stroke-linecap="round"/><circle cx="183" cy="4" r="4" fill="#C3CBC6"/><path d="M40 38 Q40 22 56 22 H124 Q140 22 140 38" fill="none" stroke="#C79B4B" stroke-width="7"/><rect x="4" y="36" width="176" height="110" rx="12" fill="#D4213D"/><rect x="14" y="46" width="92" height="90" rx="7" fill="#8E1227"/><path d="M24 58 H96 M24 70 H96 M24 82 H96 M24 94 H96 M24 106 H96 M24 118 H96" stroke="#F0B9C1" stroke-width="4" stroke-linecap="round"/><rect x="114" y="48" width="58" height="28" rx="4" fill="#FFF2C9"/><path d="M120 62 H166 M126 56 V68 M136 58 V66 M146 58 V66 M158 56 V68" stroke="#13201A" stroke-width="2"/><path d="M140 51 V73" stroke="#D4213D" stroke-width="3.500"/><circle cx="129" cy="106" r="13" fill="#FFD23F"/><circle cx="158" cy="106" r="13" fill="#FFD23F"/><path d="M129 106 L136 98 M158 106 L152 96" stroke="#13201A" stroke-width="4" stroke-linecap="round"/></svg>`;

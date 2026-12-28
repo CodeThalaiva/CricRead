@@ -33,7 +33,7 @@ def test_every_part_has_a_voice_of_its_own():
 
 def test_a_sad_page_is_told_quietly():
     fake.S["say"] = {"mood": "sad"}; r = send("line", hit=4, **C).json(); assert r["show"].endswith("koi nahin.") and "!" not in r["show"], "nobody shouts there"
-    how = {c[1]: c[4] for c in calls("tts")}; assert how == {"ratan_hi_sports": .95, "simran_hi_conversation": .95}, "his friend has another voice for it too, and both are slower"
+    assert {c[1] for c in calls("tts")} == {"ratan_hi_sports", "simran_hi_conversation"} and all(c[4] in (.95, .89) for c in calls("tts")), "his friend has another voice for it too, and both are slower, most of all before a pause"
 
 @pytest.mark.parametrize("hit, word", [(1, r"\bek\b|single|boond"), (2, r"\bdo\b"), (4, "chauk|chaar|boundary"), (6, "chha[hk]")])
 def test_the_shout_says_what_the_page_gave(hit, word):
@@ -53,7 +53,7 @@ def test_a_bad_call_is_refused(change):
 @pytest.mark.parametrize("change", [{"ahead": .9}, {"rude": .8}, {"fit": .05}, {"say": {"reply_a": "", "reply_b_hi": "Tara"}}])
 def test_a_bad_answer_is_left_out_and_the_call_stays(change):
     """Better nobody answers him than somebody who makes no sense, tells what comes next or hurts somebody."""
-    fake.S.update(change); r = send("line", hit=4, **C).json(); assert r["audio"] and r["reply"] is None and len(calls("tts")) == 1
+    fake.S.update(change); r = send("line", hit=4, **C).json(); assert r["audio"] and r["reply"] is None and len({c[1] for c in calls("tts")}) == 1
 
 def test_prepared_lines_are_filled_in():
     ours = lambda key, hole: next(l for l in routes.SAY[key]["sports"] if hole in l["show"])
@@ -308,8 +308,8 @@ def test_lines_that_never_change_are_recorded_once(tmp_path, monkeypatch):
         first.append(a); return {3: lambda: 1 / 0, 9: lambda: b"0" * 200_000}.get(len(first), lambda: real(*a))()
     unclear = iter([.2]); monkeypatch.setattr(sarvam, "record", odd); monkeypatch.setattr(prepare, "clear", lambda *a: next(unclear, 1))
     prepare.main(); made = list((tmp_path / "recorded").glob("*.mp3"))
-    assert len(calls("tts")) - 1 == len(want) == len(made) == len(first) - 3 and all(f.stat().st_size < prepare.LONG for f in made)          # one answer never came, one voice dragged and Saaras couldn't make out another: all three are recorded again, and nothing stops
-    prepare.main(); r = send("say", key="chant", **C).json(); assert r["audio"] and len(calls("tts")) == len(want) + 1          # nothing is paid for twice
+    n = len(calls("tts")); assert n > sum(len(sarvam.tones(text)) for _, _, text, _ in want.values()) and len(want) == len(made) == len(first) - 3 and all(f.stat().st_size < prepare.LONG for f in made)          # one answer never came, one voice dragged and Saaras couldn't make out another: all three are recorded again, and nothing stops
+    prepare.main(); assert len(calls("tts")) == n; assert send("say", key="chant", **C).json()["audio"] and len(calls("tts")) == n          # nothing is paid for twice
 
 def test_saaras_can_tell_when_a_word_is_lost():
     from voice import prepare
@@ -387,7 +387,7 @@ def test_the_umpire_screen_with_a_pretend_microphone():
             game.api.hear = async () => { log.push("hear"); if (hearing) throw Object.assign(new Error("x"), { status: hearing }); return { heard: "khana khane ja raha hoon", heard_en: "Going to eat", lang: "hi-IN", lang_name: "Hindi" }; };
             game.api.umpire = async ctx => { log.push("asked " + ctx.round); sent = ctx; if (!answer) throw new Error("down"); return answer; }; window.answer = { heard: "x", lang_name: "Hindi", verdict: "retired_hurt", line: { show: "Aaram se khaiye!", speak: "x", en: "Enjoy your meal!", bye: "Khana khane" } };
             return game.go("umpire"); }""")
-        page.wait_for_timeout(150); assert page.evaluate("log") == ["says hold", "says why"], "the microphone opens only when they press it"
+        page.wait_for_timeout(150); assert page.evaluate("(log.splice(0, log.length - 2), log)") == ["says hold", "says why"], "the first screen may still have been talking, and the microphone opens only when they press it"
         talk = lambda: (page.click("[data-talk]"), page.wait_for_function("!document.querySelector('[data-heard-all]').disabled"), page.click("[data-heard-all]"), page.wait_for_function("!document.querySelector('[data-form]').hidden"))
         talk(); page.wait_for_function("document.querySelector('#excuse').value"); assert page.input_value("#excuse") == "khana khane ja raha hoon" and page.evaluate("sent") is None, "it was sent before they saw it"
         assert "Hindi" in page.inner_text("[data-hint]"); page.click("[data-send]"); page.get_by_role("button", name="Khana khane").wait_for()
@@ -478,3 +478,9 @@ def test_a_word_that_shows_who_the_reader_is_counts_in_every_spelling():
 def test_the_presenter_does_not_see_the_last_reaction_again():
     send("presenter", round=3, text="Tara's father is alive", before="So the watchman lied... what a twist! What happens next?", **C)
     asked = [c[3] for c in calls("chat") if "YOU ASKED" in c[3]]; assert asked and all("What happens next?" in t and "watchman lied" not in t for t in asked)
+
+def test_the_voice_goes_up_and_down_with_the_words():
+    t = sarvam.tones("वो अकेला रह गया, घर में... अरे, ये किसकी आवाज़ है? ग्यारहवाँ दरवाज़ा खुल गया! Tara went inside. She sat down there"); up = [p for _, p, _ in t]
+    assert up[2] > up[1] > 0 > up[0] and up[3:] == [0, 0] and t[0][2] < 1 < t[2][2], "low and slow, then up, then highest and faster, then plain"
+    assert sarvam.tones("वो चला गया, हमेशा के लिए!", .95)[0][1:] == (.05, 1), "nobody shouts on a sad page"
+    assert len(sarvam.tones("Six! And it is gone!")) == 1 and sarvam.tones("Tara")[0][0] == "Tara" and " ".join(w for w, *_ in sarvam.tones("One two three four! Five... six seven eight")) == "One two three four! Five... six seven eight", "no word is lost"

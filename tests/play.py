@@ -17,7 +17,7 @@ def main():
         def landed(leaf): page.wait_for_function(f"game.inn.i === {leaf} && document.body.dataset.screen === 'crease' && !document.querySelector('.scored')", timeout=15000)      # the page has turned, the runs have flown, and it is silent again
 
         page.goto(URL + "?fake"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book=band-haveli]"); say("home shows the shelf")
-        page.click("[data-book=super-over]"); arrive("toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); arrive("crease"); say("toss, name, crease")
+        page.evaluate("game.go('toss', { id: 'super-over', title: '2:17' })"); arrive("toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); arrive("crease"); say("toss, name, crease")
         assert runs() == 0
         turn(); assert at() == "crease"; say("turning too fast gives a warning first")
         turn(); landed(1); assert runs() == 0 and "No run" in page.inner_text(".quick"); say("turning again gives no run")
@@ -43,7 +43,7 @@ def main():
         page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.click("[data-do=playshort]"); arrive("call"); page.click("[data-on]"); arrive("crease"); read(); turn(); arrive("stumps"); say("DLS makes it shorter, and then the place is saved")
         page.click("[data-home]"); arrive("home"); score = runs(); page.click(f"[data-book=band-haveli]:not([data-shelf] *)"); arrive("crease"); assert runs() == score > 26; say("resume carries on from the same score")
         page.keyboard.press("b"); arrive("stumps"); say("after five pages, you may leave without being asked")
-        page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); landed(1); page.keyboard.press("b"); arrive("umpire")
+        page.click("[data-home]"); arrive("home"); page.evaluate("game.open('super-over').then(() => game.go('crease'))"); arrive("crease"); read(); turn(); landed(1); page.keyboard.press("b"); arrive("umpire")
         for button in ("quiet", "leaving", "walk"):
             page.click(f"[data-do={button}]")
         arrive("call"); page.wait_for_selector("[data-hang]:enabled"); page.click("[data-hang]"); page.click("[data-on]")

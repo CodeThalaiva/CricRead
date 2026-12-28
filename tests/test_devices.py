@@ -196,7 +196,7 @@ def test_the_site_opens_on_the_landing_page_and_a_link_to_a_screen_still_works(d
 
 def test_a_new_guest_goes_from_the_landing_page_to_a_saved_innings(device):
     page, name = device(), fresh_name(); page.goto(URL + "welcome/"); page.click("header [data-login]"); at(page, "login"); page.click("[data-guest]"); at(page, "home")
-    page.click("[data-shelf] [data-book=super-over]"); at(page, "toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); page.wait_for_function("document.body.dataset.screen === 'crease'", timeout=20000); assert page.evaluate("game.book.id") == "super-over"
+    page.evaluate("game.go('toss', { id: 'super-over', title: '2:17' })"); at(page, "toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); page.wait_for_function("document.body.dataset.screen === 'crease'", timeout=20000); assert page.evaluate("game.book.id") == "super-over"
     finish(page); assert page.inner_text(".btn.red") == "Save it to an account" and "only on this device" in page.inner_text(".said-it"); page.click("[data-save]"); at(page, "login"); page.wait_for_selector("[data-send=register] .bring:visible")
     sign_up(page, name); at(page, "innings"); assert wall(page) == [["2:17", "13"]]; saved(page); other = device(); account(other, "login", name); assert other.evaluate("Object.values(game.state.finished).length") == 1
     assert other.inner_text("[data-login]") == name.split("@")[0]      # the whole email is not for the top of every page

@@ -210,6 +210,13 @@ addEventListener("popstate", e => {
   game.go(e.state.name, { back: true }, false, true);
 });
 addEventListener("pagehide", () => { if (!game.demo) try { sessionStorage.setItem("cricread-spot", JSON.stringify({ ...spot, [document.body.dataset.screen]: place() })); } catch {} });
+/* While a voice plays, the screen shows it in its <div data-voice>, and that Sarvam speaks. data-voice may hold other words than "Speaking". In the demo the voice comes from this frame, and the umpire stands on the page around it */
+let badge = null, last = 0; const seen = n => n.getClientRects().length;
+sound.voice = v => {
+  clearTimeout(last); if (v === null) { last = setTimeout(() => badge?.remove(), 350); return; }      // his friend answers at once, and it must not blink between them
+  if (!badge?.isConnected || !seen(badge)) { badge?.remove(); const at = [document, ...(game.demo ? [parent.document] : [])].flatMap(d => [...d.querySelectorAll("[data-voice]")]).findLast(seen); if (!at) return; at.setAttribute("aria-hidden", "true"); at.innerHTML = art.voice(at.dataset.voice || "Speaking"); badge = at.firstElementChild; }
+  badge.firstElementChild.style.setProperty("--v", v);
+};
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => sound.start(), { once: true });
 window.game = game;                                      // so you can look at it in the browser's console
 (async () => {

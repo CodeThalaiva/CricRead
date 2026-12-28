@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RECORDED = Path(__file__).parent / "recorded"              # lines that never change, made by voice/prepare.py. In the repo.
 together = ThreadPoolExecutor(32)                        # these threads only wait for Sarvam
 takes = ThreadPoolExecutor(24)                            # one call for one voice each, see quickly()
+pieces = ThreadPoolExecutor(24)                           # one sentence of a voice each, see record()
 recording = ThreadPoolExecutor(12)                       # voices have their own, because a thread of the other one waits for them
 
 _base = os.environ.get("SARVAM_BASE")                     # set this to practise on the free stand-in
@@ -414,10 +415,24 @@ def localise(line: dict, lang: str) -> dict:
 # ---------- Bulbul: every voice ----------
 _spent = {"day": "", "chars": 0}
 
+def tones(text: str, pace: float = 1.0) -> list[tuple[str, float, float]]:
+    """How a line goes up and down: (sentence, pitch, speed) for each one. "!" is higher and a little faster, "?" goes up, "..." is low and slow. In one piece Bulbul reads all of it at nearly the same height. Who speaks slowly (a sad page, a poem) is never lifted far."""
+    out = []
+    for part in re.findall(r"[^.!?।…]*[.!?।…]+[\"'”’)]*\s*|[^.!?।…]+$", text) or [text]:
+        if out and min(len(out[-1]), len(part)) < 14:      # "Six!" alone is too short for Bulbul to say well
+            out[-1] += part
+        else:
+            out.append(part)
+    how = lambda p: ((.05, 1) if pace < 1 else (.15, 1.04)) if p.endswith("!") else (.12, 1) if p.endswith("?") else (-.13, .94) if p.endswith(("...", "…")) else (0, 1)
+    return [(p.strip(), *how(p.strip().rstrip("\"'”’)"))) for p in out]
+
 def record(text: str, lang: str, voice: str, pace: float = 1.0) -> bytes:
-    """Bulbul sends it piece by piece here, and the file is half as big as from its other call. The rest of the delivery is in the words: "!" lifts the voice, "..." makes it wait."""
-    return b"".join(client.text_to_speech.convert_stream(text=text, language_code=lang, model="bulbul:v4-flash", speaker=voice, pace=pace, temperature=0.6,
-                                                         output_audio_codec="mp3", output_audio_bitrate="64k", speech_sample_rate=24000))
+    """Every sentence in its own tone, all asked for at the same time and joined. Bulbul sends it piece by piece here, and the file is half as big as from its other call."""
+    def one(part):
+        words, pitch, speed = part
+        return b"".join(client.text_to_speech.convert_stream(text=words, language_code=lang, model="bulbul:v4-flash", speaker=voice, pace=round(pace * speed, 2), pitch=pitch, temperature=0.6,
+                                                             output_audio_codec="mp3", output_audio_bitrate="64k", speech_sample_rate=24000))
+    return b"".join(pieces.map(one, tones(text, pace)))
 
 def quickly(*what) -> bytes:
     """Most voices are here in one second, but now and then a call hangs for ten while the next one is quick. So after two and a half a second one starts, and the first that is ready is played."""
@@ -433,7 +448,7 @@ def voice_for(lang: str, role: str) -> str:
     return CALLERS.get(lang, {}).get(role) or LANGS[lang].get(role) or LANGS[lang].get(LIKE.get(role)) or LANGS[lang]["sports"]
 
 def key(voice: str, text: str, pace: float = 1.0) -> str:
-    return hashlib.sha1(f"{voice}|{pace:g}|{text}".encode()).hexdigest()
+    return hashlib.sha1(f"{voice}|{pace:g}|{tones(text, pace)}".encode()).hexdigest()      # another tone is another recording
 
 def speak(text: str, lang: str, role: str = "sports", pace: float = 0, free: bool = False) -> str:
     """role is one of the parts in LANGS. Returns base64 mp3. Every line is kept, so nothing is paid for twice. free: only what is recorded already."""

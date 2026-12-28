@@ -23,7 +23,7 @@ const css = `
 .crease.still header,.crease.still footer:not(:has(.note)){opacity:.33}.crease footer>*{transition:opacity .5s}.crease.still footer:has(.note)>:not(.middle){opacity:.33}
 .crease header{height:70px;padding-top:6px}.crease header h1,.crease header>span{flex:1 1 0;min-width:0}.crease header>span{text-align:right}
 .crease header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:450 20px/1.2 var(--title);letter-spacing:-.02em;color:var(--say)}
-.crease footer{height:90px;padding-bottom:16px}
+.crease footer .voice-at{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%)}.crease .pause .voice-at{order:1;min-width:226px}.crease .pause .go{order:2}.crease footer{height:90px;padding-bottom:16px}
 .crease .quick{position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:15px;line-height:17px;color:var(--say);font-weight:600;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.crease .quick.on{opacity:1;visibility:visible;transition:none}
 .crease button:not(.btn){border:0;background:none;padding:0;color:var(--say);display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;white-space:nowrap}
 .crease .middle{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.15;text-align:center}
@@ -84,7 +84,7 @@ const css = `
 .crease.asking article{display:none}.crease.asking .card{display:flex}.crease section.card{height:100%;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;overflow-y:auto;text-align:center;padding:20px 14px}
 .crease .card p{margin:0;color:var(--soft);font-size:16px;text-wrap:balance}.crease .card .q{font:400 29px/1.25 var(--book);color:var(--on-paper)}.crease .card div{display:grid;gap:10px;width:min(290px,100%);margin:10px 0}.crease .card .btn{min-height:52px;color:var(--on-paper);box-shadow:inset 0 0 0 2px var(--soft)}.crease .card [aria-pressed=true]{background:var(--on-paper);box-shadow:none;color:var(--paper)}.crease .card [data-prize]{font-size:min(15.5px,4vw);line-height:1.6}.crease .card [data-prize] i{display:block}
 .crease:has(.quick.on) main{padding-bottom:32px}.crease .r>.foot{margin-top:14px;font-size:13.5px}.crease:not(.plain) .r>.foot{display:none}.crease .end{padding:18px 0 0}.crease section+section{padding-bottom:28px}
-.crease footer{padding:8px 14px calc(6px + env(safe-area-inset-bottom))}.crease .middle:not(:has(.note)):not(:has(.help)){display:none!important}.crease .middle .btn,.crease .middle small{display:none}.crease .arrows button{width:60px;min-height:44px}}`;
+.crease .pause .voice-at{position:absolute;left:50%;top:0;min-height:0;transform:translateX(-50%) scale(.72)}.crease footer{padding:8px 14px calc(6px + env(safe-area-inset-bottom))}.crease .middle:not(:has(.note)):not(:has(.help)){display:none!important}.crease .middle .btn,.crease .middle small{display:none}.crease .arrows button{width:60px;min-height:44px}}`;
 
 /* These outlive the screen, because it is built again for every page. */
 let spent = { page: "", ms: 0 };                // time already spent on this page, so that a talk with the umpire doesn't start it again
@@ -138,7 +138,7 @@ export default function crease(el, game) {
       <span>${mark ? `${mark.left} more for your ${mark.mark === 50 ? "fifty" : mark.mark}` : ""}</span>
     </header>
     <main><article></article>${q ? `<section class="card" aria-label="Guess what comes next"><p>Guess what comes next</p><p class="q">${art.esc(q.ask)}</p><div>${q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("")}</div><p data-prize></p></section>` : ""}</main>
-    <footer>
+    <footer><div class="voice-at" data-voice></div>
       <button type="button" data-leave><kbd>B</kbd> I want to stop</button>
       <div class="middle"><div class="told"><span data-next></span>${q ? `<small data-prize></small>` : ""}</div>${q ? q.options.map((o, k) => `<button type="button" class="btn" data-pick="${k}" title="${art.esc(o)}" aria-pressed="${game.inn.guess[to] === k}">${art.esc(o)}</button>`).join("") : ""}</div>
       <div class="set">
@@ -207,8 +207,9 @@ export default function crease(el, game) {
   function share(n, k) { const { h, head } = fitted; for (let right = Math.max(2, Math.floor(n / 2)); ; right++) { const line = h / right, left = k ? right : Math.floor((h - head) / line + .01); if (left + right >= n) return { left, right, line }; } }
   function measure(w, h) {
     const tight = AIR[state.air][0], probe = rule(heading(), w, 21, 30); fitted.head = probe.offsetHeight; probe.remove(); fitted.biggest = SMALL; fitted.lines = {};
-    const n = rule(game.book.pages.map(flow).join(""), w, most, 40);
-    for (let px = most; px >= SMALL; px--) { n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, k) => share(Math.round(x.offsetHeight / 40), k).line >= least)) { fitted.biggest = px; break; } }
+    const full = l => whole(l).join("").length + 45 * whole(l).length, all = game.book.pages.map((l, k) => [k, full(l)]).sort((a, b) => b[1] - a[1]), some = [0, ...all.slice(0, 24).map(([k]) => k)];      // the first page has the title, and the fullest leaves decide for the rest. All 300 of a novel would take seconds
+    const n = rule(some.map(k => flow(game.book.pages[k], k)).join(""), w, most, 40);
+    for (let lo = SMALL, hi = most; lo <= hi;) { const px = (lo + hi) >> 1; n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, i) => share(Math.round(x.offsetHeight / 40), some[i]).line >= least)) { fitted.biggest = px; lo = px + 1; } else hi = px - 1; }
     n.remove();
   }
   function pour(k) {
@@ -364,7 +365,7 @@ export default function crease(el, game) {
   /* ---------- after five pages: a strip below the book. He speaks here, and nowhere else ---------- */
   function pause() {
     const five = game.inn.shots.slice(-5), sum = five.reduce((n, s) => n + s.runs, 0), end = five.at(-1), ball = s => rules.isWicketBall(s.page);
-    return `<div class="pause" role="region" aria-label="End of the over"><div class="tally"><ol class="dots">${five.map(s => `<li class="${s.out ? "out" : "done"}" aria-label="${ball(s) ? (s.out ? "out" : "wicket ball") : s.runs}">${ball(s) ? "W" : s.runs}</li>`).join("")}</ol><p>${end?.out ? "<b>0*</b> new innings" : `<b>${sum} run${sum === 1 ? "" : "s"}</b> ${end && ball(end) ? "this over" : "today"}`}</p></div>
+    return `<div class="pause" role="region" aria-label="End of the over"><div class="tally"><ol class="dots">${five.map(s => `<li class="${s.out ? "out" : "done"}" aria-label="${ball(s) ? (s.out ? "out" : "wicket ball") : s.runs}">${ball(s) ? "W" : s.runs}</li>`).join("")}</ol><p>${end?.out ? "<b>0*</b> new innings" : `<b>${sum} run${sum === 1 ? "" : "s"}</b> ${end && ball(end) ? "this over" : "today"}`}</p></div><div class="voice-at" data-voice></div>
       <div class="words" aria-live="polite"><p class="about"></p><p data-show></p><p data-en></p></div><div class="go"><button type="button" class="btn red" data-on>Next over ${art.arrow}</button><button type="button" class="link" data-stop>Stop here</button></div></div>`;
   }
   /* He opens the talk: somebody is out, a fifty in this over, or an over like any other. five: the last shots. total: the score after them */
