@@ -82,7 +82,9 @@ A finished book becomes one picture to send to friends: a white ticket on red, w
 
 **The record** (`docs/screens/13-radio.png`, `app/screens/radio.js`): the innings as a record, one line for every scoring page, white for what plays now. A list shows all five parts of the show. Below stand only facts that were counted, and nothing unkind.
 
-## The demo (locked, 27 December)
+## The demo (new on 28 December)
+
+The demo is the real game now: the same book, umpire, phone, memory test and ticket as everywhere, in a frame, with the tiny story of `shared/demo.json`. Before it stands one page, "Play one over.", and under the game one line with the next thing to try (Ansh: "simulate the demo right as the game, make it exactly the same and minimalise the introduction page"). So a change to the game changes the demo too. What follows is how it was before.
 
 `docs/screens/15-demo.png`, `app/screens/demo.js`, story in `shared/demo.json`. It took the place of "Play a Super Over" on the home page. The full story 2:17 stays on the shelf.
 

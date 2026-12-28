@@ -15,16 +15,6 @@
   "Gappu",
   "Mrs. Pinto"
  ],
- "ask": {
-  "show": "What will the lady do now?",
-  "speak": "The day is over. What do you think: what will the lady do now?",
-  "en": "The day is over. What do you think: what will the lady do now?"
- },
- "last": {
-  "show": "What do you remember?",
-  "speak": "This is the last ball. What do you remember?",
-  "en": "This is the last ball. What do you remember?"
- },
  "pages": [
   {
    "page": 2,
@@ -43,6 +33,14 @@
    },
    "next": {
     "ball": "slower"
+   },
+   "call": {
+    "who": "Gappu",
+    "roman": "Gappu",
+    "role": "boy",
+    "moment": "Gappu hits the only ball into the garden of the scariest lady.",
+    "hook": "Who will dare to fetch the ball?",
+    "mood": "scared"
    }
   },
   {
@@ -68,6 +66,14 @@
      "A hundred lost balls"
     ],
     "right": 1
+   },
+   "call": {
+    "who": "Gappu",
+    "roman": "Gappu",
+    "role": "boy",
+    "moment": "Gappu pulls the cloth off a big basket in the dark garden.",
+    "hook": "What was hiding under the cloth?",
+    "mood": "curious"
    }
   },
   {
@@ -87,6 +93,14 @@
    },
    "next": {
     "ball": "bouncer"
+   },
+   "call": {
+    "who": "Gappu",
+    "roman": "Gappu",
+    "role": "boy",
+    "moment": "Mrs. Pinto catches Gappu, picks up a red ball and smiles.",
+    "hook": "Why is she smiling at me with that ball?",
+    "mood": "scared"
    }
   },
   {
@@ -106,6 +120,14 @@
    },
    "next": {
     "ball": "slower"
+   },
+   "call": {
+    "who": "Gappu",
+    "roman": "Gappu",
+    "role": "boy",
+    "moment": "Mrs. Pinto bowls Gappu out with her very first ball.",
+    "hook": "Where did an old lady learn to bowl like that?",
+    "mood": "amazed"
    }
   },
   {

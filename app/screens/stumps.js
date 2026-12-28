@@ -73,7 +73,7 @@ export default function stumps(el, game) {
   /* no word was heard. That is not an answer, and after two times we wait for typing */
   function nothing() { $("form").hidden = false; $("[data-no]").textContent = "I heard nothing. Say it again, or type it."; next(); if (++silent < 2) listen(); else box.focus(); }
   function question(line) {
-    said = line.show; big(line.show, game.demo || line.en === line.show ? "" : line.en || "", game.demo ? "" : `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
+    said = line.show; big(line.show, line.en === line.show ? "" : line.en || "", `Question ${round + 1} of 3`); $("form").hidden = false; $("[data-skip]").hidden = round > 1; box.value = ""; silent = 0; write(""); speak(line, true); if (matchMedia("(pointer:fine)").matches) box.focus();
   }
   async function answer(text, audio) {
     const me = next(), n = round + 1; game.sound.hush(.2); $("form").hidden = $("[data-skip]").hidden = true; big("Let me think.", "", text ? `You said: "${text}"` : ""); let r, quiet;
@@ -88,10 +88,10 @@ export default function stumps(el, game) {
   function cut() { next(); big("Saved!", "The line to the studio is gone. Your score and your page are safe."); main($("[data-home]")); }
 
   $("form").onsubmit = e => { e.preventDefault(); const t = box.value.trim(); if (t) answer(t); else if (!$("[data-mic]").hidden) game.mic.done(); }; box.oninput = micOff; $("[data-done]").onclick = () => game.mic.done();
-  $("[data-keep]").onclick = async () => { const b = $("[data-keep]"); b.disabled = true; if (game.demo) game.demo.guess = last; if (!isSample()) try { await guess.keep(last); } catch (e) { console.warn(e); $("[data-en]").textContent = "This browser couldn't keep it. Your score is safe."; b.hidden = true; return main($("[data-home]")); } if (!gone) game.go("home"); };
+  $("[data-keep]").onclick = async () => { const b = $("[data-keep]"); b.disabled = true; if (!isSample()) try { await guess.keep(last); } catch (e) { console.warn(e); $("[data-en]").textContent = "This browser couldn't keep it. Your score is safe."; b.hidden = true; return main($("[data-home]")); } if (!gone) game.go("home"); };
   $("[data-hear]").onclick = () => { next(); game.sound.hush(.1); playing = guess.hear(last.audio); };
   $("[data-skip]").onclick = () => { round++; question(game.line(round === 1 ? "presenter_second" : "presenter_next")); };
-  $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = $("[data-hear]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.demo?.ask || game.line("presenter_next")); };
+  $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = $("[data-hear]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.line("presenter_next")); };
   $("[data-home]").onclick = () => game.go("home"); $("[data-more]").onclick = () => game.go("crease");
   const saved = () => { big("Saved!", `Page ${game.leaf?.page || page} is waiting for you. Come back any time.`); write("You are here", true); main($("[data-home]")); };
   /* he works out his first question while they wait. Only for somebody who asked for it */
@@ -100,7 +100,6 @@ export default function stumps(el, game) {
     if (gone || me !== turn) return; r?.line ? question(r.line) : cut();
   }
   $("[data-talk]").onclick = start; write("");
-  if (game.demo) { main(null); round = 2; question(game.demo.ask); }      // one question is enough there
-  else { game.sound.play("bell"); saved(); $("[data-talk]").hidden = !talk; game.either(game.note.soon || game.live("stumps_day", { today: day.pages, read: game.finished() }), 2800, "stumps_day").then(l => gone || turn || game.say(l)); }
+  game.sound.play("bell"); saved(); $("[data-talk]").hidden = !talk; game.either(game.note.soon || game.live("stumps_day", { today: day.pages, read: game.finished() }), 2800, "stumps_day").then(l => gone || turn || game.say(l));
   return () => { gone = true; game.mic.stop(); playing?.stop(); };
 }

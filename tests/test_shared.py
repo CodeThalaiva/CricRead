@@ -199,19 +199,22 @@ def test_the_innings_on_radio():
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight"); page.click("[data-ticket]"); page.wait_for_function("document.body.dataset.screen === 'finish'"); assert not page.mistakes, page.mistakes
 
 def test_the_demo():
-    """One stop alone, a page turned too fast, the last ball with its hint, a sad reason, and nothing of it in the reader's own memory."""
+    """It is the real game: the same screens, with one line under them. They leave, somebody phones, and the story goes on. Nothing of it is in the reader's own memory."""
     from browser import URL, browser
     book = json.loads((ROOT / "shared/demo.json").read_text(encoding="utf-8")); assert [p["page"] for p in book["pages"]] == [2, 4, 6, 8, 10] and len(book["pages"][-1]["stumps"]) == 3 and web.get("/api/books/demo").status_code == 404, "it is not on the shelf"
-    with browser(1280, 640) as page:
-        page.goto(URL + "?fake#home"); page.click("[data-demo]"); page.wait_for_selector("[data-stop]"); before = page.evaluate("localStorage.getItem('book-cricket')"); inside = page.frame_locator("iframe")
-        assert page.locator("[data-stop]").count() == 10; page.click("[data-play]"); page.click("[data-n='26']"); assert "It is 6" in page.inner_text(".after"); page.click(".after .btn"); page.click(".card .btn")
-        for _ in range(2): inside.locator("[data-turn]").click()
-        page.wait_for_selector(".strip p:has-text('Too fast')"); page.wait_for_timeout(3500); inside.locator("[data-turn]").click(); page.wait_for_selector(".strip p:has-text('2 runs')"); page.click("[data-map]")
-        page.click("[data-stop='5']"); page.click(".card .btn"); page.wait_for_timeout(5000); assert page.is_visible(".ump input"), "the cheer they left must not take them away"; page.fill(".ump input", "<b>homework</b>"); page.keyboard.press("Enter"); page.wait_for_selector("[data-next]:visible"); assert "<b>homework</b>" in page.inner_text(".bubble h1") and "Not out" in page.inner_text(".bubble")
-        page.fill(".ump input", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_selector("text=It's okay. Go."); assert not page.is_visible(".ump input") and not page.is_visible(".strip"), "no joke and no persuading"; page.click("text=Go on"); page.wait_for_selector("[data-stop='5']"); assert page.locator("li.done").count() == 5, "one stop alone ends on the map"
-        page.click("[data-stop='8']"); page.wait_for_timeout(300); inside.locator("[data-turn]").wait_for(); page.wait_for_timeout(3500); inside.locator("[data-turn]").click(); page.click(".card .btn"); page.click("[data-no]"); page.wait_for_selector("text=Think of these"); page.fill(".end input", "no idea"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Out!')")
-        page.click(".end .btn"); page.fill(".end input", "a basket full of lost cricket balls"); page.keyboard.press("Enter"); page.wait_for_selector("h1:has-text('Not out!')"); page.click(".end .btn"); page.wait_for_selector("[data-stop='8']")
-        page.click("[data-stop='9']"); page.click(".card .btn"); page.wait_for_selector("[data-dare]:enabled"); assert "13 runs" in page.inner_text(".won"); assert page.evaluate("localStorage.getItem('book-cricket')") == before; assert not page.mistakes, page.mistakes
+    assert "demo" not in (ROOT / "app/screens/umpire.js").read_text(encoding="utf-8") + (ROOT / "app/screens/call.js").read_text(encoding="utf-8") + (ROOT / "app/screens/wicket.js").read_text(encoding="utf-8"), "no screen may play another way in the demo"
+    for size in ((1280, 640), (390, 780)):
+        with browser(*size) as page:
+            page.goto(URL + "?fake#home"); page.wait_for_selector("[data-demo]"); before = page.evaluate("localStorage.getItem('book-cricket')"); page.click("[data-demo]"); page.wait_for_selector("[data-play]"); page.wait_for_timeout(900); inside = page.frame_locator("iframe")
+            assert page.evaluate("(r => r.bottom <= innerHeight && r.top > 0)(document.querySelector('[data-play]').getBoundingClientRect())"); page.click("[data-play]")
+            on = lambda name: page.wait_for_function("n => document.querySelector('iframe').contentWindow.document.body.dataset.screen === n", arg=name, timeout=15000); leaf = lambda n: page.wait_for_function("n => document.querySelector('iframe').contentWindow.game.leaf.page === n", arg=n, timeout=15000)
+            def turn(n): page.evaluate("document.querySelector('iframe').contentWindow.game.play('turn')"); page.evaluate("document.querySelector('iframe').contentWindow.game.go('crease')"); leaf(n); on("crease"); page.wait_for_timeout(250)
+            on("crease"); page.wait_for_selector(".strip p:has-text('turn the page')"); assert not page.is_visible("[data-try]"); turn(4); page.wait_for_selector(".strip p:has-text('Guess')"); turn(6)
+            page.click("[data-try]"); on("umpire"); page.wait_for_selector(".strip p:has-text('excuse')"); inside.locator("#excuse").fill("I am sleepy"); inside.locator("#excuse").press("Enter"); inside.locator("[data-do=close]").click(); on("call")
+            inside.locator("[data-hang]:enabled").click(); inside.locator("[data-on]").click(); on("crease"); leaf(6); assert page.evaluate("document.querySelector('iframe').contentWindow.game.inn.runs") == 6 and "Here the story goes on" in inside.locator("body").inner_text() and not page.is_visible("[data-try]"), "they left, and are back on the same page"
+            turn(8); turn(10); page.wait_for_selector(".strip p:has-text('memory test')"); page.evaluate("document.querySelector('iframe').contentWindow.game.go('wicket', { page: 10 })"); on("wicket"); inside.locator("#memory").fill("a basket full of lost cricket balls, she bowled him out, she took ten wickets"); inside.locator("#memory").press("Enter"); inside.locator(".row [data-on]").click(timeout=20000)
+            on("finish"); assert "you made 13 runs" in inside.locator("body").inner_text() and inside.locator("[data-save]").count() == 0, "there is nothing to save"; inside.locator("[data-home]").click(); page.wait_for_function("document.body.dataset.screen === 'home'")
+            assert page.evaluate("localStorage.getItem('book-cricket')") == before; assert not page.mistakes, page.mistakes
 
 def test_a_voice_is_seen_and_so_is_who_makes_it():
     from browser import URL, browser

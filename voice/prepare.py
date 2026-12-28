@@ -49,7 +49,7 @@ def wanted() -> dict[str, tuple[str, str, str, float]]:
                 if page["line"].get("reply"):
                     add(page["line"]["reply"], ["friend"])
     demo = json.loads((sarvam.ROOT / "shared/demo.json").read_text(encoding="utf-8"))      # the demo speaks English only
-    for role, line in [("sports", p["line"]) for p in demo["pages"] if p.get("line")] + [("friend", p["line"]["reply"]) for p in demo["pages"] if p.get("line", {}).get("reply")] + [("presenter", demo["ask"]), ("umpire", demo["last"])]:
+    for role, line in [("sports", p["line"]) for p in demo["pages"] if p.get("line")] + [("friend", p["line"]["reply"]) for p in demo["pages"] if p.get("line", {}).get("reply")]:
         add(line, [role], ["en-IN"])
     return out
 

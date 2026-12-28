@@ -173,13 +173,12 @@ async function sample(name) {
 
 function trouble(text, e) { console.error(e); box.innerHTML = `<div style="padding:80px;font:600 22px/1.6 Mukta,sans-serif"><p>${text}</p><pre style="white-space:pre-wrap;font:16px/1.6 monospace;background:#fff;color:#8E1227;padding:20px;border-radius:10px"></pre><p><a href="#home">Back to the home page</a></p></div>`; box.querySelector("pre").textContent = e.stack || e; }
 
-/* /?demo: the demo steers this page from outside. Uploading is played, not done */
+/* /?demo: the real game inside the frame of screens/demo.js, with our own small book */
 async function demo() {
   useSample(); const sampleBook = await fetch("/shared/demo.json").then(r => r.json()), copy = () => structuredClone(sampleBook);
   Object.assign(state, { lang: "en-IN", paper: "day", sized: false, face: "book", air: "normal", guide: false, current: "" }); state.name = ""; delete state.innings.demo;
-  api.log = () => {}; api.book = async () => copy(); api.upload = async () => ({ id: "demo" });
-  game.follow = async (id, tell) => { const all = copy(), n = all.pages.length; for (let k = 0; k <= n; k++) { await wait(k ? 650 : 900); tell({ status: k === n ? "ready" : "preparing", note: "", pages_found: n * 2, leaves_ready: k, leaves_total: n, book: k ? { ...all, pages: all.pages.slice(0, k), more: k < n } : null }); } };
-  game.demo.ask = { ...sampleBook.ask, key: "presenter_next", lang: "en-IN" }; game.demo.last = { ...sampleBook.last, key: "why", lang: "en-IN" }; game.demo.ready = true;
+  api.log = () => {}; api.book = async () => copy();
+  game.demo.ready = true;
 }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */

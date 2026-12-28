@@ -1,4 +1,4 @@
-/* THE STADIUM: a few seconds, now only in the tour (demo.js). In the game the runs fly over the book instead, see score() and speak() in crease.js. OWNER: person 3. Picture: docs/screens/04-cheer.png. Tasks: docs/5-MATCH.md
+/* THE STADIUM: a few seconds, not used any more, also not in the demo. In the game the runs fly over the book instead, see score() and speak() in crease.js. OWNER: person 3. Picture: docs/screens/04-cheer.png. Tasks: docs/5-MATCH.md
    The commentary box: the caller shouts the shot, tells in one line what happened on the page, and his friend answers him. Every part has a voice of its own.
    Big words that say what you scored, a different celebration for no run, 1, 2, 4, 6 and fifty or a hundred, sports or shayari, a score that ticks up, floodlights. Any key skips it.
    Everything that runs here is stopped in the last line, so that nothing of it is left while someone reads. */

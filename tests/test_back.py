@@ -58,7 +58,7 @@ def test_home_stays_where_it_was_scrolled(device):
 
 def test_a_typed_address_and_the_demo_keep_the_way_back(device):
     page = start(device); page.evaluate("location.hash = 'innings'"); at(page, "innings"); back(page, "home")
-    n = page.evaluate("history.length"); go(page, "demo"); page.wait_for_selector("[data-stop]"); page.click("[data-stop='1']"); page.wait_for_timeout(1500); assert page.evaluate("history.length") <= n + 1; back(page, "home")
+    n = page.evaluate("history.length"); go(page, "demo"); page.wait_for_selector("[data-play]"); page.click("[data-play]"); page.wait_for_timeout(2000); assert page.evaluate("history.length") <= n + 1; back(page, "home")
 
 # ---------- the menu ----------
 MAIN = ["home", "login", "innings", "pitch", "finish", "radio", "leaders"]

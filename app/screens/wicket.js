@@ -110,7 +110,7 @@ export default function wicket(el, game) {
 
   function result(what, calls) {
     const BIG = { safe: "Not out!", free_hit: "Free hit!", review: "That's out!", out: "Out!", bad_light: "Bad light" }[what.kind], how = what.kind === "safe" && what.close ? "call" : what.kind, line = game.line(how);
-    const [to, note] = next(what), soon = to === "crease" || what.kind === "review" || game.demo ? null : game.live(to === "finish" ? "finish" : "stumps_day", { today: rules.dayReport(game.inn).pages, read: game.finished() });      // the host has until they press the button
+    const [to, note] = next(what), soon = to === "crease" || what.kind === "review" ? null : game.live(to === "finish" ? "finish" : "stumps_day", { today: rules.dayReport(game.inn).pages, read: game.finished() });      // the host has until they press the button
     const rest = s => (s || "").replace(/^(Not out!|Out!|Free hit!|Bad light!|Umpire's call!)\s*/i, "").replace(/\s*Not out!$/i, "");      // the big word is already on screen
     const again = what.kind === "review", say = l => { $("[data-line]").textContent = rest(l.show); $("[data-line-en]").textContent = l.en === l.show ? "" : rest(l.en); };
     const mine = step(); head(what.kind === "bad_light" ? "This ball doesn't count" : again ? "The red ones are what you missed" : "What each stump was about");

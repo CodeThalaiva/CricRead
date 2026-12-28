@@ -116,11 +116,11 @@ export default function crease(el, game) {
   const page = leaf.page, here = game.inn.i, to = page + 2, q = !plain && leaf.next?.ask ? leaf.next : null, mark = !plain && rules.toMark(game.inn, game.book);
   const id = `${state.current} ${page}`, opened = game.note.since || Date.now() - (spent.page === id ? spent.ms : 0);      // since: when the leaf landed, a moment before this
   const next = plain ? "" : rules.isWicketBall(page) ? `Page ${page} ends in 0: memory test after this page.` : q ? "Guess what comes next: " + q.ask : leaf.next ? `Page ${page} ends in ${page % 10}: ${rules.runsFor(page) === 1 ? "1 run" : rules.runsFor(page) + " runs"}. Next ball: ${game.lines.balls[leaf.next.ball]}` : "Last ball of the innings.";
-  const run = rules.runsFor(page), short = game.inn.target < rules.OVER, rest = !plain && !game.demo && game.note.over;      // short: a day made shorter by the umpire. rest: they have just finished five pages
+  const run = rules.runsFor(page), short = game.inn.target < rules.OVER, rest = !plain && game.note.over;      // short: a day made shorter by the umpire. rest: they have just finished five pages
   const about5 = shot => ({ shot, leaf: game.book.pages.find(l => l.page === shot.page), key: [state.current, shot.page, game.inn.no, state.box, state.lang].join(" ") });
   /* While they read, the commentary box gets ready, so that nobody ever waits for a voice: the call of this ball, the umpire's question, and on the last page before the break the whole talk about this over */
   let call = null, question = null;
-  if (!plain && !game.demo) {
+  if (!plain) {
     const now = [id, game.inn.no, game.inn.runs, state.box, state.lang].join(" "), five = [...game.inn.shots.slice(-4), { page, runs: run }], top = best(five), big = mark?.turns === 1 && "c" + mark.mark;
     if (run) call = once("call", now, () => game.ready(game.line(game.lines.say[big] ? big : "c" + run)));
     if (leaf.stumps && rules.isWicketBall(page)) question = once("question", now, () => game.live("wicket", { cues: leaf.stumps.map(s => s.cue) }));
@@ -166,7 +166,7 @@ export default function crease(el, game) {
   const heading = () => `<div class="title">${art.sign(game.book, 46)}<b>${art.esc(game.book.title)}</b><span>${art.esc(game.book.author)}</span><i></i>${game.book.so_far ? `<div class="note sofar"><b>So far</b>${art.esc(game.book.so_far)}</div>` : ""}</div>`;
   const digit = (no, old) => (plain ? no : `${no.slice(0, -1)}<span>${no.at(-1)}${old ? "" : art.ball(9)}</span>`);      // the digit that counts is red, and a small ball lies under it
   function sides(l, old) {                      // the left and the right side of a leaf. With no leaf (the book has ended), two empty sides
-    if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k && !game.demo, last = !plain && k === game.book.pages.length - 1 && !game.book.more;      // last: three small stumps stand under the last words
+    if (!l) return ["<section></section>", '<section class="r"></section>']; const no = String(l.page), k = game.book.pages.indexOf(l), first = !k, last = !plain && k === game.book.pages.length - 1 && !game.book.more;      // last: three small stumps stand under the last words
    
     const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`, set = pour(k);
     return [`<section><div class="top"><b class="no">${digit(no, old)}</b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em><b class="far">${l.page + 1}</b></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
@@ -331,7 +331,7 @@ export default function crease(el, game) {
     turned = true; game.api.log("page", page); if (plain) { game.play(rules.isWicketBall(page) ? "badLight" : "turn"); return game.go(game.inn.done ? "finish" : "crease"); }
     const what = game.play("turn", { fast });
     if (what.kind === "wicket_ball") return game.go("wicket", { page, soon: question });
-    calmDown(); if (game.demo) return flip().then(() => { if (!gone) game.go("cheer", { ...what, line: leaf.line }); });      // the demo still tells its story with the whole stadium
+    calmDown();
     score(what);
   }
 
@@ -395,7 +395,7 @@ export default function crease(el, game) {
   const home = () => { game.api.log("leave", page); game.go("home"); };
   const leave = () => hurry ? hurry() : turned || (plain ? home() : game.go(rules.dayDone(game.inn) ? "stumps" : "umpire", steps || {}));
   /* The umpire or the host hears them coming: a hand that rests on the button is enough, and he thinks of what to say */
-  let steps = null, near = 0; const come = () => { near = setTimeout(() => { if (steps || plain || game.demo || !game.inn.shots.length) return; const read = game.finished(); steps = rules.dayDone(game.inn) ? { soon: game.live("stumps_day", { today: rules.dayReport(game.inn).pages, read }) } : rules.near(game.inn, game.book) ? {} : { why: game.live("why", { read }) }; }, 150); };      // near a fifty he talks about that, and thinks of it on his own screen
+  let steps = null, near = 0; const come = () => { near = setTimeout(() => { if (steps || plain || !game.inn.shots.length) return; const read = game.finished(); steps = rules.dayDone(game.inn) ? { soon: game.live("stumps_day", { today: rules.dayReport(game.inn).pages, read }) } : rules.near(game.inn, game.book) ? {} : { why: game.live("why", { read }) }; }, 150); };      // near a fifty he talks about that, and thinks of it on his own screen
   for (const b of el.querySelectorAll("[data-leave],[data-stop]")) { b.onpointerenter = b.onfocus = come; b.onpointerleave = b.onblur = () => clearTimeout(near); }
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 

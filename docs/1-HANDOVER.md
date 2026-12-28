@@ -91,7 +91,7 @@ So every ten page numbers are worth exactly **13 runs and one wicket ball**. Tha
 
 ## 3. One reader, from the first visit to the last page
 
-**Minute 0.** Asha opens the link. She sees a stand full of people, the title "CricRead", and one big button: **Try the demo**. It is a six-minute tour of everything, in one tiny story (`demo.js`, `shared/demo.json`, see `design-decisions.md`).
+**Minute 0.** Asha opens the link. She sees a stand full of people, the title "CricRead", and one big button: **Try the demo**. It is the real game with one tiny story (`demo.js`, `shared/demo.json`, see `design-decisions.md`).
 
 **The toss, 13 seconds.** A school notebook riffles open on a wooden desk. Page 46. A red pen circles the 6. **SIX!** It riffles again. Page 130. **OUT!** Then one line: "One new rule. A page scores only if you read it." She writes her name on the notebook's cover and picks a commentator. Any key skips to the name.
 
