@@ -40,14 +40,16 @@ client = SarvamAI(api_subscription_key=_key or "missing", timeout=httpx.Timeout(
 
 # The 11 languages Bulbul can speak, and a voice for each job. All first guesses: audition them on Sarvam's Voices page.
 LANGS = {
-    "hi-IN": {"name": "Hindi", "sports": "ratan_hi_sports", "shayari": "ashok_hi_character", "umpire": "mahesh_hi_documentary", "presenter": "kavya_hi_conversational"},
-    "en-IN": {"name": "English", "sports": "ashwin_en_sports_energetic", "shayari": "shubh_en_sports", "umpire": "rustom_en_suspense", "presenter": "roopa_en_conversational"},
+    "hi-IN": {"name": "Hindi", "sports": "ratan_hi_sports", "shayari": "ashok_hi_character", "umpire": "mahesh_hi_documentary", "presenter": "kavya_hi_conversational",
+              "woman": "roopa_hi_companion", "man": "ratan_hi_latenight", "girl": "chhavi_hi_kids", "boy": "kunal_hi_kids"},      # somebody from the story, on the phone,
+    "en-IN": {"name": "English", "sports": "ashwin_en_sports_energetic", "shayari": "shubh_en_sports", "umpire": "rustom_en_suspense", "presenter": "roopa_en_conversational",
+              "woman": "neha_en_latenight", "man": "varun_en_suspense", "girl": "nupur_en_kids", "boy": "nupur_en_kids"},
     "ta-IN": {"name": "Tamil", "sports": "aravind_ta_ads"},
-    "te-IN": {"name": "Telugu", "sports": "tarun_te_narration"},
-    "bn-IN": {"name": "Bengali", "sports": "arnab_bn_conversation"},
-    "mr-IN": {"name": "Marathi", "sports": "nilesh_mr_conversation"},
-    "gu-IN": {"name": "Gujarati", "sports": "bhavik_gu_conversation"},
-    "kn-IN": {"name": "Kannada", "sports": "chetan_kn_conversation"},
+    "te-IN": {"name": "Telugu", "sports": "tarun_te_narration", "woman": "kavitha_te_conversation"},
+    "bn-IN": {"name": "Bengali", "sports": "arnab_bn_conversation", "woman": "roopa_bn_conversational"},
+    "mr-IN": {"name": "Marathi", "sports": "nilesh_mr_conversation", "woman": "ishita_mr_conversational"},
+    "gu-IN": {"name": "Gujarati", "sports": "bhavik_gu_conversation", "woman": "pooja_gu_conversational"},
+    "kn-IN": {"name": "Kannada", "sports": "chetan_kn_conversation", "woman": "chaitra_kn_conversation"},
     "pa-IN": {"name": "Punjabi", "sports": "anand_pa_conversation"},
     "ml-IN": {"name": "Malayalam", "sports": "sreejith_ml_customer"},       # new from Sarvam on 23 December
     "od-IN": {"name": "Odia", "sports": "ipsita_or_customer"},              # new from Sarvam on 23 December
@@ -213,6 +215,48 @@ def commentary(read: str, hit: int, lang: str = "hi-IN", box: str = "sports", na
     said = shot if lang == "hi-IN" else (shot[2],) * 3
     return {k: words.replace("{n}", name).replace("{}", page[k]) for k, words in zip(("speak", "show", "en"), said)}
 
+def call(read: str, lang: str, names: list[str] = ()) -> dict | None:
+    """Somebody from the story phones: {who, voice, speak, show, en}. None if nothing was good enough.
+    A note about the pages first, checked by Prism. The call is written from the note alone, so it can't tell what comes later in a book that 105B knows."""
+    known = set(re.findall(r"\w+", f"{read} {' '.join(names)}".lower()))
+    def look(_):
+        try:
+            n = {k: " ".join(v.split()) for k, v in as_json(P.CALL_NOTE, f"People in this book: {', '.join(names[:12])}\n\n{read}" if names else read, P.CALL_FIELDS).items()}
+            own = re.fullmatch(r"(?i)the \w+", n["who"]) or not re.search("[a-z]", read, re.I)
+            if not 2 <= len(n["who"]) <= 24 or not own and not set(re.findall(r"\w+", n["who"].lower())) <= known or len(n["moment"]) > 160:
+                return None                               # a name that is not on the pages came from our example
+            moment, detail = are_stated([n["moment"], n["detail"]], read)
+            return {**n, "detail": n["detail"] if detail and len(n["detail"]) < 160 else ""} if moment else None
+        except Exception:
+            log.exception("one note for the call failed")
+    def write_it(_):
+        try:
+            got = write(P.CALL, "hi-IN" if lang == "hi-IN" else "en-IN", example=P.CALL_EXAMPLE["hi-IN" if lang == "hi-IN" else "en-IN"], **note)
+            if not got or len(got["speak"]) > 260:
+                return None
+            a = client.decisions.create(model="sarvam-prism", state={"has_read": f"{note['who']}: {note['moment']} {note['detail']}", "line": got["en"] or got["speak"]},
+                                        questions={"ahead": {"type": "noul", "instructions": P.CALL_ASK}, "rude": {"type": "noul", "instructions": P.RUDE_ASK}}).answers
+            return (a["ahead"].noul, got) if a["ahead"].noul < 0.5 and a["rude"].noul < 0.4 else None
+        except Exception:
+            log.exception("one try at the call failed")
+    notes = [n for n in together.map(look, range(3)) if n]      # three at once, because they are waiting
+    if not notes:
+        return None
+    most = lambda k, of: max((n[k] for n in of), key=[n[k] for n in of].count)
+    note = max((n for n in notes if n["who"] == most("who", notes)), key=lambda n: bool(n["detail"]))
+    voice = together.submit(lambda: client.decisions.create(model="sarvam-prism", state={"pages": read, "person": note["who"]}, questions={"v": {"type": "choice", "instructions": P.CALL_VOICE, "criteria": P.CALL_VOICES}}).answers["v"].choice)
+    good = [x for x in together.map(write_it, range(3)) if x]
+    if not good:
+        return None
+    line = min(good, key=lambda x: x[0])[1]
+    who = note["who"]
+    if lang in ("hi-IN", "en-IN") and re.search("[\u0900-\u0d7f]", who):      # the pages are Bengali or Tamil, and the reader reads Roman letters
+        try:
+            who = client.text.transliterate(input=who, source_language_code="auto", target_language_code="en-IN").transliterated_text
+        except Exception:
+            log.exception("the caller's name stays as the book writes it")
+    return {"who": who, "voice": voice.result(), "line": line if lang == "hi-IN" else localise({**line, "en": line["en"] or line["speak"]}, lang)}
+
 def as_json(task: str, text: str, fields: dict) -> dict:
     """Used by the books part. fields is {name: description}. Every value comes back as a string."""
     schema = {"type": "object", "additionalProperties": False, "required": list(fields),
@@ -258,7 +302,7 @@ def record(text: str, lang: str, voice: str) -> str:
     return r.audios[0]
 
 def voice_for(lang: str, role: str) -> str:
-    return LANGS[lang].get(role) or LANGS[lang]["sports"]
+    return LANGS[lang].get(role) or role == "girl" and LANGS[lang].get("woman") or LANGS[lang]["sports"]
 
 def key(voice: str, text: str) -> str:
     return hashlib.sha1(f"{voice}|{text}".encode()).hexdigest()

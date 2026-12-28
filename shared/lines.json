@@ -188,16 +188,9 @@
   "call": {
    "sports": [
     {
-     "show": "Umpire's call! Stump hila, gira nahi. Not out!",
-     "speak": "अंपायर्स कॉल! स्टंप हिला, गिरा नहीं। नॉट आउट!",
-     "en": "Umpire's call! The stump shook, but it didn't fall. Not out!"
-    }
-   ],
-   "shayari": [
-    {
-     "show": "Stump hila, saans ruki. Gilli naachi, par na jhuki! Not out!",
-     "speak": "स्टंप हिला, साँस रुकी। गिल्ली नाची, पर न झुकी! नॉट आउट!",
-     "en": "The stump shook and we stopped breathing. The bail danced, but it didn't bow. Not out!"
+     "show": "Hello? Main aapki kitaab. Aap mujhe beech mein chhod gaye! Aage kya hoga? Jaldi wapas aaiye na!",
+     "speak": "हेलो? मैं आपकी किताब। आप मुझे बीच में छोड़ गए! आगे क्या होगा? जल्दी वापस आइए ना!",
+     "en": "Hello? It's me, your book. You left me right in the middle! What happens next? Please come back!"
     }
    ]
   },

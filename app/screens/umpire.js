@@ -43,6 +43,7 @@ const pic = {
   stop: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.500"/></svg>`,
 };
 const MOST = 300, LONGEST = 25000;      // letters the server takes, and milliseconds of talking. Saaras takes clips up to 30 seconds
+let phoned = "";                                         // the page that somebody has already phoned about. Once for each page is enough
 export default function umpire(el, game) {
   openWith(game); const { art, rules } = game, near = rules.near(game.inn, game.book);
   let round = 1, before = "", gone = false, turn = 0, late = 0, beat = 0, clock = 0, known = null, his = null, busy = false, asking = true;      // known: what Saaras heard, for as long as they don't change it. asking: his first question is still open
@@ -92,7 +93,10 @@ export default function umpire(el, game) {
     his = l; const { show } = inScript(l), own = tongue() === "en-IN" && l.en && l.en !== show ? l.en : ""; $("[data-show]").textContent = show; $("[data-show]").className = "line" + (show.length > 120 ? " long" : ""); $("[data-en]").textContent = own;
   };
   const arrive = () => { $("[data-stage]").scrollTop = 0; $("[data-stage]").querySelectorAll(":scope > *").forEach(e => { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; }); };
-  const back = () => game.go("crease"), out = how => { game.play("leave", how); game.api.log("leave", game.leaf.page); game.go("home"); };
+  const back = () => game.go("crease"), page = `${game.book.id}/${game.inn.no}/${game.inn.i}`; let soon = null, verdict = "";
+  /* He has decided, and they read on: first somebody from the story phones. Never after a serious reason, and never before he has decided. */
+  const readOn = () => { if (!soon) return back(); phoned = page; game.go("call", { soon, how: { short_time: "retired_hurt", wrong_book: "wrong_book", retired_hurt: "retired_hurt" }[verdict] || "retired_out" }); };
+  const out = how => { game.play("leave", how); game.api.log("leave", game.leaf.page); game.go("home"); };
 
   /* The place to answer is one of these: "write", "listen", "read" (it is being written down) or "" (nothing to answer now). */
   function answer(how) {
@@ -157,19 +161,20 @@ export default function umpire(el, game) {
     if (r.verdict === "not_out") paint.big("out" + round); else if (r.verdict === "retired_hurt") paint.big(runs ? "safe" : "place", { n: runs }); else paint.big({ short_time: "short", wrong_book: "wrong", serious: "serious" }[r.verdict]);
     arrive();
     if (r.verdict === "serious") {                       // no voice, no crowd, no persuading
-      next(); game.sound.hush(1); paint.score(true);
+      next(); game.sound.hush(1); paint.score(true); soon = null;
       return paint.buttons(["close", true, () => out("serious")]);
     }
+    verdict = r.verdict; if (phoned !== page && game.finished().trim()) soon ||= game.api.call({ ...game.ctx(), read: game.finished() }).catch(() => null);      // asked for now, so that it is there when they press
     if (r.verdict === "not_out") {                       // he asks twice. The third time, you walk.
       game.sound.play("chant", .8);
       if (round === 1) { round = 2; box.value = ""; known = null; answer("write"); paint.hint(); choices(); return speak(line, !r.line); }
       // the button that costs runs comes first, so that it never appears under a finger that is still clicking
-      paint.buttons(["walk", false, walk, { n: runs }], ["last", true, back]);
+      paint.buttons(["walk", false, walk, { n: runs }], ["last", true, readOn]);
     }
     const bye = r.line?.bye, fits = bye && !(tongue() === "hi-IN" && /[a-z]/i.test(bye));      // bye is his, and fits their reason
-    if (r.verdict === "retired_hurt") paint.buttons(["close", true, () => out("retired_hurt"), {}, fits ? bye : ""], ["more", false, back]);
-    if (r.verdict === "short_time") { game.play("shortDay"); paint.buttons(["playshort", true, back]); }
-    if (r.verdict === "wrong_book") paint.buttons(["pick", true, () => out("wrong_book")], ["give", false, back]);
+    if (r.verdict === "retired_hurt") paint.buttons(["close", true, () => out("retired_hurt"), {}, fits ? bye : ""], ["more", false, readOn]);
+    if (r.verdict === "short_time") { game.play("shortDay"); paint.buttons(["playshort", true, readOn]); }
+    if (r.verdict === "wrong_book") paint.buttons(["pick", true, () => out("wrong_book")], ["give", false, readOn]);
     speak(line, !r.line);
   }
   function walk() {
@@ -177,7 +182,7 @@ export default function umpire(el, game) {
     game.play("leave", "retired_out"); paint.score(true); paint.buttons(["close", true, () => game.go("home")]);
   }
   function choices() {
-    paint.buttons(round === 1 ? ["stay", true, back] : ["last", true, back], [round === 1 ? "quiet" : "leaving", false, () => decide({ verdict: "not_out" })]);
+    paint.buttons(round === 1 ? ["stay", true, readOn] : ["last", true, readOn], [round === 1 ? "quiet" : "leaving", false, () => decide({ verdict: "not_out" })]);
   }
   const ask = () => speak(near ? game.line("why_near", { mark: near.mark, turns: near.turns }) : game.line("why"), true);
   const again_in = () => { for (const name in given) painters[name](...given[name]); fit(); };

@@ -45,6 +45,7 @@ export const api = {
   hear: (ctx, audio) => (api.live ? send("hear", ctx, audio, 30000) : fake.hear()),            // writes down what they said, and judges nothing
   umpire: (ctx, audio) => (api.live ? send("umpire", ctx, audio, 30000) : fake.umpire(ctx)),
   stumps: (ctx, audio) => (api.live ? send("stumps", ctx, audio, 30000) : fake.stumps(ctx)),
+  call: ctx => (api.live ? send("call", ctx) : Promise.reject(new Error("no key"))),            // { who, line }: somebody from the story phones
   newBall: (ctx, audio) => (api.live ? send("new_ball", ctx, audio, 30000) : fake.newBall(ctx)),
   presenter: (ctx, audio) => (api.live ? send("presenter", ctx, audio, 30000) : fake.presenter(ctx)),
   stats: () => get("/api/stats"),

@@ -12,14 +12,14 @@ import * as art from "./art.js";
 import { menu, nameIt } from "./menu.js";
 import { place as scenery } from "./place.js";
 
-const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "finish", "radio"];
+const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "call", "wicket", "stumps", "finish", "radio"];
 const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
 let stop = null, ticket = 0, here = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the way back ----------
    The browser's Back goes to the page before. trail is every stop up to this one, and each entry in the browser's history remembers its own.
    A book with its toss, cheers, wicket balls and umpire is one stop, so nobody can go back to a ball that has already been bowled. */
-const stopOf = name => (["toss", "crease", "cheer", "umpire", "wicket", "stumps"].includes(name) ? "book" : name);
+const stopOf = name => (["toss", "crease", "cheer", "umpire", "call", "wicket", "stumps"].includes(name) ? "book" : name);
 let trail = history.state?.trail || [], hop = null, settled = () => {}, aim = null; const spot = {};      // hop: we moved in the history ourselves, so the next popstate is ours
 try { if (history.state) Object.assign(spot, JSON.parse(sessionStorage.getItem("cricread-spot"))); } catch {}      // after a refresh, or back from another page
 history.scrollRestoration = "manual";                    // the browser would scroll before the page is drawn
@@ -49,6 +49,7 @@ const HOLD = {
   crease: () => (box.querySelector("[data-leave]") || box.querySelector("button"))?.click(),
   cheer: () => box.querySelector("[data-on]")?.click(),
   umpire: () => game.go("crease"),
+  call: () => box.querySelector("[data-on]")?.click(),
   wicket() {
     const on = box.querySelector("[data-on]"), inn = game.inn; if (on) return on.click();
     if (box.querySelector("[data-again]")) game.play("useReview");      // they get the ball again, and that is what a review costs
@@ -174,7 +175,7 @@ async function demo() {
 }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", login: "3", innings: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", finish: "round 2", radio: "round 2", demo: "round 2" };
+const OWNER = { home: "4", login: "3", innings: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", call: "1", wicket: "3", stumps: "4", finish: "round 2", radio: "round 2", demo: "round 2" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;

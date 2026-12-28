@@ -1,8 +1,8 @@
 /* Every sound. The rule: total silence while someone is reading.
-   sound.play("roar")  bat page key roar cheer clap groan chant thud crash heart dhol bell
+   sound.play("roar")  bat page key roar cheer clap groan chant thud crash heart dhol bell ring
    await sound.say(line)  speaks a line. Every voice is Sarvam's. A line without a recording is only shown, never read by the browser. */
 let ac, out, muted = false, now = 0, hushed = 0; const files = {}, playing = new Set(), voice = new Audio();
-const NAMES = ["bat", "page", "key", "roar", "cheer", "clap", "groan", "chant", "thud", "crash", "heart", "dhol", "bell"];
+const NAMES = ["bat", "page", "key", "roar", "cheer", "clap", "groan", "chant", "thud", "crash", "heart", "dhol", "bell", "ring"];
 const load = name => (files[name] ||= fetch(`/sounds/${name}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null));
 export const sound = {
   start() {                                              // main.js calls this on the first click or key: browsers allow no sound before that

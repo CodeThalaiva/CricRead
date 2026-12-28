@@ -118,7 +118,7 @@ def say(request: Request, data: str = Form()):
     return with_voice(sarvam.localise(filled(raw, a), a.lang), a.lang, role)
 
 def role_of(key: str, box: str) -> str:
-    return "umpire" if key in UMPIRE else "presenter" if key in PRESENTER else box
+    return "umpire" if key in UMPIRE else "woman" if key == "call" else "presenter" if key in PRESENTER else box
 
 def filled(raw: dict, a: Ask) -> dict:
     """A prepared line with the name and the numbers in it."""
@@ -223,6 +223,18 @@ def presenter(request: Request, data: str = Form(), audio: UploadFile | None = F
         log.exception("the presenter has no live line"); line = None
     line = line or sarvam.localise(random.choice(SAY[PRESENTER[job]]["sports"]), lang)
     return {**said, "line": with_voice(line, lang, "presenter")}
+
+@router.post("/call")
+def call(request: Request, data: str = Form()):
+    """Before the book opens again after a talk with the umpire, somebody from the story phones. read: only the pages they have finished."""
+    guard(request)
+    a = ask(data)
+    if not a.read.strip():
+        raise HTTPException(422, "call needs read")
+    got = sarvam.call(a.read, a.lang, a.names)
+    if not got:
+        raise HTTPException(503, "The call was not good enough, use the prepared one")
+    return {"who": got["who"], "line": with_voice(got["line"], a.lang, got["voice"])}
 
 @router.post("/new_ball")
 def new_ball(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):

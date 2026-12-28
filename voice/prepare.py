@@ -21,7 +21,7 @@ def wanted() -> dict[str, tuple[str, str, str]]:
         for box, lines in boxes.items():
             for line in lines:
                 # a line written only for Sports is also used when the reader picked Shayari
-                add(line, ["umpire"] if name in routes.UMPIRE else ["presenter"] if name in routes.PRESENTER else ["sports", "shayari"] if box == "sports" and "shayari" not in boxes else [box])
+                add(line, ["umpire"] if name in routes.UMPIRE else ["woman"] if name == "call" else ["presenter"] if name in routes.PRESENTER else ["sports", "shayari"] if box == "sports" and "shayari" not in boxes else [box])
     add({"speak": "फिर से बोलिए?", "en": "Say that again? Or type it."}, ["umpire"])      # from umpire.js, when he heard nothing
     for file in (sarvam.ROOT / "shared/books").glob("*.json"):
         book = json.loads(file.read_text(encoding="utf-8"))
