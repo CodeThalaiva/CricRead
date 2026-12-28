@@ -1,4 +1,4 @@
-/* The stump mic. It starts by itself, and stops by itself when the reader goes quiet.
+/* The stump mic. A screen starts it only when the reader presses the microphone, never by itself. Only the live talk with the Book Specialist (talk.js) goes on listening after each answer, once they have pressed it. It stops by itself when the reader goes quiet.
    const audio = await mic.listen({ onLevel: v => ... })   v is 0 to 1, for the bars. Throws if there is no microphone or it was refused. */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let finish = null, dropped = false;
@@ -20,8 +20,6 @@ export const mic = {
     if (dropped) throw new Error("stopped");
     return new Blob(parts, { type: rec.mimeType });
   },
-  /* asks for permission early, at the toss, so the browser's question doesn't spoil the umpire's */
-  async ask() { if (!mic.ok) return false; session("play-and-record"); try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; } catch { return false; } finally { session("playback"); } },
   done() { finish?.(); },                                // the reader pressed "that's all"
   stop() { dropped = true; finish?.(); },                // leave the screen: throw the recording away
 };

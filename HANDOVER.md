@@ -30,7 +30,7 @@ The first plan is still [docs/1-HANDOVER.md](docs/1-HANDOVER.md): the idea, the 
 |---|---|
 | **Home** | Start the Super Over with one button, pick one of seven books, go back to a half-read book, choose Sports or Shayari, one of 11 languages, and sound on or off |
 | **How it works** (`/welcome/`) | Scroll through the idea before playing. This wasn't in the plan |
-| **Toss** | Learn the rules from a notebook, write a name, allow the microphone |
+| **Toss** | Learn the rules from a notebook, write a name |
 | **Reading page** | Read silently on two pages. Three papers, text size, full screen, looking back, and the twelfth man for a hard line |
 | **Between pages** | Hear a commentator talk about the page they've just read. A single, a four, a six, a fifty and a hundred all look and sound different |
 | **Third umpire** | Say why they want to stop, by voice or typing. He understands 22 Indian languages and English, and answers in 11. He asks twice, then lets them go. For a serious reason there is no joke and no persuading |
