@@ -84,7 +84,7 @@ def test_someone_who_wants_no_movement_gets_none(device):
     go(page, "innings", "login", "home"); assert page.evaluate("moved") == 0
 
 def test_the_menu_shows_the_name_at_once(device):
-    page, name = start(device), fresh_name(); account(page, "register", name); assert page.inner_text(".menu [data-login]") == name
+    page, name = start(device), fresh_name(); account(page, "register", name); assert page.inner_text(".menu [data-login]") == name.split('@')[0]
     go(page, "login"); page.click("[data-out]"); page.wait_for_selector("[data-face=register]"); assert page.inner_text(".menu [data-login]") == "Log in"
 
 @pytest.mark.parametrize("width", [320, 390, 768, 1280])

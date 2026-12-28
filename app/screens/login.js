@@ -3,20 +3,20 @@
    going (logging out would lose something, so we say what), password (a new one) and erase (deletes the account, and asks for the password first). core/account.js does the work. */
 export default function login(el, game) {
   const { state, art, api, account } = game, save = !!game.note?.save; let here = true;      // save: a guest has just finished a book and wants to keep it
-  const user = `<label>Username<input class="box" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required></label>`;
+  const user = (label = "Email or username", kind = "text") => `<label>${label}<input class="box" name="username" type="${kind}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required></label>`;
   const pass = (label, kind, name = "password") => `<label>${label}<input class="box" name="${name}" type="password" autocomplete="${kind}" maxlength="200" required></label>`;
   const key = `<label>Recovery code<input class="box" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required></label>`;
   const link = (to, words) => `<button type="button" class="link" data-face="${to}">${words}</button>`;
   const go = (words, more = "") => `<p class="wrong" role="alert"></p><div class="go"><button type="submit" class="btn red">${words}</button>${more}</div>`;
-  const day = () => ({ title: "Day ticket", text: state.name ? "No account. Stays on this device." : "No account. A short tour, then five minutes of play.", button: `<button type="button" class="btn" data-guest>Play as guest</button>` });
+  const day = () => ({ title: "Day ticket", text: "No account. Stays on this device.", button: `<button type="button" class="btn" data-guest>Continue as guest</button>` });
   const bring = `<label class="bring" hidden><input type="checkbox" name="bring" checked><span>Move what I played here into my account</span></label>`;
   const FACES = {
     login: () => ({ big: "Your seat is saved.", say: "Log in, and carry on from the same page and the same score on any device.", kind: "Log in", stub: day(),
-      body: `<form data-send="login">${user}${pass("Password", "current-password")}${save ? bring : ""}${go("Log in", link("register", "Create an account"))}</form>${link("recover", "Forgot your password?")}` }),
-    register: () => ({ big: save ? "Keep this innings." : "Take your seat.", say: "A username and a password. No email needed.", kind: "New account", stub: day(),
-      body: `<form data-send="register">${user}${pass("Password, 8 characters or more", "new-password")}${bring}${go("Create my account", link("login", "Log in instead"))}</form>` }),
+      body: `<form data-send="login">${user()}${pass("Password", "current-password")}${save ? bring : ""}${go("Log in", link("register", "New here? Sign up"))}</form>${link("recover", "Forgot your password?")}` }),
+    register: () => ({ big: save ? "Keep this innings." : "Take your seat.", say: "Sign up with your email and a password.", kind: "New account", stub: day(),
+      body: `<form data-send="register">${user("Email", "email")}${pass("Password, 8 characters or more", "new-password")}${bring}${go("Sign up", link("login", "Log in instead"))}</form>` }),
     recover: () => ({ big: "Lost your ticket?", say: "Your recovery code lets you choose a new password.", kind: "New password", stub: day(),
-      body: `<form data-send="recover">${user}${key}${pass("New password, 8 characters or more", "new-password")}${go("Save my new password", link("login", "Back"))}</form>` }),
+      body: `<form data-send="recover">${user()}${key}${pass("New password, 8 characters or more", "new-password")}${go("Save my new password", link("login", "Back"))}</form>` }),
     code: r => ({ big: "Keep this code.", say: "It is the only way back in if you forget your password.", kind: "Your code",
       body: `<p class="soft">Your recovery code</p><output class="code">${art.esc(r.code)}</output><p class="soft">Write it down now. We show it only once.</p><div class="go"><button type="button" class="btn red" data-kept>I have saved it</button><button type="button" class="btn" data-copy aria-live="polite">Copy the code</button></div>` }),
     in: () => ({ big: "You're in.", say: account.saved() ? "Your page and your score are saved to your account." : "Your last pages will be saved when we reach the server.", kind: "Logged in",
@@ -76,11 +76,10 @@ export default function login(el, game) {
     try { const r = await call(); if (here) then(r); }
     catch (e) { if (here) { button.disabled = false; wrong(e.status ? e.message : `We can't reach the server. ${api.user ? "Try again in a moment." : "You can still play as guest."}`); } }
   }
-  /* a guest carries on with the book they were reading, or starts with the short one. A new guest gets the tour: how it works, the toss, the Super Over, and then the last page offers to save it */
+  /* a guest carries on with the book they were reading. A new guest picks a book from the shelf */
   async function guest() {
-    const id = game.inn && !game.inn.done && !game.inn.closed ? state.current : "super-over";
-    if (!state.name) return void (location.href = "/welcome/?tour");
-    try { await game.open(id); if (here) game.go("crease", { instead: true }); } catch { if (here) game.go("home"); }
+    if (!game.inn || game.inn.done || game.inn.closed) return game.go("home");
+    try { await game.open(state.current); if (here) game.go("crease", { instead: true }); } catch { if (here) game.go("home"); }
   }
 
   const next = () => game.go(save ? "innings" : "home", { instead: true });      // what they came to save is a ticket on their wall now

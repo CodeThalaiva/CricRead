@@ -22,7 +22,7 @@ def device(chrome):
         page.context.close()
 
 names = iter(range(100))
-fresh_name = lambda: f"r{int(time.time() * 10) % 10**9}_{next(names)}"
+fresh_name = lambda: f"r{int(time.time() * 10) % 10**9}_{next(names)}@example.com"
 def at(page, screen): page.wait_for_function(f"document.body.dataset.screen === '{screen}'")
 def visit(page, where="?fake"):
     page.goto("about:blank"); page.goto(URL + where); page.wait_for_function("document.body.dataset.screen")
@@ -182,24 +182,28 @@ def test_a_title_from_a_file_is_only_text_on_the_wall(device):
     page = device(); play(page, turns=5); page.evaluate("Object.values(game.state.finished)[0].title = '<img src=x onerror=alert(1)>'"); my_innings(page)
     assert page.query_selector(".tk img") is None and wall(page)[0][0].startswith("<img")
 
-# ---------- the guest's tour ----------
+# ---------- a new guest ----------
 def finish(page):
     """Finishes the open book, and stands on its last page"""
     page.evaluate("() => { while (!game.inn.done) if (game.play('turn').kind === 'wicket_ball') game.play('wicket', ['safe', 'safe', 'safe']); game.go('finish'); }"); at(page, "finish")
 def sign_up(page, name):
     page.fill("[name=username]", name); page.fill("[name=password]", PASSWORD); page.keyboard.press("Enter"); page.wait_for_selector(".login .code"); page.click("[data-kept]")
 
-def test_the_tour_goes_from_how_it_works_to_a_saved_innings(device):
-    page, name = device(), fresh_name(); page.click("[data-login]"); at(page, "login"); page.click("[data-guest]"); page.wait_for_url("**/welcome/?tour")
-    page.wait_for_function("scrollY > 200", timeout=15000); page.mouse.wheel(0, 1); page.wait_for_timeout(200); y = page.evaluate("scrollY"); page.wait_for_timeout(400); assert abs(page.evaluate("scrollY") - y) < 3      # it plays by itself, and a touch stops it
-    assert set(page.eval_on_selector_all("a.b", "all => all.map(a => a.textContent + ' ' + a.getAttribute('href'))")) == {"Play a Super Over /#toss"}
-    page.click("header a.b"); at(page, "toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); page.wait_for_function("document.body.dataset.screen === 'crease'", timeout=20000); assert page.evaluate("game.book.id") == "super-over"
+def test_the_site_opens_on_the_landing_page_and_a_link_to_a_screen_still_works(device):
+    page = device(); page.goto(URL); page.wait_for_url("**/welcome/"); page.wait_for_selector("body[data-ready]"); page.wait_for_timeout(2200)
+    assert page.evaluate("scrollY") == 0 and page.inner_text("header a") == "Start reading" and page.get_attribute("header a", "href") == "/#login"
+    page.goto(URL + "#home"); at(page, "home"); page.reload(); at(page, "home")
+
+def test_a_new_guest_goes_from_the_landing_page_to_a_saved_innings(device):
+    page, name = device(), fresh_name(); page.goto(URL + "welcome/"); page.click("header a.b"); at(page, "login"); page.click("[data-guest]"); at(page, "home")
+    page.click("[data-shelf] [data-book=super-over]"); at(page, "toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); page.wait_for_function("document.body.dataset.screen === 'crease'", timeout=20000); assert page.evaluate("game.book.id") == "super-over"
     finish(page); assert page.inner_text(".btn.red") == "Save it to an account" and "only on this device" in page.inner_text(".said-it"); page.click("[data-save]"); at(page, "login"); page.wait_for_selector("[data-send=register] .bring:visible")
     sign_up(page, name); at(page, "innings"); assert wall(page) == [["2:17", "13"]]; saved(page); other = device(); account(other, "login", name); assert other.evaluate("Object.values(game.state.finished).length") == 1
+    assert other.inner_text("[data-login]") == name.split("@")[0]      # the whole email is not for the top of every page
 
-def test_how_it_works_without_the_tour_stays_as_it_was(device):
-    page = device(); page.goto(URL + "welcome/"); page.wait_for_selector("body[data-ready]"); page.wait_for_timeout(2200)
-    assert page.evaluate("scrollY") == 0 and page.inner_text("header a") == "Start reading" and page.get_attribute("header a", "href") == "/#home"
+def test_signing_up_asks_for_an_email(device):
+    page = device(); page.evaluate("game.go('login')"); at(page, "login"); assert page.is_visible("[data-send=login]") and page.is_visible("[data-guest]")
+    page.click("[data-face=register]"); page.fill("[name=username]", "asha"); page.fill("[name=password]", PASSWORD); page.click("[type=submit]"); page.wait_for_timeout(300); assert not page.query_selector(".login .code") and page.evaluate("game.api.user") is None
 
 def test_an_innings_played_as_a_guest_joins_an_account_that_has_its_own(device):
     page, name = device(), fresh_name(); account(page, "register", name); play(page, "band-haveli", 6); play(page, "idgah", 3); page.evaluate("game.state.name = 'Meera'; game.state.size = 27; game.save()"); saved(page); log_out(page); page.wait_for_selector("[data-send=login]")

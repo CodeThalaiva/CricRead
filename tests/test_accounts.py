@@ -159,3 +159,12 @@ def test_a_shelf_has_limits(monkeypatch):
     web = device(); join(web); monkeypatch.setattr(accounts, "SHELF", 2); monkeypatch.setattr(accounts, "BOOK", 200)
     assert add(web, "my-1", x="अ" * 100).status_code == 413 and add(web, "band-haveli").status_code == 400      # 300 bytes, though only 100 letters
     assert add(web, "my-1").status_code == add(web, "my-2").status_code == 200 and add(web, "my-3").status_code == 413 and add(web, "my-2").status_code == 200 and shelf(web) == ["my-1", "my-2"]
+
+def test_an_email_is_a_username_too():
+    laptop = device(); join(laptop, "Asha.Rao+books@example.co.in"); assert me(laptop) == "Asha.Rao+books@example.co.in"
+    phone = device(); assert call(phone, "login", username=" asha.rao+books@example.co.in", password=PASSWORD).status_code == 200
+    assert call(device(), "register", username="ASHA.RAO+BOOKS@example.co.in", password=PASSWORD).status_code == 409
+
+@pytest.mark.parametrize("email", ["asha@", "@example.com", "asha@example", "a sha@example.com", "a@b@example.com", "<b>@example.com", "a" * 250 + "@example.com"])
+def test_a_bad_email(email):
+    assert call(device(), "register", username=email, password=PASSWORD).status_code == 400

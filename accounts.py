@@ -1,4 +1,4 @@
-"""Accounts: a username, a password, and a recovery code instead of an email. Playing never needs one.
+"""Accounts: an email or a username, a password, and a recovery code. We never send an email. Playing never needs an account.
 With DATABASE_URL set, everything is kept in that Postgres. Without it, in the file accounts.db on this laptop.
 If the database is down, only these calls fail. The game carries on."""
 import base64, hashlib, hmac, json, logging, os, re, secrets, sqlite3, threading, time, unicodedata
@@ -87,6 +87,10 @@ def name_key(username: str) -> str:
 
 def check_name(username: str) -> str:
     name = unicodedata.normalize("NFC", username).strip()
+    if "@" in name:                                       # we check the shape only. No email is sent, so nobody has proved that it is theirs
+        if len(name) > 200 or not re.fullmatch(r"[\w.+%-]+@[\w-]+(\.[\w-]+)+", name):
+            raise HTTPException(400, "That email doesn't look right. Please check it.")
+        return name
     # marks are the vowel signs of Indian scripts, so a name in Hindi or Tamil works too
     if not 3 <= len(name) <= 20 or not all(c in "_.-" or unicodedata.category(c)[0] in "LMN" for c in name):
         raise HTTPException(400, "A username is 3 to 20 letters or numbers, with no spaces.")
@@ -156,7 +160,7 @@ def register(t: Ticket, request: Request, response: Response):
     user_id, code, password = secrets.token_hex(16), new_code(), scramble(t.password)
     with database() as run:
         if not run("INSERT INTO users VALUES (?,?,?,?,?,?) ON CONFLICT (name_key) DO NOTHING RETURNING id", user_id, name, name_key(name), password, code_digest(code), time.time()):
-            raise HTTPException(409, "Someone already has that username. Try another one.")
+            raise HTTPException(409, "There is already an account with that email. Log in instead." if "@" in name else "Someone already has that username. Try another one.")
         let_in(run, user_id, request, response)
     return {"username": name, "code": code}
 

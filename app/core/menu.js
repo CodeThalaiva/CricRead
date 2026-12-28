@@ -4,7 +4,7 @@ const ON = { home: "home", pitch: "home", innings: "innings", finish: "innings",
 const ITEMS = [["home", "Shelf"], ["innings", "My innings"], ["how", "How it works"], ["login"]];
 let last = "";
 
-export const nameIt = (box, user) => { const b = box.querySelector(".menu [data-login]"); if (b) b.textContent = b.title = user || "Log in"; };
+export const nameIt = (box, user) => { const b = box.querySelector(".menu [data-login]"); if (b) b.textContent = (b.title = user || "Log in").split("@")[0]; };
 
 export function menu(box, name, game) {
   const on = ON[name], from = last; last = on || ""; if (!on || game.demo) return;

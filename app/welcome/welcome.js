@@ -70,7 +70,7 @@ function size() {
   const tall = W / H < .95, k = tall ? H : Math.max(W / 1.6, H) * 1.1, box = { x: 0, y: 0, w: Math.max(W, k * 1.6), h: k }, lim = (v, s, all) => Math.min(0, Math.max(all - s, v)); TC = tall ? .86 : TAN; const foot = crease([0, 0, 10], box, TC), head = crease([0, 1.6, 10], box, TC)
   C = { ...box, x: lim(W * (tall ? .5 : .7) - foot[0], box.w, W), y: lim(tall ? H * .76 - foot[1] : Math.max(H - k, top + 18 - head[1]), k, H) }
   const g = sharp(back); g.fillStyle = ink.bg; g.fillRect(0, 0, W, H); ground(g, EYE, SEE, C, ink, { w: ink.w, inside: true, open: TC })
-  const t = $('.tt'), a = $('#add'), y = (ph ? under(t) + 4 : top + Math.max(12, H * .025)) + 44, x = ph ? m : Math.max(m + t.offsetWidth + 56, W - m - 660); a.style.left = x + 'px'; a.style.top = y - 46 + 'px'; shelf?.size({ x, y, w: W - m - x, h: (ph ? S - 86 : H - Math.max(22, H * .04)) - y }, ph); skyline()
+  const t = $('.tt'), a = $('#add'), y = (ph ? under(t) + 4 : top + Math.max(12, H * .025)) + 44, x = ph ? m : Math.max(m + t.offsetWidth + 56, W - m - 660); a.style.left = x + 'px'; a.style.top = y - 46 + 'px'; shelf?.size({ x, y, w: W - m - x, h: (ph ? S - 28 : H - Math.max(22, H * .04)) - y }, ph); skyline()
 }
 /** The footer: the same ground, seen from the street. */
 function skyline() { const v = $('#sky'), g = sharp(v), w = v.clientWidth, h = v.clientHeight, z = 900, k = (ph ? 1.15 : .62) * w / 326, bh2 = k * 2 * TAN * z; ground(g, [0, 16, z], [0, 16, 0], { x: 0, y: h - 10 - bh2 / 2 - 16 * k, w, h: bh2 }, ink, { w: ink.w, front: 60 }) }
@@ -127,7 +127,4 @@ async function fill() {
 
 let stitches = ''; for (let i = 0; i < 17; i++) { const y = 9 + i * 5.1; stitches += `M41.5 ${y}h2.6M55.9 ${y}h2.6M48.6 ${y}h2.8` } $('#stitch').setAttribute('d', stitches)
 $('#pages').innerHTML = NUM.map(n => `<div class="pg"><div class="in"><p>${STORY}</p></div><div class="no" aria-label="Page ${n}">${String(n)[0]}<b>${n % 10}</b></div></div>`).join('')
-/* ?tour is the first stop of a guest's tour: it starts by itself, and every Start reading goes on to the toss. Touching anything stops it, as always */
-const tour = new URLSearchParams(location.search).has('tour'); if (tour) for (const a of $$('a[href="/#home"]')) { a.href = '/#toss'; a.textContent = 'Play a Super Over' }
-function begin() { if (!tour || still || scrollY > 10) return; const soon = setTimeout(play, 1600); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, () => clearTimeout(soon), { once: true, passive: true }) }
-fresh(); Promise.all([fill(), document.fonts.ready]).then(() => { fresh(); document.body.dataset.ready = ''; begin() })
+fresh(); Promise.all([fill(), document.fonts.ready]).then(() => { fresh(); document.body.dataset.ready = '' })

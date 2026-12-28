@@ -91,7 +91,7 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 | `GET /api/words?lang=ta-IN` | `{words}`: every line of `shared/words.json` in this language. Sarvam 105B translates a line when somebody first needs it, and again when its English has changed. So to add a line, write it there in English (`en`), and if you like in Hinglish (`hinglish`) and with a `note` for the translator. A line that could not be translated is left out, and the page shows the English. Only the umpire's page uses it so far, through `app/core/words.js` |
 | `GET /api/stats` | Shown at `/results/`. Pages read per person with the cricket and without it (`?quiet`), and how many people read on after trying to quit |
 
-**Accounts.** Nobody needs one to play. `api.user` is the username, or null for a guest. Screens never call these: they use `game.account`, from `app/core/account.js`. These calls take JSON, not a form. The login is a cookie that the page can't read. In `accounts.py`, tested in `tests/test_accounts.py`.
+**Accounts.** Nobody needs one to play. `api.user` is the username, or null for a guest. The username can be an email, and the sign-up page asks for one. We send no emails. Screens never call these: they use `game.account`, from `app/core/account.js`. These calls take JSON, not a form. The login is a cookie that the page can't read. In `accounts.py`, tested in `tests/test_accounts.py`.
 
 | Call | What it does |
 |---|---|
