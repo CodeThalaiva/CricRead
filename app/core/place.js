@@ -1,7 +1,7 @@
 /* THE PLACES: what lies behind each screen, so that every page of the website is another corner of the stadium of books.
    One drawing for each screen, 1600 by 900, cut to fit the window. It stands still. The page of a book has none: nothing may draw the eye there. */
 import { spine, TONES } from "./art.js";
-const INK = "#07301F", RED = "#E0263F", DEEP = "#0B4A30", NIGHT = "#062417", GRASS = "#2BA76F", MINT = "#8FE3BE", LIGHT = "#E9F6EC", PALE = "#BFEBD6", CREAM = "#FFF6E0";
+const INK = "#07301F", RED = "#E0263F", DEEP = "#0B4A30", NIGHT = "#062417", GRASS = "#2BA76F", MINT = "#8FE3BE", LIGHT = "#E9F6EC", PALE = "#BFEBD6";
 const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const rays = (x, y, a, b, n = 18, o = 1) => `<rect x="-800" y="-450" width="1600" height="900" fill="${a}"/><g fill="${b}" opacity="${o}">${Array.from({ length: n }, (_, i) => { const p = i / n * 2 * Math.PI, q = p + Math.PI / n; return `<path d="M${x} ${y}L${(x + Math.cos(p) * 2400).toFixed(0)} ${(y + Math.sin(p) * 2400).toFixed(0)}L${(x + Math.cos(q) * 2400).toFixed(0)} ${(y + Math.sin(q) * 2400).toFixed(0)}Z"/>`; }).join("")}</g>`;
 const bars = (a, b, n = 16) => `<rect x="-800" y="-450" width="1600" height="900" fill="${a}"/><g fill="${b}">${Array.from({ length: n / 2 }, (_, i) => `<rect x="${-800 + i * 3200 / n}" y="-450" width="${1600 / n}" height="900"/>`).join("")}</g>`;
@@ -17,7 +17,6 @@ const PLACES = {
   umpire: () => `<rect x="-800" y="-450" width="1600" height="900" fill="${NIGHT}"/><g transform="translate(260 40)">${[0, 1, 2, 3, 4, 5].map(i => `<path transform="scale(${.72 ** i})" d="M-980 700V-120Q-980 -600 0 -600Q980 -600 980 -120V700Z" fill="${i % 2 ? DEEP : "#08341F"}" stroke="${INK}" stroke-width="8"/>`).join("")}</g>`,
   wicket: () => `<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="${NIGHT}"/><stop offset="1" stop-color="#1D8C5C"/></linearGradient></defs><rect x="-800" y="-450" width="1600" height="900" fill="url(#dusk)"/><path d="M-120 -450L-520 450H520L120 -450Z" fill="#fff" opacity=".08"/>`,
   stumps: () => `<rect x="-800" y="-450" width="1600" height="900" fill="${NIGHT}"/><g fill="#FFFBEA" opacity=".07"><path d="M-160 -450L-560 450H360ZM300 -450L-120 450H760ZM760 -450L300 450H1200Z"/></g>`,
-  morning: () => `${rays(420, 330, CREAM, "#FFE3A8", 18, .75)}<path d="M-800 300Q0 220 800 300V450H-800Z" fill="${GRASS}" stroke="${INK}" stroke-width="6"/>`,
   finish: () => { const go = random(41); return `<defs><radialGradient id="full"><stop stop-color="${LIGHT}"/><stop offset="1" stop-color="${GRASS}"/></radialGradient></defs><rect x="-800" y="-450" width="1600" height="900" fill="url(#full)"/>${Array.from({ length: 70 }, () => { const x = -800 + go() * 1600, y = -450 + go() * 900; return x < 230 && y > -300 ? "" : `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="11" height="17" fill="${TONES[Math.floor(go() * 5)]}" stroke="${INK}" stroke-width="1.6" transform="rotate(${(go() * 180).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }).join("")}`; },
   radio: () => `${bars(LIGHT, PALE, 24)}<rect x="-800" y="290" width="1600" height="160" fill="${DEEP}" stroke="${INK}" stroke-width="6"/>`,
 };

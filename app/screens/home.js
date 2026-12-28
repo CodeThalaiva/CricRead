@@ -83,7 +83,7 @@ export default function home(el, game) {
         <h1 class="thick">Pick <i>a book.</i></h1>
         <p class="tag">Every page you read scores runs.</p>
       </section>
-      <section data-overnight aria-label="Your overnight score"></section>
+      <section data-overnight aria-label="The book you are reading"></section>
       <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><button type="button" class="btn" data-bring>Add your own book</button><small>The demo takes six minutes. No sign-up.</small></div>
     </div>
     <p data-note aria-live="polite"></p>
@@ -124,8 +124,8 @@ export default function home(el, game) {
   const count = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n;
   const overnight = o => `<div class="score">${o.runs}*</div>
     <div class="night">
-      <div><b>Overnight: ${art.esc(o.title)}</b><span>Page ${o.page}${o.mark ? `, ${count(o.mark.turns)} ${o.mark.turns === 1 ? "turn" : "turns"} from ${{ 50: "fifty", 100: "a hundred" }[o.mark.mark] || o.mark.mark}` : ""}</span></div>
-      <button type="button" class="btn" data-book="${o.id}">Resume innings</button>
+      <div><b>You are reading ${art.esc(o.title)}</b><span>Page ${o.page}${o.mark ? `, ${count(o.mark.turns)} ${o.mark.turns === 1 ? "turn" : "turns"} from ${{ 50: "fifty", 100: "a hundred" }[o.mark.mark] || o.mark.mark}` : ""}</span></div>
+      <button type="button" class="btn" data-book="${o.id}">Continue reading</button>
     </div>`;
 
   /* ---------- how it works: no need to change anything below ---------- */

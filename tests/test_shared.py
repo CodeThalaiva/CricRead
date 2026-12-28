@@ -166,20 +166,20 @@ def test_the_ticket_can_be_shared_and_saved():
         assert page.evaluate("document.documentElement.scrollWidth") <= 390 and not page.mistakes, page.mistakes
 
 def test_the_presenter_and_the_guess_that_comes_back():
-    """Three questions at the end of the day, the last guess stands on the empty page, and the next morning it is there again. Nobody has to answer."""
+    """Stopping saves the place. Three questions are there for whoever wants them, and the guess is there again when they come back."""
     from browser import URL, browser
     with browser(1280, 640) as page:
         page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); ask = lambda n: page.wait_for_function(f"document.querySelector('[data-no]')?.textContent === 'Question {n} of 3'", timeout=20000)
-        page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); for (let k = 0; k < 4; k++) game.play('turn'); game.go('stumps'); }"); ask(1)
+        page.evaluate("async () => { game.state.name = 'Asha'; await game.open('band-haveli'); for (let k = 0; k < 4; k++) game.play('turn'); game.go('stumps'); }"); page.wait_for_selector("[data-talk]:visible"); assert "Saved!" in page.inner_text("[data-big]") and "Page 30" in page.inner_text("[data-en]") and not page.is_visible("#answer"); page.click("[data-talk]"); ask(1)
         page.fill("#answer", "the eleventh door"); page.keyboard.press("Enter"); ask(2); page.click("[data-skip]"); ask(3); assert not page.is_visible("[data-skip]")
         assert "what do you think happens next" in page.inner_text("[data-en]").lower(); page.fill("#answer", "<b>the watchman</b> is lying"); page.keyboard.press("Enter"); page.wait_for_selector("[data-keep]:visible")
         assert "Page 30" in page.evaluate("document.querySelector('[data-written]').textContent"); assert page.evaluate("document.querySelector('[data-written] b')") is None, "what a reader types is never HTML"
         assert page.evaluate("(() => { const p = document.querySelector('.page').getBoundingClientRect(); return [...document.querySelectorAll('.stumps-day button, .stumps-day input')].filter(b => b.offsetWidth).every(b => b.getBoundingClientRect().bottom <= innerHeight) && p.height > 90; })()"), "everything fits a small laptop"
         page.click("[data-keep]"); page.wait_for_function("document.body.dataset.screen === 'home'"); g = page.evaluate("import('/screens/stumps.js').then(m => m.guess.get('band-haveli'))"); assert g["page"] == 30 and "lying" in g["text"]
-        page.evaluate("() => { game.inn.day = '2020-01-02'; game.inn.shots.forEach(s => { s.day = '2020-01-01'; }); game.go('morning'); }"); page.wait_for_selector("[data-guess]"); assert "is lying" in page.inner_text("[data-guess]")
-        page.evaluate("() => { game.inn.day = '2020-01-01'; game.go('stumps'); }"); ask(1); page.fill("#answer", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_function("document.querySelector('[data-big]').textContent === \"It's okay.\""); assert not page.is_visible("#answer") and not page.is_visible(".page svg") and page.is_visible("[data-home]")
-        page.evaluate("game.api.presenter = () => Promise.reject(new Error('no internet')); game.go('stumps')"); page.wait_for_function("document.querySelector('[data-en]').textContent.includes('studio is gone')", timeout=20000); page.click("[data-home]")
-        page.evaluate("game.quiet = true; game.go('stumps')"); page.wait_for_timeout(300); assert "Question" not in page.inner_text(".right") and page.is_visible("[data-home]"), "the book without cricket has no presenter"
+        page.evaluate("() => { game.inn.day = '2020-01-02'; game.inn.shots.forEach(s => { s.day = '2020-01-01'; }); game.go('crease'); }"); page.wait_for_function("document.querySelector('.quick')?.textContent.includes('is lying')"); assert "Welcome back" in page.inner_text(".quick")
+        page.evaluate("() => { game.inn.day = '2020-01-01'; game.go('stumps'); }"); page.click("[data-talk]"); ask(1); page.fill("#answer", "papa hospital mein hain"); page.keyboard.press("Enter"); page.wait_for_function("document.querySelector('[data-big]').textContent === \"It's okay.\""); assert not page.is_visible("#answer") and not page.is_visible(".page svg") and page.is_visible("[data-home]")
+        page.evaluate("game.api.presenter = () => Promise.reject(new Error('no internet')); game.go('stumps')"); page.click("[data-talk]"); page.wait_for_function("document.querySelector('[data-en]').textContent.includes('studio is gone')", timeout=20000); page.click("[data-home]")
+        page.evaluate("game.quiet = true; game.go('stumps')"); page.wait_for_timeout(300); assert not page.is_visible("[data-talk]") and page.is_visible("[data-home]"), "the book without cricket has no presenter"
         assert [m for m in page.mistakes if "no internet" not in m] == [], page.mistakes
 
 def test_the_innings_on_radio():

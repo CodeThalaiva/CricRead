@@ -12,14 +12,14 @@ import * as art from "./art.js";
 import { menu, nameIt } from "./menu.js";
 import { place as scenery } from "./place.js";
 
-const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
+const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "finish", "radio"];
 const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
 let stop = null, ticket = 0, here = 0; const following = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the way back ----------
    The browser's Back goes to the page before. trail is every stop up to this one, and each entry in the browser's history remembers its own.
    A book with its toss, cheers, wicket balls and umpire is one stop, so nobody can go back to a ball that has already been bowled. */
-const stopOf = name => (["toss", "crease", "cheer", "umpire", "wicket", "stumps", "morning"].includes(name) ? "book" : name);
+const stopOf = name => (["toss", "crease", "cheer", "umpire", "wicket", "stumps"].includes(name) ? "book" : name);
 let trail = history.state?.trail || [], hop = null, settled = () => {}, aim = null; const spot = {};      // hop: we moved in the history ourselves, so the next popstate is ours
 try { if (history.state) Object.assign(spot, JSON.parse(sessionStorage.getItem("cricread-spot"))); } catch {}      // after a refresh, or back from another page
 history.scrollRestoration = "manual";                    // the browser would scroll before the page is drawn
@@ -133,15 +133,17 @@ export const game = {
 
   /* moves to another screen. note is anything the next screen needs to know. { instead: true } means Back must not return to the screen they are on now. */
   async go(name, note = {}, direct = false, back = false) {      // direct: it was opened by its address, not by the game. back: with the browser's Back or Forward
-    const wake = () => name === "crease" && !game.quiet && game.book && game.inn && rules.isMorning(game.inn);      // on a new day the morning comes before the page
     const mine = ++ticket; if (!SCREENS.includes(name)) name = "home";
     if (direct && !query.has("dev") && game.inn?.done && ["finish", "radio"].includes(name)) { direct = false; back = true; note = { back: true }; }      // a refresh on the last page shows their own ticket again
     if (back && NEED_A_BOOK.concat("toss").includes(name)) { name = await still(name, history.state?.book ?? state.current); if (mine !== ticket) return; }
-    if (!direct && wake()) name = "morning";
+    if (!direct && name === "crease" && !game.quiet && !game.demo && game.book && game.leaf && rules.isMorning(game.inn)) {      // they come back on another day: straight to their page, with one small line
+      game.play("meet"); const g = await import("../screens/stumps.js").then(m => m.guess.get(game.book.id)).catch(() => null);
+      note = { ...note, tell: `Welcome back. You have ${game.inn.runs} runs, and this is page ${game.leaf.page}.${g?.page === game.leaf.page ? ` You guessed: "${g.text}"` : ""}` };
+    }
     let screen; try { screen = await import(`../screens/${name}.js`); } catch (e) { return trouble(`The ${name} screen has a mistake in it, so it can't open.`, e); }
     if (direct && NEED_A_BOOK.includes(name)) {
       const real = !isSample() && game.inn && !game.inn.done && !game.inn.closed && (await game.open(state.current).then(() => true, () => false));
-      if (!real || (name !== "crease" && query.has("dev"))) await sample(name); else if (name !== "crease" || wake()) return game.go("crease");      // a refresh in the middle of a cheer goes back to the page
+      if (!real || (name !== "crease" && query.has("dev"))) await sample(name); else if (name !== "crease") return game.go("crease");      // a refresh in the middle of a cheer goes back to the page
     }
     if (mine !== ticket) return; const was = document.body.dataset.screen; if (was) spot[was] = place();
     await mark(name, direct || back, note.instead); if (mine !== ticket) return;
@@ -157,7 +159,7 @@ export const game = {
 /* A half-played innings, so that any screen can be opened alone: http://127.0.0.1:8000/?dev#umpire   Nothing in it is saved. */
 async function sample(name) {
   useSample(); state.name ||= "Saharsh"; delete state.innings["band-haveli"]; await game.open("band-haveli");
-  for (let k = 0; k < ({ wicket: 4, stumps: 5, morning: 5, finish: 99, radio: 99 }[name] ?? 3) && !game.inn.done; k++) if (game.play("turn").kind === "wicket_ball") game.play("wicket", ["safe", "safe", "call"]);
+  for (let k = 0; k < ({ wicket: 4, stumps: 5, finish: 99, radio: 99 }[name] ?? 3) && !game.inn.done; k++) if (game.play("turn").kind === "wicket_ball") game.play("wicket", ["safe", "safe", "call"]);
 }
 
 function trouble(text, e) { console.error(e); box.innerHTML = `<div style="padding:80px;font:600 22px/1.6 Mukta,sans-serif"><p>${text}</p><pre style="white-space:pre-wrap;font:16px/1.6 monospace;background:#fff;color:#8E1227;padding:20px;border-radius:10px"></pre><p><a href="#home">Back to the home page</a></p></div>`; box.querySelector("pre").textContent = e.stack || e; }
@@ -172,7 +174,7 @@ async function demo() {
 }
 
 /* ?dev shows a strip with every screen, and which owner it belongs to */
-const OWNER = { home: "4", login: "3", innings: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", morning: "round 2", finish: "round 2", radio: "round 2", demo: "round 2" };
+const OWNER = { home: "4", login: "3", innings: "3", toss: "done", pitch: "2", crease: "3", cheer: "3", umpire: "1", wicket: "3", stumps: "4", finish: "round 2", radio: "round 2", demo: "round 2" };
 const dev = !query.has("dev") ? null : () => {
   const d = document.getElementById("dev"); d.hidden = false;
   d.innerHTML = SCREENS.map(s => `<a href="#${s}"${s === document.body.dataset.screen ? ' aria-current="page"' : ""}>${s} <i>${OWNER[s]}</i></a>`).join("") + `<button type="button">Start fresh</button><span>${api.live ? "Sarvam is live" : "stand-in, no key"}${isSample() ? ", sample innings, not saved" : ""}</span>`;

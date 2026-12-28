@@ -1,6 +1,6 @@
 # Design decisions
 
-**28 December: the new look, "a stadium of books", chosen by Ansh.** Pitch green and ball red, thick letters with a hard layer below, buttons that go down, and another place in the stadium behind each screen. Colours and buttons: `app/core/base.css`. The layout of each screen: `app/core/stadium.css`. What lies behind it: `app/core/place.js`. The reading page is locked as it is: the book with its dark red cover on the dark wooden desk. Where the older notes below say something else about looks, this wins.
+**28 December: the new look, "a stadium of books", chosen by Ansh.** Pitch green and ball red, thick letters with a hard layer below, buttons that go down, and another place in the stadium behind each screen. Colours and buttons: `app/core/base.css`. The layout of each screen: `app/core/stadium.css`. What lies behind it: `app/core/place.js`. There is no night and no morning any more (Ansh, 28 December): stopping saves the page, coming back opens it, and the presenter's questions are a button for whoever wants them. The reading page is locked as it is: the book with its dark red cover on the dark wooden desk. Where the older notes below say something else about looks, this wins.
 
 "Locked" is final. Never change it without asking. How we work: `docs/design-playbook.md`.
 

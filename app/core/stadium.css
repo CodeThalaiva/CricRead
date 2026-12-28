@@ -2,7 +2,7 @@
    Everything starts with #screen, so that it wins over the older styles inside the screens. */
 @media (prefers-reduced-motion: no-preference) { #place svg { animation: in-place .4s ease-out; } @keyframes in-place { from { opacity: 0; } } }
 #screen > * { position: relative; }
-#screen :is(.home, .login, .innings, .pitch, .finish, .reel, .morning, .bar) header, #screen .bar { border-bottom: 0; background: none; }
+#screen :is(.home, .login, .innings, .pitch, .finish, .reel, .bar) header, #screen .bar { border-bottom: 0; background: none; }
 #screen header .brand { background: #fff; border: 2.5px solid var(--ink); border-radius: 13px; box-shadow: 0 6px 0 var(--ink); padding: 0 14px; min-height: 44px; color: var(--ink); }
 
 /* ---------- the stands: pick a book ---------- */
@@ -124,10 +124,6 @@
 #screen .stumps-day .numbers { border: 0; gap: 10px 14px; } #screen .stumps-day .numbers div { background: #062417; border: 3px solid var(--ink); border-radius: 14px; padding: 9px 16px; } #screen .stumps-day .numbers b, #screen .stumps-day .numbers div:first-child b { color: #FFE27A; font-weight: 800; font-size: min(52px, 7vh); }
 #screen .stumps-day h2 { font-weight: 800; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 9px 0 var(--ink); padding: 14px 22px 16px; font-size: min(3.6vw, 6.6vh, 50px); } #screen .stumps-day h2.long { font-size: min(2.7vw, 4.9vh, 36px); } #screen .stumps-day h2.very { font-size: min(2.1vw, 3.9vh, 28px); } #screen .stumps-day .buttons .link { color: #fff; } #screen .stumps-day form { border-radius: 15px; box-shadow: inset 0 0 0 2.5px var(--ink); } #screen .stumps-day form button { background: var(--ball); color: #fff; border-radius: 10px; margin-right: -2px; }
 @media (max-width: 760px) { #screen .stumps-day .left { border: 0; border-top: 6px solid var(--ink); } #screen .stumps-day h2 { font-size: 8.4vw; } #screen .stumps-day h2.long { font-size: 6.4vw; } #screen .stumps-day h2.very { font-size: 5.2vw; } }
-
-/* ---------- the next morning ---------- */
-#screen .morning .ask { font-weight: 700; } #screen .morning .ask em { font-weight: 800; } #screen .morning form { background: #fff; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 9px 0 var(--ink); padding: 16px 18px 12px; } #screen .morning .last { border: 3px solid var(--ink); border-radius: 14px; }
-#screen .morning .wheel svg { filter: drop-shadow(0 12px 0 var(--ink)); } #screen .morning header { padding-top: 8px; }
 
 /* ---------- the last page, and the radio ---------- */
 #screen .finish .said-it p { color: var(--ink); font-weight: 600; } #screen .finish .card { transform: rotate(2.5deg); filter: drop-shadow(0 14px 0 var(--ink)); } #screen .finish .card canvas { border: 3px solid var(--ink); }

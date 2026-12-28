@@ -169,7 +169,7 @@ export default function crease(el, game) {
    
     const today = game.book.pages.slice(here, here + Math.max(0, game.inn.target - game.inn.today)), foot = s => `<div class="foot">${old ? "" : s}</div>`, text = `data-text lang="${art.esc(lang)}"`, set = pour(k);
     return [`<section><div class="top"><b class="no">${digit(no, old)}</b>${old ? `<span class="tag">Already read</span>` : ""}<em>${art.esc(game.book.title)}</em><b class="far">${l.page + 1}</b></div>${first ? heading() : ""}<div class="text${first ? " open" : ""}" ${text}>${set.left}</div>${foot(`About ${about(minutes([l]))} for these two pages`)}</section>`,
-      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${meaning()}</div>`}${foot(plain ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of today's play` : "Today's play is done")}</section>`];
+      `<section class="r"><div class="top"><em>${art.esc(game.book.author)}</em><b>${l.page + 1}</b></div><div class="text" ${text}>${set.right}</div>${last ? `<div class="end"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M9 38V8M21 38V8M33 38V8M8 4.500H20M22 4.500H34M2 38H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>` : ""}${old ? "" : `<div class="after">${meaning()}</div>`}${foot(plain ? `Page ${l.page} of ${game.book.pages.at(-1).page + 1}` : today.length ? `About ${about(minutes(today))} to the end of this over` : "Today's play is done")}</section>`];
   }
   function draw() {
     const old = at < here;
@@ -364,7 +364,7 @@ export default function crease(el, game) {
   function pause() {
     const five = game.inn.shots.slice(-5), sum = five.reduce((n, s) => n + s.runs, 0), end = five.at(-1), ball = s => rules.isWicketBall(s.page);
     return `<div class="pause" role="region" aria-label="End of the over"><div class="tally"><ol class="dots">${five.map(s => `<li class="${s.out ? "out" : "done"}" aria-label="${ball(s) ? (s.out ? "out" : "wicket ball") : s.runs}">${ball(s) ? "W" : s.runs}</li>`).join("")}</ol><p>${end?.out ? "<b>0*</b> new innings" : `<b>${sum} run${sum === 1 ? "" : "s"}</b> ${end && ball(end) ? "this over" : "today"}`}</p></div>
-      <div class="words" aria-live="polite"><p class="about"></p><p data-show></p><p data-en></p></div><div class="go"><button type="button" class="btn red" data-on>Next over ${art.arrow}</button><button type="button" class="link" data-stop>Stop for today</button></div></div>`;
+      <div class="words" aria-live="polite"><p class="about"></p><p data-show></p><p data-en></p></div><div class="go"><button type="button" class="btn red" data-on>Next over ${art.arrow}</button><button type="button" class="link" data-stop>Stop here</button></div></div>`;
   }
   async function speak() {
     const top = best(game.inn.shots.slice(-5)), mine = strip, old = () => gone || strip !== mine, english = l => (state.lang === "en-IN" && l.en && l.show !== l.en ? { ...l, show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi

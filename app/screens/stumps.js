@@ -1,10 +1,10 @@
-/* THE END OF THE DAY. OWNER: person 4. The locked look: docs/screens/14-presenter.png
+/* WHERE THEY STOP. Their place is saved, and that is all they need to know. The talk with the presenter is there for whoever wants it. OWNER: person 4. The locked look: docs/screens/14-presenter.png
    Left: the score and the wagon wheel. Right: the presenter, who asks up to three questions about today's pages. The last is always what happens next, and that guess is written on the next page, which is still empty.
-   The guess is kept in this browser only, with their own voice, and comes back the next morning. Nobody has to answer: Good night is always there.
+   The guess is kept in this browser only, with their own voice, and comes back when they read on. Nobody has to answer: Done is always there.
    Keep the names data-home and data-more: the automatic test uses them. */
 import { isSample, mine as drawer } from "../core/state.js";
 
-/* The reader's last guess for each book: { id, day, page, text, audio }. It stays in this browser. The next morning reads it:
+/* The reader's last guess for each book: { id, day, page, text, audio }. It stays in this browser. main.js reads it when they come back:
    import { guess } from "./stumps.js"   await guess.get(book.id)   guess.hear(audio) plays it and returns { done, stop } */
 const open = () => new Promise((yes, no) => { const r = indexedDB.open(drawer("book-cricket-guess"), 1); r.onupgradeneeded = () => r.result.createObjectStore("guesses", { keyPath: "id" }); r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
 const run = async (mode, job) => { const db = await open(); try { return await new Promise((yes, no) => { const t = db.transaction("guesses", mode), r = job(t.objectStore("guesses")); t.oncomplete = () => yes(r.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); } };
@@ -36,8 +36,8 @@ const css = `
 @media (max-width:760px){.stumps-day .right{order:0;flex-basis:100%;padding:24px 20px;gap:14px;min-height:78vh}.stumps-day .left{order:1;flex-basis:100%;padding:24px 20px;border:0;border-top:var(--pen)}.stumps-day h2{font-size:12vw}.stumps-day h2.long{font-size:7.4vw}.stumps-day h2.very{font-size:6vw}.stumps-day h1{font-size:12vw}.stumps-day .ground>div{width:min(100%,400px)}.stumps-day .page{flex:none}.stumps-day .page svg{height:auto}.stumps-day form{flex-basis:100%}.stumps-day form input{font-size:16px}.stumps-day .buttons .btn{flex:1 1 auto}}`;
 
 export default function stumps(el, game) {
-  const { rules, art, inn, book } = game, day = rules.dayReport(inn), days = new Set(inn.shots.map(s => s.day)).size, mine = inn.shots.filter(s => s.day === inn.day);
-  // day.pages, day.runs, day.saved (wicket balls survived), day.out (true or false), day.lastPage. days is how many different days they have played.
+  const { rules, art, inn, book } = game, day = rules.dayReport(inn), mine = inn.shots.filter(s => s.day === inn.day);
+  // day.pages, day.runs, day.saved (wicket balls survived), day.out (true or false), day.lastPage.
   const read = mine.map(s => book.pages.find(p => p.page === s.page)).filter(Boolean).map(rules.textOf).join("\n").slice(-6000), talk = !game.quiet && game.leaf && read, page = (day.lastPage || 1) + 1;
   let round = 0, turn = 0, gone = false, silent = 0, said = "", last = null, playing = null;
   el.innerHTML = `<div class="stumps-day"><style>${css}</style>
@@ -46,13 +46,13 @@ export default function stumps(el, game) {
       <div class="page"><svg viewBox="0 0 800 432" role="img" aria-label="An open book. Page ${page} is still empty">${BOOK}<g data-written transform="matrix(3.748 1.874 -3.748 1.874 527.400 160.900)"></g></svg></div>
       <div class="talk"><div class="ear" data-mic hidden><button type="button" class="mic" data-done aria-label="I have finished speaking">${art.mic(26)}</button><strong role="status">Listening ${art.bars()}</strong></div>
         <form hidden><input id="answer" maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${game.mic.ok ? "Say it in any language, or type it" : "Type it in any language"}"><button>Answer</button></form></div>
-      <div class="buttons"><button type="button" class="btn red" data-keep hidden>Keep it for tomorrow</button><button type="button" class="link" data-hear hidden>Hear it</button><button type="button" class="link" data-again hidden>Say it again</button><button type="button" class="btn" data-home>Good night</button><button type="button" class="link" data-skip hidden>Skip</button><button type="button" class="link" data-more>Bat on</button></div>
+      <div class="buttons"><button type="button" class="btn red" data-keep hidden>Keep my guess</button><button type="button" class="link" data-hear hidden>Hear it</button><button type="button" class="link" data-again hidden>Say it again</button><button type="button" class="btn" data-home>Done</button><button type="button" class="link" data-skip hidden>Skip</button><button type="button" class="link" data-more>Read on</button><button type="button" class="link" data-talk hidden>Talk about the story</button></div>
     </section>
-    <section class="left"><h1>Stumps!</h1>
-      <p>${art.esc(book.title)}, day ${days || 1}.${day.lastPage ? ` You stopped at page ${day.lastPage}.` : ""}</p>
+    <section class="left"><h1>So far</h1>
+      <p>${art.esc(book.title)}.${day.lastPage ? ` You stopped at page ${day.lastPage}.` : ""}</p>
       <div class="ground"><div>${art.wheel(rules.wheel(inn))}</div></div>
-      <div class="numbers"><div><b>${inn.runs}*</b><span>your score</span></div><div><b>${day.pages}</b><span>pages today</span></div></div>
-      <p>${day.out ? "Out today, back tomorrow. Your page is safe." : day.saved ? `You survived ${day.saved === 1 ? "a wicket ball" : `${day.saved} wicket balls`} today.` : "Every line is a page you read."}</p>
+      <div class="numbers"><div><b>${inn.runs}*</b><span>your score</span></div><div><b>${day.pages}</b><span>pages this time</span></div></div>
+      <p>${day.out ? "You got out, but your page is safe." : day.saved ? `You survived ${day.saved === 1 ? "a wicket ball" : `${day.saved} wicket balls`} today.` : "Every line is a page you read."}</p>
     </section></div>`;
   const $ = s => el.querySelector(s), box = $("#answer"), big = (t, en = "", no = "") => { $("[data-big]").textContent = t; $("[data-big]").className = t.length > 90 ? "very" : t.length > 40 ? "long" : ""; $("[data-en]").textContent = en; $("[data-no]").textContent = no; };
   const micOff = () => { game.mic.stop(); $("[data-mic]").hidden = true; }, next = () => { micOff(); playing?.stop(); playing = null; return ++turn; };
@@ -82,23 +82,25 @@ export default function stumps(el, game) {
     if (r.verdict === "serious") { next(); const l = game.line("presenter_serious"); $(".page").style.visibility = "hidden"; $("[data-more]").hidden = true; game.sound.hush(1); main($("[data-home]")); return big("It's okay.", l.en || l.show); }      // no voice, no more questions
     round = n; if (n < 3) return question(r.line);
     last = { id: book.id, page, text: r.heard, day: inn.day, audio: audio || null };
-    write(r.heard, true); big("We'll see tomorrow.", audio ? "Your guess waits on the next page. We keep your voice on this device only." : "Your guess waits on the next page."); $("[data-keep]").hidden = $("[data-again]").hidden = false; $("[data-hear]").hidden = !audio; $("[data-more]").hidden = true; main($("[data-keep]")); speak(r.line);
+    write(r.heard, true); big("Let's see if you are right.", audio ? "Your guess waits on the next page. We keep your voice on this device only." : "Your guess waits on the next page."); $("[data-keep]").hidden = $("[data-again]").hidden = false; $("[data-hear]").hidden = !audio; $("[data-more]").hidden = true; main($("[data-keep]")); speak(r.line);
   }
   /* the line to the studio is gone. Nothing is lost, and they can go */
-  function cut() { next(); big("Good night!", "The line to the studio is gone. Your score and your page are safe."); main($("[data-home]")); }
+  function cut() { next(); big("Saved!", "The line to the studio is gone. Your score and your page are safe."); main($("[data-home]")); }
 
   $("form").onsubmit = e => { e.preventDefault(); const t = box.value.trim(); if (t) answer(t); else if (!$("[data-mic]").hidden) game.mic.done(); }; box.oninput = micOff; $("[data-done]").onclick = () => game.mic.done();
-  $("[data-keep]").onclick = async () => { const b = $("[data-keep]"); b.disabled = true; if (game.demo) game.demo.guess = last; if (!isSample()) try { await guess.keep(last); } catch (e) { console.warn(e); $("[data-en]").textContent = "This browser couldn't keep it for tomorrow. Your score is safe."; b.hidden = true; return main($("[data-home]")); } if (!gone) game.go("home"); };
+  $("[data-keep]").onclick = async () => { const b = $("[data-keep]"); b.disabled = true; if (game.demo) game.demo.guess = last; if (!isSample()) try { await guess.keep(last); } catch (e) { console.warn(e); $("[data-en]").textContent = "This browser couldn't keep it. Your score is safe."; b.hidden = true; return main($("[data-home]")); } if (!gone) game.go("home"); };
   $("[data-hear]").onclick = () => { next(); game.sound.hush(.1); playing = guess.hear(last.audio); };
   $("[data-skip]").onclick = () => { round++; question(game.line(round === 1 ? "presenter_second" : "presenter_next")); };
   $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = $("[data-hear]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.demo?.ask || game.line("presenter_next")); };
   $("[data-home]").onclick = () => game.go("home"); $("[data-more]").onclick = () => game.go("crease");
-  write(""); game.sound.play("bell"); const day_line = game.line("stumps_day"); main(talk ? null : $("[data-home]"));
-  if (game.demo) { round = 2; question(game.demo.ask); }      // one question is enough there
-  else if (!talk) { const rest = s => (s || "").replace(/^Stumps!\s*/, ""); big("Good night!", rest(day_line.en || day_line.show)); game.say(day_line); }
-  else {                                                 // he works out his first question while the commentator ends the day
-    big("One moment.", "The presenter has a question about today's pages."); const me = turn, first = game.api.presenter({ ...game.ctx(), round: 0, read }).catch(e => (console.error(e), null));
-    Promise.all([first, game.say(day_line)]).then(([r]) => { if (gone || me !== turn) return; r?.line ? question(r.line) : cut(); });
+  const saved = () => { big("Saved!", `Page ${game.leaf?.page || page} is waiting for you. Come back any time.`); write("You are here", true); main($("[data-home]")); };
+  /* he works out his first question while they wait. Only for somebody who asked for it */
+  async function start() {
+    const me = next(); $("[data-talk]").hidden = true; main(null); write(""); big("One moment.", "The presenter has a question about the pages you read."); const r = await game.api.presenter({ ...game.ctx(), round: 0, read }).catch(e => (console.error(e), null));
+    if (gone || me !== turn) return; r?.line ? question(r.line) : cut();
   }
+  $("[data-talk]").onclick = start; write("");
+  if (game.demo) { main(null); round = 2; question(game.demo.ask); }      // one question is enough there
+  else { game.sound.play("bell"); saved(); $("[data-talk]").hidden = !talk; game.say(game.line("stumps_day")); }
   return () => { gone = true; game.mic.stop(); playing?.stop(); };
 }

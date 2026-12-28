@@ -40,17 +40,17 @@ def main():
         page.wait_for_function("!game.book.more", timeout=60000); page.goto("about:blank"); page.goto(URL + "?fake"); arrive("home"); page.wait_for_selector("[data-shelf] [data-book^=my-]"); say("and it is still on the shelf after closing the site")
 
         page.click("[data-shelf] [data-book=band-haveli]"); arrive("crease"); read(); turn(); landed(1)
-        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.click("[data-do=playshort]"); arrive("crease"); read(); turn(); arrive("stumps"); say("DLS makes the day shorter, and then it's stumps")
+        page.keyboard.press("b"); arrive("umpire"); page.fill("#excuse", "I only have 5 minutes"); page.keyboard.press("Enter"); page.click("[data-do=playshort]"); arrive("crease"); read(); turn(); arrive("stumps"); say("DLS makes it shorter, and then the place is saved")
         page.click("[data-home]"); arrive("home"); score = runs(); page.click(f"[data-book=band-haveli]:not([data-shelf] *)"); arrive("crease"); assert runs() == score > 26; say("resume carries on from the same score")
-        page.keyboard.press("b"); arrive("stumps"); say("after the day's play, you may leave without being asked")
+        page.keyboard.press("b"); arrive("stumps"); say("after five pages, you may leave without being asked")
         page.click("[data-home]"); arrive("home"); page.click("[data-shelf] [data-book=super-over]"); arrive("crease"); read(); turn(); landed(1); page.keyboard.press("b"); arrive("umpire")
         for button in ("quiet", "leaving", "walk", "close"):
             page.click(f"[data-do={button}]")
         arrive("home"); assert page.evaluate("[game.inn.runs, game.inn.i, game.inn.no]") == [0, 1, 2]; say("you can always leave without a word: the score goes, the page stays")
 
         page.evaluate("s => { s.innings['band-haveli'].shots.push({ page: 30, runs: 0, day: '2020-01-01' }); s.innings['band-haveli'].i = 5; s.innings['band-haveli'].day = '2020-01-01'; game.save(); }", page.evaluate_handle("game.state"))
-        page.click("[data-shelf] [data-book=band-haveli]"); arrive("morning"); score = runs(); page.click("[data-blank]"); page.wait_for_selector("[data-result=missed]"); page.click("[data-start]"); arrive("crease"); assert runs() == score; say("the next morning asks one question, and a wrong answer costs nothing")
-        page.evaluate("delete game.inn.met; game.save()"); page.reload(); arrive("morning"); page.fill("#recall", "she found an eleventh door, the room was empty, the voice was a tape"); page.keyboard.press("Enter"); page.wait_for_selector("[data-result=held]"); page.click("[data-start]"); arrive("crease"); page.reload(); arrive("crease"); say("a right answer brings the wheel back, and it asks only once a day")
+        page.click("[data-shelf] [data-book=band-haveli]"); arrive("crease"); assert "Welcome back" in page.inner_text(".quick"); say("coming back on another day opens the page at once, with one small line")
+        page.reload(); arrive("crease"); assert not page.inner_text(".quick"); say("and it says so only once")
         name = f"asha{int(time.time())}@example.com"; page.goto(URL + "?fake"); arrive("home"); page.click("[data-login]"); arrive("login"); page.click("[data-face=register]")
         page.fill("[name=username]", name); page.fill("[name=password]", "chauka chhakka"); page.keyboard.press("Enter"); page.wait_for_selector(".login .code"); code = page.inner_text(".login .code"); page.click("[data-kept]"); arrive("home")
         page.reload(); arrive("home"); assert page.inner_text("[data-login]") == name.split("@")[0]; page.wait_for_selector("[data-shelf] [data-book^=my-]"); page.click("[data-login]"); arrive("login"); page.click("[data-innings]"); arrive("innings"); assert page.query_selector(".tk"); page.evaluate("game.go('login')"); arrive("login"); page.click("[data-out]"); page.wait_for_selector("[data-send=login]"); assert not page.evaluate("game.mybooks.all()"); say("a new account takes the guest's things along, also the book they added, and stays logged in after a refresh")

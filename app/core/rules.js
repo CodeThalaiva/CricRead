@@ -25,7 +25,7 @@ export const newInnings = (book, day = "") => ({
 /* On a new date the day's count starts again. Call it when a book is opened. */
 export const newDay = (inn, day) => (inn.day === day ? inn : { ...inn, day, today: 0, target: OVER });
 
-/* The next morning comes once: on a new date, in a book they have started, until they have met the new ball or walked past it. */
+/* They come back on a new date to a book they have started. True once, until meet() */
 export const isMorning = inn => inn.shots.length > 0 && !inn.done && inn.shots.at(-1).day !== inn.day && inn.met !== inn.day;
 export const meet = inn => ({ ...inn, met: inn.day });
 /* The new ball: one thing from the last wicket page they have finished, { page, cue, idea }, or null. Never from a page they haven't read. */

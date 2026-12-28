@@ -1,7 +1,7 @@
 /* THE DEMO: the whole website in one tiny story, about six minutes. The locked look: docs/screens/15-demo.png
    A map with ten stops, a warm-up, and then every stop: first a card that says in two lines what this is and what to do, then the thing itself.
    Most stops are the real website, in a frame (/?demo) with our own small book, shared/demo.json. The umpire with a face, the last ball and the win are drawn here, and use the same server calls.
-   A strip below says what to do now. It never covers the page. Nothing in the demo is saved, counted or uploaded: only the uploading and "the next day" are pretended. */
+   A strip below says what to do now. It never covers the page. Nothing in the demo is saved, counted or uploaded: only the uploading and the coming back are pretended. */
 import { ticket, passOn } from "../core/ticket.js";
 const ICON = {
   book: `<g transform="rotate(-4 0 -2)"><rect x="-28" y="-38" width="68" height="88" rx="5" fill="#fff" stroke="#6FA88C" stroke-width="2"/><rect x="-34" y="-46" width="68" height="88" rx="5" fill="#fff" stroke="#07301F" stroke-width="2.4"/><path d="M-24.5 -33.7H24.5" stroke="#BFEBD6" stroke-width="5" stroke-linecap="round"/><path d="M-24.5 -25.8H24.5" stroke="#BFEBD6" stroke-width="5" stroke-linecap="round"/><path d="M-24.5 -17.8H24.5" stroke="#BFEBD6" stroke-width="5" stroke-linecap="round"/><path d="M-24.5 -9.9H6.8" stroke="#BFEBD6" stroke-width="5" stroke-linecap="round"/><text x="0" y="29.7" text-anchor="middle" font-family="Funnel Display" font-weight="500" font-size="40.5" letter-spacing="-.05em" fill="#07301F"><tspan fill="#E0263F">2</tspan></text></g>`,
@@ -10,8 +10,8 @@ const ICON = {
   word: `<rect x="-44" y="-34" width="88" height="56" rx="10" fill="#fff" stroke="#07301F" stroke-width="2.4"/><path d="M-22 21L-26 40L-4 21" fill="#fff" stroke="#07301F" stroke-width="2.4" stroke-linejoin="round"/><path d="M-30 -18H-6M20 -18H30M-30 6H14" stroke="#6FA88C" stroke-width="4" stroke-linecap="round"/><rect x="-3" y="-25" width="20" height="14" rx="3" fill="#E0263F"/>`,
   q: `<circle cx="0" cy="0" r="42" fill="#fff" stroke="#07301F" stroke-width="2.4"/><text x="0" y="20" font-size="56" text-anchor="middle" fill="#E0263F" font-family="Funnel Display" font-weight="500" letter-spacing="-2.8">?</text>`,
   ump: `<g transform="translate(0 -52) scale(0.6)" stroke="#07301F" stroke-width="2.4" stroke-linejoin="round"><path d="M-92 220Q-92 118 0 118Q92 118 92 220Z" fill="#fff"/><path d="M-22 118L0 160L22 118" fill="#BFEBD6"/><path d="M-9 134L0 210L9 134Z" fill="#E0263F"/><circle cx="0" cy="62" r="50" fill="#fff"/><path d="M-78 30Q0 6 78 30Q40 40 0 40Q-40 40 -78 30Z" fill="#fff"/><path d="M-42 26Q-40 -26 0 -26Q40 -26 42 26" fill="#fff"/><path d="M-42 16Q0 2 42 16" fill="none" stroke="#E0263F" stroke-width="7"/><circle cx="-17" cy="62" r="3.4" fill="#07301F"/><circle cx="17" cy="62" r="3.4" fill="#07301F"/><path d="M-30 50L-9 54M9 48L30 42" stroke-width="4.4" stroke-linecap="round"/><path d="M-26 84Q-13 74 0 82Q13 74 26 84Q13 92 0 87Q-13 92 -26 84Z" fill="#07301F"/></g>`,
-  moon: `<path d="M14 -42A42 42 0 1 0 42 18A34 34 0 0 1 14 -42Z" fill="#fff" stroke="#07301F" stroke-width="2.4"/>`,
-  sun: `<circle cx="0" cy="0" r="26" fill="#E0263F"/><path d="M36 0L50 0" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M29.1 21.2L40.5 29.4" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M11.1 34.2L15.5 47.5" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M-11.1 34.2L-15.4 47.6" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M-29.1 21.2L-40.4 29.4" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M-36 0.1L-50 0.1" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M-29.2 -21.1L-40.5 -29.3" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M-11.2 -34.2L-15.6 -47.5" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M11 -34.3L15.3 -47.6" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/><path d="M29.1 -21.2L40.4 -29.5" stroke="#E0263F" stroke-width="4" stroke-linecap="round"/>`,
+  save: `<path d="M-26 -44H26V44L0 22L-26 44Z" fill="#E0263F" stroke="#07301F" stroke-width="3" stroke-linejoin="round"/>`,
+  back: `<path d="M-14 -36L-42 -10L-14 16M-42 -10H14A24 24 0 0 1 14 38H-8" fill="none" stroke="#07301F" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -36L-42 -10L-14 16M-42 -10H14A24 24 0 0 1 14 38H-8" fill="none" stroke="#8FE3BE" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
   st: `<g transform="translate(0 -44) scale(1)" stroke="#07301F" stroke-width="2" stroke-linejoin="round"><rect x="-25" y="0" width="10" height="86" rx="4" fill="#fff"/><path d="M-25 22h10M-25 28h10" stroke="#E0263F"/><rect x="-5" y="0" width="10" height="86" rx="4" fill="#fff"/><path d="M-5 22h10M-5 28h10" stroke="#E0263F"/><rect x="15" y="0" width="10" height="86" rx="4" fill="#fff"/><path d="M15 22h10M15 28h10" stroke="#E0263F"/><rect x="-22" y="-8" width="21" height="8" rx="4" fill="#E0263F"/><rect x="1" y="-8" width="21" height="8" rx="4" fill="#E0263F"/></g>`,
   tick: `<g transform="rotate(-6)"><path d="M-40 -46H40V-6A9 9 0 0 0 40 12V46H-40V12A9 9 0 0 0 -40 -6Z" fill="#E0263F" stroke="#07301F" stroke-width="2.4" stroke-linejoin="round"/><path d="M-26 -30H16M-26 -20H-2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M-30 3H30" stroke="#fff" stroke-width="2.4" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M-14 28L-3 38L18 16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`
 };
@@ -23,8 +23,8 @@ const STOPS = [
   ["q", "Guess what<br>comes next", "Sometimes we stop just before a surprise.", "Pick an answer. A wrong guess is fine.", "Got it, play", "Guess", "What comes next?", "4 and a half minutes"],
   ["word", "Stuck on<br>a word?", "You never need a dictionary here.", "Mark the word, and we explain it.", "Got it, play", "A hard word", "We explain it", "4 minutes"],
   ["ump", "Want to stop?<br>Ask him first", "Our umpire hates excuses.", "Tell him yours, in any language.", "Got it, play", "The umpire", "Ask to stop", "3 minutes"],
-  ["moon", "The day<br>is over", "You read a little every day.", "Guess what happens tomorrow.", "Got it, play", "Good night", "See you tomorrow", "2 and a half minutes"],
-  ["sun", "The next day", "Your score and your guess are still here.", "Read on: were you right?", "Got it, play", "The next day", "Were you right?", "2 minutes"],
+  ["save", "Stop<br>any time", "We keep your page and your runs.", "Before you go, guess what happens next.", "Got it, play", "Stop", "Your place is saved", "2 and a half minutes"],
+  ["back", "Come back,<br>and read on", "Your score and your guess are still here.", "Read on: were you right?", "Got it, play", "Come back", "Were you right?", "2 minutes"],
   ["st", "The last ball", "We check if you really read the story.", "Tell us what you remember, and you win.", "I am ready", "The last ball", "What do you remember?", "1 and a half minutes"],
   ["tick", "You won!", "Every finished book gives you a ticket.", "Send it, or hear your game on radio.", "Show my ticket", "You won!", "Ticket and radio", "half a minute"],
   ["book", "Now your<br>own book", "Any book can become a game: PDF or photos.", "Watch ours, then bring yours.", "Got it, play", "Your own book", "Any PDF or photo", ""]];
@@ -79,9 +79,9 @@ export default function demo(el, game) {
 
   function map() {
     at = 0; const li = ([pic, , , , , name, what], i) => `<li class="${i < far ? "done" : ""}"><button type="button" data-stop="${i + 1}"><span class="dot">${icon(pic, 64)}</span><b>${name}</b><small>${what}</small></button></li>`;
-    scene(`<header><a class="brand" href="#home">${art.brand}</a><button type="button" class="link" data-leave>Skip</button></header><div class="map"><h1>Play your first story</h1><p>One short story, divided into 2 days (finishing a book usually takes days). 6 minutes.</p>
-      <h2>Day one <small>3 and a half minutes</small></h2><ol>${STOPS.slice(0, 6).map(li).join("")}</ol>
-      <h2>Day two <small>2 and a half minutes</small></h2><ol>${STOPS.slice(6).map((s, i) => li(s, i + 6)).join("")}<div class="goal"><small>To win</small><strong>13 runs</strong>and remember the story on the last ball</div></ol>
+    scene(`<header><a class="brand" href="#home">${art.brand}</a><button type="button" class="link" data-leave>Skip</button></header><div class="map"><h1>Play your first story</h1><p>One short story, in two parts. 6 minutes.</p>
+      <h2>Part one <small>3 and a half minutes</small></h2><ol>${STOPS.slice(0, 6).map(li).join("")}</ol>
+      <h2>Part two <small>2 and a half minutes</small></h2><ol>${STOPS.slice(6).map((s, i) => li(s, i + 6)).join("")}<div class="goal"><small>To win</small><strong>13 runs</strong>and remember the story on the last ball</div></ol>
       <div class="foot"><span class="soft">Only a minute? Tap any stop and try just that one.</span><button type="button" class="btn red" data-play>Play</button></div></div>`);
     el.querySelectorAll("[data-stop]").forEach(b => { b.onclick = () => start(+b.dataset.stop, true); }); $("[data-leave]").onclick = () => game.go("home"); $("[data-play]").onclick = warmUp;
   }
@@ -117,7 +117,7 @@ export default function demo(el, game) {
     if (n === 2) { if (g.state.name === "You") g.state.name = ""; tell("Write your name. Then pick who shouts for you."); await show("toss", { id: "demo", title: g.book.title }); return inside(".skip")?.click(); }
     if (n === 5) return umpire(done);
     if (n === 6) { tell("What will the lady do? We keep your guess."); return show("stumps"); }
-    if (n === 7) { night(); tell("It is the next day. Your guess is back!"); return show("morning"); }
+    if (n === 7) back();
     if (n === 9) { if (!g.inn.done) g.play("wicket", ["safe", "safe", "safe"]); return win(); }
     if (n === 10) return own();
     page();
@@ -128,7 +128,7 @@ export default function demo(el, game) {
     const p = g.leaf.page; before = g.inn;
     tell(again || { 2: "Read this page. When you are done, turn it.", 4: "What is in the basket? Pick one, then turn the page.", 6: "A hard word? Mark it, and we explain it.", 8: "Were you right? Read and see.", 10: "The last page! Remember it well." }[p]); return show("crease");
   }
-  function night() { g.inn.shots.forEach(s => { s.day = "yesterday"; }); Object.assign(g.inn, { day: g.today(), today: 0, target: 5, reviewDay: "" }); delete g.inn.met; g.demo.guess ||= { page: 8, text: "she will call his mother" }; g.demo.guess.day = "yesterday"; }
+  function back() { g.inn.shots.forEach(s => { s.day = "yesterday"; }); Object.assign(g.inn, { day: g.today(), today: 0, target: 5, reviewDay: "" }); delete g.inn.met; g.demo.guess ||= { page: 8, text: "she will call his mother" }; g.demo.guess.day = "yesterday"; }
 
   /* every time the website in the frame wants to go somewhere, we decide what comes next */
   function route(name, note = {}) {
@@ -143,7 +143,6 @@ export default function demo(el, game) {
     if (name === "finish") return win(true);
     if (at === 9) return done();
     if (at === 10) return game.go("pitch");
-    if (at === 7 && name === "crease" && g.document.body.dataset.screen === "morning") return page();
     done();
   }
 

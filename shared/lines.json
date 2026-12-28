@@ -375,16 +375,16 @@
   "stumps_day": {
    "sports": [
     {
-     "show": "Stumps! {n}, {r} par naabaad.",
-     "speak": "स्टंप्स! {n}, {r} पर नाबाद।",
-     "en": "Stumps! {n}, {r} not out."
+     "show": "Saved! {n}, {r} par naabaad. Panna {p} aapka intezaar karega.",
+     "speak": "सेव हो गया! {n}, {r} पर नाबाद। पन्ना {p} आपका इंतज़ार करेगा।",
+     "en": "Saved! {n}, {r} not out. Page {p} will wait for you."
     }
    ],
    "shayari": [
     {
-     "show": "Din dhala, kitaab soyi. {r} par naabaad, shaan na khoyi!",
-     "speak": "दिन ढला, किताब सोई। {r} पर नाबाद, शान न खोई!",
-     "en": "The day is done and the book is asleep. {r} not out, with your head held high!"
+     "show": "Panna {p} par nishaan rahega, {r} runs ka maan rahega!",
+     "speak": "पन्ना {p} पर निशान रहेगा, {r} रन का मान रहेगा!",
+     "en": "Your mark stays on page {p}, and your {r} runs stay safe with me!"
     }
    ]
   },
@@ -463,9 +463,9 @@
   "presenter_bye": {
    "sports": [
     {
-     "show": "Yaad rakhenge! Kal kitaab batayegi, andaaza sahi tha ya nahin.",
-     "speak": "याद रखेंगे! कल किताब बताएगी, अंदाज़ा सही था या नहीं।",
-     "en": "We'll remember that! Tomorrow the book will tell us if you were right."
+     "show": "Yaad rakhenge! Aage padhiye, kitaab khud batayegi.",
+     "speak": "याद रखेंगे! आगे पढ़िए, किताब ख़ुद बताएगी।",
+     "en": "We'll remember that! Read on, and the book will tell you."
     }
    ]
   },
