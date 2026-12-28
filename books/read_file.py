@@ -48,9 +48,7 @@ def true_lang(text: str, chosen: str) -> str:
     """People forget to change the language box, so the letters decide when they clearly disagree with it."""
     if chosen in SCRIPTS and share(text, chosen) >= .6:
         return chosen
-    if is_english(text):
-        return "en-IN"
-    return next((lang for lang in SCRIPTS if share(text, lang) >= .6), chosen)
+    return next((lang for lang in SCRIPTS if share(text, lang) >= .6), "en-IN" if is_english(text) else chosen)      # English last: a Hindi book may have one English page
 
 def is_textbook(text: str) -> bool:
     words = text.split()
@@ -156,7 +154,7 @@ def _epub(data: bytes) -> str:
         opf = next(e.get("full-path") for e in ElementTree.fromstring(z.read("META-INF/container.xml")).iter() if e.tag.endswith("rootfile"))
         root = ElementTree.fromstring(z.read(opf))
         items = {e.get("id"): e for e in root.iter() if e.tag.endswith("}item")}
-        chapters, size = [], 0
+        chapters, size, printed = [], 0, False
         for ref in (e for e in root.iter() if e.tag.endswith("}itemref") and e.get("linear") != "no"):
             item = items.get(ref.get("idref"))
             if item is None or "nav" in (item.get("properties") or ""):
@@ -169,20 +167,75 @@ def _epub(data: bytes) -> str:
                 raise CantRead(BROKEN)
             page = _Html(); page.feed(z.read(name).decode("utf-8", "replace")); page.close()
             text = "".join(page.out)
-            if len(text.split()) >= 50:                   # covers, title pages and dedications
-                chapters.append(text)
+            if ARCHIVE.search(text):                      # their own page about the scan, not the book
+                printed = printed or "scanned" in text
+                continue
+            chapters.append(text)
     except (zipfile.BadZipFile, ElementTree.ParseError, KeyError, StopIteration, RuntimeError, NotImplementedError, zipfile.zlib.error) as e:
         raise CantRead(BROKEN) from e
+    if printed:
+        return _printed(chapters)
+    chapters = [c for c in chapters if len(c.split()) >= 50]      # covers, title pages and dedications
+    whole = sum(len(c.split()) for c in chapters)
+    while len(chapters) > 1 and (_is_front(chapters[0]) or PREFACE.match(chapters[0].strip().split("\n")[0] + " ")) and len(chapters[0].split()) < whole * .1:
+        chapters.pop(0)
     return "\n\n".join(chapters)
+
+# ---------- what comes before the story ----------
+ARCHIVE = re.compile(r"\A\W*This book (?:was produced in EPUB format|(?:is |was )?made available) by the\s+Internet Archive", re.I)
+PREFACE = re.compile(r"\A\W*(?:preface|foreword|acknowledge?ments?|dedication|about the author|(?:translator|publisher|editor)['’]?s['’]? note|भूमिका|प्रस्तावना|आमुख|प्राक्कथन|दो शब्द|प्रकाशकीय"
+                     r"|ভূমিকা|ਭੂਮਿਕਾ|પ્રસ્તાવના|ଭୂମିକା|முன்னுரை|ముందుమాట|ಮುನ್ನುಡಿ|ആമുഖം)(?=[\s:.–—-]|\Z)", re.I)
+SIGNED = re.compile(r"[.!?।॥][\"”’')\]]*\s*[-–—]+\s*[^\W\d]\S*(?:\s+\S+){0,4}\s*\Z")      # "... in this book. - Asha Rao"
+FOOT = re.compile(r"(?:\s+\S*[\d\[\]%]\S*)+(?:\s+\S{1,3})?\s*\Z")      # "Location 585 5%" under a photographed Kindle page, however badly it was read
+
+def _is_front(page: str) -> bool:
+    """A cover, a copyright page or a list of chapters. Nobody wants to bat on those."""
+    return len(page.split()) < 50 or bool(re.search(r"\bISBN\b|all rights reserved|\A\W*(?:table of )?contents\b|\A\W*(?:विषय[- ]?सूची|अनुक्रम)", page, flags=re.I))
+
+def _is_list(page: str) -> bool:
+    """The numbered names of the chapters, also when the list runs over to the next page."""
+    many = len(re.findall(r"(?<!\S)\d{1,2}\.\s", page))
+    return many >= 4 and many > .08 * len(page.split())
+
+def _start(pages: list[str]) -> list[str]:
+    """Printed pages from where the story starts. A preface goes only when its writer has signed it, because otherwise we can't tell where it ends."""
+    head, out, i = pages[:20], [], 0
+    while i < len(head):
+        signed = next((k for k in range(i, min(i + 10, len(head))) if SIGNED.search(head[k])), None) if not out and PREFACE.match(head[i]) else None
+        if signed is not None:
+            i = signed
+        elif not _is_list(head[i]) and (out or not _is_front(head[i])):
+            out.append(head[i])
+        i += 1
+    return out + pages[20:]
+
+def _printed(pages: list[str]) -> str:
+    """An EPUB made from photos of a book: every file is one printed page, and often one single paragraph."""
+    feet = [m for m in map(FOOT.search, pages) if m and "%" in m[0]]
+    if len(feet) > len(pages) / 2:
+        pages = [p[:m.start()] if (m := FOOT.search(p)) and "%" in m[0] else p for p in pages]
+    pages, titles, text = _start(pages), Counter(), ""
+    clean(pages, titles)                                  # only to learn the running titles
+    for p in pages:
+        p = clean([p], titles)
+        text = text[:-1] + p if re.search(r"[A-Za-z]-\Z", text) and p[:1].islower() else join(text, p)
+    out = []
+    for para in text.split("\n\n"):                       # the scan has lost its paragraphs, and nobody can read a wall
+        part = []
+        for w in para.split():
+            part.append(w)
+            if len(part) >= 60 and len(w) > 3 and ENDS.search(w):
+                out.append(" ".join(part)); part = []
+        if part and len(part) < 15 and len(para.split()) > 60:
+            out[-1] += " " + " ".join(part)
+        elif part:
+            out.append(" ".join(part))
+    return "\n\n".join(out)
 
 def _scan(name: str, data: bytes, lang: str) -> list[str]:
     if not sarvam.READY:
         raise CantRead(NO_EYES)
     return [plain(t) for t in sarvam.scan(name, data, lang)]
-
-def _is_front(page: str) -> bool:
-    """A cover, a copyright page or a list of chapters. Nobody wants to bat on those."""
-    return len(page.split()) < 50 or bool(re.search(r"\bISBN\b|all rights reserved|\A\W*(?:table of )?contents\b|\A\W*(?:विषय[- ]?सूची|अनुक्रम)", page, flags=re.I))
 
 def _pdf(name: str, data: bytes, lang: str, gently: Callable = lambda f: f) -> Iterator[tuple[int, str]]:
     from pypdf import PdfReader, PdfWriter
@@ -219,9 +272,7 @@ def _pdf(name: str, data: bytes, lang: str, gently: Callable = lambda f: f) -> I
         else:
             pages = [words(i) for i in upto]
         if front:                                         # only before the story starts, and never past the first 20 pages
-            while pages and _is_front(pages[0]):
-                pages.pop(0)
-            front = False
+            pages, front = _start(pages), False
         yield many, clean(pages, titles)
 
 def read_parts(files: list[tuple[str, bytes]], lang: str, gently: Callable = lambda f: f) -> Iterator[tuple[int, str]]:

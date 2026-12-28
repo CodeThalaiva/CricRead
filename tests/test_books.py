@@ -117,6 +117,22 @@ def test_epub():
     text, _ = read_file.read_file("a.epub", epub([f"<p>Second. {PROSE}</p><script>bad()</script>", f"<h1>One</h1><p>First. {PROSE}</p><p>Then <i>he</i> left.</p>", "<p>Cover</p>"]), "en-IN")
     assert text.index("First.") < text.index("Second.") and "Cover" not in text and "bad()" not in text and "\n\nThen he left." in text
 
+def test_a_scanned_epub_starts_at_the_story():
+    """The Internet Archive makes one file for each printed page, with its own notice first and a Kindle's footer under every page."""
+    say = lambda n, k=30: " ".join(f"राजा ने वन में {n} दिन तक शेर की राह देखी।" for _ in range(k))
+    pages = ["पंचतन्त्र राजपाल", "भूमिका " + say("दो") + " यह पुस्तक", "सबके लिए है। " + say("तीन") + " -आशा राव", "एक नगर था। " + say("चार") + " वह राजा से", "1. मित्र 2. ढोल 3. अक्ल 4. बन्दर 5. गधा", "सूची 6. कौवा 7. साँप 8. मेढक 9. ऊँट", "बोला और चला गया। " + say("पाँच"), "अन्त में सब घर आ गए।", "फिर नई कथा। " + say("छह")]
+    notice = "<p>This book was produced in EPUB format by the Internet Archive.</p><p>The book pages were scanned and converted to EPUB format automatically. " + PROSE + "</p>"
+    text, _ = read_file.read_file("a.epub", epub([*reversed([notice, *(f"<p>{p} [.०८थांंणा {n}4 {n} %</p>" for n, p in enumerate(pages, 1))])]), "en-IN")
+    assert text.startswith("एक नगर था।") and "वह राजा से बोला और चला गया।" in text and "अन्त में सब घर आ गए।" in text      # a sentence runs over the page, and a short page counts
+    assert not re.search(r"Archive|ढोल|कौवा|आशा राव|[%\[०-९0-9]", text) and max(len(p.split()) for p in text.split("\n\n")) < 90
+    assert read_file.true_lang(PROSE[:600] + text, "en-IN") == "hi-IN" and read_file.true_lang(PROSE, "hi-IN") == "en-IN"
+
+def test_a_preface_goes_only_when_we_know_where_it_ends():
+    note = "<h1>Preface</h1><p>" + "I thank my friends for this book. " * 12 + "</p>"
+    text, _ = read_file.read_file("a.epub", epub([f"<h1>One</h1><p>Prefaces are dull, she said. {PROSE}</p>", note, "<p>Copyright. All rights reserved. " + "No part may be copied. " * 12 + "</p>"]), "en-IN")
+    assert text.startswith("One") and "Prefaces are dull" in text and "I thank" not in text and "reserved" not in text
+    kept = ["Preface " + PROSE[:600], "The story. " + PROSE[:600]]; assert read_file._start(kept) == kept and read_file._start([kept[0] + " left. - Asha Rao", kept[1]]) == kept[1:]
+
 def test_pdf_with_real_text():
     text, pages = read_file.read_file("a.pdf", pdf(NOVEL), "en-IN")
     assert pages == 25 and "because the rain" in text and "LONG HOUSE" not in text and not re.search(r"\d", text) and "again, as it was every year.\n\nTara counted" in text
