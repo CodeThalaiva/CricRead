@@ -9,7 +9,8 @@ export function rows(inn) {
   const overs = [], count = f => inn.shots.filter(f).length;
   for (const s of inn.shots) { const no = Math.floor((s.page - 1) / 10); if (overs.at(-1)?.no !== no) overs.push({ no, balls: [], runs: 0 }); overs.at(-1).balls.push({ text: s.page % 10 ? String(s.runs) : "W", big: s.runs > 3, w: s.page % 10 === 0 }); overs.at(-1).runs += s.runs; }
   const totals = [["Fours", [], count(s => s.runs === 4)], ["Sixes", [], count(s => s.runs === 6)], ["Wicket balls survived", [], count(s => s.page % 10 === 0 && !s.out && !s.void)]];
-  return overs.length > 3 ? totals : [...overs.map((o, k) => [`Over ${k + 1}`, o.balls, o.runs]), ...totals.slice(overs.length)];
+  const gift = inn.runs - overs.reduce((n, o) => n + o.runs, 0), all = [...(gift > 0 ? [[`On the board at page ${inn.shots[0]?.page}`, [], gift]] : []), ...overs.map((o, k) => [`Over ${k + 1}`, o.balls, o.runs])];      // a book may begin with runs on the board. Without this row the overs don't add up to the score
+  return all.length > 3 ? totals : [...all, ...totals.slice(all.length)];
 }
 
 export async function ticket(game) {

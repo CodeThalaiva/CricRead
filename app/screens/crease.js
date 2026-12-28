@@ -378,15 +378,16 @@ export default function crease(el, game) {
   async function speak() {
     const five = game.inn.shots.slice(-5), top = best(five), mine = strip, old = () => gone || strip !== mine, HER = .3, poem = state.box === "shayari", english = l => (l && state.lang === "en-IN" && l.en && l.show !== l.en ? { show: l.en, speak: l.en, en: "", lang: "en-IN" } : l);      // the line in the book is written in Hindi
     const put = l => { const p = $("[data-show]"), box = $(".words"); p.textContent = l.show; $("[data-en]").textContent = l.en === l.show ? "" : l.en || ""; for (let px = small.matches ? 18 : 21; px >= 15; px--) { p.style.fontSize = px + "px"; if (small.matches || box.offsetHeight <= 78) break; } };
-    $(".about").textContent = top ? `Your best page of these five was page ${top.page}: ${top.runs} run${top.runs === 1 ? "" : "s"}. The commentator remembers it:` : "";      // or nobody knows what he is talking about
+    const about = top ? `Your best page of these five was page ${top.page}: ${top.runs} run${top.runs === 1 ? "" : "s"}. The commentator remembers it:` : ""; $(".about").textContent = about;      // or nobody knows what he is talking about
     const quick = line => Promise.race([game.ready(line), wait(1800).then(() => line)]), her = (key, more) => quick(game.line(key, more));      // its voice, or only its words when the server takes too long
-    async function say(soon, seat = 0) { const l = await soon; if (!l || old()) return; put(l); game.aired = `${game.aired} ${l.en || l.show}`.slice(-200); await game.sound.say(l, seat); if (!old()) await wait(seat ? 60 : 160); }
+    async function say(soon, seat = 0) { const l = await soon; if (!l || old()) return; put(l); $(".about").textContent = seat ? "The friend next to him:" : about; game.aired = `${game.aired} ${l.en || l.show}`.slice(-200); await game.sound.say(l, seat); if (!old()) await wait(seat ? 60 : 160); }
     if (!top) return put({ show: "Five pages done. A new over starts here." });
     game.sound.play("clap", .5); game.sound.ground(.3); const { mark, soon } = opener(five, game.inn.runs); replay(top);
     const couplet = poem && !mark ? quick(game.line("r" + top.runs)) : null, waah = couplet && her("waah");
     await say(soon); if (mark && !old()) await say(her("bravo"), HER); if (couplet) { if (!old()) await say(couplet); if (!old()) await say(waah, HER); } if (old()) return;
     const line = about5(top).leaf?.line, tale = (await Promise.race([replay(top), wait(2500)])) || (!poem && (line ? { ...english(line), reply: english(line.reply) } : game.line("r" + top.runs))), near = rules.near(game.inn, game.book);
     const answer = near && !mark && !poem && Math.random() < .6 ? her("near", { mark: near.mark }) : !poem && tale.reply && quick(tale.reply); if (tale) await say(quick(tale)); if (answer && !old()) await say(answer, HER);
+    if (tale && !old()) { put(tale); $(".about").textContent = about; }      // the story stays there to be read, not her answer to it
     if (!old()) game.sound.hush(1.5);           // and it is silent again, because the next page is already there
   }
   function goOn() { if (!strip) return; strip.remove(); strip = null; root.classList.remove("rest"); game.sound.hush(.3); wake(); if (game.note.tell) hint(game.note.tell); }

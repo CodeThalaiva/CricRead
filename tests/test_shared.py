@@ -158,6 +158,8 @@ def test_the_ticket_can_be_shared_and_saved():
         assert got.value.suggested_filename.endswith(".png") and size(open(got.value.path(), "rb").read(24)) == (1080, 1350) and "Saved" in page.inner_text("[data-share]")
         rows = page.evaluate("async () => { const { rows } = await import('/core/ticket.js'); return [rows(game.inn), rows({ shots: Array.from({ length: 40 }, (_, k) => ({ page: k * 2 + 2, runs: [2, 4, 6, 1, 0][k % 5] })) })]; }")
         assert [r[0] for r in rows[0]] == ["Over 1", "Over 2", "Over 3"] and [r[2] for r in rows[0]] == [13, 13, 13] and [[r[0], r[2]] for r in rows[1]] == [["Fours", 8], ["Sixes", 8], ["Wicket balls survived", 8]]
+        rows = page.evaluate("async () => { const { rows } = await import('/core/ticket.js'); return rows({ runs: 50, shots: [2, 4, 6, 1, 0, 2].map((runs, k) => ({ page: 22 + k * 2, runs })) }); }")
+        assert [[r[0], r[2]] for r in rows] == [["On the board at page 22", 35], ["Over 1", 13], ["Over 2", 2]], "a book that begins with runs on the board: the rows add up to the score"
         assert not page.mistakes, page.mistakes
     with browser(390, 740) as page:
         page.add_init_script("navigator.canShare = d => d.files[0].type === 'image/png'; navigator.share = async d => { window.sent = { text: d.text, name: d.files[0].name, size: d.files[0].size }; }; const m = matchMedia; window.matchMedia = q => q.includes('coarse') ? { matches: true, addEventListener() {} } : m.call(window, q);")
