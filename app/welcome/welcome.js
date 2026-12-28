@@ -25,10 +25,10 @@ const camAt = f => { const i = Math.min(NF - 2, Math.floor(f)), v = CAM[i].map((
 /* ---------- the flight. The open book's edge is part of the drawing ---------- */
 let drew = '', late = 0, tick = 0, rest = 0
 function flight(box, resting) {
-  const f = now(), key = f.toFixed(3) + box.map(v => v.toFixed(1)); if (key === drew && !resting) return; drew = key
+  const f = now(), strip = p < .466, near = mix(1, P.near, soft(p, .466, .5)), key = f.toFixed(3) + near.toFixed(3) + strip + box.map(v => v.toFixed(1)); if (key === drew && !resting) return; drew = key
   const t = performance.now(), gap = t - tick; tick = t; if (!resting && gap < 400) late = gap > 42 ? Math.min(12, late + 2) : Math.max(0, late - .25)
   const lite = !resting && late > 4; clearTimeout(rest); if (lite) rest = setTimeout(() => flight(box, true), 180) // a slow computer moves with fewer lines, and gets the whole drawing when it rests
-  pen.fillStyle = ink.bg; pen.fillRect(0, 0, W, H); ground(pen, ...camAt(f), full(), ink, { w: ink.w, lite, open: wide() })
+  pen.fillStyle = ink.bg; pen.fillRect(0, 0, W, H); ground(pen, ...camAt(f), full(), ink, { w: ink.w, lite, strip, open: wide() / near })
   if (box[2] < W - 1) { pen.strokeStyle = ink.ink; pen.lineWidth = ink.w * 2; pen.strokeRect(...box) }
 }
 
@@ -70,6 +70,7 @@ function size() {
   for (const q of ['#block', '#cover']) Object.assign($(q).style, { width: bw + 'px', height: bh + 'px' }); $('#cover').style.setProperty('--bw', bw + 'px')
   const h = ph ? Math.min(S - under(caps[2]) - 146, W * .95) : Math.min((H - top) * .72, W * .43, 560), w = h / 1.36; P = { w, h, x: (W - w) / 2, y: ph ? under(caps[2]) + 18 : top + (H - top - h) / 2, no: w * .48 }; root.setProperty('--cw', P.x - m - 36 + 'px'); root.setProperty('--py', P.y + 'px'); root.setProperty('--pb', P.y + h + 'px')
   $$('.pg').forEach(e => { Object.assign(e.style, { width: w + 'px', height: h + 'px' }); e.style.setProperty('--tx', w * .045 + 'px'); e.style.setProperty('--no', P.no + 'px') }); P.dig = $$('.pg').map(e => { const b = e.querySelector('b'); return b.offsetLeft + b.offsetWidth / 2 }); P.base = h * .48 + P.no * 1.1
+  P.near = Math.max(1.9, (W / 2 - m + 30) / (10 * metre(33))) // once the pitch is a page, the ground comes closer: no lines and no change of green behind the words
   const tall = W / H < .95, k = tall ? H : Math.max(W / 1.6, H) * 1.1, box = { x: 0, y: 0, w: Math.max(W, k * 1.6), h: k }, lim = (v, s, all) => Math.min(0, Math.max(all - s, v)); TC = tall ? .86 : TAN; const foot = crease([0, 0, 10], box, TC), head = crease([0, 1.6, 10], box, TC)
   C = { ...box, x: lim(W * (tall ? .5 : .7) - foot[0], box.w, W), y: lim(tall ? H * .76 - foot[1] : Math.max(H - k, top + 18 - head[1]), k, H) }
   const g = sharp(back); g.fillStyle = ink.bg; g.fillRect(0, 0, W, H); ground(g, EYE, SEE, C, ink, { w: ink.w, inside: true, open: TC })

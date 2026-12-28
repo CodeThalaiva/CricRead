@@ -8,7 +8,7 @@ const HOUSES = []; for (let i = -9; i <= 9; i++) for (let j = -16; j <= 7; j++) 
 const box = p => Math.abs(Math.atan2(Math.sin(p - Math.PI), Math.cos(p - Math.PI))) < .35
 
 /** Draws the ground on g. eye and look are in metres, B is the picture's box on the screen, c the colours: bg, ink, dim, tint, face. */
-export function ground(g, eye, look, B, c, { w = 1.6, city = true, inside = false, front = 1e9, lite = false, open = TAN } = {}) {
+export function ground(g, eye, look, B, c, { w = 1.6, city = true, inside = false, front = 1e9, lite = false, open = TAN, strip = true } = {}) {
   const f = unit(look.map((v, i) => v - eye[i])), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), K = B.h / 2 / open, NEAR = 1.2
   const cam = q => { const d = [q[0] - eye[0], q[1] - eye[1], q[2] - eye[2]]; return [dot(d, r), dot(d, u), dot(d, f)] }, scr = ([x, y, z]) => [B.x + B.w / 2 + x * K / z, B.y + B.h / 2 - y * K / z], meet = (a, b) => { const t = (NEAR - a[2]) / (b[2] - a[2]); return a.map((v, i) => v + (b[i] - v) * t) }
   const X0 = -20, Y0 = -20, X1 = (g.canvas.clientWidth || B.x + B.w) + 20, Y1 = Math.max(g.canvas.clientHeight, B.y + B.h) + 20, off = (a, b) => a[0] < X0 && b[0] < X0 || a[0] > X1 && b[0] > X1 || a[1] < Y0 && b[1] < Y0 || a[1] > Y1 && b[1] > Y1 // nothing outside the screen is drawn
@@ -39,8 +39,8 @@ export function ground(g, eye, look, B, c, { w = 1.6, city = true, inside = fals
   /* the field */
   fill(area(round(80, 0)), c.tint); strokes(c.ink, w * .8, [...ring(80, 0), ...ring(80, 1.4)]); strokes(c.line, w, ring(73, 0)); strokes(c.line, w * .8, ring(27.4, 0, 96), [8, 8])
   const s = area([[-9, 0, -79], [9, 0, -79], [9, 8.5, -79], [-9, 8.5, -79]]); if (s.length > 2) { fill(s, c.face); pen(c.ink, w * .8); g.beginPath(); trace(s); g.stroke() }
-  const strip = area([[-1.9, 0, -12.5], [1.9, 0, -12.5], [1.9, 0, 12.5], [-1.9, 0, 12.5]]); fill(strip, c.face); if (strip.length > 2) { pen(c.ink, w); g.beginPath(); trace(strip); g.stroke() }
-  strokes(c.ink, w * .7, [-1, 1].flatMap(d => [[[-1.9, 0, d * 10], [1.9, 0, d * 10]], [[-1.9, 0, d * 8.8], [1.9, 0, d * 8.8]], [[-1.35, 0, d * 10], [-1.35, 0, d * 12]], [[1.35, 0, d * 10], [1.35, 0, d * 12]]]))
+  if (strip) { const mat = area([[-1.9, 0, -12.5], [1.9, 0, -12.5], [1.9, 0, 12.5], [-1.9, 0, 12.5]]); fill(mat, c.face); if (mat.length > 2) { pen(c.ink, w); g.beginPath(); trace(mat); g.stroke() }
+  strokes(c.ink, w * .7, [-1, 1].flatMap(d => [[[-1.9, 0, d * 10], [1.9, 0, d * 10]], [[-1.9, 0, d * 8.8], [1.9, 0, d * 8.8]], [[-1.35, 0, d * 10], [-1.35, 0, d * 12]], [[1.35, 0, d * 10], [1.35, 0, d * 12]]])) }
   if (out) { g.restore(); if (hole.length > 2) { pen(c.ink, w); g.setLineDash([]); g.beginPath(); trace(hole); g.stroke() } if (city && !lite) trees(true) } else if (inside) strokes(c.ink, w * .9, [...ring(107.6, 56), ...ring(107.6, 58.7)])
   g.setLineDash([])
 }
