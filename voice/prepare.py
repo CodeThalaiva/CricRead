@@ -43,7 +43,7 @@ def wanted() -> dict[str, tuple[str, str, str, float]]:
                 add(line, dict.fromkeys(routes.role_of(name, b) for b in (("sports", "shayari") if "shayari" not in boxes else (box,))))
     for file in (sarvam.ROOT / "shared/books").glob("*.json"):
         book = json.loads(file.read_text(encoding="utf-8"))
-        for page in book["pages"] if book.get("checked") else []:      # the shelf shows only checked books
+        for page in book["pages"][:10] if book.get("checked") else []:      # the shelf shows only checked books. After two overs of a long novel the voice is made while they play
             if page.get("line"):
                 add(page["line"], ["sports", "shayari"])
                 if page["line"].get("reply"):

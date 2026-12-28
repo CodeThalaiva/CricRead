@@ -207,8 +207,9 @@ export default function crease(el, game) {
   function share(n, k) { const { h, head } = fitted; for (let right = Math.max(2, Math.floor(n / 2)); ; right++) { const line = h / right, left = k ? right : Math.floor((h - head) / line + .01); if (left + right >= n) return { left, right, line }; } }
   function measure(w, h) {
     const tight = AIR[state.air][0], probe = rule(heading(), w, 21, 30); fitted.head = probe.offsetHeight; probe.remove(); fitted.biggest = SMALL; fitted.lines = {};
-    const n = rule(game.book.pages.map(flow).join(""), w, most, 40);
-    for (let px = most; px >= SMALL; px--) { n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, k) => share(Math.round(x.offsetHeight / 40), k).line >= least)) { fitted.biggest = px; break; } }
+    const full = l => whole(l).join("").length + 45 * whole(l).length, all = game.book.pages.map((l, k) => [k, full(l)]).sort((a, b) => b[1] - a[1]), some = [0, ...all.slice(0, 24).map(([k]) => k)];      // the first page has the title, and the fullest leaves decide for the rest. All 300 of a novel would take seconds
+    const n = rule(some.map(k => flow(game.book.pages[k], k)).join(""), w, most, 40);
+    for (let lo = SMALL, hi = most; lo <= hi;) { const px = (lo + hi) >> 1; n.style.setProperty("--size", px + "px"); const least = px * (px > EASY ? tight : Math.min(tight, 1.42)); if ([...n.children].every((x, i) => share(Math.round(x.offsetHeight / 40), some[i]).line >= least)) { fitted.biggest = px; lo = px + 1; } else hi = px - 1; }
     n.remove();
   }
   function pour(k) {

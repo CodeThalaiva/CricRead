@@ -5,7 +5,7 @@ from helpers import ROOT, book, calls, fake, web
 from books import check_book, make_book, read_file, routes
 from voice import sarvam
 
-@pytest.mark.parametrize("name", ["band-haveli", "super-over"])
+@pytest.mark.parametrize("name", ["band-haveli", "super-over", "hound-of-the-baskervilles", "godaan"])
 def test_every_shelf_book_is_clean(name):
     assert check_book.problems(book(name)) == []
 
@@ -17,7 +17,7 @@ def test_mistakes_are_caught():
 
 def test_shelf():
     r = web.get("/api/books").json()
-    assert [b["id"] for b in r[:2]] == ["super-over", "band-haveli"] and r[0]["overs"] == 1 and r[1]["overs"] == 2 and all(b["minutes"] >= 1 and b["about"] for b in r[:2])
+    assert [b["id"] for b in r[:2]] == ["hound-of-the-baskervilles", "godaan"] and r[-1]["id"] == "band-haveli" and r[-1]["overs"] == 2 and all(b["minutes"] >= 1 and b["about"] for b in r) and "super-over" not in [b["id"] for b in r]
     assert web.get("/api/books/super-over").json()["pages"][0]["page"] == 2 and web.get("/api/books/nope").status_code == 404
 
 def test_no_sentence_is_ever_cut():
@@ -228,6 +228,6 @@ def test_every_page_of_a_book_is_about_equally_full():
     """The letters are as big as the fullest pages allow, so one full pair of pages makes all the others look empty. Counted in lines, because talk is full of short ones."""
     for f in (ROOT / "shared/books").glob("*.json"):
         b = book(f.stem); wide = {"en": 44, "hi": 46, "bn": 48, "mr": 45, "ta": 36, "ml": 33, "te": 34}[b["lang"][:2]]
-        full = [sum(-(-len(t) // wide) for t in p["left"] + p["right"]) for p in b["pages"]][1:]      # the first one shares its page with the title
+        full = [sum(-(-len(t) // wide) for t in p["left"] + p["right"]) for p in b["pages"]][1:-1]      # the first one shares its page with the title, and the last one ends where the story ends
         assert min(full) >= .7 * max(full), (f.stem, full)
         said = [p["line"]["en"].split("! ", 1)[-1] for p in b["pages"] if p.get("line")]; assert len(said) == len(set(said)), f"{f.stem}: he says the same thing twice"

@@ -2,22 +2,19 @@
 The shelf, and a reader's own book: it's read and prepared in the background, and the browser asks every few seconds how far it is.
 Nothing a reader uploads is written to our disk. The file is dropped as soon as its text is out, and the book when the browser has it, or after a day."""
 import json, logging, math, re, threading, time, uuid
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse
 from books import make_book, read_file
 from books.read_file import CantRead
 
 log = logging.getLogger("books")
 router = APIRouter()
 SHELF = Path(__file__).resolve().parent.parent / "shared/books"
-FIRST = ["super-over", "band-haveli", "idgah"]                     # the order on the shelf. Books not named here come after.
-
-def load(book_id: str) -> dict:
-    file = SHELF / f"{re.sub(r'[^a-z0-9-]', '', book_id)}.json"
-    if not file.exists():
-        raise HTTPException(404, "No such book")
-    return json.loads(file.read_text(encoding="utf-8"))
+FIRST, LAST = ["hound-of-the-baskervilles", "godaan"], ["band-haveli"]      # the order on the shelf. All other books stand between them.
+OFF = {"super-over"}                                      # not on the shelf any more, but whoever is reading it can finish it, and the tests play it
 
 def card(b: dict) -> dict:
     """What the shelf shows about a book."""
@@ -25,15 +22,24 @@ def card(b: dict) -> dict:
     return {**{k: b.get(k, "") for k in ("id", "title", "author", "lang", "about", "cover")},
             "leaves": len(b["pages"]), "overs": math.ceil(len(b["pages"]) / 5), "minutes": math.ceil(words / 200 + len(b["pages"]) / 10)}      # 200 words a minute, and a few seconds of stadium after each leaf
 
+@lru_cache(maxsize=100)
+def card_of(file: Path, changed: float) -> dict | None:
+    """A whole novel is a megabyte, too much to read again for every visitor. None: nobody has checked this book."""
+    b = json.loads(file.read_text(encoding="utf-8"))
+    return card(b) if b.get("checked") else None
+
 @router.get("/books")
 def shelf():
     """Only books a person has read and marked checked."""
-    books = [b for b in (load(f.stem) for f in SHELF.glob("*.json")) if b.get("checked")]
-    return [card(b) for b in sorted(books, key=lambda b: (FIRST.index(b["id"]) if b["id"] in FIRST else 99, b["title"]))]
+    books = [c for c in (card_of(f, f.stat().st_mtime) for f in SHELF.glob("*.json") if f.stem not in OFF) if c]
+    return sorted(books, key=lambda b: (FIRST.index(b["id"]) if b["id"] in FIRST else 100 if b["id"] in LAST else 99, b["title"]))
 
 @router.get("/books/{book_id}")
 def one(book_id: str):
-    return load(book_id)
+    file = SHELF / f"{re.sub(r'[^a-z0-9-]', '', book_id)}.json"
+    if not file.exists():
+        raise HTTPException(404, "No such book")
+    return FileResponse(file, media_type="application/json")      # sent as it is, because reading and writing a whole novel again takes seconds on the live server
 
 
 # ---------- your own book ----------

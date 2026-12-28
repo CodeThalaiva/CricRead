@@ -6,9 +6,9 @@ import { bookcase } from './shelf.js'
 import { ground } from './lines.js'
 import { field } from './field.js'
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], still = matchMedia('(prefers-reduced-motion: reduce)').matches, cut = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))), soft = (p, a, b) => { const t = cut(p, a, b); return t * t * (3 - 2 * t) }, mix = (a, b, t) => a + (b - a) * t, PI = Math.PI
-const STORY = 'The phone rang once at 2:17 and stopped. Aarav had slept through it for three nights. On the fourth he was awake, with a chemistry book open on his chest, and he saw the name on the screen before it went dark. One missed call. Aarav. He looked at it for a while. It was his name, and under it was his number.'
+const STORY = 'Mr. Sherlock Holmes, who was usually very late in the mornings, save upon those not infrequent occasions when he was up all night, was seated at the breakfast table. I stood upon the hearth-rug and picked up the stick which our visitor had left behind him the night before. It was a fine, thick piece of wood.'
 /* a title in its own script, for the spine. A book that isn't here shows the title from the server */
-const NAME = { idgah: 'ईदगाह', devdas: 'দেবদাস', 'ponniyin-selvan': 'பொன்னியின் செல்வன்', kanyasulkam: 'కన్యాశుల్కం', indulekha: 'ഇന്ദുലേഖ', 'shyamchi-aai': 'श्यामची आई', kabuliwala: 'কাবুলিওয়ালা' }
+const NAME = { 'hound-of-the-baskervilles': 'Sherlock Holmes', godaan: 'गोदान', idgah: 'ईदगाह', devdas: 'দেবদাস', 'ponniyin-selvan': 'பொன்னியின் செல்வன்', kanyasulkam: 'కన్యాశుల్కం', indulekha: 'ഇന്ദുലേഖ', 'shyamchi-aai': 'श्यामची आई', kabuliwala: 'কাবুলিওয়ালা' }
 const NUM = [12, 24, 36, 48, 50], FLY = [.14, .42], LAND = .345, TURN = [[.53, .545], [.558, .573], [.586, .601], [.614, .629]], SHOT = .702, UPAT = .79, UPLEN = .085, REST = [0, .205, .425, .515, .552, .58, .608, .638, .765, 1], NF = CAM.length
 let shelf = null, books = [], W, H, S, ph, p = 0, raf = 0, clock = 0, shot = 0, seen = 0, last = null, roll = 0, bw, bh, bx, by, P, C, TC, ink = {}, pen, sg
 /* how much scrolling each part of the film takes: [from, to, times]. 1 is the normal speed, less is faster */
