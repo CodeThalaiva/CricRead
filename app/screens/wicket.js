@@ -34,8 +34,8 @@ const FALL = ["-13deg", "11deg", "15deg"], LABEL = { safe: "Safe", call: "Umpire
 
 export default function wicket(el, game) {
   const { art, rules } = game, leaf = game.leaf, three = leaf?.stumps;
-  const next = what => (what?.last ? "finish" : what?.dayDone && game.inn.today === game.inn.target ? "stumps" : "crease");
-  if (!three) { const what = leaf && rules.isWicketBall(leaf.page) ? game.play("badLight") : null; setTimeout(() => game.go(next(what))); return; }      // an uploaded book whose stumps could not be made
+  const next = what => (what?.last ? ["finish"] : what?.dayDone && game.inn.today === game.inn.target && game.inn.target < rules.OVER ? ["stumps"] : ["crease", { over: !!what }]);      // over: the reading page has a strip below the book, where they go on or stop. A day the umpire made shorter ends at once
+  if (!three) { const what = leaf && rules.isWicketBall(leaf.page) ? game.play("badLight") : null; setTimeout(() => game.go(...next(what))); return; }      // an uploaded book whose stumps could not be made
 
   let gone = false, turnNo = 0, silent = 0, beat = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
   el.innerHTML = `<style>${css}</style><div class="wkt"><header><b data-score></b><span data-top></span><span data-review></span></header>
@@ -116,7 +116,7 @@ export default function wicket(el, game) {
       <div class="row">${again ? `<button type="button" class="btn red" data-again>Take the review</button>` : `<button type="button" class="btn red" data-on>${what.kind === "out" ? "Start a new innings here" : "Play on"}</button>`}</div>`);
     say(line); game.sound.play({ safe: "roar", free_hit: "roar", review: "groan", out: "groan" }[what.kind] || "thud", .9);
     const button = $("[data-again]") || $("[data-on]"); button.focus();
-    button.onclick = again ? () => { game.play("useReview"); before = calls; silent = 0; game.sound.hush(.3); question(); ask(game.line("wicket"), 300); } : () => game.go(next(what));
+    button.onclick = again ? () => { game.play("useReview"); before = calls; silent = 0; game.sound.hush(.3); question(); ask(game.line("wicket"), 300); } : () => game.go(...next(what));
     Promise.all([game.ready(line), wait(500)]).then(([l]) => { if (!gone && mine === turnNo) { say(l); game.sound.say(l); } });
   }
   const keys = e => { if (e.key === "ArrowRight" && !e.repeat && e.target.id !== "memory") ($("[data-again]") || $("[data-on]"))?.click(); }; addEventListener("keydown", keys);
