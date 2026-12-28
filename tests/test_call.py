@@ -91,6 +91,12 @@ def test_an_added_book_decides_by_itself_who_phones(monkeypatch):
     monkeypatch.setattr(sarvam, "as_json", lambda *a, **k: {"line": LINE}); monkeypatch.setattr(sarvam, "_note", lambda *a: 1 / 0); r = send("call", **{**C, "read": make_book.words_of(pages[2]), "caller": pages[2]["call"]}).json(); assert r["who"] == "Kirti" and r["line"]["audio"], "the line is live, the caller is from the book"
     monkeypatch.undo(); monkeypatch.setattr(sarvam, "casting", lambda *a: 1 / 0); assert all("call" not in p for p in make_book.make_pages(parts[:3])), "a caller that fails never stops a book"
 
+def test_a_caller_never_makes_up_a_page_number(story, monkeypatch):
+    global LINE
+    real = LINE; LINE = "Hello? The lock just turned! Who is there? I am waiting on page 23."
+    try: assert send("call", **C).status_code == 503
+    finally: LINE = real
+
 def test_everybody_in_an_added_book_keeps_their_voice(monkeypatch):
     cast = {}; one = {"who": "Mini", "moment": "Mini hides a coin.", "hook": "Who saw me?", "mood": "scared"}
     first = sarvam._caller(one, READ, cast); monkeypatch.setattr(sarvam, "client", None); assert sarvam._caller({**one, "hook": "Where do I hide it?"}, READ, cast)["role"] == first["role"]

@@ -383,7 +383,7 @@ def phone(read: str, lang: str, names: list[str] = [], name: str = "Batter", kep
         note = _caller(note, read)
     role, facts = note["role"], {"WHAT HAS JUST HAPPENED TO YOU": note["moment"], "THE QUESTION YOU CAN'T STOP THINKING ABOUT": note["hook"], "YOU FEEL": note["mood"]}
     a = "a woman" if role in ("woman", "girl") else "a man"
-    line = best([together.submit(says, P.PHONE.format(who=note["who"], a=a), P.PHONE_JOB.format(end=random.choice(P.PHONE_ENDS)), lang, role, facts, name=name, read=f"{note['who']} is on the phone and says I. {note['moment']} {note['hook']}", most=28, examples=[P.PHONE_EXAMPLE], must=r"\?.*\?") for _ in range(tries())], 8)
+    line = best([together.submit(says, P.PHONE.format(who=note["who"], a=a), P.PHONE_JOB.format(end=random.choice(P.PHONE_ENDS)), lang, role, facts, name=name, read=f"{note['who']} is on the phone and says I. {note['moment']} {note['hook']}", most=28, examples=[P.PHONE_EXAMPLE], must=r"^(?!.*\bpage \d).*\?.*\?") for _ in range(tries())], 8)      # it once waited "on page 23"
     return line and {"who": note["roman"] if lang in ("hi-IN", "en-IN") else note["who"], "role": role, "line": line}
 
 def now(read: str, lang: str) -> dict | None:
