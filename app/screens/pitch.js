@@ -3,8 +3,8 @@
 const KINDS = ".pdf,.epub,.txt,.md,.png,.jpg,.jpeg,.webp", MOST = 25e6;
 const BALL = { length: "Good length", full_toss: "Full toss", yorker: "Yorker", bouncer: "Bouncer", slower: "Slower one", googly: "Googly" }, RUNS = { 2: 2, 4: 4, 6: 6, 8: 1, 0: "W" };
 const NUMBER = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], some = (n, what) => `${NUMBER[n] || n} ${what}${n === 1 ? "" : "s"}`;
-const TICK = '<svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex:none"><path d="M3 14 L10 21 L21 7" fill="none" stroke="#0E5A3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const WAIT = '<svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex:none"><circle cx="12" cy="14" r="5" fill="none" stroke="#86A494" stroke-width="3"/></svg>';
+const TICK = '<svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex:none"><path d="M3 14 L10 21 L21 7" fill="none" stroke="#0B4A30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const WAIT = '<svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true" style="flex:none"><circle cx="12" cy="14" r="5" fill="none" stroke="#6FA88C" stroke-width="3"/></svg>';
 
 export default function pitch(el, game) {
   const { art, state, api } = game, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,7 +41,7 @@ export default function pitch(el, game) {
     <header><span class="brand">${art.brand}</span><button type="button" class="link" data-home>Back to the shelf</button></header>
 
     <main data-form-page>
-      <h1>Read your own book</h1>
+      <h1 class="thick">Roll your <i>own pitch</i></h1>
       <form data-form novalidate style="flex:999 1 560px;min-width:0;display:grid;gap:18px;align-content:start">
         <p class="oops" data-oops role="alert" hidden></p>
         <label class="drop"><input type="file" name="files" multiple accept="${KINDS}" aria-describedby="kinds">${art.pages()}<b data-chosen>${matchMedia("(pointer:fine)").matches ? "Drop your book here, or click to choose" : "Tap to choose your book"}</b><span class="soft" id="kinds">A PDF, EPUB, text file, or photos of the pages in order. Up to 25 MB.</span></label>

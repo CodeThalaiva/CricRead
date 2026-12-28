@@ -1,5 +1,7 @@
 # Design decisions
 
+**28 December: the new look, "a stadium of books", chosen by Ansh.** Pitch green and ball red, thick letters with a hard layer below, buttons that go down, and another place in the stadium behind each screen. Colours and buttons: `app/core/base.css`. The layout of each screen: `app/core/stadium.css`. What lies behind it: `app/core/place.js`. Where the older notes below say something else about looks, this wins.
+
 "Locked" is final. Never change it without asking. How we work: `docs/design-playbook.md`.
 
 | Date | What | Options shown | Chosen | Why, in the user's words | Status |

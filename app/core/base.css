@@ -1,10 +1,10 @@
 /* The look. Colours, type and the few pieces every screen shares. Each screen keeps its own styles in its own file. */
 @import url("fonts.css");
-:root {                                                             /* The locked look, "Big words": docs/design-decisions.md */
-  --bg: #E3EDE7; --field: #CFE0D6; --face: #FFFFFF;                 /* the page, the grass, and anything solid: books, paper, stumps */
-  --ink: #0F2A1E; --quiet: #86A494; --ink-soft: #4A6156;            /* words and the pen line, the quiet line, small text */
-  --green: #0E5A3A; --ball: #C8162C;                                /* green: the main button and links. Red: the ball, and what counts right now: the score, the digit, a wicket */
-  --pen: 2px solid var(--ink);                                      /* the outline of every solid thing */
+:root {                                                             /* The look: a stadium of books. Pitch green and ball red, thick letters and buttons with a dark layer below */
+  --bg: #E9F6EC; --field: #BFEBD6; --face: #FFFFFF; --mint: #8FE3BE; --grass: #2BA76F; --cream: #FFF6E0;                 /* the page, the grass, and anything solid: books, paper, stumps */
+  --ink: #07301F; --quiet: #6FA88C; --ink-soft: #24523D;            /* words and the pen line, the quiet line, small text */
+  --green: #0B4A30; --ball: #E0263F;                                /* green: the main button and links. Red: the ball, and what counts right now: the score, the digit, a wicket */
+  --pen: 3px solid var(--ink); --low: 0 7px 0 var(--ink); --thick: 0 .02em 0 var(--ink), 0 .04em 0 var(--ink), 0 .06em 0 var(--ink), 0 .08em 0 var(--ink), 0 .1em 0 var(--ink), 0 .12em 0 var(--ink);                                     /* the outline of every solid thing */
   --side: max(clamp(20px, 4.4vw, 64px), calc(50vw - 660px));        /* the empty space on the left and the right */
   --title: "Funnel Display", Indic, "Nirmala UI", system-ui, sans-serif;     /* big words, scores */
   --ui: "Funnel Display", Mukta, Indic, "Nirmala UI", system-ui, sans-serif;   /* everything else */
@@ -19,43 +19,46 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 input:focus-visible, select:focus-visible { outline-color: var(--green); outline-offset: -3px; }
-select { appearance: none; background: var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230F2A1E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 7 7l5.500-5.500'/%3E%3C/svg%3E") no-repeat right 18px center !important; padding-right: 42px !important; text-overflow: ellipsis; }
+select { appearance: none; background: var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2307301F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 7 7l5.500-5.500'/%3E%3C/svg%3E") no-repeat right 18px center !important; padding-right: 42px !important; text-overflow: ellipsis; }
 [hidden] { display: none !important; }
-.big { margin: 0; font: 450 min(8.2vw, 15.5vh, 124px)/.95 var(--title); letter-spacing: -.03em; text-wrap: balance; overflow-wrap: break-word; }
+.big { margin: 0; font: 800 min(7.2vw, 13.5vh, 108px)/1 var(--title); letter-spacing: -.035em; text-wrap: balance; overflow-wrap: break-word; }
 @media (max-width: 760px) { .big { font-size: 13vw; } }
 .brand { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font: 600 18px/1.3 var(--ui); letter-spacing: -.02em; text-decoration: none; }
 
 /* .btn is an outline. .red is the one main button of a screen, and it is green: the name stays because the automatic test presses it */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; border: 0; border-radius: 99px; background: var(--face); box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); font: 600 17px/1.2 var(--ui); padding: 10px 24px; text-decoration: none; transition: transform .16s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; border: 2.5px solid var(--ink); border-radius: 15px; background: var(--face); box-shadow: 0 6px 0 var(--ink); color: var(--ink); font: 700 17px/1.2 var(--ui); padding: 8px 22px; margin-bottom: 6px; text-decoration: none; transition: transform .12s, box-shadow .12s; }
 .btn.white, .btn[aria-pressed=true] { background: var(--ink); color: var(--face); }
-.btn.red { min-height: 56px; background: var(--green); box-shadow: none; color: #fff; padding: 10px 28px; }
-.btn:active { transform: translateY(2px); }
+.btn.red { min-height: 56px; background: var(--ball); box-shadow: 0 7px 0 var(--ink), inset 0 2px 0 #ffffff59; color: #fff; padding: 8px 28px; }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 .btn:disabled { opacity: .5; cursor: default; }
 .link { min-height: 44px; border: 0; padding: 0; background: none; color: inherit; font: 600 17px/1.2 var(--ui); text-decoration: underline; text-decoration-thickness: 1.6px; text-underline-offset: 6px; }
-.box { display: block; width: 100%; min-height: 56px; border: 0; border-radius: 28px; padding: 0 24px; background: var(--face); box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); font-size: 18px; }
+.box { display: block; width: 100%; min-height: 56px; border: 0; border-radius: 14px; padding: 0 20px; background: var(--face); box-shadow: inset 0 0 0 2.5px var(--ink); color: var(--ink); font-size: 18px; }
 kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 34px; border: 2px solid var(--quiet); border-radius: 8px; padding: 4px 10px; font: 600 16px/1 var(--ui); }
-.said { background: var(--face); border-radius: 14px; box-shadow: inset 0 0 0 2px var(--ink); padding: 14px 22px; }
+.said { background: var(--face); border-radius: 14px; box-shadow: inset 0 0 0 2.5px var(--ink); padding: 14px 22px; }
 .said small { display: flex; justify-content: space-between; gap: 20px; font-size: 16px; color: var(--ink-soft); }
 .said b { display: block; font-weight: 600; font-size: 28px; line-height: 1.3; min-height: 1.3em; }
 .said i { font-style: normal; color: var(--ink-soft); }
+
+/* Thick letters with a hard layer below: the big words of a screen. <i> is the red part */
+:is(.big, .thick) { color: #fff; font-weight: 800; -webkit-text-stroke: .085em var(--ink); paint-order: stroke fill; text-shadow: var(--thick); } :is(.big, .thick) i { font-style: normal; color: var(--ball); }
+#place { position: fixed; z-index: -1; inset: 0; pointer-events: none; } #place svg { display: block; width: 100%; height: 100%; }
+body:not([data-screen=crease]) .brand { font-weight: 800; }
 
 /* the over: five dots. Use art.dots(game) */
 /* the menu, a scoreboard: core/menu.js. On a phone it hangs at the bottom, where a thumb finds it */
 .bar { flex: none; display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 var(--side); border-bottom: 1px solid var(--quiet); }
 header > [data-results] { margin-left: auto; margin-right: 26px; }
-nav.menu.menu { flex: none; display: flex; gap: 4px !important; background: var(--ink); border-radius: 10px; padding: 5px; }
-.menu > * { position: relative; display: block; min-width: 0; height: 42px; border: 0; border-radius: 6px; padding: 0 20px; background: #24392f; color: #fff; font: 600 17px/42px var(--ui); text-decoration: none; white-space: nowrap; }
+nav.menu.menu { flex: none; display: flex; gap: 4px !important; background: var(--green); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 6px 0 var(--ink); padding: 4px; }
+.menu > * { position: relative; display: block; min-width: 0; height: 38px; border: 0; border-radius: 9px; padding: 0 17px; background: none; color: #fff; font: 700 16px/38px var(--ui); text-decoration: none; white-space: nowrap; }
 .menu > [data-login] { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-.menu > [aria-current] { background: var(--face); color: var(--ink); }
-.menu > *::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: linear-gradient(90deg, var(--ink) 6px, transparent 0 calc(100% - 6px), var(--ink) 0); }
-.menu > :focus-visible { outline: 3px solid #fff; outline-offset: -4px; } .menu > [aria-current]:focus-visible { outline-color: var(--ink); }
-@media (hover: hover) { .menu > :not([aria-current]):hover { background: var(--green); } }
+.menu > [aria-current] { background: var(--ball); color: #fff; }
+.menu > :focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+@media (hover: hover) { .menu > :not([aria-current]):hover { background: #177A50; } }
 @media (max-height: 760px) and (min-width: 761px) { .bar { height: 52px; } nav.menu.menu { padding: 4px; } .menu > * { height: 36px; font-size: 16px; line-height: 36px; } }
 @media (max-width: 760px) {
   .bar { height: 60px; } header > [data-results] { margin-right: 0; }
   nav.menu.menu { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: 12px; }
   .menu > * { flex: 1 0 auto; height: 46px; padding: 0 6px; font-size: min(15px, 4vw); line-height: 46px; text-align: center; } .menu > [data-login] { flex-shrink: 1; max-width: none; }
-  .menu > *::after { content: none; }
   #screen:has(.menu):not(:has(.innings, .login)) { padding-bottom: 80px; }      /* so that nothing ends up under it. Those two end in red, and leave the room themselves */
 }
 
@@ -67,7 +70,7 @@ nav.menu.menu { flex: none; display: flex; gap: 4px !important; background: var(
 @media (max-width: 760px) { .btn.red { flex: 1 1 auto; } .horizon svg { width: 156%; margin-left: -28%; } }
 
 .dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; font: 450 18px/1 var(--title); }
-.dots li { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--quiet); }
+.dots li { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--face); box-shadow: inset 0 0 0 2.5px var(--ink); font-weight: 700; }
 .dots .done { background: var(--green); box-shadow: none; color: #fff; }
 .dots .now { box-shadow: inset 0 0 0 3px var(--ball); color: var(--ball); }
 .dots .just { background: var(--ball); box-shadow: none; color: #fff; }

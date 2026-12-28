@@ -1,7 +1,7 @@
 /* YOUR INNINGS ON RADIO, after the last page. The locked look: docs/screens/13-radio.png
    The commentator opens, then the biggest shot from the beginning, the middle and the end of the book, then he says goodbye. The words are the lines that were written for those pages, so nothing about the story is made up here.
    The record: one line for every scoring page, in the order they were read. White is what plays now. */
-const RED = "#C8162C", LIGHT = "#7FB39A", INK = "#0F2A1E";
+const RED = "#E0263F", LIGHT = "#7FB39A", INK = "#07301F";
 const css = `
 .reel{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.reel main{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:20px 72px;padding:3.4vh var(--side)}
 .reel .left{flex:1 1 440px;min-width:0;max-width:560px}.reel .left>*{margin:0}.reel h1{font:450 min(6vw,10vh,78px)/.96 var(--title);letter-spacing:-.03em}.reel .soft{color:var(--ink-soft)}.reel .left>.soft{margin-top:1.6vh;font-size:18px}
@@ -32,9 +32,9 @@ function record(art, game, picks) {
   const shots = game.inn.shots.filter(s => s.no === game.inn.no && s.runs > 0), R = 296, r0 = 108, len = { 1: .42, 2: .56, 4: .8, 6: .97 }, thin = Math.min(1, 16 / shots.length); let g = "";
   for (let r = r0 + 16; r < R - 7; r += 9) g += `<circle r="${r}" fill="none" stroke="#2E5141" stroke-width="1.300"/>`;
   shots.forEach((s, i) => { const a = (i / shots.length * 360 - 84) * Math.PI / 180, r1 = r0 + (R - r0 - 24) * len[s.runs], at = r => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`, big = s.runs > 3, k = picks.findIndex(p => p.page === s.page), [x, y] = at(r1).split(" ");
-    g += `<g data-shot="${k}"><title>Page ${s.page}: ${s.runs}</title><path d="M${at(r0 + 8)}L${at(r1)}" stroke="${big ? RED : LIGHT}" stroke-width="${((big ? 6 : 4) * thin).toFixed(1)}" stroke-linecap="round"/>${k < 0 ? "" : `<circle cx="${x}" cy="${y}" r="19" fill="${big ? RED : "#0E5A3A"}"/><text x="${x}" y="${+y + 5.500}" text-anchor="middle" font-size="${s.page > 99 ? 12 : 15}" fill="#fff">${s.page}</text>`}</g>`; });
+    g += `<g data-shot="${k}"><title>Page ${s.page}: ${s.runs}</title><path d="M${at(r0 + 8)}L${at(r1)}" stroke="${big ? RED : LIGHT}" stroke-width="${((big ? 6 : 4) * thin).toFixed(1)}" stroke-linecap="round"/>${k < 0 ? "" : `<circle cx="${x}" cy="${y}" r="19" fill="${big ? RED : "#0B4A30"}"/><text x="${x}" y="${+y + 5.500}" text-anchor="middle" font-size="${s.page > 99 ? 12 : 15}" fill="#fff">${s.page}</text>`}</g>`; });
   const name = [...(game.state.name || "Batter")], title = [...game.book.title];
-  return `<svg viewBox="-300 -300 600 600" role="img" aria-label="Your innings as a record: ${shots.length} scoring pages, ${game.inn.runs} not out" font-family="Funnel Display, Indic, sans-serif" font-weight="600"><circle r="${R}" fill="${INK}"/>${g}<circle r="${r0}" fill="${RED}"/><circle r="${r0 - 9}" fill="none" stroke="#F3B4BB" stroke-width="1.300"/><circle r="7" fill="#E3EDE7"/>
+  return `<svg viewBox="-300 -300 600 600" role="img" aria-label="Your innings as a record: ${shots.length} scoring pages, ${game.inn.runs} not out" font-family="Funnel Display, Indic, sans-serif" font-weight="600"><circle r="${R}" fill="${INK}"/>${g}<circle r="${r0}" fill="${RED}"/><circle r="${r0 - 9}" fill="none" stroke="#FFC7CE" stroke-width="1.300"/><circle r="7" fill="#E9F6EC"/>
     <g fill="#fff" text-anchor="middle"><text y="-32" font-size="${Math.min(35, 260 / name.length)}" letter-spacing="-1">${art.esc(name.join(""))}</text><text y="50" font-size="46" letter-spacing="-2">${game.inn.runs}*</text><text y="76" font-size="${Math.min(20, 270 / title.length).toFixed(1)}" font-weight="400" font-family="Literata, Kitab, serif">${art.esc(title.length > 24 ? title.slice(0, 23).join("") + "…" : game.book.title)}</text></g></svg>`;
 }
 

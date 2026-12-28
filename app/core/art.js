@@ -3,21 +3,24 @@
    Pictures of each one in use are in docs/screens. */
 import { over } from "./rules.js";
 const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const INK = "#0F2A1E", QUIET = "#86A494", FIELD = "#CFE0D6", GREEN = "#0E5A3A", RED = "#C8162C", FONT = "Funnel Display, Indic, sans-serif";
+const INK = "#07301F", QUIET = "#6FA88C", FIELD = "#BFEBD6", GREEN = "#0B4A30", RED = "#E0263F", MINT = "#8FE3BE", GRASS = "#2BA76F", CREAM = "#FFF6E0", WOOD = "#FFE9BD", SHADE = "#E9C27D", FONT = "Funnel Display, Indic, sans-serif";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export { esc };                                          // use it on anything a reader or a file typed: ${art.esc(book.title)}
 
-/* The people in the stands. card: what some of them hold up, such as "6". wild: 0 (sitting) to 1 (all arms up).
+/* A book that stands: x, y is its foot on the left. The colour of its bands follows from its own colour */
+export const TONES = ["#ffffff", RED, GREEN, MINT, "#177A50"];
+export const spine = (x, y, w, h, c, line = 2.6) => { const on = c === "#ffffff" || c === MINT || c === CREAM ? INK : "#fff", f = v => v.toFixed(1); return `<rect x="${f(x)}" y="${f(y - h)}" width="${f(w)}" height="${f(h)}" rx="4" fill="${c}" stroke="${INK}" stroke-width="${line}"/><path d="M${f(x + 6)} ${f(y - h * .87)}h${f(w - 12)}M${f(x + 6)} ${f(y - h * .81)}h${f(w - 12)}M${f(x + 6)} ${f(y - h * .12)}h${f(w - 12)}" stroke="${on}" stroke-width="${line * .85}"/>`; };
+
+/* The stands: every seat is a book, and the books jump. card: what some of them hold up, such as "6". wild: 0 (sitting) to 1.
    Put it inside <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">...</svg> */
-export function crowd({ rows = 5, cols = 25, dx = 61, dy = 66, top = 88, size = 1.5, wild = .7, card = "", seed = 29 } = {}) {
-  const r = random(seed); let people = "", cards = "";
-  for (let row = 0; row < rows; row++) for (let c = 0; c < cols; c++) {
-    const t = `translate(${(c * dx + (row % 2 ? dx / 2 : 0) - 6 + r() * dx / 6).toFixed(1)} ${(top + row * dy + r() * 8).toFixed(1)}) scale(${size})`, d = `animation-delay:${(-r() * .84).toFixed(2)}s`;
-    const holds = card && r() < .13, up = r() < wild * .3, arms = holds ? "M-13 32 L-17 -12 M13 32 L17 -12" : up ? "M-13 32 L-24 -7 M13 32 L24 -7" : "";
-    people += `<g transform="${t}"><g${wild ? ` class="jump" style="${d}"` : ""} stroke="${QUIET}" stroke-width="1.3" stroke-linecap="round" fill="#fff">${arms ? `<path d="${arms}" fill="none" stroke-width="1.6"/>` : ""}<path d="M-17 58 Q-17 21 0 21 Q17 21 17 58Z"/><circle cy="8" r="11"/></g></g>`;
-    if (holds) { const w = 24 + String(card).length * 17; cards += `<g transform="${t}"><g class="jump" style="${d}"><rect x="${-w / 2}" y="-52" width="${w}" height="40" rx="5" fill="#fff" stroke="${INK}" stroke-width="1.6"/><text y="-21" text-anchor="middle" font-family="${FONT}" font-weight="600" font-size="31" fill="${RED}">${esc(card)}</text></g></g>`; }
-  }
-  return people + cards;
+export function crowd({ wild = .7, card = "", seed = 29 } = {}) {
+  const r = random(seed); let books = `<path d="M0 0H1440V400H0Z" fill="#0F5F3F"/>`, cards = "";
+  for (let row = 0; row < 4; row++) { const foot = 118 + row * 98; books += `<path d="M0 ${foot}H1440V${foot + 98}H0Z" fill="${row % 2 ? "#0F5F3F" : GREEN}"/><path d="M0 ${foot}H1440" stroke="${INK}" stroke-width="4"/>`;
+    for (let x = -10 - r() * 20; x < 1440;) { const w = 34 + r() * 26, h = 62 + r() * 34, holds = card && r() < .11, d = `animation-delay:${(-r() * .84).toFixed(2)}s`, up = r() < wild;
+      books += `<g><g${wild && up ? ` class="jump" style="${d}"` : ""}>${spine(x, foot, w, h, TONES[Math.floor(r() * 5)])}</g></g>`;
+      if (holds) { const cw = 30 + String(card).length * 20; cards += `<g transform="translate(${(x + w / 2).toFixed(1)} ${(foot - h).toFixed(1)})"><g class="jump" style="${d}"><rect x="${-cw / 2}" y="-48" width="${cw}" height="50" rx="8" fill="#fff" stroke="${INK}" stroke-width="3.5"/><text y="-10" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="40" fill="${RED}">${esc(card)}</text></g></g>`; }
+      x += w + 3; } }
+  return books + cards;
 }
 
 /* The dark crowd holding up EK PANNA AUR! Put it inside <svg viewBox="0 0 1440 250" preserveAspectRatio="xMidYMax slice">. The cards have the class "word", so you can bring them up later. */
@@ -69,8 +72,8 @@ export const presenter = () => `<svg viewBox="0 0 270 380" role="img" aria-label
 /* A page with its number. The last digit counts, so it is red and the ball lies under it */
 export function paper(page) {
   const s = String(page), rest = s.slice(0, -1), size = rest.length > 1 ? 150 : 200;
-  return `<svg viewBox="0 0 300 390" role="img" aria-label="Page ${s}. The last digit is ${s.at(-1)}" style="display:block;width:100%"><path d="M12 6 H288 V384 H12Z" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M42 48 H258 M42 72 H258 M42 96 H258 M42 120 H190" stroke="${QUIET}" stroke-width="2" stroke-linecap="round"/>
-    <text x="150" y="300" text-anchor="middle" font-family="${FONT}" font-weight="600" font-size="${size}" letter-spacing="-8"><tspan fill="#fff" stroke="${QUIET}" stroke-width="2">${rest}</tspan><tspan fill="${RED}">${s.at(-1)}</tspan></text>${seam(rest ? 150 + size * .3 : 150, 345, 17)}</svg>`;
+  return `<svg viewBox="0 0 300 390" role="img" aria-label="Page ${s}. The last digit is ${s.at(-1)}" style="display:block;width:100%"><path d="M12 6 H288 V384 H12Z" fill="${INK}" transform="translate(0 0)"/><path d="M12 6 H288 V372 H12Z" fill="${CREAM}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M42 48 H258 M42 72 H258 M42 96 H258 M42 120 H190" stroke="${QUIET}" stroke-width="2" stroke-linecap="round"/>
+    <text x="150" y="300" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="${size}" letter-spacing="-10"><tspan fill="${MINT}">${rest}</tspan><tspan fill="${RED}">${s.at(-1)}</tspan></text>${seam(rest ? 150 + size * .3 : 150, 334, 17)}</svg>`;
 }
 const seam = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(20)"><circle r="${r}" fill="${RED}"/><path d="M${-r * .14} ${-r * .95} V${r * .95} M0 ${-r * .97} V${r * .97} M${r * .14} ${-r * .95} V${r * .95}" stroke="#fff" stroke-width="${(r * .055).toFixed(2)}" stroke-linecap="round"/></g>`;
 
@@ -80,28 +83,27 @@ export function wheel(shots, { faded = false, bright = false } = {}) {
   const len = { 1: 112, 2: 176, 4: 264, 6: 298 }, today = shots.filter(s => s.today), few = today.length <= 6; let old = "", fresh = "";
   for (const s of shots) {
     const a = ((s.page / 2 - 1) * 137.5 - 70) * Math.PI / 180, x = (320 + Math.cos(a) * len[s.runs]).toFixed(1), y = (320 + Math.sin(a) * len[s.runs]).toFixed(1), d = `M320 320 L${x} ${y}`;
-    if ((s.today || bright) && !faded) fresh += `<g><title>Page ${s.page}: ${s.runs}</title><path d="${d}" stroke="${s.runs > 3 ? RED : GREEN}" stroke-width="${s.runs > 3 ? 5 : 3}" stroke-linecap="round"/>${few && !bright ? `<circle cx="${x}" cy="${y}" r="21" fill="#fff" stroke="${INK}" stroke-width="2.4"/><text x="${x}" y="${+y + 7}" text-anchor="middle" font-family="${FONT}" font-weight="600" font-size="20" fill="${INK}">${s.page}</text>` : `<circle cx="${x}" cy="${y}" r="8" fill="${s.runs > 3 ? RED : GREEN}"/>`}</g>`;
+    if ((s.today || bright) && !faded) fresh += `<g><title>Page ${s.page}: ${s.runs}</title><path d="${d}" stroke="${INK}" stroke-width="${s.runs > 3 ? 11 : 8}" stroke-linecap="round"/><path d="${d}" stroke="${s.runs > 3 ? RED : "#fff"}" stroke-width="${s.runs > 3 ? 6 : 4}" stroke-linecap="round"/>${few && !bright ? `<circle cx="${x}" cy="${y}" r="21" fill="#fff" stroke="${INK}" stroke-width="2.4"/><text x="${x}" y="${+y + 7}" text-anchor="middle" font-family="${FONT}" font-weight="600" font-size="20" fill="${INK}">${s.page}</text>` : `<circle cx="${x}" cy="${y}" r="8" fill="${s.runs > 3 ? RED : GREEN}"/>`}</g>`;
     else old += `<g><path d="${d}" stroke="${QUIET}" stroke-width="2" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${QUIET}" stroke-width="2"/></g>`;
   }
-  return `<svg viewBox="0 0 640 640" role="img" aria-label="Your wagon wheel: ${shots.length} scoring pages, ${today.length} of them today" style="display:block;width:100%"><circle cx="320" cy="320" r="296" fill="${FIELD}" stroke="${INK}" stroke-width="2.4"/><circle cx="320" cy="320" r="266" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="320" cy="320" r="150" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="7 9"/><rect x="304" y="268" width="32" height="104" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M304 284 H336 M304 356 H336" stroke="${INK}" stroke-width="2"/><g fill="none">${old}${fresh}</g>${seam(320, 320, 13)}</svg>`;
+  return `<svg viewBox="0 0 640 640" role="img" aria-label="Your wagon wheel: ${shots.length} scoring pages, ${today.length} of them today" style="display:block;width:100%"><circle cx="320" cy="320" r="296" fill="${faded ? FIELD : GRASS}" stroke="${INK}" stroke-width="7"/>${faded ? "" : `<g fill="#fff" opacity=".12">${[-3, -1, 1].map(k => { const a = k * 98.6, y = v => Math.sqrt(Math.max(0, 293 ** 2 - v ** 2)); return `<path d="M${320 + a} ${320 - y(a)}V${320 + y(a)}L${320 + a + 98} ${320 + y(a + 98)}V${320 - y(a + 98)}Z"/>`; }).join("")}</g>`}<circle cx="320" cy="320" r="266" fill="none" stroke="#fff" stroke-width="4"/><circle cx="320" cy="320" r="150" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 9"/><rect x="304" y="268" width="32" height="104" fill="${CREAM}" stroke="${INK}" stroke-width="2"/><path d="M304 284 H336 M304 356 H336" stroke="${INK}" stroke-width="2"/><g fill="none">${old}${fresh}</g>${seam(320, 320, 13)}</svg>`;
 }
 
 /* Three stumps. With no calls they stand and wait. With calls such as ["safe", "call", "gone"], each shows what happened to it.
    To show them one after another, draw it three times: ["safe", "", ""], then ["safe", "call", ""], then all three.
    Nothing moves yet. Animate the classes: .stump.gone falls, .stump.call wobbles, .bail.off flies, .ball rolls in. */
 export function stumps(calls) {
-  const X = [122, 360, 598], one = (x, c) => `<g class="stump ${c || ""}" style="transform-origin:${x}px 476px"><path d="M${x - 17} 476 V80 Q${x - 17} 63 ${x} 63 Q${x + 17} 63 ${x + 17} 80 V476Z" fill="#fff" stroke="${c === "gone" ? QUIET : INK}" stroke-width="2.6"/><path d="M${x - 17} 128 H${x + 17} M${x - 17} 142 H${x + 17} M${x - 17} 156 H${x + 17} M${x - 17} 170 H${x + 17}" stroke="${c === "gone" ? QUIET : RED}" stroke-width="3"/><path d="M${x + 8} 184 V466" stroke="${QUIET}" stroke-width="1.6"/>${c === "safe" ? `<circle cx="${x}" cy="250" r="27" fill="${GREEN}"/><path d="M${x - 12} 251 L${x - 3} 260 L${x + 13} 241" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</g>`;
-  const bail = (x, a, b) => `<g class="bail ${a === "gone" || b === "gone" ? "off" : ""}" style="transform-origin:${x + 119}px 53px"><rect x="${x + 2}" y="46" width="234" height="15" rx="7.5" fill="#fff" stroke="${INK}" stroke-width="2.4"/></g>`;
-  return `<svg viewBox="0 0 720 560" role="img" aria-label="${calls ? "The stumps: " + calls.map(c => ({ safe: "standing", call: "wobbling but standing", gone: "fallen" })[c] || "still to come").join(", ") : "Three stumps, with the bails on"}" style="display:block;width:100%;overflow:visible"><path d="M150 560 L236 400 H484 L570 560Z" fill="#fff" stroke="${INK}" stroke-width="2.2"/><path d="M-20 476 H740" stroke="${INK}" stroke-width="2.4"/>
-    ${X.map((x, i) => one(x, calls?.[i])).join("")}${bail(118, calls?.[0], calls?.[1])}${bail(364, calls?.[1], calls?.[2])}<g class="ball">${seam(516, 512, 32)}</g></svg>`;
+  const X = [122, 360, 598], one = (x, c) => `<g class="stump ${c || ""}" style="transform-origin:${x}px 476px"><g stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M${x - 31} 476V96Q${x - 31} 66 ${x} 66Q${x + 31} 66 ${x + 31} 96V476Z" fill="${WOOD}"/><path d="M${x + 9} 472V71Q${x + 28} 76 ${x + 28} 97V472Z" fill="${SHADE}" stroke="none"/><path d="M${x - 31} 122H${x + 31}V140H${x - 31}ZM${x - 31} 158H${x + 31}V176H${x - 31}Z" fill="${RED}"/><path d="M${x - 11} 200V452" stroke-width="3.5" opacity=".3" stroke-linecap="round"/></g></g>`;
+  const bail = (x, a, b) => `<g class="bail ${a === "gone" || b === "gone" ? "off" : ""}" style="transform-origin:${x + 119}px 56px" fill="${WOOD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"><path d="M${x + 8} 50H${x + 66}Q${x + 72} 42 ${x + 84} 42H${x + 154}Q${x + 166} 42 ${x + 172} 50H${x + 230}V63H${x + 172}Q${x + 166} 71 ${x + 154} 71H${x + 84}Q${x + 72} 71 ${x + 66} 63H${x + 8}Z"/><path d="M${x + 107} 42V71M${x + 131} 42V71" stroke-width="4"/></g>`;
+  return `<svg viewBox="0 0 720 560" role="img" aria-label="${calls ? "The stumps: " + calls.map(c => ({ safe: "standing", call: "wobbling but standing", gone: "fallen" })[c] || "still to come").join(", ") : "Three stumps, with the bails on"}" style="display:block;width:100%;overflow:visible"><path d="M-3000 430 Q360 392 3720 430 V2400 H-3000Z" fill="${GRASS}" stroke="${INK}" stroke-width="6"/><path d="M4 424 H716 L1010 1300 H-290Z" fill="${CREAM}" stroke="${INK}" stroke-width="6"/><path d="M-12 500 H732" stroke="${INK}" stroke-width="4" opacity=".35"/>${X.map(x => `<ellipse cx="${x + 34}" cy="477" rx="62" ry="11" fill="${INK}" opacity=".28"/>`).join("")}
+    ${X.map((x, i) => one(x, calls?.[i])).join("")}${bail(122, calls?.[0], calls?.[1])}${bail(360, calls?.[1], calls?.[2])}<g class="ball">${seam(660, 524, 30)}</g></svg>`;
 }
 
 /* The heavy roller on the pitch. done: 0 to 1, how much of the pitch is ready. Call it again as the book gets ready, or move [data-go] and turn [data-wheel] yourself. */
 export function roller(done = 0) {
-  const x = Math.round(1040 * done), to = 176 + x;
-  return `<svg viewBox="0 0 1440 330" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A heavy roller. ${Math.round(done * 100)}% of the pitch is ready" style="display:block;width:100%;height:100%;overflow:visible"><path d="M-2000 288 H3440" stroke="${INK}" stroke-width="2.4"/><rect x="96" y="236" width="1248" height="52" fill="${FIELD}" stroke="${INK}" stroke-width="2"/><path d="M${Math.min(1330, to + 30)} 262 H1330" stroke="${QUIET}" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/><rect x="96" y="236" width="${to - 96}" height="52" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M150 236 V288 M166 236 V288" stroke="${INK}" stroke-width="2"/>
-    ${[106, 119, 132].map(v => `<rect x="${v}" y="142" width="8" height="112" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/>`).join("")}
-    <g transform="translate(${x} 0)"><g data-go><path d="M176 170 L64 96 M64 96 L44 122" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 170 L64 96 M64 96 L44 122" fill="none" stroke="#fff" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="176" cy="170" r="80" fill="#fff" stroke="${INK}" stroke-width="2.6"/><circle cx="176" cy="170" r="66" fill="none" stroke="${QUIET}" stroke-width="2"/><g data-wheel style="transform-box:fill-box;transform-origin:center"><circle cx="176" cy="170" r="66" fill="none"/><path d="M176 104 V236 M110 170 H242" stroke="${QUIET}" stroke-width="2"/></g>${seam(176, 170, 15)}</g></g></svg>`;
+  const x = Math.round(1040 * done), to = 176 + x, three = a => [0, 13, 26].map(v => `<rect x="${a + v}" y="146" width="9" height="104" rx="4.500" fill="${CREAM}" stroke="${INK}" stroke-width="3.5"/>`).join("");
+  return `<svg viewBox="0 0 1440 330" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A heavy roller. ${Math.round(done * 100)}% of the pitch is ready" style="display:block;width:100%;height:100%;overflow:visible"><path d="M-2000 214 H3440 V900 H-2000Z" fill="${GRASS}" stroke="${INK}" stroke-width="5"/>${three(104)}${three(1300)}<rect x="96" y="250" width="1248" height="58" rx="8" fill="${INK}"/><rect x="96" y="240" width="1248" height="54" rx="8" fill="${GREEN}" stroke="${INK}" stroke-width="4.500"/><rect x="96" y="240" width="${done >= .995 ? 1248 : to - 96}" height="54" rx="8" fill="${CREAM}" stroke="${INK}" stroke-width="4.500"/>${[254, 267, 280].map((y, i) => `<path d="M114 ${y} H${Math.max(115, to - 14)}" stroke="${GREEN}" stroke-width="3" opacity=".45" stroke-dasharray="${[72, 94, 58][i]} 11"/>`).join("")}
+    <g transform="translate(${x} 0)"><g data-go><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M176 156 L64 78 L42 106" stroke="${INK}" stroke-width="23"/><path d="M176 156 L64 78 L42 106" stroke="#fff" stroke-width="12"/></g><circle cx="182" cy="164" r="84" fill="${INK}"/><circle cx="176" cy="156" r="84" fill="${RED}" stroke="${INK}" stroke-width="5"/><circle cx="176" cy="156" r="67" fill="#fff" stroke="${INK}" stroke-width="5"/><g data-wheel style="transform-box:fill-box;transform-origin:center"><circle cx="176" cy="156" r="64" fill="none"/><path d="M176 92 V220 M112 156 H240 M131 111 L221 201 M131 201 L221 111" stroke="${MINT}" stroke-width="6"/></g><circle cx="176" cy="156" r="37" fill="${GREEN}" stroke="${INK}" stroke-width="5"/><text x="176" y="164" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="23" fill="#fff">${Math.round(done * 100)}%</text></g></g></svg>`;
 }
 
 /* A book's cover: its title, and one thing from its story, drawn with the same pen. b: a card from the shelf, or a book. tall: 172 to 200, so that books on a shelf aren't all the same height.
@@ -121,15 +123,16 @@ const SIGNS = {
 };
 /* The same sign, alone, for the first page of the book */
 export const sign = (b, size = 54) => `<svg width="${size}" height="${size}" viewBox="0 0 90 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g></svg>`;
+const COVER = { "super-over": ["#fff", 0], "band-haveli": [RED, 1], devdas: [GREEN, 1], indulekha: [MINT, 0], kanyasulkam: ["#177A50", 1], "ponniyin-selvan": [RED, 1], "shyamchi-aai": [CREAM, 0], idgah: [GREEN, 1], kabuliwala: [MINT, 0] };      // [colour, 1 when the words on it are white]
 export function cover(b, tall = 186) {
-  const red = b.id === "super-over" || b.id === "band-haveli", ink = red ? "#fff" : INK, line = red ? "#F3B4BB" : QUIET; let [lines, size] = NAMES[b.id] || [[]];
+  const [fill, dark] = COVER[b.id] || (b.mine ? [CREAM, 0] : ["#fff", 0]), ink = dark ? "#fff" : INK, line = dark ? "#ffffff88" : QUIET; let [lines, size] = NAMES[b.id] || [[]];
   if (!size) {
     for (const w of String(b.title || "My book").split(/\s+/)) (lines.length && (lines.at(-1) + " " + w).length <= 11 ? lines[lines.length - 1] += " " + w : lines.push(w));
     lines = lines.slice(0, 3).map(l => (l.length > 14 ? l.slice(0, 13) + "…" : l)); size = Math.min(24, 178 / Math.max(...lines.map(l => [...l].length)));
   }
-  return `<svg viewBox="0 0 150 ${tall}" role="img" aria-label="${esc(b.title)}" style="display:block;width:100%;overflow:visible"><path d="M1.500 ${tall} V6 Q1.500 1.500 6 1.500 H141 Q148.500 1.500 148.500 9 V${tall}" fill="${red ? RED : "#fff"}" stroke="${INK}" stroke-width="2"/><path d="M12 1.500 V${tall} M22 ${tall} V13 H138 V${tall}" fill="none" stroke="${line}" stroke-width="1.200"/>
-    ${lines.map((l, i) => `<text x="31" y="${(41 + i * size * 1.22).toFixed(1)}" font-family="Funnel Display, Indic, sans-serif" font-weight="600" font-size="${size.toFixed(1)}" letter-spacing="-.3" fill="${ink}">${esc(l)}</text>`).join("")}
-    ${lines.length < 3 ? `<g transform="translate(42 ${tall - 92}) scale(.86)" fill="none" stroke="${ink}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g>` : ""}</svg>`;
+  return `<svg viewBox="0 0 150 ${tall}" role="img" aria-label="${esc(b.title)}" style="display:block;width:100%;overflow:visible"><path d="M1.500 ${tall} V6 Q1.500 1.500 6 1.500 H141 Q148.500 1.500 148.500 9 V${tall}" fill="${fill}" stroke="${INK}" stroke-width="4"/><path d="M3 ${tall} V6 Q3 3 6 3 H13 V${tall}Z" fill="${INK}" opacity=".22"/><path d="M13 3 V${tall} M22 ${tall} V13 H138 V${tall}" fill="none" stroke="${line}" stroke-width="1.200"/>
+    ${lines.map((l, i) => `<text x="31" y="${(41 + i * size * 1.22).toFixed(1)}" font-family="Funnel Display, Indic, sans-serif" font-weight="800" font-size="${size.toFixed(1)}" letter-spacing="-.3" fill="${ink}">${esc(l)}</text>`).join("")}
+    ${lines.length < 3 ? `<g transform="translate(42 ${tall - 92}) scale(.86)" fill="none" stroke="${ink}" stroke-width="2.900" stroke-linecap="round" stroke-linejoin="round">${SIGNS[b.id] || SIGNS.own}</g>` : ""}</svg>`;
 }
 
 /* The idea in one drawing: an open book is the pitch. Three stumps stand in its fold, and the ball is on its way. For the home page */
@@ -147,18 +150,17 @@ export function bookpitch() {
 
 /* The stadium from outside, as the last line of a page */
 export function horizon() {
-  const rib = Array.from({ length: 35 }, (_, i) => { const u = i / 17 - 1, x = 720 + 420 * Math.sin(u * 1.45), top = 66 + 22 * Math.cos(u * 1.45) * .5, foot = 720 + 372 * Math.sin(u * 1.45); return `M${x.toFixed(1)} ${top.toFixed(1)} L${foot.toFixed(1)} 148`; }).join("");
-  const lamp = x => `<path d="M${x} 148 V30"/><path d="M${x - 19} 8 H${x + 19} V30 H${x - 19}Z" fill="#fff"/><path d="M${x - 9} 8 V30 M${x} 8 V30 M${x + 9} 8 V30 M${x - 19} 19 H${x + 19}" stroke="${QUIET}" stroke-width="1.200"/>`;
+  const n = 34, X = (u, w) => 720 + w * Math.sin(u * 1.45), y = u => 66 + 11 * Math.cos(u * 1.45); let wall = "";
+  for (let i = 0; i < n; i++) { const a = i / n * 2 - 1, b = (i + 1) / n * 2 - 1, c = TONES[(i * 7 + (i >> 2)) % 5], p = (u, w, v) => `${X(u, w).toFixed(1)} ${v.toFixed(1)}`; wall += `<path d="M${p(a, 420, y(a))}L${p(b, 420, y(b))}L${p(b, 376, 149)}L${p(a, 376, 149)}Z" fill="${c}"/>`; }
   const r = random(11), trees = Array.from({ length: 30 }, (_, i) => { const x = i < 15 ? 20 + i * 18 + r() * 10 : 1150 + (i - 15) * 19 + r() * 10, s = 8 + r() * 9; return `<circle cx="${x.toFixed(0)}" cy="${(147 - s).toFixed(0)}" r="${s.toFixed(1)}"/>`; }).join("");
-  return `<svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="overflow:visible"><g fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">
-    <g fill="#E3EDE7" stroke="${QUIET}" stroke-width="1.300">${trees}</g>${lamp(262)}${lamp(1178)}<path d="M300 66 Q720 24 1140 66 L1088 149 H352Z" fill="#fff"/><path d="M300 66 Q720 104 1140 66 M326 66 Q720 38 1114 66 Q720 92 326 66" /><path d="${rib}" stroke="${QUIET}" stroke-width="1.300"/><path d="M-2000 149 H3440"/></g></svg>`;
+  return `<svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="overflow:visible"><g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"><g fill="${GRASS}">${trees}</g>${wall}<path d="M303 66 Q720 26 1137 66 Q720 90 303 66Z" fill="#fff"/><path d="M348 65 Q720 40 1092 65 Q720 80 348 65Z" fill="${GREEN}"/><path d="M-2000 149 H3440" fill="none"/></g></svg>`;
 }
 
 /* Loose pages, for the place where a reader drops their own book */
 export const pages = () => `<svg width="92" height="78" viewBox="0 0 92 78" aria-hidden="true"><g fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"><path d="M10 14 L48 4 L62 60 L24 70Z"/><path d="M30 10 H62 L74 22 V72 H30Z"/><path d="M62 10 V22 H74" fill="none"/></g><path d="M38 32 H66 M38 41 H66 M38 50 H56" stroke="${QUIET}" stroke-width="1.700" stroke-linecap="round"/>${seam(66, 62, 7)}</svg>`;
 
 /* Small shared pieces */
-export const mic = (size = 38) => `<svg width="${Math.round(size * .68)}" height="${size}" viewBox="0 0 26 38" aria-hidden="true"><rect x="7" y="1" width="12" height="21" rx="6" fill="#0F2A1E"/><path d="M2 17 a11 11 0 0 0 22 0 M13 28 v8 M6 36 h14" stroke="#0F2A1E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+export const mic = (size = 38) => `<svg width="${Math.round(size * .68)}" height="${size}" viewBox="0 0 26 38" aria-hidden="true"><rect x="7" y="1" width="12" height="21" rx="6" fill="#07301F"/><path d="M2 17 a11 11 0 0 0 22 0 M13 28 v8 M6 36 h14" stroke="#07301F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 export const bars = () => `<span class="bars" aria-hidden="true">${[10, 18, 26, 14, 32, 20, 12, 24, 10].map(h => `<i style="--h:${h}"></i>`).join("")}</span>`;
 export const arrow = `<svg width="22" height="18" viewBox="0 0 20 17" aria-hidden="true"><path d="M2 8.500 H17 M11 2.500 L17 8.500 L11 14.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 export const dots = (game, just) => `<ol class="dots" aria-label="This over">${over(game.inn, game.book).map(d => `<li class="${d.page === just ? "just" : d.state}" aria-label="${d.label === "W" ? "wicket ball" : d.label}${d.state === "now" ? ", you are here" : ""}">${d.label}</li>`).join("")}</ol>`;

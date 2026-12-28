@@ -48,7 +48,7 @@ def test_a_login_that_is_done_is_not_a_page_to_go_back_to(device):
     page = start(device); go(page, "pitch"); account(page, "register", fresh_name()); assert trail(page) == ["home", "pitch", "home"]; back(page, "pitch"); back(page, "home")
 
 def test_home_stays_where_it_was_scrolled(device):
-    page = start(device); page.set_viewport_size({"width": 390, "height": 780}); page.reload(); page.wait_for_selector("[data-shelf] [data-book]")
+    page = start(device); page.set_viewport_size({"width": 390, "height": 640}); page.reload(); page.wait_for_selector("[data-shelf] [data-book]")
     where = "[Math.round(scrollY), Math.round(document.querySelector('[data-shelf]').scrollLeft)]"
     page.evaluate("scrollTo(0, 420); document.querySelector('[data-shelf]').scrollLeft = 146"); page.wait_for_timeout(300); was = page.evaluate(where); assert was[0] > 200 and was[1] > 50
     def same(): page.wait_for_selector("[data-shelf] [data-book]"); page.wait_for_timeout(300); assert page.evaluate(where) == was

@@ -15,7 +15,7 @@ const AIR = { snug: [1.4, 1.38, 4], normal: [1.5, 1.52, 6], airy: [1.8, 1.8, 8.5
 const PHONE = 16, TINY = 10;                    // on a phone: the size it starts with, and the smallest
 const BIG = 26, SMALL = 13, STEP = 2, EASY = 17, ROOMY = 25;          // text sizes: the biggest, the smallest, how much one press changes, the size from which the lines may come closer so that nothing scrolls, and the size a book starts with
 const css = `
-.crease{--room:#0D0A0C;--say:#F0DBB0;--hush:#CDB68C;--edge:#B79F78;position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
+.crease{--room:#052115;--say:#FFF6E0;--hush:#BFEBD6;--edge:#6FA88C;position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--room);color:var(--hush);font-size:17px;line-height:1.4}
 .crease .bed{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.crease header,.crease main,.crease footer{position:relative;z-index:1}.crease :focus-visible{outline-color:var(--say)}.crease article :focus-visible,.crease .card :focus-visible{outline-color:var(--on-paper)}.crease kbd{border-color:var(--edge)}
 .crease.bare :is(article,.card,.leaf section){background:var(--paper)}
 .crease.still{cursor:none}.crease.still *{cursor:none!important}
@@ -92,7 +92,7 @@ export default function crease(el, game) {
   if (!leaf) { el.innerHTML = `<div style="display:grid;place-content:center;gap:20px;justify-items:center;text-align:center;padding:40px"><h1 class="big">The next ${plain ? "pages are" : "over is"} still being prepared</h1><button type="button" class="btn">Back to the ${plain ? "home page" : "pavilion"}</button></div>`; el.querySelector("button").onclick = () => game.go("home"); return; }
   const page = leaf.page, here = game.inn.i, to = page + 2, q = !plain && leaf.next?.ask ? leaf.next : null, mark = !plain && rules.toMark(game.inn, game.book);
   const id = `${state.current} ${page}`, opened = Date.now() - (spent.page === id ? spent.ms : 0);
-  const next = plain ? "" : rules.isWicketBall(page) ? "Wicket ball. The umpire will ask about three things." : q ? "Guess what comes next: " + q.ask : leaf.next ? "Next ball: " + game.lines.balls[leaf.next.ball] : "Last ball of the innings.";
+  const next = plain ? "" : rules.isWicketBall(page) ? `Page ${page} ends in 0: memory test after this page.` : q ? "Guess what comes next: " + q.ask : leaf.next ? `Page ${page} ends in ${page % 10}: ${rules.runsFor(page) === 1 ? "1 run" : rules.runsFor(page) + " runs"}. Next ball: ${game.lines.balls[leaf.next.ball]}` : "Last ball of the innings.";
   const run = rules.runsFor(page), key = [id, game.inn.no, game.inn.runs, state.box, state.lang].join(" ");
   if (run && !plain && !game.demo && asked.key !== key) asked = { key, soon: game.api.line({ ...game.ctx(), hit: run, runs: game.inn.runs + run, read: rules.textOf(leaf) }).catch(() => null) };      // no key, or not good enough: the prepared line plays
   const soon = run ? asked.soon : null;

@@ -8,10 +8,10 @@ const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAl
 const STORY = 'The phone rang once at 2:17 and stopped. Aarav had slept through it for three nights. On the fourth he was awake, with a chemistry book open on his chest, and he saw the name on the screen before it went dark. One missed call. Aarav. He looked at it for a while. It was his name, and under it was his number.'
 /* a title in its own script, for the spine. A book that isn't here shows the title from the server */
 const NAME = { idgah: 'ईदगाह', devdas: 'দেবদাস', 'ponniyin-selvan': 'பொன்னியின் செல்வன்', kanyasulkam: 'కన్యాశుల్కం', indulekha: 'ഇന്ദുലേഖ', 'shyamchi-aai': 'श्यामची आई', kabuliwala: 'কাবুলিওয়ালা' }
-const NUM = [12, 24, 36], FLY = [.14, .42], LAND = .345, TURN = [[.54, .568], [.592, .62]], SHOT = .702, UPAT = .79, UPLEN = .085, REST = [0, .205, .425, .515, .58, .64, .765, 1], NF = CAM.length
+const NUM = [12, 24, 36, 48, 50], FLY = [.14, .42], LAND = .345, TURN = [[.53, .545], [.558, .573], [.586, .601], [.614, .629]], SHOT = .702, UPAT = .79, UPLEN = .085, REST = [0, .205, .425, .515, .552, .58, .608, .638, .765, 1], NF = CAM.length
 let shelf = null, books = [], W, H, S, ph, p = 0, raf = 0, clock = 0, shot = 0, seen = 0, last = null, roll = 0, bw, bh, bx, by, P, C, TC, ink = {}, pen, sg
 /* how much scrolling each part of the film takes: [from, to, times]. 1 is the normal speed, less is faster */
-const SPEED = [[0, .42, .45], [.42, 1, 1]], LONG = SPEED.reduce((s, [a, b, k]) => s + (b - a) * k, 0)
+const SPEED = [[0, .42, .45], [.42, .505, 1], [.505, .65, 3.4], [.65, 1, 1]], LONG = SPEED.reduce((s, [a, b, k]) => s + (b - a) * k, 0)
 const toP = t => { let s = t * LONG; for (const [a, b, k] of SPEED) { if (s <= (b - a) * k) return a + s / k; s -= (b - a) * k } return 1 }, toT = q => SPEED.reduce((s, [a, b, k]) => s + (Math.min(Math.max(q, a), b) - a) * k, 0) / LONG
 const ballEl = $('#ball'), shEl = $('#ball .sh'), caps = $$('.c'), fallen = wicket(), show = (e, o) => { e.style.opacity = o; e.style.visibility = o > .004 ? 'visible' : 'hidden' }
 
@@ -28,7 +28,7 @@ function flight(box, resting) {
   const f = now(), strip = p < .466, near = mix(1, P.near, soft(p, .466, .5)), key = f.toFixed(3) + near.toFixed(3) + strip + box.map(v => v.toFixed(1)); if (key === drew && !resting) return; drew = key
   const t = performance.now(), gap = t - tick; tick = t; if (!resting && gap < 400) late = gap > 42 ? Math.min(12, late + 2) : Math.max(0, late - .25)
   const lite = !resting && late > 4; clearTimeout(rest); if (lite) rest = setTimeout(() => flight(box, true), 180) // a slow computer moves with fewer lines, and gets the whole drawing when it rests
-  pen.fillStyle = ink.bg; pen.fillRect(0, 0, W, H); ground(pen, ...camAt(f), full(), ink, { w: ink.w, lite, strip, open: wide() / near })
+  const sky = pen.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, ink.bg); sky.addColorStop(1, ink.side); pen.fillStyle = sky; pen.fillRect(0, 0, W, H); ground(pen, ...camAt(f), full(), ink, { w: ink.w, lite, strip, open: wide() / near, full: .1 + .9 * soft(p, .14, .37) })
   if (box[2] < W - 1) { pen.strokeStyle = ink.ink; pen.lineWidth = ink.w * 2; pen.strokeRect(...box) }
 }
 
@@ -38,8 +38,8 @@ function world(t) { if (t >= RUN) return fallen(t - RUN); const s = t / RUN, z =
 function rod([ax, ay, az, bx, by, bz], r, bands) {
   const A = [ax, ay, az], B = [bx, by, bz], a = PT(A), b = PT(B), len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len; if (nx * .8 + ny * .6 > 0) { nx = -nx; ny = -ny }
   const turn = Math.atan2(ny, nx), side = (b[0] - a[0]) * -ny + (b[1] - a[1]) * nx > 0, end = (e, w, out) => sg.arc(e[0], e[1], Math.max(.1, w), out ? turn + PI : turn, out ? turn : turn + PI), at = s => { const q = PT(A.map((v, i) => mix(v, B[i], s))); return [q[0], q[1], r * q[2]] }
-  sg.fillStyle = ink.face; sg.strokeStyle = ink.ink; sg.lineWidth = ink.w * 1.1; sg.lineJoin = 'round'; sg.beginPath(); end(a, r * a[2], side); end(b, r * b[2], !side); sg.closePath(); sg.fill(); sg.stroke()
-  sg.beginPath(); if (bands) for (const s of [.76, .785, .82, .845]) { const [x, y, u] = at(s); sg.moveTo(x + nx * u, y + ny * u); sg.lineTo(x - nx * u, y - ny * u) } sg.stroke()
+  sg.fillStyle = bands ? ink.pitch : ink.red; sg.strokeStyle = ink.ink; sg.lineWidth = ink.w * 1.5; sg.lineJoin = 'round'; sg.beginPath(); end(a, r * a[2], side); end(b, r * b[2], !side); sg.closePath(); sg.fill(); sg.stroke()
+  sg.beginPath(); if (bands) { sg.strokeStyle = ink.red; sg.lineWidth = Math.max(3, r * a[2] * .5); for (const s of [.77, .84]) { const [x, y, u] = at(s); sg.moveTo(x + nx * u * .82, y + ny * u * .82); sg.lineTo(x - nx * u * .82, y - ny * u * .82) } } sg.stroke()
   const c = at(.03), d = at(bands ? .74 : .97); sg.strokeStyle = ink.dim; sg.lineWidth = ink.w * .7; sg.beginPath(); sg.moveTo(c[0] - nx * c[2] * .45, c[1] - ny * c[2] * .45); sg.lineTo(d[0] - nx * d[2] * .45, d[1] - ny * d[2] * .45); sg.stroke()
 }
 const back = document.createElement('canvas')            // the ground behind the stumps, drawn once
@@ -65,7 +65,7 @@ const sharp = e => { const D = Math.min(2, devicePixelRatio || 1), g = e.getCont
 function size() {
   W = document.documentElement.clientWidth; H = $('#stage').clientHeight; S = Math.min(H, $('#safe').clientHeight); ph = matchMedia('(max-width:760px) and (orientation:portrait)').matches; last = null; drew = '' // S is the height that a phone's address bar never covers
   const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue('--' + n).trim(), m = parseFloat(getComputedStyle($('header')).paddingLeft), top = $('header').offsetHeight, under = e => e.offsetTop + e.offsetHeight, root = document.documentElement.style
-  ink = { bg: col('bg'), ink: col('ink'), dim: col('dim'), tint: col('tint'), face: col('face'), line: col('ink'), soft: col('shade'), w: parseFloat(col('w')) }; pen = sharp($('#ln')); sg = sharp($('#st'))
+  ink = { bg: col('bg'), ink: col('ink'), dim: col('dim'), tint: col('tint'), face: col('face'), line: col('ink'), soft: col('shade'), w: parseFloat(col('w')), side: col('side'), tree: col('tree'), roof: col('roof'), stand: col('stand'), band: col('band'), pitch: col('pitch'), red: col('red'), seat: ['#ffffff', col('red'), col('d'), col('l3'), col('btn'), '#ffffff', col('red'), col('d')], on: [col('ink'), '#fff', '#fff', col('ink'), '#fff', col('ink'), '#fff', '#fff'] }; pen = sharp($('#ln')); sg = sharp($('#st'))
   bh = ph ? Math.max(120, Math.min((S - under(caps[0]) - 40) * .96, W * .9, 420)) : Math.min((H - top) * .72, W * .45, 540); bw = bh * .72; bx = ph ? W / 2 : W - m - bw / 2 - Math.max(0, W * .03); by = ph ? (under(caps[0]) + S) / 2 : top + (H - top) / 2
   for (const q of ['#block', '#cover']) Object.assign($(q).style, { width: bw + 'px', height: bh + 'px' }); $('#cover').style.setProperty('--bw', bw + 'px')
   const h = ph ? Math.min(S - under(caps[2]) - 146, W * .95) : Math.min((H - top) * .72, W * .43, 560), w = h / 1.36; P = { w, h, x: (W - w) / 2, y: ph ? under(caps[2]) + 18 : top + (H - top - h) / 2, no: w * .48 }; root.setProperty('--cw', P.x - m - 36 + 'px'); root.setProperty('--py', P.y + 'px'); root.setProperty('--pb', P.y + h + 'px')
@@ -89,10 +89,10 @@ function draw() {
   if (p > .1) { const T = cut(p, .1, LAND), u = T ** .62, hump = 4 * u * (1 - u), cam = lens(...camAt(now())), z = p < LAND ? 9 : mix(9, -3.2, 1 - (1 - cut(p, LAND, .428)) ** 1.7), hop = [[LAND, .373, 5.2], [.373, .393, 2.1], [.393, .405, .7]].reduce((s, [a, d, q]) => s + q * 4 * cut(p, a, d) * (1 - cut(p, a, d)), 0), g = cam([0, .3 + hop, z], full(), wide()), size = Math.max(ph ? 6 : 8, .55 * g[2]), e = 1 - (1 - T) ** 2.1
     X = mix(edge, g[0], e); Y = mix(floor, g[1], e) - hump * bh * .5; rad = mix(r0, size, 1 - (1 - T) ** 1.5) * (1 + hump * .22); sh = p > LAND ? 1 - Math.min(.8, hop * .3) : 1 - cut(T, 0, .08); dir = mix(90, 0, soft(T, .05, .5)); spin = (Math.min(p, LAND) - .1) * 95 + Math.max(0, p - LAND) * 40 }
   /* 3. the pitch becomes a page, and every page gives runs */
-  const o = soft(p, .455, .5), pw = 3.8 * M, pl = 25 * M, leaf = $$('.pg'), away = cut(p, .656, .692) ** 2, i = p < TURN[0][0] + .014 ? 0 : p < TURN[1][0] + .014 ? 1 : 2, on3 = p > .45 && p < .7
+  const o = soft(p, .455, .5), pw = 3.8 * M, pl = 25 * M, leaf = $$('.pg'), away = cut(p, .656, .692) ** 2, i = TURN.filter(T => p >= T[0] + .007).length, on3 = p > .45 && p < .7
   $('#pages').style.visibility = on3 ? 'visible' : 'hidden'; $('#pages').style.transform = `translate3d(0,${away * H}px,0)`
   leaf.forEach((e, j) => { const q = TURN[j] ? soft(p, ...TURN[j]) : 0; e.style.visibility = on3 && q < 1 && (!j || o >= 1) ? 'visible' : 'hidden'; e.style.zIndex = 3 - j; e.style.opacity = (j ? 1 : soft(p, .45, .465)) * (1 - soft(q, .7, 1)); e.style.transform = `translate3d(${mix(W / 2 - pw / 2, P.x, o)}px,${mix(H / 2 - pl / 2, P.y, o)}px,0) scale(${mix(pw, P.w, o) / P.w},${mix(pl, P.h, o) / P.h})` + (q ? ` translateY(${P.h / 2}px) perspective(1700px) rotateY(${-q * 125}deg) translateY(${-P.h / 2}px)` : '') }); leaf[0].firstChild.style.opacity = leaf[0].lastChild.style.opacity = soft(p, .478, .503)
-  if (p > .45) { const pr = P.no * .1, jump = Math.sin(o * PI) * .9 + TURN.reduce((s, T) => s + Math.sin(cut(p, ...T) * PI), 0), y0 = Y, x0 = X; X = mix(x0, mix(P.x + P.dig[Math.max(0, i - 1)], P.x + P.dig[i], i ? soft(p, TURN[i - 1][0] + .014, TURN[i - 1][1]) : 1), o); Y = mix(y0, P.y + P.base + pr * .6, o) - jump * P.h * .14; rad = mix(rad, pr, o) * (1 + jump * .3); sh = 1 - Math.min(1, jump) * .7 }
+  if (p > .45) { const pr = P.no * .1, jump = Math.sin(o * PI) * .9 + TURN.reduce((s, T) => s + Math.sin(cut(p, ...T) * PI), 0), y0 = Y, x0 = X; X = mix(x0, mix(P.x + P.dig[Math.max(0, i - 1)], P.x + P.dig[i], i ? soft(p, TURN[i - 1][0] + .005, TURN[i - 1][1]) : 1), o); Y = mix(y0, P.y + P.base + pr * .6, o) - jump * P.h * .14; rad = mix(rad, pr, o) * (1 + jump * .3); sh = 1 - Math.min(1, jump) * .7 }
   /* 4. stop in between: one real delivery, played at real speed */
   const cr = soft(p, .662, .7), up = cut(p, UPAT, UPAT + UPLEN); show($('#crease'), up < 1 ? cr : 0); $('#crease').style.transform = `translate3d(0,${-up * H * .35}px,0)`; $('#out').classList.toggle('on', shot > RUN + .12)
   if (p > .655) { const w = world(shot), g = soft(p, .655, .7), s = PT(w[0]); if (up < 1) stumps(w); const e = shot > 0 ? 1 : g; X = mix(X, s[0], e); Y = mix(Y, s[1], e) - Math.sin(e * PI) * H * .1; rad = mix(rad, Math.max(3, .085 * s[2]), e); sh = 1 - e; dir = 0; spin = shot < RUN ? shot * 26 : RUN * 26 + 14 * (1 - Math.exp(-(shot - RUN) * 1.8)) }
@@ -100,10 +100,14 @@ function draw() {
   const Sf = $('#shelf'); Sf.style.visibility = up > 0 ? 'visible' : 'hidden'; Sf.style.transform = `translate3d(0,${(1 - up) * H}px,0)`
   const A = .868, Z = .985, k = cut(p, A, Z), off = (1 - up) * H; shelf?.show(k)
   if (up > 0 && shelf) { const w0 = shelf.path(0), d = soft(p, UPAT, A); X = mix(X, w0[0], d); Y = mix(Y, w0[1] + off, d ** 1.5) - Math.sin(d * PI) * H * .06; rad = mix(rad, w0[2], d); sh = mix(sh, .7, d); dir = mix(0, 90, soft(d, 0, .6)); if (p > A) { const w = shelf.path(k); X = w[0]; Y = w[1] + off; rad = w[2] } }
-  ball(X, Y, rad, sh, dir, spin)
-  cap(0, 1 - soft(p, .008, .04), -28); cap(1, inout(.385, .412, .446, .466)); cap(2, inout(.485, .508, .645, .67)); [0, 1, 2].forEach(j => cap(3 + j, j === i ? inout(.485, .508, .645, .67) * (j ? soft(p, TURN[j - 1][0] + .014, TURN[j - 1][1] + .006) : 1) * (TURN[j] ? 1 - soft(p, TURN[j][0], TURN[j][0] + .014) : 1) : 0, 20)); cap(6, inout(.685, .702, UPAT + .008, UPAT + .05)); $('#scrim').dataset.at = p < .66 ? 'field' : 'crease'; $('#scrim').style.opacity = Math.max(cr * (1 - up), ph ? soft(p, .38, .412) * (1 - soft(p, .645, .66)) : 0)
+  ball(X, Y, rad, sh, dir, spin); score(p > .85 ? 0 : p > .702 && shot > RUN ? -1 : p < .5 ? 0 : [2, 6, 12, 13, 13][i])
+  cap(0, 1 - soft(p, .008, .04), -28); cap(1, inout(.385, .412, .446, .466)); cap(2, inout(.485, .508, .645, .67)); NUM.forEach((_, j) => cap(3 + j, j === i ? inout(.485, .508, .645, .67) * (j ? soft(p, TURN[j - 1][0] + .006, TURN[j - 1][1] + .002) : 1) * (TURN[j] ? 1 - soft(p, TURN[j][0], TURN[j][0] + .007) : 1) : 0, 20)); $$('#rule li').forEach((e, j) => e.className = j === i ? 'on' : j < i ? 'was' : ''); cap(3 + NUM.length, inout(.685, .702, UPAT + .008, UPAT + .05)); $('#scrim').dataset.at = p < .66 ? 'field' : 'crease'; $('#scrim').style.opacity = Math.max(cr * (1 - up), ph ? soft(p, .38, .412) * (1 - soft(p, .645, .66)) : 0)
   const at = p < .3 ? -1 : p < .47 ? 0 : p < .66 ? 1 : p < .83 ? 2 : 3; if (at !== seen) { seen = at; $$('header nav button').forEach((e, j) => j === at ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current')) }
 }
+
+/* the scoreboard counts along. The six gets confetti, once */
+let had = null, six = false
+function score(n) { if (n === had) return; const up = had !== null && n > had; had = n; const e = $('#sc'); e.classList.toggle('o', n < 0); e.lastElementChild.textContent = n < 0 ? 'Out!' : n; if (still) return; e.animate([{ transform: 'translateY(6px)' }, { transform: 'none' }], { duration: 220 }); if (n === 12 && up && !six) { six = true; for (let i = 0; i < 90; i++) { const b = document.createElement('i'); b.className = 'cf'; b.style.background = ink.seat[i % 5]; b.style.left = '50%'; b.style.top = '46%'; $('#stage').append(b); const a = Math.random() * 6.28, d = 140 + Math.random() * W * .42; b.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d * .6 - 140}px) rotate(${a * 3}rad)`, offset: .45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${H * .7}px) rotate(${a * 7}rad)` }], { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(.1,.7,.4,1)' }).finished.then(() => b.remove()) } } if (n < 6) six = false }
 
 /* ---------- one loop, only while something moves ---------- */
 const max = () => $('#film').offsetHeight - H, aim = () => { const t = toP(cut(scrollY, 0, max())); return still ? REST.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a) : t }, playing = () => p >= SHOT && shot < END || p < .655 && shot > 0
@@ -115,7 +119,7 @@ function step(t) {
 const wake = () => { raf ||= requestAnimationFrame(step) }, fresh = () => { size(); p = aim(); if (p > .885) shot = END; draw(); wake() }
 addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { if (document.documentElement.clientWidth !== W || $('#stage').clientHeight !== H || $('#safe').clientHeight !== S && S < H) fresh() }) // not when a phone's address bar slides away
 let ride = 0; const stop = () => { cancelAnimationFrame(ride); ride = 0 }; for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, stop, { passive: true })
-function play() { stop(); if (still) return jump(.425); const a = scrollY, b = max(), t0 = performance.now(), ms = 23000 * (1 - a / b), f = t => { const k = cut(t, t0, t0 + ms); scrollTo(0, mix(a, b, k)); if (k < 1) ride = requestAnimationFrame(f) }; ride = requestAnimationFrame(f) }
+function play() { stop(); if (still) return jump(.425); const a = scrollY, b = max(), t0 = performance.now(), ms = 35000 * (1 - a / b), f = t => { const k = cut(t, t0, t0 + ms); scrollTo(0, mix(a, b, k)); if (k < 1) ride = requestAnimationFrame(f) }; ride = requestAnimationFrame(f) }
 function jump(k) { stop(); scrollTo(0, max() * toT(k)); p = aim(); shot = 0; last = null; draw(); wake(); if (!still) $('#stage').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }) }
 document.addEventListener('click', e => { const t = e.target.closest('button'); if (t && 'ride' in t.dataset) play(); if (t?.dataset.go) jump(+t.dataset.go) })
 

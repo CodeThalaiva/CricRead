@@ -40,7 +40,7 @@ def open_page():
         return
     print(f"\n  The game is at {url}\n  With a strip that opens any screen: {url}?dev\n")
     if "NO_BROWSER" not in os.environ:
-        webbrowser.open(url + "?dev")
+        webbrowser.open(url)
 
 def run(*command):
     return subprocess.call([PYTHON, *command], env={**os.environ, "PYTHONUTF8": "1"})      # so that Hindi prints on every Windows laptop

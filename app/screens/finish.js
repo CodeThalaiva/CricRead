@@ -10,8 +10,8 @@ export default function finish(el, game) {
     .finish .card { flex: none; height: clamp(400px, 68vh, 600px); aspect-ratio: 4 / 5; } .finish .card canvas { display: block; width: 100%; height: 100%; border-radius: 6px; }
     @media (max-width: 760px) { .finish main { gap: 26px; padding: 30px 20px; } .finish .said-it { flex-basis: 100%; } .finish .go .btn { flex: 1 1 100%; } .finish .said-it p { margin: 14px 0 20px; font-size: 18px; } .finish .card { width: 100%; height: auto; } }
   </style><div class="finish"><main>
-    <div class="said-it"><h1 class="big">You finished the book.</h1>
-      <p>${inn.shots.length * 2} pages, ${days === 1 ? "in one day" : `over ${days} days`}. ${first ? "This innings is only on this device." : "Your page numbers did the scoring."}</p>
+    <div class="said-it"><h1 class="big">Your stadium <i>is full!</i></h1>
+      <p>You finished the book: ${inn.shots.length * 2} pages, ${days === 1 ? "in one day" : `over ${days} days`}. ${first ? "This innings is only on this device." : "Your page numbers did the scoring."}</p>
       <div class="go">${first ? `<button type="button" class="btn red" data-save>Save it to an account</button>` : ""}<button type="button" class="btn${first ? "" : " red"}" data-home>Pick the next book</button><button type="button" class="btn" data-share disabled aria-live="polite">Share my ticket</button><button type="button" class="link" data-radio>Hear your innings on radio</button>${guest && !first ? `<button type="button" class="link" data-save>Save it to an account</button>` : ""}</div></div>
     <div class="card"></div>
   </main><div class="horizon">${art.horizon()}</div></div>`;

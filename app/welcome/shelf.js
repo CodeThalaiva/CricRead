@@ -18,13 +18,13 @@ export function bookcase(svg, books, pick) {
     const mid = foot + (Z - foot - T) / 2, floor = [mid + T, foot + T], ceil = [Z - T, mid]
     mk('path', { d: poly([P(0, 2, foot), P(W, 2, foot), P(W, 2, Z), P(0, 2, Z)]), class: 'bk0 lo' }, g)
     for (const x of [T * 1.2, W - T * 2.6]) block(g, x, D - T * 2, x + T * 1.4, D - T * .6, 0, foot) // the feet
-    block(g, 0, 0, T, D, foot, Z); block(g, W - T, 0, W, D, foot, Z)
-    const board = z => block(g, T * .4, 0, W - T * .4, D, z, z + T); board(foot)
+    for (const s of [block(g, 0, 0, T, D, foot, Z), block(g, W - T, 0, W, D, foot, Z)]) s.g.setAttribute('class', 'wd')
+    const board = z => block(g, T * .4, 0, W - T * .4, D, z, z + T).g.setAttribute('class', 'wd'); board(foot)
     items = []; lips = []; r = ph ? 11 : 19; const lip = r * 2 + (ph ? 5 : 9), gap = r * 2 + (ph ? 8 : 16), IW = W - 2 * T
     const stand = row => {
       const from = row * TOP, list = row ? books.slice(TOP) : books.slice(0, TOP), room = ceil[row] - floor[row], total = list.reduce((s, _, j) => s + SIZE[(from + j) % SIZE.length][0], 0), unit = Math.min((IW - gap - (ph ? 12 : 34)) / total, room * .56); let x = T + (ph ? 3 : 7)
       list.forEach((b, j) => {
-        const i = from + j, w = unit * SIZE[i % SIZE.length][0], h = room * SIZE[i % SIZE.length][1], z0 = floor[row], y1 = D - lip, G = mk('g', {}, g), last = j === list.length - 1 && j > 0; if (last) x += ph ? 7 : 20
+        const i = from + j, w = unit * SIZE[i % SIZE.length][0], h = room * SIZE[i % SIZE.length][1], z0 = floor[row], y1 = D - lip, G = mk('g', { class: 'k' + i % 5 }, g), last = j === list.length - 1 && j > 0; if (last) x += ph ? 7 : 20
         const s = block(G, x, 10, x + w - 1.5, y1, z0, z0 + h, Math.min(w * .2, ph ? 5 : 11), ph ? 2 : 4); 
         const face = run(s.ring, front), band = (z, cls) => mk('path', { d: open(ringAt(P, face, z0 + h * z)), class: 'nf ' + cls }, G); for (const v of [.925, .9, .2, .175]) band(v, 'lo')
         // the title runs down the spine, the language stands at its foot

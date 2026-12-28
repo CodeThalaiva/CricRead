@@ -38,7 +38,7 @@ export default function wicket(el, game) {
   if (!three) { const what = leaf && rules.isWicketBall(leaf.page) ? game.play("badLight") : null; setTimeout(() => game.go(next(what))); return; }      // an uploaded book whose stumps could not be made
 
   let gone = false, turnNo = 0, silent = 0, beat = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
-  el.innerHTML = `<style>${css}</style><div class="wkt"><header><b data-score></b><span data-top></span><span data-review></span></header>
+  el.innerHTML = `<style>${css}</style><div class="wkt"><header><b data-score></b><div><span class="mt thick">Memory <i>test</i></span><span data-top></span></div><span data-review></span></header>
     <div class="field"><section class="left" aria-label="The three stumps"><div class="signs"></div><div class="pitch"></div></section><section class="right" aria-live="polite"></section></div></div>`;
   const $ = s => el.querySelector(s), right = html => { $(".right").innerHTML = html; };
   const head = top => { $("[data-score]").textContent = `${game.state.name || "Batter"} ${game.inn.runs}*`; $("[data-top]").textContent = top; $("[data-review]").textContent = rules.hasReview(game.inn) ? "1 review left today" : "No reviews left today"; };
@@ -60,7 +60,7 @@ export default function wicket(el, game) {
     put(l); await game.sound.say(l); if (!gone && mine === turnNo) listen();
   }
   function question() {
-    head(game.inn.freeHit ? "Free hit. This ball can't get you out" : `Page ${leaf.page} ends in zero, so this ball can get you out`); draw();
+    head(game.inn.freeHit ? "Free hit. This ball can't get you out" : `Page ${leaf.page} ends in 0. Remember two of three things, and your stumps stand`); draw();
     signs(three.map((s, i) => ({ ...s, call: before && before[i] !== "gone" ? before[i] : "", text: s.idea })));
     right(`<p class="ask">${before ? "Try once more." : "What do you remember?"}</p><div><h1 data-show></h1><p data-en style="margin-top:6px"></p></div>
       <div class="hear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic(30)}</button><div role="status"><strong>Listening ${art.bars()}</strong>Say it your way, in any language</div></div>

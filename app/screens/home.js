@@ -80,17 +80,15 @@ export default function home(el, game) {
     <main>
     <div class="top">
       <section class="invite">
-        <h1>CricRead</h1>
-        <p class="tag">Reading made interesting, using the theme of cricket.</p>
-        <p>Every page you read scores runs. Try to quit, and you answer to the third umpire.</p>
-        <div class="go"><button type="button" class="btn red" data-demo>Try the demo</button> <span>Six minutes. No sign-up, nothing to upload.</span></div>
+        <h1 class="thick">Pick <i>a book.</i></h1>
+        <p class="tag">Every page you read scores runs.</p>
       </section>
       <section data-overnight aria-label="Your overnight score"></section>
-      <div class="art">${art.bookpitch()}</div>
+      <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><button type="button" class="btn" data-bring>Add your own book</button><small>The demo takes six minutes. No sign-up.</small></div>
     </div>
     <p data-note aria-live="polite"></p>
     <section class="shelf">
-      <h2>The shelf</h2><button type="button" class="link bring" data-bring>Add your own book</button>
+      <h2>The shelf</h2>
       <div class="row">
         <div data-shelf></div>
       </div>
@@ -138,7 +136,7 @@ export default function home(el, game) {
   }
   async function fill() {
     const ours = await api.books().catch(() => []), mine = (await game.mybooks.all()).map(b => ({ ...b, mine: true, leaves: b.pages.length, overs: Math.ceil(b.pages.length / 5), minutes: b.pages.length }));
-    if (gone) return; $("[data-shelf]").innerHTML = [...ours, ...mine].map((b, i) => (b.mine ? own : book)(b, i)).join("");
+    if (gone) return; $("[data-shelf]").innerHTML = [...ours, ...mine].map((b, i) => (b.mine ? own : book)(b, i)).join(""); [...$("[data-shelf]").children].forEach((b, i, all) => { b.style.setProperty("--i", i); b.style.setProperty("--n", all.length); });      // the row bends like the seats of a ground
     const inn = game.inn, open = inn && !inn.closed && !inn.done && inn.shots.length ? await api.book(state.current).catch(() => null) : null;
     if (!gone && open?.pages[inn.i]) $("[data-overnight]").innerHTML = overnight({ id: state.current, title: open.title, runs: inn.runs, page: open.pages[inn.i].page, mark: rules.toMark(inn, open) });
   }

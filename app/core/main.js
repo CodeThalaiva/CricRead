@@ -10,6 +10,7 @@ import { mic } from "./mic.js";
 import * as mybooks from "./mybooks.js";
 import * as art from "./art.js";
 import { menu, nameIt } from "./menu.js";
+import { place as scenery } from "./place.js";
 
 const SCREENS = ["home", "login", "innings", "toss", "pitch", "crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio", "demo"], NEED_A_BOOK = ["crease", "cheer", "umpire", "wicket", "stumps", "morning", "finish", "radio"];
 const box = document.getElementById("screen"), query = new URLSearchParams(location.search);
@@ -146,7 +147,7 @@ export const game = {
     await mark(name, direct || back, note.instead); if (mine !== ticket) return;
     try { stop?.(); } catch (e) { console.error(e); } stop = null; mic.stop(); if (name === "crease") sound.hush(.5);     // reading is silent
     game.note = direct && screen.sample ? { ...screen.sample } : note;     // a screen opened alone uses its own sample
-    box.replaceChildren(); document.body.dataset.screen = name;
+    box.replaceChildren(); document.body.dataset.screen = name; scenery(name);
     try { stop = screen.default(box, game) || null; } catch (e) { return trouble(`The ${name} screen has a mistake in it.`, e); }
     menu(box, name, game); if (was && was !== name && SOFT.includes(name)) soften();
     here = mine; settle(back || direct || name === "home" ? spot[name] : undefined); if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); dev?.(); if (name === "home") account.sync();
