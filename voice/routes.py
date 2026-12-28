@@ -42,6 +42,7 @@ class Ask(BaseModel):
     explain: bool = False                                 # meaning: an English book for someone who reads English
     hit: int = 0; key: str = ""; line: Line | None = None
     said_lang: str = ""; said_en: str = Field("", max_length=600)      # with a text that came from /hear and was not changed: what Saaras already knew about it
+    keep: bool = False                                    # umpire: they picked lang themselves, so he answers in it, whatever they speak
     round: int = 1; before: str = Field("", max_length=300); near: Near | None = None
     stumps: list[Stump] = Field([], max_length=3)
     now: Line | None = None                               # umpire: where the story stands, as /live "why" gave it
@@ -93,11 +94,16 @@ def with_voice(line: dict, lang: str, role: str, pace: float = 0, free: bool = F
         log.exception("no voice, so it is only text")
         return line
 
+def typed_in(text: str, lang: str) -> str:
+    """The language of a typed answer. In Roman letters only English and Hindi can be told for sure: "neend aa rahi" was once taken for Malayalam. Everything else is then the language of the page."""
+    guess = sarvam.language(text)
+    return guess if guess in ("hi-IN", "en-IN") or guess and not re.search("[A-Za-z]", text) else lang
+
 def answer(a: Ask, audio: UploadFile | None) -> dict:
     """What the reader said or typed: heard, heard_en and lang."""
     if a.text.strip():
         known = a.said_lang if a.said_lang in sarvam.LANGS or a.said_lang in sarvam.ONLY_HEARD else ""
-        said = {"heard": a.text.strip(), "heard_en": a.said_en.strip() if known else "", "lang": known or sarvam.language(a.text) or a.lang}
+        said = {"heard": a.text.strip(), "heard_en": a.said_en.strip() if known else "", "lang": known or typed_in(a.text, a.lang)}
     elif audio:
         said = sarvam.hear(audio.file.read(MAX_AUDIO), audio.content_type or "", a.names)
     else:
@@ -218,7 +224,7 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
     guard(request)
     a = ask(data)
     said = answer(a, audio)
-    lang, words = sarvam.can_speak(said["lang"], a.lang), both(said)
+    lang, words = sarvam.can_speak(a.lang if a.keep else said["lang"], a.lang), both(said)
     call = sarvam.umpire(words)
     verdict, kind = call["verdict"], call.pop("kind")
     out = {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), **call}

@@ -92,6 +92,12 @@ export default function umpire(el, game) {
   const put = l => {                                     // his own words. The English under them is for somebody who reads in English, when he has answered in another language
     his = l; const { show } = inScript(l), own = tongue() === "en-IN" && l.en && l.en !== show ? l.en : ""; $("[data-show]").textContent = show; $("[data-show]").className = "line" + (show.length > 120 ? " long" : ""); $("[data-en]").textContent = own;
   };
+  /* They picked another language after he had answered. His answer follows, or goes away when nobody can translate it: the big words say enough, and two languages on one page look broken */
+  async function follow() {
+    const l = his?.from || his, to = game.state.lang; if (!l?.show || (l.lang || "hi-IN") === to) return put(l || { show: "" });
+    const none = { show: "", from: l }, en = l.en || (l.lang === "en-IN" ? l.show : ""); put(none);      // from: what he really said, for when they switch back
+    const t = en && to !== "hi-IN" ? await game.ready({ show: l.show, speak: l.speak || l.show, en }) : none; if (!gone && his === none && t.lang === to) put({ ...t, from: l });
+  }
   const arrive = () => { $("[data-stage]").scrollTop = 0; $("[data-stage]").querySelectorAll(":scope > *").forEach(e => { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; }); };
   const back = () => game.go("crease"), page = `${game.book.id}/${game.inn.no}/${game.inn.i}`; let soon = null, verdict = "";
   /* He has decided, and they read on: first somebody from the story phones. Never after a serious reason, and never before he has decided. */
@@ -143,13 +149,14 @@ export default function umpire(el, game) {
   /* ---------- he decides ---------- */
   const said = (text, en = "") => { $("[data-said]").hidden = !text; $("[data-heard]").textContent = text ? `“${text}”` : ""; $("[data-heard-en]").textContent = tongue() === "en-IN" && en !== text ? en : ""; };
   async function tell(text) {
-    const mine = next(); let r; asking = false; game.sound.hush(.2); answer(""); paint.buttons(); put({ show: "" }); said(text); paint.big(); arrive();
+    const mine = next(), then = picks; let r; asking = false; game.sound.hush(.2); answer(""); paint.buttons(); put({ show: "" }); said(text); paint.big(); arrive();
     paint.live("thinking", game.api.live); game.sound.play("heart"); beat = setInterval(() => game.sound.play("heart"), 1100); late = setTimeout(() => paint.live("slow", game.api.live), 7000);
+    const keep = game.state.speak?.lang === game.state.lang;      // they picked this language themselves, so he answers in it. Two languages on one page look broken
     const sure = known?.text === text ? { said_en: known.said_en, said_lang: known.said_lang } : {};
-    try { r = await game.api.umpire({ ...game.ctx(), text, ...sure, round, before, near, now, read: game.finished() }); } catch (e) { console.error(e); }
+    try { r = await game.api.umpire({ ...game.ctx(), text, ...sure, keep, round, before, near, now, read: game.finished() }); } catch (e) { console.error(e); }
     if (gone || mine !== turn) return;
     next(); game.sound.hush(.2);
-    if (r) return decide(r);
+    if (r) { decide(r); if (then !== picks) follow(); return; }      // they changed the language while he was thinking
     paint.big("lost"); put({ show: "" }); answer("write"); $("[data-form]").hidden = true; paint.hint("lostline", true); arrive();      // bad light: nobody loses runs
     paint.buttons(["again", true, () => tell(text)], ["leave", false, () => out("retired_hurt")], ["stay", false, back]);
   }
@@ -196,7 +203,7 @@ export default function umpire(el, game) {
   async function pick() {
     const mine = ++picks, free = $("[data-live]").hidden; if (free) paint.live("translating", game.api.live);
     await loadWords(game); if (gone || mine !== picks) return;
-    if (free && given.live[0] === "translating") paint.live(); again_in(); chip.redraw(); if (asking && !busy) { why = think(); ask(); } else put(his);
+    if (free && given.live[0] === "translating") paint.live(); again_in(); chip.redraw(); if (asking && !busy) { why = think(); ask(); } else follow();
   }
   const chip = languageChip(game, pick); $("[data-top]").append(chip);
   paint.fixed(); paint.score(); paint.big("ask"); paint.hint(); answer("write"); choices();

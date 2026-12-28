@@ -345,6 +345,32 @@ def test_hearing_only_writes_down_and_judges_nothing():
     fake.S.update(heard=" ", english=""); assert send("hear", files=AUDIO, **C).status_code == 422 and send("hear", **C).status_code == 422
     fake.S["down"] = True; assert send("hear", files=AUDIO, client=quiet, **C).status_code >= 500
 
+@pytest.mark.parametrize("page, text, guess, keep, answered", [
+    ("hi-IN", "neend aa rahi", "ml-IN", False, "hi-IN"), ("ta-IN", "neend aa rahi", "ml-IN", False, "ta-IN"),      # a wrong guess about Roman letters
+    ("hi-IN", "neend aa rahi", "", False, "hi-IN"), ("hi-IN", "i am sleepy", "en-IN", False, "en-IN"), ("hi-IN", "தூக்கம் வருது", "ta-IN", False, "ta-IN"),
+    ("hi-IN", "i am sleepy", "en-IN", True, "hi-IN"), ("hi-IN", "தூக்கம் வருது", "ta-IN", True, "hi-IN"), ("ta-IN", "neend aa rahi hai", "hi-IN", True, "ta-IN")])      # they picked the language
+def test_the_umpire_never_mixes_languages_on_the_page(page, text, guess, keep, answered, monkeypatch):
+    monkeypatch.setattr(sarvam, "language", lambda t: guess)
+    assert send("umpire", text=text, keep=keep, **{**C, "lang": page}).json()["line"]["lang"] == answered
+
+def test_a_picked_language_wins_over_what_they_speak():
+    fake.S.update(lang="ta-IN", heard="நாளைக்கு", english="Tomorrow")
+    r = send("umpire", files=AUDIO, keep=True, **C).json(); assert r["lang"] == "ta-IN" and r["line"]["lang"] == "hi-IN"
+
+def test_his_answer_follows_when_they_change_the_language():
+    from browser import browser, URL
+    with browser() as page:
+        page.goto(URL + "?fake#umpire"); page.wait_for_function("document.body.dataset.screen === 'umpire'")
+        page.evaluate("""async () => { window.sent = []; game.api.live = true; game.state.mute = true; const w = await fetch("/shared/words.json").then(r => r.json()), no = async () => { throw new Error("no"); };
+            game.api.umpire = async c => { sent.push(c.keep); return { verdict: "retired_hurt", heard: "neend aa rahi", heard_en: "", lang: "hi-IN", lang_name: "Hindi", line: { show: "So jaaiye.", speak: "सो जाइए।", en: "Go to sleep.", lang: "hi-IN", audio: "x" } }; };
+            game.sound.say = async () => {}; game.api.words = async l => ({ words: Object.fromEntries(Object.keys(w).map(k => [k, l + " " + k])) }); game.api.call = game.api.moment = no;
+            game.api.say = async c => { if (window.down) throw new Error("down"); return { show: c.lang + " " + c.line.en, speak: "x", en: c.line.en, lang: c.lang, audio: "x" }; }; return game.go("umpire"); }""")
+        def tell(): page.fill("#excuse", "neend aa rahi"); page.keyboard.press("Enter"); page.locator("[data-do=close]").wait_for()
+        def pick(lang, want): page.click("[data-tongue]"); page.click(f"[data-speak='{lang}']"); page.wait_for_function("w => document.querySelector('[data-show]').textContent === w", arg=want)
+        tell(); assert page.evaluate("sent") == [False] and page.inner_text("[data-show]") == "So jaaiye."
+        pick("hi-IN", "सो जाइए।"); pick("ta-IN", "ta-IN Go to sleep."); pick("hi-IN", "सो जाइए।"); page.evaluate("window.down = true"); pick("te-IN", ""); pick("hinglish", "So jaaiye.")
+        page.evaluate("game.go('umpire')"); tell(); assert page.evaluate("sent.at(-1)") is True, "they picked it, so the server must keep to it"
+
 def test_a_language_nobody_knows_is_worked_out_again():
     r = send("umpire", text="kal padhunga", said_lang="xx", said_en="made up", **C).json(); assert calls("lid") and r["lang"] == "hi-IN" and r["heard_en"] == ""
 
