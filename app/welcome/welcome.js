@@ -130,7 +130,7 @@ const word = (tag, text) => Object.assign(document.createElement(tag), { textCon
 function pick(i) { const b = books[i]; $('#who').replaceChildren(word('b', b.name), ...(b.name === b.title ? [] : [word('span', b.title)]), word('p', `${b.by}. In ${b.lang}.`), word('p', b.about)) }
 async function fill() {
   const tongue = new Intl.DisplayNames(['en'], { type: 'language' })
-  try { const r = await fetch('/api/books'); if (!r.ok) throw new Error(r.status); books = (await r.json()).slice(0, 10).map(b => ({ name: NAME[b.id] || b.title, title: b.title, by: b.author.replace(/^An original story by our team$/, 'Our own story'), lang: tongue.of(b.lang.slice(0, 2)), about: b.about })) } catch (e) { console.warn(e) }
+  try { const r = await fetch('/api/books'); if (!r.ok) throw new Error(r.status); books = (await r.json()).slice(0, 10).map(b => ({ name: NAME[b.id] || b.title, title: b.title, by: b.author.replace(/^An original story by our team$/, 'Our own story'), lang: tongue.of(b.lang.slice(0, 2)).replace('Bangla', 'Bengali'), about: b.about })) } catch (e) { console.warn(e) }
   if (!books.length) return $('#who').replaceChildren(word('p', "The shelf isn't answering. Please refresh the page."))
   shelf = bookcase($('#case'), books, pick); pick(0)
 }
