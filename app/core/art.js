@@ -163,6 +163,7 @@ export const pages = () => `<svg width="92" height="78" viewBox="0 0 92 78" aria
 
 /* Small shared pieces */
 export const mic = (size = 38) => `<svg width="${Math.round(size * .68)}" height="${size}" viewBox="0 0 26 38" aria-hidden="true"><rect x="7" y="1" width="12" height="21" rx="6" fill="#07301F"/><path d="M2 17 a11 11 0 0 0 22 0 M13 28 v8 M6 36 h14" stroke="#07301F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+export const stop = (size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>`;      // the microphone is on, and this shuts it. Never show the microphone itself for that
 export const bars = () => `<span class="bars" aria-hidden="true">${[10, 18, 26, 14, 32, 20, 12, 24, 10].map((h, i) => `<i style="--h:${h};--c:color-mix(in srgb,#4F46E5 ${i * 12.5}%,#F9730F);--d:${-i * .17}s"></i>`).join("")}</span>`;      // Sarvam's own colours, orange into indigo
 /* Somebody speaks or listens, and Sarvam does it. word: what is happening now. Set --v on its .bars, from 0 to 1. A screen with an empty <div class="voice-at" data-voice></div> gets one while a voice plays: main.js */
 export const credit = word => `<span class="by"><b>${esc(word)}</b><small>Powered by <strong>Sarvam</strong></small></span>`;

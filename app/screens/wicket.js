@@ -1,5 +1,5 @@
 /* THE WICKET BALL: every page ending in 0. OWNER: person 3. Pictures: docs/screens/06-wicket.png and 07-umpires-call.png. Tasks: docs/5-MATCH.md
-   WORKS NOW: the hush, he asks, the microphone that opens when they press it, typing, "I don't remember", the ball rolls in, the stumps answer one after another, and every result.
+   WORKS NOW: the hush, he asks, the microphone that opens when they press it, typing (one red button does it all: speak, done speaking, send), "I don't remember", the ball rolls in, the stumps answer one after another, and every result.
    Without a key the microphone stays shut: the stand-in can't hear, and would call every stump missed. */
 const css = `
 .wkt{height:100vh;overflow:hidden;display:flex;flex-direction:column}
@@ -15,14 +15,14 @@ const css = `
 .wkt h1{margin:0;font:450 26px/1.3 var(--title);letter-spacing:-.02em}.wkt h1.long{font-size:21px}.wkt .right p:not(.ask){margin:0;font-size:min(18px,2.8vh);line-height:1.4;color:var(--ink-soft)}
 .wkt h2{margin:0;font:450 min(150px,19vh,10vw)/.9 var(--title);letter-spacing:-.03em}.wkt h2.two{font-size:min(100px,13vh,7vw)}.wkt h2.red{color:var(--ball)}
 .wkt .right p.then{font:450 max(20px,min(28px,4vh))/1.3 var(--title);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
-.wkt form{display:flex;flex-direction:column;gap:14px}.wkt input{border:0;border-radius:99px;padding:0 24px;min-height:56px;font-size:18px;background:var(--face);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);width:100%}
-.wkt .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.wkt .right .voice-at{position:absolute;right:16px;top:-30px;z-index:3}.wkt .right .hear p{margin-top:8px}.wkt .hear{display:flex;align-items:center;gap:18px}
+.wkt form{display:flex;flex-direction:column;gap:14px}.wkt textarea{display:block;resize:none;overflow:auto;border:0;border-radius:14px;padding:14px 18px;min-height:52px;font:inherit;font-size:18px;line-height:24px;background:var(--face);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);width:100%}
+.wkt .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.wkt .right .voice-at{position:absolute;right:16px;top:-30px;z-index:3}
 .wkt .said b{font-size:max(19px,min(23px,3.4vh));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .wkt .stump.gone{transform:rotate(var(--fall))}.wkt .stump.call{transform:rotate(3deg)}.wkt .bail.off{opacity:0}
-@media (max-width:820px),(max-height:480px){.wkt .right .voice-at{top:-46px}.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{flex:none;padding:0;gap:14px}.wkt .left{gap:12px}.wkt .signs{height:auto;min-height:0;align-items:stretch;gap:8px}.wkt .sign{display:grid;align-content:center;padding:10px 8px}.wkt .sign b{font-size:16px}.wkt .sign:is(.safe,.call,.gone,.none){align-content:start;padding:9px 10px}.wkt .pitch{width:100%;overflow:hidden}.wkt .pitch svg{height:min(22vh,170px)!important;width:100%}.wkt:has([data-form]) .pitch svg{height:min(17vh,150px)!important}.wkt:has([data-form]) [data-en]{display:none}.wkt form label{font-size:16px;line-height:1.35}.wkt h1,.wkt h1.long{font-size:19px}.wkt .right p:not(.ask):not(.then){font-size:16px}.wkt form{gap:12px}.wkt .row{gap:6px 22px}.wkt header>:last-child{white-space:nowrap}.wkt header{background:none}.wkt .ask{font-size:min(12.4vw,64px)}.wkt h2{font-size:min(19vw,24vh)}.wkt h2.two{font-size:min(14vw,20vh)}.wkt .hear:not([hidden])+form label{position:absolute;opacity:0;pointer-events:none}.wkt.typing :is(.pitch,.ask){display:none}}      /* typing: with the keyboard open, the three clues and the box have to fit in half a window */
+@media (max-width:820px),(max-height:480px){.wkt .right .voice-at{top:-46px}.wkt{height:auto;min-height:100vh;overflow:visible}.wkt header{height:auto;flex-wrap:wrap;gap:4px 16px;padding:14px 20px}.wkt header>:nth-child(2){order:3;flex-basis:100%;text-align:left}.wkt .field{flex-direction:column;padding:0 20px 24px;gap:18px}.wkt .left{flex:none;width:100%;max-width:440px}.wkt .right{flex:none;padding:0;gap:14px}.wkt .left{gap:12px}.wkt .signs{height:auto;min-height:0;align-items:stretch;gap:8px}.wkt .sign{display:grid;align-content:center;padding:10px 8px}.wkt .sign b{font-size:16px}.wkt .sign:is(.safe,.call,.gone,.none){align-content:start;padding:9px 10px}.wkt .pitch{width:100%;overflow:hidden}.wkt .pitch svg{height:min(22vh,170px)!important;width:100%}.wkt:has([data-form]) .pitch svg{height:min(17vh,150px)!important}.wkt:has([data-form]) [data-en]{display:none}.wkt form label{font-size:16px;line-height:1.35}.wkt h1,.wkt h1.long{font-size:19px}.wkt .right p:not(.ask):not(.then){font-size:16px}.wkt form{gap:12px}.wkt .row{gap:6px 22px}.wkt header>:last-child{white-space:nowrap}.wkt header{background:none}.wkt .ask{font-size:min(12.4vw,64px)}.wkt h2{font-size:min(19vw,24vh)}.wkt h2.two{font-size:min(14vw,20vh)}.wkt.typing :is(.pitch,.ask){display:none}}      /* typing: with the keyboard open, the three clues and the box have to fit in half a window */
 @media (max-width:820px) and (max-height:650px){.wkt header{padding:8px 20px}.wkt .field{gap:10px;padding-bottom:12px}.wkt .right{gap:10px}.wkt .ask{font-size:9vw}.wkt .pitch svg{height:15vh!important}.wkt h2{font-size:min(16vw,20vh)}}
 @media (max-width:820px) and (max-height:600px),(max-height:480px){.wkt label{position:absolute;opacity:0;pointer-events:none}}
-@media (max-height:480px){.wkt header{padding:6px 20px}.wkt header>:nth-child(2){order:0;flex:2 1 0;text-align:center}.wkt .left{display:contents}.wkt .signs{order:-1;width:100%;max-width:440px;margin:0 auto}.wkt .pitch{order:1}.wkt .ask{font-size:12vh}.wkt form{flex-direction:row;flex-wrap:wrap}.wkt input{flex:1 1 300px;width:auto}}
+@media (max-height:480px){.wkt header{padding:6px 20px}.wkt header>:nth-child(2){order:0;flex:2 1 0;text-align:center}.wkt .left{display:contents}.wkt .signs{order:-1;width:100%;max-width:440px;margin:0 auto}.wkt .pitch{order:1}.wkt .ask{font-size:12vh}.wkt form{flex-direction:row;flex-wrap:wrap}.wkt .write{flex:1 1 300px}}
 @media (prefers-reduced-motion:no-preference){
 .wkt{animation:hush .6s ease-out}@keyframes hush{from{opacity:0}}
 .wkt .ball.now{transform-box:fill-box;transform-origin:center;animation:bowl .8s cubic-bezier(.5,0,.4,1)}@keyframes bowl{45%{transform:translate(60px,120px) scale(1.8)}75%{transform:translate(0,-12px) scale(.94) rotate(-300deg)}100%{transform:rotate(-360deg)}}
@@ -37,7 +37,7 @@ export default function wicket(el, game) {
   const next = what => (what?.last ? ["finish"] : what?.dayDone && game.inn.today === game.inn.target && game.inn.target < rules.OVER ? ["stumps"] : ["crease", { over: !!what }]);      // over: the reading page has a strip below the book, where they go on or stop. A day the umpire made shorter ends at once
   if (!three) { const what = leaf && rules.isWicketBall(leaf.page) ? game.play("badLight") : null; setTimeout(() => game.go(...next(what))); return; }      // an uploaded book whose stumps could not be made
 
-  let hers = null, gone = false, turnNo = 0, beat = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
+  let hers = null, gone = false, turnNo = 0, beat = 0, clock = 0, before = null; const later = [], wait = ms => new Promise(r => later.push(setTimeout(r, ms)));      // before: what the first try saved, when they take the review
   el.innerHTML = `<style>${css}</style><div class="wkt"><header><b data-score></b><div><span class="mt thick">Memory <i>test</i></span><span data-top></span></div><span data-review></span></header>
     <div class="field"><section class="left" aria-label="The three stumps"><div class="signs"></div><div class="pitch"></div></section><section class="right" aria-live="polite"></section></div></div>`;
   const $ = s => el.querySelector(s), right = html => { $(".right").innerHTML = html + `<div class="voice-at" data-voice></div>`; };
@@ -51,7 +51,7 @@ export default function wicket(el, game) {
     if (now >= 0) el.querySelectorAll(".bail").forEach((b, i) => b.classList.toggle("now", b.classList.contains("off") && !old[i]));
   }
   /* Every new thing that happens is a new turn. What an old one was still waiting for no longer counts. */
-  const small = matchMedia("(pointer:coarse)").matches, typing = on => $(".wkt").classList.toggle("typing", on && small), micOff = () => { game.mic.stop(); const m = $("[data-mic]"); if (m) m.hidden = true; }, step = () => { typing(false); micOff(); clearInterval(beat); return ++turnNo; };
+  const small = matchMedia("(pointer:coarse)").matches, typing = on => $(".wkt").classList.toggle("typing", on && small), step = () => { typing(false); game.mic.stop(); clearInterval(clock); clearInterval(beat); answer("write"); return ++turnNo; };
 
   /* ---------- he asks, they answer ---------- */
   const put = l => { $("[data-show]").textContent = l.show; $("[data-show]").className = l.show.length > 60 ? "long" : ""; $("[data-en]").textContent = l.en === l.show ? "" : l.en || ""; };
@@ -63,24 +63,32 @@ export default function wicket(el, game) {
     head(game.inn.freeHit ? "Free hit. This ball can't get you out" : `Page ${leaf.page} ends in 0. Remember two of three things, and your stumps stand`); draw();
     signs(three.map((s, i) => ({ ...s, call: before && before[i] !== "gone" ? before[i] : "", text: s.idea })));
     right(`<p class="ask">${before ? "Try once more." : "What do you remember?"}</p><div><h1 data-show></h1><p data-en style="margin-top:6px"></p></div>
-      <div class="hear" data-mic hidden><button type="button" class="mic" data-heard-all aria-label="I have finished speaking">${art.mic(30)}</button><div role="status">${art.voice("Listening")}<p>Say it your way, in any language. Press the microphone when you are done</p></div></div>
-      <form data-form><label for="memory">${before ? "Only the white ones are left. What happened there?" : `The pages are shut. ${game.mic.ok ? "Say what you remember about each stump, in any language, or type it." : "Type what you remember about each stump, in any language."}`}</label><div class="write"><input id="memory" maxlength="300" autocomplete="off" placeholder="Type it, or press the microphone"><button type="button" class="mic" data-dictate aria-label="Speak your answer" title="Speak your answer">${art.mic(26)}</button></div>
-        <div class="row"><button class="btn red">That's what I remember</button><button type="button" class="link" data-blank>I don't remember</button></div><p data-hint role="status"></p></form>`);
-    $("[data-form]").onsubmit = e => { e.preventDefault(); const text = $("#memory").value.trim(); if (text) judge(text); else if (!$("[data-mic]").hidden) game.mic.done(); else $("#memory").focus(); };
+      <form data-form><label for="memory">${before ? "Only the white ones are left. What happened there?" : `The pages are shut. ${game.mic.ok ? "Say what you remember about each stump, in any language, or type it." : "Type what you remember about each stump, in any language."}`}</label><div class="write"><textarea id="memory" rows="1" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="${canSpeak() ? "Or type it here" : "Type it here"}"></textarea><div class="ear" data-mic role="status" hidden><i class="dot"></i><b data-ear></b><span class="time" data-time></span>${art.bars()}</div></div>
+        <div class="row"><button type="button" class="btn red" data-dictate>${art.mic(22)}Speak your answer</button><button type="button" class="btn red" data-heard-all>${art.stop(20)}<span>I'm done speaking</span></button><button class="btn red" data-send>That's what I remember</button><button type="button" class="link" data-more>Say more</button><button type="button" class="link" data-drop>Cancel</button><button type="button" class="link" data-blank>I don't remember</button></div><p data-hint role="status"></p></form>`);
+    $("[data-form]").onsubmit = e => { e.preventDefault(); const text = $("#memory").value.trim(); if (how !== "write") return; if (text) judge(text); else $("#memory").focus(); };
     $("[data-blank]").onclick = () => { step(); game.sound.hush(.2); decide(three.map(() => "gone")); };
-    $("[data-heard-all]").onclick = () => game.mic.done(); $("[data-dictate]").onclick = dictate; $("#memory").oninput = () => { micOff(); hint(""); }; $("#memory").onfocus = () => typing(true); if (matchMedia("(pointer:fine)").matches) $("#memory").focus();      // on a phone the keyboard would jump over the question
+    $("[data-heard-all]").onclick = () => game.mic.done(); $("[data-dictate]").onclick = $("[data-more]").onclick = dictate; $("[data-drop]").onclick = () => { step(); hint("The microphone is off."); }; $("#memory").oninput = () => { hint(""); answer("write"); }; $("#memory").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("[data-form]").requestSubmit(); } }; $("#memory").onfocus = () => typing(true); answer("write"); if (matchMedia("(pointer:fine)").matches) $("#memory").focus();      // on a phone the keyboard would jump over the question
   }
   const hint = text => { const p = $("[data-hint]"); if (p) p.textContent = text; };
-  /* They press the microphone and speak. Sarvam writes it down, and they check it before they send it: nothing is judged that they haven't seen */
+  /* One red button, and one microphone. how is "write", "open" (the browser may ask first), "listen" or "read" (Sarvam is writing it down), and the button says what a press does now */
+  let how = "write"; const canSpeak = () => game.api.live && game.mic.ok, LONGEST = 27;      // Sarvam takes 30 seconds at most
+  function answer(to) {
+    how = to; const box = $("#memory"); if (!box) return; const text = !!box.value.trim(), on = how !== "write";
+    box.readOnly = on; box.hidden = on && !text; box.style.height = "0"; box.style.height = Math.max(52, Math.min(124, box.scrollHeight)) + "px"; $("[data-mic]").hidden = !on; $("[data-mic]").dataset.how = how; $("[data-time]").hidden = $("[data-mic] .bars").hidden = how !== "listen";
+    $("[data-ear]").textContent = { open: "Turning the mic on...", listen: "Mic on. Speak now", read: "Mic off. Sarvam is writing..." }[how] || "";
+    const show = { dictate: !on && !text && canSpeak(), "heard-all": on, send: !on && (text || !canSpeak()), more: !on && text && canSpeak(), drop: on, blank: !on && !text }; for (const k in show) $(`[data-${k}]`).hidden = !show[k]; $("[data-heard-all]").disabled = how !== "listen"; $("[data-heard-all] span").textContent = how === "listen" ? "I'm done speaking" : "One moment..."; $("[data-heard-all] svg").style.display = how === "listen" ? "" : "none"; $("[data-form]").classList.toggle("busy", on || text);
+  }
+  /* They press the button and speak. Sarvam writes it down, and they check it before they send it: nothing is judged that they haven't seen */
   async function dictate() {
-    if (!game.api.live) return hint("Speaking needs the Sarvam key. Please type it."); if (!game.mic.ok) return hint("This browser can't use a microphone. Please type it.");
-    const mine = step(), old = () => gone || mine !== turnNo; let audio, spoke = false, h; game.sound.hush(.1); hint("Your browser may ask for the microphone. Press Allow.");
-    try { audio = await game.mic.listen({ quiet: 4000, max: 27000, onLevel: v => { spoke ||= v > .04; if (!old()) { hint(""); $("[data-mic]").hidden = false; $("[data-mic] .bars").style.setProperty("--v", v); } } }); }      // they may stop to think between two stumps. Sarvam takes 30 seconds at most
-    catch { if (!old()) { micOff(); hint("The microphone is blocked. Allow it next to the address, or type."); } return; }
-    if (old()) return; $("[data-mic]").hidden = true; if (!spoke) return hint("I heard nothing. Press the microphone and try again, or type.");
-    hint("Sarvam is writing it down...");
-    try { h = await game.api.hear(game.ctx(), audio); } catch (e) { if (!old()) hint(e.status === 422 ? "I heard no words. Try again, or type." : "Sarvam isn't answering. Please type it."); return; }
-    if (old()) return; const box = $("#memory"); box.value = `${box.value.trim()} ${h.heard}`.trim().slice(0, 300); hint("Check the words. You can add more, or send it."); box.focus({ preventScroll: true });
+    const mine = step(), old = () => gone || mine !== turnNo, back = why => { answer("write"); hint(why); }; let audio, spoke = false, began = 0, h; game.sound.hush(.1); answer("open"); hint("If your browser asks, press Allow.");
+    const tick = () => { const s = Math.floor((Date.now() - began) / 1000); $("[data-time]").textContent = `0:${String(s).padStart(2, "0")}`; if (s >= LONGEST - 7) hint(`${Math.max(0, LONGEST - s)} seconds left.`); };
+    const started = () => { began = Date.now(); answer("listen"); hint("Sarvam hears 22 Indian languages and English. The mic turns off when you press the button, or after 4 quiet seconds."); tick(); clock = setInterval(tick, 250); $("[data-heard-all]").focus({ preventScroll: true }); };
+    try { audio = await game.mic.listen({ quiet: 4000, max: LONGEST * 1000, onLevel: v => { if (old()) return; if (!began) started(); spoke ||= v > .04; $("[data-mic] .bars").style.setProperty("--v", v); } }); }      // they may stop to think between two stumps
+    catch { if (!old()) { clearInterval(clock); back("The microphone is blocked. Allow it next to the address, or type."); } return; }
+    if (old()) return; clearInterval(clock); if (!spoke) return back("I heard nothing, and the mic is off. Try again, or type.");
+    answer("read"); hint("");
+    try { h = await game.api.hear(game.ctx(), audio); } catch (e) { if (!old()) back(e.status === 422 ? "I heard no words. Try again, or type." : "Sarvam isn't answering. Please type it."); return; }
+    if (old()) return; const box = $("#memory"); box.value = `${box.value.trim()} ${h.heard}`.trim().slice(0, 300); back("The mic is off. Check the words, then send them."); if (small) $("[data-send]").focus({ preventScroll: true }); else box.focus({ preventScroll: true });      // on a phone the keyboard would jump up
   }
 
   async function judge(text) {
@@ -128,5 +136,5 @@ export default function wicket(el, game) {
   const keys = e => { if (e.key === "ArrowRight" && !e.repeat && e.target.id !== "memory") ($("[data-again]") || $("[data-on]"))?.click(); }; addEventListener("keydown", keys);
 
   game.sound.hush(.3); question(); later.push(setTimeout(() => { if (turnNo === 1) game.sound.play("heart", .8); }, 350)); ask(game.either(game.note.soon, 1400, "wicket"), 1500);      // the hush, one heartbeat, then he asks
-  return () => { gone = true; game.mic.stop(); clearInterval(beat); later.forEach(clearTimeout); removeEventListener("keydown", keys); };
+  return () => { gone = true; game.mic.stop(); clearInterval(beat); clearInterval(clock); later.forEach(clearTimeout); removeEventListener("keydown", keys); };
 }
