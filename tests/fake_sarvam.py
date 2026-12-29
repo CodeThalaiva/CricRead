@@ -28,7 +28,7 @@ async def stt(file: UploadFile = File(...), model: str = Form(...), mode: str = 
     return {"request_id": "1", "transcript": said, "language_code": S["lang"], "language_probability": .95}
 
 KINDS = {"excuse": {"kal": "later", "phone": "phone", "bore": "bored"}, "goodbye": {"neend": "sleep", "sleep": "sleep", "exam": "study", "khana": "food"}}
-GOOD = ("stated", "clear", "natural", "fit", "answers")   # for these questions, yes is what we hope for
+GOOD = ("stated", "clear", "natural", "fit", "answers", "belongs", "a", "c", "t", "n", "k", "w")   # for these questions, yes is what we hope for
 KNOWS = {"eleventh door": r"eleven|gyarah", "nobody was inside": r"nobody|no one|koi nahi|empty|khali", "tape": r"tape|record|papa|baba|father", "tuesday": r"tuesday|mangal|twelve|barah"}
 @app.post("/v2/systemone")
 async def prism(request: Request):
@@ -58,9 +58,8 @@ LINES = {      # what 105B writes for the show: in English, in Hindi and in Roma
     "thing": ("the eleventh door", "ग्यारहवाँ दरवाज़ा", "gyarahwan darwaza"), "line": ("What surprised you today?", "आज किस बात ने चौंकाया?", "Aaj kis baat ne chaunkaya?")}
 OWN = {"Tamil": "தாரா கதவைத் திறந்தாள்!", "Telugu": "తారా తలుపు తెరిచింది!", "Bengali": "তারা দরজা খুলল!"}
 
-SHOWS = {"english": "I counted my pages {i} times.", "hindi": "मैंने पन्ने {i} बार गिने.", "roman": "Maine panne {i} baar gine.", "tamil": "நான் பக்கங்களை எண்ணினேன் {i}."}
-SHOW_CARD = {"kind": "The counting uncle", "habit": "counts every page aloud", "suits": "a calm story about numbers", "boast": "I have the most pages here.", "jab": "Is that all you have?", "exit": "Fine, I am leaving with my pages.", "win": "Open page one before I count again.", "fact_a": "The rocket was a pressure cooker.", "fact_b": "The matches are in the rice.", "fact_c": "",
-             "q": "The bus is late. What do you do?", "a": "Count the cars", "b": "Walk home", "q_own": "बस लेट है. आप क्या करोगे?", "a_own": "गाड़ियाँ गिनूँगा", "b_own": "पैदल जाऊँगा", "q_roman": "Bus late hai. Aap kya karoge?", "a_roman": "Gaadiyan ginunga", "b_roman": "Paidal jaunga"}
+SHOW_CARD = {"kind": "The counting uncle", "habit": "counts every page aloud", "suits": "a calm story about numbers", "boast": "I have the most pages here.", "jab": "Is that all you have?", "exit": "Fine, I am leaving with my pages.", "win": "Open page one before I count again.", "pitch": "A girl builds rockets at home.", "thing_1": "A girl uses a pressure cooker as a rocket.", "thing_2": "The grandmother hides the matches in the rice.", "thing_3": "A parrot is put on board without being asked.", "thing_4": "The neighbour finds a rocket in his bathtub.", "thing_5": "Two curtains have burnt before the first page.", "thing_6": "The kitchen window is open for the launch.", "thing_7": "A carrot writes numbers on the wall.", "thing_8": "Every cat in the street has left.", "good": "somebody who wants to laugh", "weak": "a slow start",
+             "q": "The bus is late. What do you do?", "a": "Count the cars", "b": "Walk home", "sum": "One side counts, and the other side runs."}
 
 def write(field: str, task: str, text: str) -> str:
     if field in S["say"]: return S["say"][field]
@@ -77,12 +76,13 @@ async def chat(request: Request):
     b = await request.json(); task, text = b["messages"][0]["content"], b["messages"][1]["content"]; CALLS.append(("chat", b["model"], task, text))
     if b["model"] not in ("sarvam-105b", "sarvam-105b-conversations"): return bad("model")
     if b["model"] == "sarvam-105b" and b.get("reasoning_effort", "low") and b.get("max_tokens", 0) < 3000: return bad("it would spend all its tokens thinking and answer nothing")
+    if "response_format" not in b:                         # numbered lines: a scene of voice/debate.py, in English, or said again in their language
+        n = len(re.findall(r"^\d+\. ", text, re.M)); own = {"Hindi": "मैंने पन्ने {i} बार गिने. / Maine panne {i} baar gine.", "Tamil": "நான் பக்கங்களை எண்ணினேன் {i}."}; form = next((w for l, w in own.items() if f"show in {l}" in task), S["say"].get("line_") or "Word{i} is what I counted in here, and nobody helped me.")
+        return {"id": "x", "object": "chat.completion", "created": 1, "model": b["model"], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}, "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "" if S["broken"] else "\n".join(f"{i}. {form.format(i=i)}" for i in range(1, n + 1))}}]}
     s = b["response_format"]["json_schema"]["schema"]
     if b["response_format"]["type"] != "json_schema" or set(s["required"]) != set(s["properties"]): return bad("schema")
-    def value(k, d):                                       # a word out of a list, a list of lines (voice/show.py), or a text
+    def value(k, d):                                       # a word out of a list, or a text
         if k in S["say"]: return S["say"][k]
-        if d.get("type") == "array":
-            who = d["items"]["properties"]["who"]["enum"]; return [{f: who[i % len(who)] if f == "who" else SHOWS["roman" if "roman" in f else f.split("_")[-1]].format(i=i) for f in d["items"]["properties"]} for i in range(max(8, len(who)))]
         return d["enum"][0] if "enum" in d and k not in ("mood", "sad") else SHOW_CARD[k] if k in SHOW_CARD else write(k, task, text)
     txt = "{" + "\n" * 40 if S["broken"] else json.dumps({k: value(k, d) for k, d in s["properties"].items()})      # sometimes the real one answers with empty lines
     return {"id": "x", "object": "chat.completion", "created": 1, "model": b["model"], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},

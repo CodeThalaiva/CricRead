@@ -1,10 +1,11 @@
 """Selection Day and the Book Specialist: voice/show.py, app/screens/talk.js, app/screens/selection.js and app/core/cartoon.js. Nothing in them may know a book by name, so most of these books don't exist."""
-import json, re, subprocess
+import json, re, subprocess, time
 import pytest
 from helpers import ROOT, calls, fake, quiet, send, web
-from voice import sarvam, show
+from voice import debate, sarvam, show
 
 def book(i, **more): return {"id": f"my-{i}", "title": f"Unknown Book {i}", "author": "", "lang": "en-IN", "about": "", "pages": 40, "text": f"The rocket number {i} was a pressure cooker. Grandmother hid the matches in the rice. The parrot had not agreed to this.", **more}
+N = {"open": 6, "middle": 7, "final": 6, "end": 3}
 def cast(n): return [send("show/cast", books=[book(i)]).json() for i in range(n)]
 
 @pytest.fixture(autouse=True)
@@ -12,7 +13,8 @@ def empty(): show._cards.clear(); show._takes.clear(); sarvam._asked.clear()
 
 def test_a_book_nobody_has_seen_becomes_somebody():
     c = send("show/cast", books=[book(1)]).json()
-    assert (c["id"], c["title"], c["kind"], c["lines"]["exit"]) == ("my-1", "Unknown Book 1", "The counting uncle", "Fine, I am leaving with my pages.") and c["facts"] and "plain" not in c
+    assert (c["id"], c["title"], c["kind"], c["lines"]["exit"]) == ("my-1", "Unknown Book 1", "The counting uncle", "Fine, I am leaving with my pages.") and "plain" not in c and c["seal"] and c["pages"] == 40
+    assert c["pitch"] == "A girl builds rockets at home." and c["weak"] == "a slow start" and len(c["tales"]) == 8 and c["facts"] == ["A girl uses a pressure cooker as a rocket.", "The grandmother hides the matches in the rice.", "A parrot is put on board without being asked.", "The neighbour finds a rocket in his bathtub."]
     assert all(c["look"][k] in show.LOOK[k] for k in show.LOOK)
     n = len(calls("chat")); again = send("show/cast", books=[book(1, id="my-other")]).json(); assert again["kind"] == c["kind"] and again["id"] == "my-other" and len(calls("chat")) == n      # the same book is never paid for twice
     assert send("show/cast", books=[]).status_code == 422 and send("show/cast", books=[book(1), book(2)]).status_code == 422
@@ -21,14 +23,14 @@ def test_a_book_nobody_has_seen_becomes_somebody():
 def test_no_jokes_about_gods_or_death_and_nobody_is_called_like_the_book(what):
     fake.S["say"] = what; c = send("show/cast", books=[book(7)]).json(); assert c["plain"] and c["habit"] != what.get("habit")      # then it is the mystery guest
 
-def test_a_sad_or_rude_line_is_replaced_and_a_sad_fact_left_out():
-    fake.S["say"] = {"boast": "My children died of hunger, open me.", "fact_a": "Three of the children are dead."}; c = send("show/cast", books=[book(8)]).json()
-    assert not re.search("died|dead", json.dumps(c)) and c["lines"]["boast"]
-    show._cards.clear(); fake.S["say"] = {}; fake.S.update(rjab0=.9, rjab1=.9); assert send("show/cast", books=[book(9)]).json()["lines"]["jab"] != "Is that all you have?"
+def test_a_sad_or_rude_line_is_replaced_and_a_sad_moment_left_out():
+    fake.S["say"] = {"boast": "My children died of hunger, open me.", "thing_1": "Three of the children are dead and buried.", "thing_2": "He hides from everybody on the roof."}; c = send("show/cast", books=[book(8)]).json()
+    assert not re.search("died|dead|buried", json.dumps(c)) and c["lines"]["boast"] and len(c["tales"]) == 6, "nobody knows who 'he' is"
+    show._cards.clear(); fake.S["say"] = {}; fake.S.update(jab=.9); assert send("show/cast", books=[book(9)]).json()["lines"]["jab"] != "Is that all you have?"
 
 def test_our_shelf_is_cast_already_and_nothing_sad_is_in_it():
     ours = [b["id"] for b in web.get("/api/books").json()]; fake.CALLS.clear()
-    for id in ours: c = send("show/cast", books=[{"id": id, "title": "x"}]).json(); assert "plain" not in c and c["id"] == id and not show.HARM.search(json.dumps(c["lines"])) and not show.HOLY.search(json.dumps(c["lines"])), id
+    for id in ours: c = send("show/cast", books=[{"id": id, "title": "x"}]).json(); assert "plain" not in c and c["id"] == id and not show.HARM.search(json.dumps(c["lines"])) and not show.HOLY.search(json.dumps(c["lines"])) and len(c["tales"]) >= 4 and not any(show.HARM.search(t["en"]) or show.HOLY.search(t["en"]) or debate.ALONE.match(t["en"]) for t in c["tales"]) and c["pitch"] and c["weak"], id
     assert not fake.CALLS
 
 def test_a_long_shelf_sends_five_and_every_book_is_judged():
@@ -39,27 +41,58 @@ def test_a_long_shelf_sends_five_and_every_book_is_judged():
 
 @pytest.mark.parametrize("lang, letters", [("en-IN", "[A-Za-z]"), ("hi-IN", "[A-Za-z]"), ("ta-IN", "[\u0b80-\u0bff]")])
 def test_a_round_in_their_language_with_a_voice_for_every_line(lang, letters):
-    if lang == "ta-IN": fake.S["say"] = {"q_own": "பேருந்து தாமதம். என்ன செய்வீர்கள்?", "a_own": "எண்ணுவேன்", "b_own": "நடப்பேன்"}
-    cards = cast(5); r = send("show/act", cards=cards, lang=lang, wish="funny", stage="open").json(); assert r["live"] and len(r["lines"]) >= 6 and r["ask"]["q"] and r["ask"]["a_en"]
-    assert {l["id"] for l in r["lines"]} == {c["id"] for c in cards} and all(re.search(letters, l["show"]) and "speak" not in l and l["lang"] == lang for l in r["lines"]) and "speak" not in r["ask"]
-    assert web.get("/api/show/voice/" + r["lines"][0]["voice"]).json()["audio"] and web.get("/api/show/voice/" + r["ask"]["voice"]).json()["audio"] and web.get("/api/show/voice/nothing").json() == {"audio": None}
-    spoken = [c for c in calls("tts")] if calls("tts") else []; assert not spoken or len({str(c) for c in spoken}) > 1
+    cards = cast(5); r = send("show/act", cards=cards, lang=lang, wish="funny", stage="open").json(); assert r["live"] and len(r["lines"]) == N["open"]
+    assert {l["id"] for l in r["lines"]} == {c["id"] for c in cards} and all(re.search(letters, l["show"]) and not {"speak", "say", "parts"} & set(l) and l["lang"] == lang and l["mood"] in debate.MOOD and bool(l["en"]) == (lang != "en-IN") for l in r["lines"])
+    assert web.get("/api/show/voice/" + r["lines"][0]["voice"]).json()["audio"] and web.get("/api/show/voice/nothing").json() == {"audio": None}
+    q = send("show/ask", cards=cards, lang=lang, wish="funny", before=["T: hello"]).json(); assert q["q_en"] == "The bus is late. What do you do?" and q["a"] and "speak" not in q and sorted(q["for"]["a"] + q["for"]["b"]) == sorted(c["id"] for c in cards) and len(q["for"]["a"]) == 3 and web.get("/api/show/voice/" + q["voice"]).json()["audio"]
+
+def test_a_round_that_may_never_be_played_is_not_recorded():
+    cards = cast(3); r = send("show/act", cards=cards, lang="en-IN", fewer=1).json()["lines"]; time.sleep(.6)
+    assert not callable(show._takes[r[0]["voice"]]) and all(callable(show._takes[l["voice"]]) for l in r[1:]); assert web.get("/api/show/voice/" + r[2]["voice"]).json()["audio"] and not callable(show._takes[r[2]["voice"]])
+
+def test_the_plan_gives_everybody_a_reason_and_nobody_tells_a_thing_twice():
+    cards = cast(5); tales = {c["id"]: c["tales"][i:] for i, c in enumerate(cards)}; plan = debate.steps("open", cards, [], tales, "", "")
+    assert len(plan) == N["open"] and {x["id"] for x in plan} == {c["id"] for c in cards} and sum(bool(x["tale"]) for x in plan) >= 4 and "a slow start" in plan[1]["does"] and any(x["cuts"] for x in plan)
+    assert [x["id"] for x in debate.steps("middle", cards[:3], cards[3:], tales, "", "")][:3] == ["host", cards[3]["id"], cards[4]["id"]], "first the reason, then the last words"
+    assert debate.steps("final", cards[:2], [], tales, "", "")[0]["id"] == "host" and debate.steps("end", cards[:1], cards[1:2], tales, cards[0]["id"], "")[-1]["id"] == "host"
+    fresh = debate.ready(cards[:1], "", {cards[0]["tales"][0]["en"]}); assert cards[0]["tales"][0] not in fresh[cards[0]["id"]]
+    long = {**cards[1], "pages": 176}; assert "176 pages long" in debate.steps("open", [long, *cards[2:]], [], tales, "", "")[1]["does"]
+
+@pytest.mark.parametrize("lang, goes, won", [("en-IN", "So Unknown Book 3 and Unknown Book 4... sorry, that's you out.", "So it is Unknown Book 0. Page one is waiting for you."), ("hi-IN", "Toh Unknown Book 3 aur Unknown Book 4... sorry, aapko jaana padega.", "Toh pakka, Unknown Book 0! Page one aapka intezaar kar raha hai.")])
+def test_who_goes_and_who_has_won_is_never_left_to_a_model(lang, goes, won):
+    cards = cast(5); fake.S["say"] = {"line_": "Word{i} says Unknown Book 1 must go, and nobody else."}      # a model that throws out the wrong one
+    r = send("show/act", cards=cards[:3], out=cards[3:], stage="middle", lang=lang).json()["lines"][0]; assert r["id"] == "host" and r["show"].endswith(goes) and "Unknown Book 1" not in r["show"]
+    assert send("show/act", cards=cards[:1], out=cards[1:2], stage="end", win="my-0", lang=lang).json()["lines"][-1]["show"].endswith(won)
+    left = send("show/act", cards=cards[:2], out=cards[2:3], stage="final", lang="en-IN").json()["lines"][0]["show"]; assert "Only Unknown Book 0 and Unknown Book 1 are left" in left or "Only Unknown Book 1 and Unknown Book 0 are left" in left
+
+def test_a_wrong_number_of_pages_is_never_said():
+    cards = [{"id": "a", "pages": 12}, {"id": "b", "pages": 176}]; ok = lambda s: debate.right(s, "a", cards)
+    assert ok("I have twelve pages.") and ok("But you have 176 pages!") and ok("On the last page nobody knows.") and not ok("I have sixteen pages.") and not ok("I have 176 pages.") and debate.number("twenty-six") == 26 and debate.number("many") is None
 
 def test_whoever_leaves_has_the_last_word_and_the_winner_too():
     cards = cast(5); ids = send("show/leave", cards=cards, said="I open the box", stay=3).json()["ids"]; assert len(ids) == 2
+    assert set(send("show/leave", cards=cards, said="x", stay=3, side=[c["id"] for c in cards[:3]]).json()["ids"]) == {c["id"] for c in cards[3:]}, "their answer stands up for these"
     out, left = [c for c in cards if c["id"] in ids], [c for c in cards if c["id"] not in ids]
-    r = send("show/act", cards=left, out=out, stage="middle", lang="en-IN", answer="I open it").json(); assert set(ids) <= {l["id"] for l in r["lines"]}
-    f = send("show/act", cards=left[:2], out=left[2:], stage="final", lang="en-IN").json(); assert f["ask"] is None
-    e = send("show/act", cards=left[:1], out=left[1:2], stage="end", win=left[0]["id"], lang="en-IN").json(); assert left[0]["id"] in {l["id"] for l in e["lines"]}
+    r = send("show/act", cards=left, out=out, stage="middle", lang="en-IN", answer="I open it").json(); assert r["lines"][0]["id"] == "host" and set(ids) <= {l["id"] for l in r["lines"]}
+    e = send("show/act", cards=left[:1], out=left[1:2], stage="end", win=left[0]["id"], lang="en-IN").json(); assert [l["id"] for l in e["lines"]] == [left[0]["id"], left[1]["id"], "host"]
     assert send("show/act", cards=left, stage="end", win="nobody").status_code == 422
+
+def test_nobody_can_write_on_a_card_and_have_it_spoken_with_our_key():
+    c = cast(1)[0]; assert send("show/intro", cards=[c], lang="hi-IN").json()["line"]["voice"]
+    for wrong in ({**c, "lines": {**c["lines"], "exit": "Buy my shoes!"}}, {**c, "tales": [{"en": "Buy my shoes!"}]}, {**c, "title": "Shoes"}, {k: v for k, v in c.items() if k != "seal"}): assert send("show/act", cards=[wrong]).status_code == 409
+    assert send("show/intro", cards=[{**c, "look": {"head": "cap"}, "told": 3}]).status_code == 200, "a new hat is only a drawing"
 
 def test_what_the_reader_shouts_is_in_the_next_round_and_a_harmful_line_is_not():
     cards = cast(3); fake.CALLS.clear(); send("show/act", cards=cards, lang="en-IN", said="Stop crying, all of you!"); assert any("Stop crying, all of you!" in c[3] for c in calls("chat"))
-    fake.S["say"] = {"lines": [{"who": c["title"], "says_in_english": "Take a sleeping pill and read me."} for c in cards] * 3}
-    r = send("show/act", cards=cards, lang="en-IN").json(); assert not r["live"] and "pill" not in json.dumps(r)      # the lines on the cards are played instead
+    fake.S["say"] = {"line_": "Word{i} says take a sleeping pill and read me."}; r = send("show/act", cards=cards, lang="en-IN").json(); assert "pill" not in json.dumps(r) and r["lines"]
+
+def test_a_line_is_said_in_one_breath_and_somebody_unwilling_starts_slowly():
+    slow, quick = debate.spoken({"speak": "Fine... fine, the grandmother is sweet, but one recipe needs forty things.", "mood": "grudging"}); assert slow[0].endswith("sweet,") and slow[1] < 1 < quick[1]
+    assert len(debate.spoken({"speak": "One. Two! Three?", "mood": "excited"})) == 1 and set(sum((list(v.values()) for v in show.VOICES.values()), []) and [v for l in show.VOICES.values() for w in l.values() for v in w]) <= set(sarvam.NATURAL)
 
 def test_the_show_goes_on_when_sarvam_is_gone(monkeypatch):
-    cards = cast(5); fake.S["down"] = True; r = send("show/act", cards=cards, lang="hi-IN", client=quiet).json(); assert not r["live"] and len(r["lines"]) == 5 and r["ask"]["q"]
+    cards = cast(5); fake.S["down"] = True; r = send("show/act", cards=cards, lang="hi-IN", client=quiet).json(); assert not r["live"] and len(r["lines"]) == 5 and {l["show"] for l in r["lines"]} <= {t["en"] for c in cards for t in c["tales"]}, "their true moments need nobody"
+    assert send("show/ask", cards=cards, client=quiet).json()["q"]
     monkeypatch.setattr(sarvam, "READY", False); fake.CALLS.clear()
     assert send("show/cast", books=[book(50)]).json()["plain"] and len(send("show/rank", books=[book(i) for i in range(9)], wish="rocket").json()["ids"]) == 5 and len(send("show/leave", cards=cards, said="rocket", stay=3).json()["ids"]) == 2
     t = send("show/talk", said="something funny", books=[book(1), book(2)]).json(); assert t["next"] == "choose" and t["line"]["show"] and send("show/talk", said="You decide", books=[book(1), book(2)], decide=True).json()["book"] in ("my-1", "my-2")
@@ -90,11 +123,9 @@ def test_hello_and_the_little_words_have_voices_and_a_talk_needs_books():
     h = web.get("/api/show/hello?lang=hi-IN").json(); assert h["hello"]["en"] and len(h["hmm"]) == 3 and web.get("/api/show/voice/" + h["hmm"][0]["voice"]).json()["audio"]
     assert web.get("/api/show/hello?lang=ta-IN").json()["hello"]["lang"] == "en-IN" and send("show/talk", said="hi", books=[]).status_code == 422
 
-def test_everybody_speaks_and_no_question_comes_twice():
-    cards = [{"id": str(i), "title": f"T{i}"} for i in range(5)]; called = {c["id"]: c["title"] for c in cards}
-    for _ in range(60): plan = show.beats("open", cards, called, []); assert len(plan.splitlines()) == 6 and all(re.search(rf"^\d\. {t}\b", plan, re.M) for t in called.values()), plan
+def test_no_question_comes_twice():
     q = [f"Question: {a[0]}" for a in show.ASK[:-1]]; assert all(show.plain_question(q)["q"] == show.ASK[-1][0] for _ in range(9))
-    fake.S["say"] = {}; r = send("show/act", cards=cast(3), lang="en-IN", before=["Question: The bus is late. What do you do?"]).json(); assert r["ask"]["q"] != "The bus is late. What do you do?"
+    r = send("show/ask", cards=cast(3), lang="en-IN", before=["Question: The bus is late. What do you do?"]).json(); assert r["q"] != "The bus is late. What do you do?"
 
 def test_every_part_that_can_be_chosen_can_be_drawn():
     out = subprocess.run(["node", "--input-type=module", "-e", "import('./app/core/cartoon.js').then(m => { const all = Object.values(m.PARTS), n = Math.max(...all.map(a => a.length)), svg = Array.from({ length: n }, (_, i) => m.cartoon({ id: 'x', title: '<b>\"' + i, look: Object.fromEntries(Object.entries(m.PARTS).map(([k, v]) => [k, v[i % v.length]])) })).join(''); const twins = m.dress(Array.from({ length: 5 }, (_, i) => ({ id: 'b' + i, title: 'Same', voice: 'man', look: { colour: 'brown', head: 'turban', extra: 'moustache' } }))); console.log(JSON.stringify([m.PARTS, /undefined|NaN|<b>/.test(svg), new Set(twins.map(t => t.look.head)).size, new Set(twins.map(t => t.look.colour)).size])) })"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
@@ -102,4 +133,4 @@ def test_every_part_that_can_be_chosen_can_be_drawn():
 
 def test_no_book_is_named_in_the_engine():
     words = [t for f in (ROOT / "shared/books").glob("*.json") for b in [json.loads(f.read_text(encoding="utf-8"))] for t in (b["id"], b["title"]) if b.get("checked")]
-    for f in ("voice/show.py", "app/core/cartoon.js", "app/screens/talk.js"): text = (ROOT / f).read_text(encoding="utf-8"); assert not [w for w in words if w in text], f
+    for f in ("voice/show.py", "voice/debate.py", "app/core/cartoon.js", "app/screens/talk.js"): text = (ROOT / f).read_text(encoding="utf-8"); assert not [w for w in words if w in text], f

@@ -198,16 +198,18 @@ What `game.play` returns:
 
 ## 7. Selection Day and the Book Specialist
 
-`voice/show.py` is the engine and knows no book by name. `api.show(what, data, audio)` sends all of these to `POST /api/show/<what>`. The server keeps nothing about a show, so the app sends what it needs every time. They also answer without a key, from the lines on the cards, and then `live` is false.
+`voice/show.py` casts the books and is the Book Specialist, and `voice/debate.py` writes the argument. Neither knows any book by name. `api.show(what, data, audio)` sends all of these to `POST /api/show/<what>`. The server keeps nothing about a show, so the app sends what it needs every time. They also answer without a key, from the cards, and then `live` is false.
 
-A **book** is `{id, title, author, lang, about, pages, text}`. `text`: the first pages, only for an added book. A **card** is who that book is: `{id, title, kind, habit, facts, suits, voice, lines: {boast, jab, exit, win}, look: {colour, eyes, mouth, head, extra, holds}}`. `plain: true` means nobody could read it yet. The words in `look` are the names of the drawings in `app/core/cartoon.js`.
+A **book** is `{id, title, author, lang, about, pages, text}`. `text`: the first pages, about half of a short book so that nobody tells the end, and only for an added one. A **card** is who that book is and what it knows: `{id, title, pages, kind, habit, voice, look, pitch, good, weak, tales: [{en, score}], lines: {boast, jab, exit, win}, seal}`. `tales`: its true moments, checked against its pages. `weak`: what an honest friend would warn about. `seal`: our mark. The app sends cards back as they came (only `look` may change), and a card without its seal is refused with 409, because what stands on it is spoken with our key. `plain: true` means nobody could read it yet. The words in `look` are the names of the drawings in `app/core/cartoon.js`.
 
 | `what` | Send | Comes back |
 |---|---|---|
 | `cast` | `books`: one | its card. Made once, then kept |
 | `rank` | `books` (60 at most), `wish`, `most` | `ids`: who comes on the stage. The last one doesn't fit the wish, on purpose |
-| `act` | `stage` (`open`, `middle`, `final`, `end`), `cards`, `out` (just thrown out), `wish`, `answer`, `said` (what the reader shouted), `before`, `win`, `lang` | `lines`: `[{id, show, en, lang, voice}]`, `ask`: `{q, a, b, q_en, a_en, b_en, voice}` or null, `live` |
-| `leave` | `cards`, `said` (all they have said so far, in English), `stay` | `ids`: who goes home |
+| `intro` | `cards` | `line`: what the host says at once, while the first round is being written |
+| `act` | `stage` (`open`, `middle`, `final`, `end`), `cards`, `out` (just thrown out), `wish`, `answer` (all they have answered), `said` (what the reader shouted), `before`, `used` (tales that were told), `win`, `lang`, `fewer` (1: it is only written in case they answer like this) | `lines`: `[{id, show, en, lang, voice, mood, cuts, tale}]`, `live`. `id` can be `host`. `cuts`: they can't wait, and speak into the end of the line before |
+| `ask` | `cards`, `wish`, `before`, `lang` | `{sum, q, a, b, each also _en, for: {a: [ids], b: [ids]}, voice}`. `for`: whom each answer helps. The app asks while the books are still talking |
+| `leave` | `cards`, `said` (all they have said so far, in English), `stay`, `side` (the ids that their answer helps) | `ids`: who goes home |
 | `talk` | `books`, `said` or audio, `before`, `lang`, `decide` | `heard`, `heard_en`, `lang`, `verdict`, `next` (`talk`, `choose`, `pick`, `fight`, `bye`), `book`, `books` (everybody he named), `line`. When `verdict` is `serious` there is no line and no show |
 | `GET /api/show/hello?lang=` | | `hello`, and `hmm`: three little words for while he thinks. Hindi or English |
 | `GET /api/show/voice/{voice}` | | `{audio}`, or null. Only a line that was written here has one, so nobody can use our key to read out their own text |
