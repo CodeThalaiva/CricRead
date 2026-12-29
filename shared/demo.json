@@ -152,7 +152,31 @@
      "cue": "When she was young",
      "idea": "she took ten wickets in one match"
     }
-   ]
+   ],
+   "line": {
+    "show": "Ten wickets in one match! And nobody in the street has ever asked her!",
+    "speak": "Ten wickets in one match! And nobody in the street has ever asked her!",
+    "en": "Ten wickets in one match! And nobody in the street has ever asked her!"
+   },
+   "next": {
+    "ball": "full_toss"
+   }
+  },
+  {
+   "page": 12,
+   "left": [
+    "The next morning there were nineteen children at the gate.",
+    "Nobody was scared any more."
+   ],
+   "right": [
+    "Mrs. Pinto was already waiting, with a new stump and a very old bat.",
+    "“You are late,” she said. “Who wants to face me first?”"
+   ],
+   "line": {
+    "show": "Nineteen children at the gate, and she is waiting for them!",
+    "speak": "Nineteen children at the gate, and she is waiting for them!",
+    "en": "Nineteen children at the gate, and she is waiting for them!"
+   }
   }
  ]
 }

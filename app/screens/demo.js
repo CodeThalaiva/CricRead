@@ -10,7 +10,7 @@ const css = `
 .demo .rule{max-width:560px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);padding:10px 20px;font:700 min(20px,4.6vw)/1.35 var(--ui)}.demo .intro .btn{flex:none;min-height:min(74px,10vh);padding:8px 58px;font-size:min(26px,6vw)}
 .demo .strip{flex:none;display:flex;align-items:center;gap:18px;min-height:62px;padding:8px var(--side) calc(8px + env(safe-area-inset-bottom));background:var(--green);border-top:4px solid #03150d;color:#fff}.demo .strip[hidden],.demo [hidden]{display:none!important}
 .demo .strip p{flex:1;min-width:0;font:700 19px/1.3 var(--title)}.demo .strip p b{color:#FFD45E;font-weight:800}.demo .strip .btn{flex:none;min-height:42px;margin:0;padding:4px 18px;font-size:16px;box-shadow:0 4px 0 #03150d}.demo .strip .link{flex:none;color:var(--field);font-size:16px;background:none;border:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px}
-@media (max-width:760px){.demo h1{font-size:13.6vw}.demo .intro header{height:60px}.demo .intro h1{height:calc(36vh - 60px);margin-bottom:17vh}.demo .strip{gap:10px 14px;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}.demo .strip p{font-size:16px}.demo .strip .btn{padding:4px 13px;font-size:15px}}
+@media (max-width:760px){.demo h1{font-size:13.6vw}.demo .intro header{height:60px}.demo .intro h1{height:calc(36vh - 60px);margin-bottom:17vh}.demo .strip{gap:10px 14px;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}.demo .strip{flex-wrap:wrap}.demo .strip:has([data-try]:not([hidden])) p{flex:1 1 100%}.demo .strip p{font-size:16px}.demo .strip .btn{padding:4px 13px;font-size:15px}}
 @media (prefers-reduced-motion:no-preference){.demo .over li{animation:demo-in .5s calc(.12s*var(--i)) cubic-bezier(.2,1.4,.4,1) both}@keyframes demo-in{from{transform:translateY(-40vh) rotate(-200deg);opacity:0}}.demo .strip p.new{animation:demo-tip .35s ease-out}@keyframes demo-tip{from{transform:translateY(14px);opacity:0}}}`;
 const INSIDE = ["crease", "umpire", "call", "wicket", "stumps", "finish", "radio"];      // the rest is the real website: there the demo ends
 
@@ -26,9 +26,9 @@ export default function demo(el, game) {
   /* one line for each moment: what to do now. <b> is the thing to press or say */
   function tip(name) {
     const page = g.leaf?.page, leave = !met && page > 4;
-    const text = { crease: g.inn.done ? "" : leave ? "Now try to leave. Press <b>I want to stop</b> and see who asks you why." : { 2: "Read these two pages, then <b>turn the page</b>.", 4: "What is in the basket? <b>Guess</b>, then turn the page.", 6: "On to the next page. It is worth <b>6 runs</b>.", 8: "Read well. After the next page the umpire asks <b>what you remember</b>.", 10: "The last page. Then comes the <b>memory test</b>." }[page],
+    const text = { crease: g.inn.done ? "" : leave ? "Now try to leave. Press <b>I want to stop</b> and see who asks you why." : { 2: "Read these two pages, then <b>turn the page</b>.", 4: "What is in the basket? <b>Guess</b>, then turn the page.", 6: "On to the next page. It is worth <b>6 runs</b>.", 8: "Read well. After the next page the umpire asks <b>what you remember</b>.", 10: "After this page comes the <b>memory test</b>.", 12: g.note?.over ? "Listen: the commentator remembers <b>the page you read</b>. Then press <b>Next over</b>." : "One last page." }[page],
       umpire: "Give him an excuse, in any language. Try: <b>I am sleepy</b>", call: "Somebody from the story phones. <b>Go back</b>, or hang up.", wicket: "Tell what you remember, by voice or typing. <b>Two of three</b> are enough.",
-      stumps: "Your page and your runs are kept. <b>Read on</b> whenever you like.", finish: "That was the whole game. Now play it with <b>a real book</b>.", radio: "Your innings, as a <b>radio show</b>." }[name] || "";
+      stumps: "Your page and your runs are kept. <b>Read on</b> whenever you like.", finish: "That was the whole game. Don't know what to read? <b>Let the books fight for you</b>.", radio: "Your innings, as a <b>radio show</b>." }[name] || "";
     const p = $(".strip p"); p.innerHTML = text; p.classList.remove("new"); void p.offsetWidth; p.classList.add("new");
     const b = $("[data-try]"); b.hidden = !(name === "crease" && leave); b.textContent = "I want to stop"; b.onclick = () => g.go("umpire");
     $("[data-skip]").hidden = name === "finish";
@@ -39,11 +39,11 @@ export default function demo(el, game) {
     if (name === "home" && !g.inn?.done) { if (kept) { g.state.innings.demo = kept; kept = null; } name = "crease"; note = { tell: "You left. In a real book your page waits on the shelf. Here the story goes on." }; }
     if (!INSIDE.includes(name)) return out(name);
     if (name === "umpire") { met = true; kept = structuredClone(g.inn); }
-    const r = g.real(name, note); r?.then?.(() => { if (!gone) tip(name); }); return r;
+    const r = g.real(name, note); r?.then?.(() => { if (!gone) tip(name); if (note.over) frame.contentDocument.querySelector(".pause [data-on]")?.addEventListener("click", () => { g.note.over = false; tip(name); }, { once: true }); }); return r;
   }
   $("[data-play]").onclick = async () => {
     const b = $("[data-play]"); b.disabled = true; while (!g && !gone) await new Promise(r => setTimeout(r, 60)); if (gone) return;
-    g.sound.start(); delete g.state.innings.demo; await g.open("demo"); g.state.name ||= "You"; g.state.mute = game.state.mute; if (gone) return;
+    g.sound.start(); delete g.state.innings.demo; await g.open("demo"); g.state.name ||= "Captain"; g.state.mute = game.state.mute; if (gone) return;
     $(".intro").hidden = true; frame.hidden = $(".strip").hidden = false; document.getElementById("place")?.replaceChildren(); route("crease"); frame.contentWindow.focus();
   };
   $("[data-skip]").onclick = () => out(); $(".brand").onclick = e => { e.preventDefault(); out(); };

@@ -12,13 +12,14 @@ export default function finish(el, game) {
   </style><div class="finish"><main>
     <div class="said-it"><h1 class="big">Your stadium <i>is full!</i></h1>
       <p>You finished the book: ${inn.shots.length * 2} pages, ${days === 1 ? "in one day" : `over ${days} days`}. ${trial ? `That was the demo, and you made ${inn.runs} runs.` : first ? "This innings is only on this device." : "Your page numbers did the scoring."}</p>
-      <div class="go">${first ? `<button type="button" class="btn red" data-save>Save it to an account</button>` : ""}<button type="button" class="btn${first ? "" : " red"}" data-home>${trial ? "Pick a real book" : "Pick the next book"}</button><button type="button" class="btn" data-share disabled aria-live="polite">Share my ticket</button><button type="button" class="link" data-radio>Hear your innings on radio</button>${guest && !first ? `<button type="button" class="link" data-save>Save it to an account</button>` : ""}</div><div class="voice-at" data-voice></div></div>
+      <div class="go">${first ? `<button type="button" class="btn red" data-save>Save it to an account</button>` : ""}<button type="button" class="btn${first ? "" : " red"}" data-home>${trial ? "Pick a real book" : "Pick the next book"}</button><button type="button" class="btn" data-share disabled aria-live="polite">Share my ticket</button>${trial ? `<button type="button" class="btn" data-fight>Let the books fight for you</button>` : ""}<button type="button" class="link" data-radio>Hear your innings on radio</button>${guest && !first ? `<button type="button" class="link" data-save>Save it to an account</button>` : ""}</div><div class="voice-at" data-voice></div></div>
     <div class="card"></div>
   </main><div class="horizon">${art.horizon()}</div></div>`;
   const share = el.querySelector("[data-share]");
   ticket(game).then(c => { el.querySelector(".card").append(c); return passOn(c, game, share); }).catch(() => { share.hidden = true; });
   el.querySelector("[data-radio]").onclick = () => game.go("radio");
   el.querySelector("[data-home]").onclick = () => game.go("home");
+  if (trial) el.querySelector("[data-fight]").onclick = () => game.go("selection");
   if (guest) el.querySelector("[data-save]").onclick = () => game.go("login", { save: true });
   if (game.note?.back) return; game.sound.play("roar"); game.sound.play("dhol", .6); game.sound.ground(.6);      // not again when they come back from the radio
   let gone = false; const soon = game.note?.soon || game.live("finish"), host = setTimeout(() => game.either(soon, 2500, "finish").then(l => gone || game.say(l)), 1300);      // the crowd first, then the man who has watched it all
