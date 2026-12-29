@@ -226,7 +226,7 @@ def test_the_memory_test_has_one_microphone_button():
     for size in ((1280, 640), (390, 780)):
         with browser(*size) as page:
             page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate(f"({MIC})(game)")
-            page.evaluate("async () => { game.state.name = 'Asha'; game.sound.say = async () => {}; await game.open('band-haveli'); for (let k = 0; k < 4; k++) game.play('turn'); game.api.live = true; window.words = ['ten doors', 'and a tape']; game.api.hear = async () => { await new Promise(r => window.write = r); return { heard: words.shift() }; }; window.sent = []; game.api.stumps = async c => { sent.push(c.text); return { stumps: [{ call: 'safe' }, { call: 'safe' }, { call: 'gone' }], heard: c.text }; }; game.go('wicket'); }")
+            page.evaluate("async () => { game.state.name = 'Asha'; game.state.lang = 'en-IN'; game.api.words = async () => ({ words: {} }); game.sound.say = async () => {}; await game.open('band-haveli'); for (let k = 0; k < 4; k++) game.play('turn'); game.api.live = true; window.words = ['ten doors', 'and a tape']; game.api.hear = async () => { await new Promise(r => window.write = r); return { heard: words.shift() }; }; window.sent = []; game.api.stumps = async c => { sent.push(c.text); return { stumps: [{ call: 'safe' }, { call: 'safe' }, { call: 'gone' }], heard: c.text }; }; game.go('wicket'); }")
             page.wait_for_selector("#memory"); red = lambda: page.evaluate("[...document.querySelectorAll('.wkt form .red')].filter(b => b.offsetWidth).map(b => b.innerText.trim())"); ear = lambda: page.inner_text(".ear [data-ear]") if page.is_visible(".ear") else ""
             listens = lambda: page.wait_for_function("document.querySelector('.ear').dataset.how === 'listen'"); assert red() == ["Speak your answer"] and not ear()
             page.click("[data-dictate]"); listens(); assert red() == ["I'm done speaking"] and "Mic on" in ear() and page.is_visible(".ear .time") and page.evaluate("opened") == 1
@@ -237,6 +237,32 @@ def test_the_memory_test_has_one_microphone_button():
             page.evaluate("voice = 'no'"); page.click("[data-more]"); page.wait_for_function("document.querySelector('[data-hint]').textContent.includes('blocked')"); assert red() == ["That's what I remember"]; assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && document.querySelector('.wkt .right').getBoundingClientRect().bottom <= innerHeight")
             page.click("[data-send]"); page.wait_for_function("sent.length"); assert page.evaluate("sent") == ["ten doors and a tape"]; assert not page.mistakes, page.mistakes
 
+def test_the_memory_test_speaks_their_language():
+    """The menu of the umpire, here too. Every word follows, what they have written stays, and the question comes again in the new language."""
+    from browser import URL, browser
+    ours = json.loads((ROOT / "shared/words.json").read_text(encoding="utf-8")); page_ = (ROOT / "app/screens/wicket.js").read_text(encoding="utf-8")
+    used = {k for k in re.findall(r'"(mem_\w+)"', page_)}; assert used and used | {"talk", "cancel", "allow", "nowords", "noline"} <= set(ours) and {k for k in ours if k.startswith("mem_")} <= used, set(ours) ^ used
+    for file in (ROOT / "voice/recorded").glob("words-*.json"):                     # what comes with the app is made from the English of today
+        got = json.loads(file.read_text(encoding="utf-8")); old = [k for k in ours if k.startswith("mem_") and got.get(k, [""])[0] != json.dumps([ours[k]["en"], ours[k].get("note", "")], ensure_ascii=False)]; assert len(old) <= 2, f"{file.name}: run python -m voice.words again, for {old}"
+    assert len(list((ROOT / "voice/recorded").glob("words-*.json"))) == 10
+    for size in ((1280, 640), (390, 780)):
+        with browser(*size) as page:
+            page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("game.state.speak = null"); page.evaluate("async () => { window.said = []; game.sound.say = async l => { said.push(l.lang); }; game.ready = async l => ({ ...l, lang: game.state.lang, show: game.state.lang === 'ta-IN' ? 'தமிழ்' : l.show }); game.api.live = true; const all = await (await fetch('/shared/words.json')).json(); game.api.words = async lang => ({ words: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, 'அ ' + (v.en.match(/{\\w+}/g) || []).join(' ')])) }); await game.open('band-haveli'); for (let k = 0; k < 4; k++) game.play('turn'); game.go('wicket'); }")
+            page.wait_for_selector("#memory"); assert page.inner_text(".ask") == "Aapko kya yaad hai?" and "Hinglish" in page.inner_text("[data-tongue]"); page.fill("#memory", "ten doors"); page.wait_for_function("said.length === 1")
+            page.click("[data-tongue]"); assert page.evaluate("(r => r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight)(document.querySelector('.tongue .list').getBoundingClientRect())"), "the whole list is on the screen"
+            page.click("[data-speak=ta-IN]"); page.wait_for_function("document.querySelector('.ask').textContent.trim() === 'அ'"); page.wait_for_function("said.length === 2"); assert page.input_value("#memory") == "ten doors" and page.inner_text("[data-show]") == "தமிழ்" and page.evaluate("[document.querySelector('.wkt').lang, said[1]]") == ["ta-IN", "ta-IN"] and "30" in page.inner_text("[data-top]")
+            assert not re.search("[a-z]{4}", page.inner_text(".wkt .right").replace("Speaking", "").replace("Powered by Sarvam", "")), page.inner_text(".wkt .right")
+            page.click("[data-tongue]"); page.click("[data-speak=en-IN]"); page.wait_for_function("document.querySelector('.ask').textContent === 'What do you remember?'"); assert page.inner_text("[data-send]") == "That's what I remember"; assert not page.mistakes, page.mistakes
+
+def test_a_phone_has_sound():
+    """A phone allows sound when the finger goes up, not when it comes down. We asked once, when it came down, and an iPhone stayed silent for good. After a call it has to be asked again, too."""
+    from browser import URL, browser
+    with browser() as laptop:
+        page = laptop.context.browser.new_context(viewport={"width": 390, "height": 780}, has_touch=True, is_mobile=True).new_page()
+        page.add_init_script("""{ const Real = AudioContext; window.free = false; window.asked = []; AudioContext = class extends Real { constructor(...a) { super(...a); this.ask(); if (!free) super.suspend(); } ask() { asked.push(window.event?.type); if (["pointerup", "touchend", "click"].includes(window.event?.type)) window.free = true; } resume() { this.ask(); return free ? super.resume() : new Promise(() => {}); } get state() { return free ? super.state : "suspended"; } }; }""")
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); assert page.evaluate("asked") == []; page.touchscreen.tap(195, 150); page.wait_for_function("free", timeout=5000); assert page.evaluate("asked")[0] == "pointerdown"
+        page.evaluate("free = false"); page.touchscreen.tap(195, 150); page.wait_for_function("free")
+
 def test_the_resolution_goes_into_their_own_calendar(tmp_path):
     from browser import URL, browser
     for size in ((1280, 640), (390, 780)):
@@ -245,7 +271,7 @@ def test_the_resolution_goes_into_their_own_calendar(tmp_path):
             page.fill("[type=time]", "07:15"); page.check(".resolve [type=checkbox]"); link = page.get_attribute("[data-google]", "href"); assert "calendar.google.com" in link and "BYDAY%3DMO" in link and "T071500" in link
             with page.expect_download() as got: page.click("[data-file]")
             text = Path(got.value.path()).read_bytes().decode(); assert got.value.suggested_filename.endswith(".ics") and text.startswith("BEGIN:VCALENDAR\r\n") and "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=" in text and "T071500" in text and "BEGIN:VALARM" in text and all(len(l.encode()) <= 75 for l in text.split("\r\n"))
-            page.keyboard.press("Escape"); assert not page.locator("dialog.resolve").count()
+            page.keyboard.press("Escape"); page.wait_for_function("!document.querySelector('dialog.resolve')")
             day = page.evaluate("import('/core/resolve.js').then(m => { const at = (...d) => m.plan({ now: new Date(...d), title: 'पोन्नियिन; सेल्वन' }); return [at(2026, 11, 29, 20).from, at(2026, 11, 29, 20).last, at(2027, 4, 1).last, m.plan({ now: new Date(2027, 0, 1), week: true }).from, m.file(at(2026, 11, 31)).includes('पोन्नियिन\\\\;'), m.year(new Date(2026, 11, 29)), m.year(new Date(2027, 1, 1))]; })")
             assert day == ["20261230T210000", "20271231T235900", "20271231T235900", "20270104T210000", True, 2027, 2027], day
             page.evaluate("game.go('innings')"); page.wait_for_selector(".innings [data-resolve]"); page.click(".innings [data-resolve]"); page.go_back(); page.wait_for_function("!document.querySelector('dialog.resolve')"); assert not page.mistakes, page.mistakes
