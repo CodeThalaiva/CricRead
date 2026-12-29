@@ -8,10 +8,10 @@ export default function login(el, game) {
   const key = `<label>Recovery code<input class="box" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required></label>`;
   const link = (to, words) => `<button type="button" class="link" data-face="${to}">${words}</button>`;
   const go = (words, more = "") => `<p class="wrong" role="alert"></p><div class="go"><button type="submit" class="btn red">${words}</button>${more}</div>`;
-  const day = () => ({ title: "Day ticket", text: "No account. Stays on this device.", button: `<button type="button" class="btn" data-guest>Continue as guest</button>` });
+  const day = () => ({ first: !save, title: "Day ticket", text: "No account, no password. One tap and you play.", button: `<button type="button" class="btn${save ? "" : " red"}" data-guest>Continue as guest</button>` });      // a guest's door comes first: most people only want to have a look
   const bring = `<label class="bring" hidden><input type="checkbox" name="bring" checked><span>Move what I played here into my account</span></label>`;
   const FACES = {
-    login: () => ({ big: to ? "Take your seat." : "Your seat is saved.", say: to ? `Log in, sign up, or continue as guest. Then you go straight to ${to}.` : "Log in, and carry on from the same page and the same score on any device.", kind: "Log in", stub: day(),
+    login: () => ({ big: to ? "Take your seat." : "Your seat is saved.", say: to ? `Play as a guest, or log in to keep your score on every device. Then you go straight to ${to}.` : "Log in, and carry on from the same page and the same score on any device.", kind: "Log in", stub: day(),
       body: `<form data-send="login">${user()}${pass("Password", "current-password")}${save ? bring : ""}${go("Log in", link("register", "New here? Sign up"))}</form>${link("recover", "Forgot your password?")}` }),
     register: () => ({ big: save ? "Keep this innings." : "Take your seat.", say: "Sign up with your email and a password. Your name from the toss and your runs then show on the leaderboard, never your email.", kind: "New account", stub: day(),
       body: `<form data-send="register">${user("Email", "email")}${pass("Password, 8 characters or more", "new-password")}${bring}${go("Sign up", link("login", "Log in instead"))}</form>` }),
@@ -65,7 +65,8 @@ export default function login(el, game) {
     const f = FACES[face](r), typed = $("[name=username]")?.value || ""; code = r?.code || "";
     $("h1").textContent = r?.big || f.big; $(".say p").textContent = r?.say || f.say; now = face;
     if (face === "in" && !r?.say && !account.saved()) { const p = $(".say p"), tell = () => { if (!here || !p.isConnected) return; p.textContent = FACES.in().say; if (!account.saved()) setTimeout(tell, 500); }; account.sync().then(tell); }      // the last page is usually still on its way
-    $(".ticket").innerHTML = `<div class="top"><div class="kind"><h2>Season ticket</h2><span class="soft">${f.kind}</span></div>${f.body}</div>${f.stub ? `<div class="tear"></div><div class="stub"><div><h2>${f.stub.title}</h2><p class="soft">${f.stub.text}</p></div>${f.stub.button}</div>` : ""}`;
+    const top = `<div class="top"><div class="kind"><h2>Season ticket</h2><span class="soft">${f.kind}</span></div>${f.body}</div>`, tear = `<div class="tear"></div>`, stub = f.stub && `<div class="stub"><div><h2>${f.stub.title}</h2><p class="soft">${f.stub.text}</p></div>${f.stub.button}</div>`;
+    $(".ticket").innerHTML = !stub ? top : f.stub.first ? stub + tear + top : top + tear + stub;
     if ($("[name=username]")) $("[name=username]").value = typed;      // they don't type it again on the next face
     if ($(".bring")) account.guestHas().then(has => { if ($(".bring")) $(".bring").hidden = !has; });
   }
