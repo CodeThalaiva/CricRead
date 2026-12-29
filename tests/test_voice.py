@@ -421,7 +421,7 @@ def our_words(tmp_path, monkeypatch):
     write = lambda **w: file.write_text(json.dumps(w), encoding="utf-8")
     monkeypatch.setattr(words, "FILE", file); monkeypatch.setattr(sarvam, "CACHE", tmp_path); words.known.clear(); words.resting.clear()
     def made(task, text, fields): asked.append(sorted(fields)); return {k: "\u0b85" + "".join(re.findall(r"{\w+}", json.loads(text)[k]["english"])) for k in fields}
-    monkeypatch.setattr(sarvam, "as_json", made); write(send={"en": "Send", "hinglish": "Bhejiye"}, safe={"en": "Your {n} is safe"}); yield types.SimpleNamespace(write=write, asked=asked, words=words); words.known.clear(); words.resting.clear()
+    monkeypatch.setattr(sarvam, "as_json", made); monkeypatch.setattr(sarvam, "still_says", lambda *a: True); write(send={"en": "Send", "hinglish": "Bhejiye"}, safe={"en": "Your {n} is safe"}); yield types.SimpleNamespace(write=write, asked=asked, words=words); words.known.clear(); words.resting.clear()
 
 def test_a_line_that_is_written_today_is_translated_today(our_words):
     get = lambda lang="ta-IN": web.get("/api/words?lang=" + lang).json()["words"]
@@ -439,6 +439,12 @@ def test_a_bad_translation_is_left_out(our_words, monkeypatch):
     monkeypatch.setattr(sarvam, "as_json", down); our_words.words.resting.clear()
     for _ in range(5): assert web.get("/api/words?lang=ta-IN").json() == {"words": {}}
     assert our_words.asked.count("down") == 2, "a bad minute must not cost a call for every reader"
+
+def test_nonsense_in_the_right_letters_is_asked_for_again(our_words, monkeypatch):
+    """Eight lines of the Gujarati memory test were no Gujarati at all. The letters were right, so nobody noticed."""
+    tries = []; monkeypatch.setattr(sarvam, "still_says", lambda en, own, lang: tries.append((sorted(en), lang)) or len(tries) > 1)
+    assert set(web.get("/api/words?lang=ta-IN").json()["words"]) == {"send", "safe"} and tries == [(["Send", "Your {n} is safe"], "ta-IN")] * 2
+    our_words.words.known.clear(); our_words.words.resting.clear(); [f.unlink() for f in sarvam.CACHE.glob("words-*")]; monkeypatch.setattr(sarvam, "still_says", lambda *a: False); assert web.get("/api/words?lang=ta-IN").json() == {"words": {}}, "then the English stays"
 
 def test_the_kind_words_are_read_back_first(our_words, monkeypatch):
     our_words.write(serious={"en": "It's okay. You can go.", "careful": True}, send={"en": "Send"}); monkeypatch.setattr(sarvam, "lets_them_go", lambda words: False)

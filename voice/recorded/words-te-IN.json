@@ -1,0 +1,430 @@
+{
+"again": [
+"[\"Try again\", \"\"]",
+"మళ్ళీ ప్రయత్నించండి"
+],
+"allow": [
+"[\"Your browser may ask to use the microphone.\", \"\"]",
+"మీ బ్రౌజర్ మైక్రోఫోన్‌ను ఉపయోగించడానికి అడగవచ్చు."
+],
+"ask": [
+"[\"Leaving so soon?\", \"the big question on the page: they want to stop reading after only a short time\"]",
+"ఇంత త్వరగా వెళ్లిపోతున్నారా?"
+],
+"blocked": [
+"[\"The microphone is blocked. Allow it in your browser's settings, or type your reason.\", \"\"]",
+"మైక్రోఫోన్ బ్లాక్ చేయబడింది. మీ బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతించండి, లేదా మీ కారణాన్ని టైప్ చేయండి."
+],
+"book": [
+"[\"Same as the book\", \"a choice in the language menu: use the language that the open book is written in\"]",
+"పుస్తకం ఉన్న భాషలోనే"
+],
+"booklang": [
+"[\"This one is in {lang}\", \"{lang} is the name of a language\"]",
+"ఇది {lang} లో ఉంది"
+],
+"call_book": [
+"[\"Your book\", \"the name of the caller on the phone: the book itself phones\"]",
+"మీ పుస్తకం"
+],
+"call_cost": [
+"[\"Hang up and you leave. Your page is safe, but your {n} runs go.\", \"{n} is how many runs they have\"]",
+"కాల్ కట్ చేస్తే మీరు వెళ్లిపోతారు. మీ పేజీ సురక్షితంగానే ఉంటుంది, కానీ మీ {n} రన్స్ పోతాయి."
+],
+"call_free": [
+"[\"Hang up and you leave. Your page is safe.\", \"\"]",
+"కాల్ కట్ చేస్తే మీరు వెళ్లిపోతారు. మీ పేజీ సురక్షితంగానే ఉంటుంది."
+],
+"call_from": [
+"[\"Page {p} is calling\", \"on a ringing phone: somebody from page {p} of the story phones the reader\"]",
+"పేజీ {p} నుండి పిలుస్తోంది"
+],
+"call_go": [
+"[\"I'm coming back\", \"a button the READER presses: they go back to the story\"]",
+"నేను తిరిగి వస్తున్నాను"
+],
+"call_hang": [
+"[\"Hang up\", \"a polite button: end the phone call\"]",
+"కాల్ ముగించండి"
+],
+"call_over": [
+"[\"You hung up.\", \"\"]",
+"మీరు కాల్ కట్ చేశారు."
+],
+"call_rings": [
+"[\"Your phone is ringing\", \"\"]",
+"మీ ఫోన్ మోగుతోంది"
+],
+"call_who": [
+"[\"Who is it?\", \"on a ringing phone, before we know who calls\"]",
+"ఎవరు?"
+],
+"cancel": [
+"[\"Cancel\", \"\"]",
+"రద్దు చేయండి"
+],
+"choose": [
+"[\"Or choose one\", \"\"]",
+"లేదా ఏదైనా ఒకటి ఎంచుకోండి"
+],
+"close": [
+"[\"Close the book\", \"a button the READER presses: they stop reading and leave\"]",
+"పుస్తకాన్ని మూసివేయండి"
+],
+"give": [
+"[\"Give it one more page\", \"a button the READER presses: they give this book one more page\"]",
+"దీనికి ఇంకొక పేజీ ఇద్దాం"
+],
+"heard": [
+"[\"Heard in {lang}. Fix anything that's wrong, then send it.\", \"{lang} is the name of a language\"]",
+"{lang} లో విన్నాను. ఏదైనా తప్పు ఉంటే సరిచేసి పంపండి."
+],
+"language": [
+"[\"Language\", \"the word for a language that people speak\"]",
+"భాష"
+],
+"last": [
+"[\"Read one last page\", \"a button the READER presses: they agree to read one last page\"]",
+"ఇంకొక చివరి పేజీ చదవండి"
+],
+"leave": [
+"[\"Leave, score safe\", \"a button the READER presses\"]",
+"వెళ్ళండి, స్కోరు సురక్షితం"
+],
+"leaving": [
+"[\"Leave anyway\", \"a button the READER presses after being asked to stay: they are going all the same\"]",
+"అయినా వెళ్లిపోతున్నాను"
+],
+"listening": [
+"[\"I'm listening\", \"the umpire, about himself, right now\"]",
+"నేను వింటున్నాను"
+],
+"lost": [
+"[\"We lost the umpire.\", \"the connection to the umpire is lost\"]",
+"అంపైర్‌తో కనెక్షన్ తెగిపోయింది."
+],
+"lostline": [
+"[\"Your runs are safe. Send your reason again, or leave with your score.\", \"\"]",
+"మీ రన్స్ సురక్షితం. మీ కారణాన్ని మళ్ళీ పంపండి, లేదా మీ స్కోరుతో వెళ్ళండి."
+],
+"mem_all": [
+"[\"What each stump was about\", \"\"]",
+"ప్రతి స్టంప్ దేని గురించి"
+],
+"mem_ask": [
+"[\"What do you remember?\", \"the big question: what do you remember of the pages you have just read\"]",
+"మీకు ఏమి గుర్తుంది?"
+],
+"mem_blocked": [
+"[\"The microphone is blocked. Allow it next to the address, or type.\", \"address: the address of the website at the top of the browser\"]",
+"మైక్రోఫోన్ బ్లాక్ చేయబడింది. బ్రౌజర్ పైన ఉన్న అడ్రస్ పక్కన దాన్ని అనుమతించండి లేదా టైప్ చేయండి."
+],
+"mem_call": [
+"[\"Umpire's call\", \"cricket: it was close, and counts for the reader\"]",
+"అంపైర్ నిర్ణయం"
+],
+"mem_check": [
+"[\"The mic is off. Check the words, then send them.\", \"what they said has been written down, and they check it before they send it\"]",
+"మైక్ ఆఫ్ ఉంది. పదాలను సరిచూసుకుని, ఆ తర్వాత పంపండి."
+],
+"mem_closed": [
+"[\"The mic is off.\", \"\"]",
+"మైక్ ఆఫ్ చేయబడింది."
+],
+"mem_done": [
+"[\"I'm done speaking\", \"a button the READER presses when they have finished speaking\"]",
+"నేను మాట్లాడటం పూర్తి చేశాను"
+],
+"mem_down": [
+"[\"Gone\", \"cricket: this stump has fallen\"]",
+"అవుట్"
+],
+"mem_free": [
+"[\"Free hit. This ball can't get you out\", \"cricket: free hit\"]",
+"ఫ్రీ హిట్. ఈ బంతికి మీరు అవుట్ కాలేరు"
+],
+"mem_gone": [
+"[\"Missed\", \"this one they did not remember\"]",
+"మిస్ అయ్యారు"
+],
+"mem_heard": [
+"[\"Heard: {lang}\", \"{lang} is the name of the language they spoke\"]",
+"విన్నారు: {lang}"
+],
+"mem_here": [
+"[\"Type it here\", \"inside the empty box\"]",
+"ఇక్కడ టైప్ చేయండి"
+],
+"mem_hit": [
+"[\"Free hit!\", \"cricket\"]",
+"ఫ్రీ హిట్!"
+],
+"mem_how": [
+"[\"{who} hears 22 Indian languages and English. The mic turns off when you press the button, or after 4 quiet seconds.\", \"{who} is the name of a company. It understands these languages when somebody speaks\"]",
+"{who} 22 భారతీయ భాషలు, ఇంగ్లీష్ వింటుంది. మీరు బటన్ నొక్కినప్పుడు లేదా 4 సెకన్ల పాటు నిశ్శబ్దంగా ఉన్నప్పుడు మైక్ ఆఫ్ అవుతుంది."
+],
+"mem_left": [
+"[\"{n} seconds left.\", \"{n} seconds are left to speak\"]",
+"{n} సెకన్లు మిగిలి ఉన్నాయి."
+],
+"mem_light": [
+"[\"Bad light\", \"cricket: play has stopped because it is too dark. Here the connection has failed\"]",
+"వెలుతురు సరిపోవడం లేదు"
+],
+"mem_more": [
+"[\"Say more\", \"a button the READER presses: they want to add something by voice\"]",
+"ఇంకా చెప్పండి"
+],
+"mem_new": [
+"[\"Start a new innings here\", \"a button the READER presses: a new innings (cricket) begins on this page\"]",
+"ఇక్కడ కొత్త ఇన్నింగ్స్ ప్రారంభించండి"
+],
+"mem_nocount": [
+"[\"This ball doesn't count\", \"cricket\"]",
+"ఈ బంతిని లెక్కించం"
+],
+"mem_nodecision": [
+"[\"No decision\", \"\"]",
+"నిర్ణయం లేదు"
+],
+"mem_none": [
+"[\"I don't remember\", \"a button the READER presses\"]",
+"నాకు గుర్తులేదు"
+],
+"mem_notout": [
+"[\"Not out!\", \"cricket, a big happy shout\"]",
+"నాటౌట్!"
+],
+"mem_off": [
+"[\"Mic off. {who} is writing...\", \"{who} is the name of a company. It writes down what they said\"]",
+"మైక్ ఆఫ్. {who} రాస్తోంది..."
+],
+"mem_on": [
+"[\"Mic on. Speak now\", \"mic: the microphone. They may speak now\"]",
+"మైక్ ఆన్ ఉంది. ఇప్పుడు మాట్లాడండి"
+],
+"mem_once": [
+"[\"Try once more.\", \"\"]",
+"మరోసారి ప్రయత్నించండి."
+],
+"mem_one": [
+"[\"1 review left today\", \"cricket: review\"]",
+"ఈరోజు 1 రివ్యూ మిగిలి ఉంది"
+],
+"mem_opening": [
+"[\"Turning the mic on...\", \"mic: the microphone\"]",
+"మైక్‌ ఆన్ చేస్తోంది..."
+],
+"mem_or": [
+"[\"Or type it here\", \"inside the empty box, under a button to speak\"]",
+"లేదా ఇక్కడ టైప్ చేయండి"
+],
+"mem_out": [
+"[\"Out!\", \"cricket\"]",
+"అవుట్!"
+],
+"mem_pending": [
+"[\"Decision pending\", \"cricket: the third umpire is still deciding\"]",
+"నిర్ణయం పెండింగ్ లో ఉంది"
+],
+"mem_play": [
+"[\"Play on\", \"a button the READER presses: they go on reading\"]",
+"కొనసాగించండి"
+],
+"mem_red": [
+"[\"The red ones are what you missed\", \"the signs on the stumps are red where the reader was wrong. Signs, not balls\"]",
+"మీరు మిస్ అయినవి ఎర్రగా ఉన్నాయి"
+],
+"mem_review": [
+"[\"That's out!\", \"cricket\"]",
+"అవుట్!"
+],
+"mem_safe": [
+"[\"Safe\", \"cricket: this stump stands\"]",
+"సేఫ్"
+],
+"mem_said": [
+"[\"You said\", \"a small heading over their own words\"]",
+"మీరు ఇలా అన్నారు"
+],
+"mem_say": [
+"[\"The pages are shut. Say what you remember about each stump, in any language, or type it.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"పేజీలు మూసేశారు. ప్రతి స్టంప్ గురించి మీకు గుర్తున్నది ఏదైనా భాషలో చెప్పండి."
+],
+"mem_send": [
+"[\"That's what I remember\", \"a button the READER presses to send their answer\"]",
+"నాకు గుర్తున్నది ఇదే"
+],
+"mem_silent": [
+"[\"I heard nothing, and the mic is off. Try again, or type.\", \"\"]",
+"నాకు ఏమీ వినిపించలేదు, మైక్ ఆఫ్ చేయబడింది. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి."
+],
+"mem_title": [
+"[\"Memory test\", \"the name of this page: the reader is asked what they remember of the story\"]",
+"మెమరీ టెస్ట్"
+],
+"mem_top": [
+"[\"Page {p} ends in 0. Remember two of three things, and your stumps stand\", \"the rule of the memory test. stumps: the three stumps in cricket\"]",
+"{p} పేజీ 0 తో ముగుస్తుంది. మూడు విషయాల్లో రెండింటిని గుర్తుంచుకోండి, అప్పుడు మీ స్టంప్స్ నిలబడతాయి"
+],
+"mem_two": [
+"[\"Lose two stumps and you're out\", \"cricket\"]",
+"రెండు స్టంపులు కోల్పోతే మీరు అవుట్ అవుతారు"
+],
+"mem_type": [
+"[\"The pages are shut. Type what you remember about each stump, in any language.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"పేజీలు మూసేశారు. ప్రతి స్టంప్ గురించి మీకు గుర్తున్నది ఏదైనా భాషలో టైప్ చేయండి."
+],
+"mem_use": [
+"[\"Use my review\", \"a button the READER presses\"]",
+"నా రివ్యూని ఉపయోగించండి"
+],
+"mem_wait": [
+"[\"One moment...\", \"\"]",
+"ఒక్క క్షణం..."
+],
+"mem_what": [
+"[\"But you have a review. What is that?\", \"cricket: a review is a second look at a decision\"]",
+"కానీ మీ దగ్గర రివ్యూ ఉంది. అది ఏమిటి?"
+],
+"mem_white": [
+"[\"Only the white ones are left. What happened there?\", \"the white signs on the stumps are still to be answered\"]",
+"కేవలం తెల్లటివి మాత్రమే మిగిలాయి. అక్కడ ఏం జరిగింది?"
+],
+"mem_why": [
+"[\"One more try, once a day. Answer the red ones again. If two of the three stumps stand, you are not out and you keep your {n} runs.\", \"{n} is how many runs they have. The red ones are signs on the stumps, not balls\"]",
+"రోజకు ఒకసారి, ఇంకొక ప్రయత్నం. ఆ ఎర్రటి వాటిని మళ్లీ జవాబు ఇవ్వండి. మూడు స్టంప్‌లలో రెండు నిలబడితే, మీరు అవుట్ కారు మరియు మీ {n} రన్స్ అలాగే ఉంటాయి."
+],
+"mem_zero": [
+"[\"No reviews left today\", \"cricket: a review is a second look at a decision, not criticism\"]",
+"ఈరోజు ఎలాంటి రివ్యూలు మిగిలి లేవు"
+],
+"more": [
+"[\"One more page is fine\", \"a button the READER presses: they stay for one more page after all\"]",
+"ఇంకొక పేజీ ఉంటే సరిపోతుంది"
+],
+"need": [
+"[\"Just {n} away from {mark}\", \"{n} runs are left to reach the score {mark}\"]",
+"{mark} చేరుకోవడానికి కేవలం {n} మాత్రమే కావాలి"
+],
+"noline": [
+"[\"We couldn't write that down. Check your connection and try again, or type it.\", \"\"]",
+"మేము దానిని రాయలేకపోయాము. మీ కనెక్షన్‌ను చెక్ చేసుకుని మళ్ళీ ప్రయత్నించండి, లేదా టైప్ చేయండి."
+],
+"nomic": [
+"[\"We can't find a microphone. You can type your reason.\", \"\"]",
+"మాకు మైక్రోఫోన్ దొరకలేదు. మీరు మీ కారణాన్ని టైప్ చేయవచ్చు."
+],
+"nostart": [
+"[\"The microphone didn't start. Try again, or type your reason.\", \"\"]",
+"మైక్రోఫోన్ ప్రారంభం కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా మీ కారణాన్ని టైప్ చేయండి."
+],
+"novoice": [
+"[\"Voice isn't available right now. You can type your reason.\", \"\"]",
+"వాయిస్ ప్రస్తుతం అందుబాటులో లేదు. మీరు మీ కారణాన్ని టైప్ చేయవచ్చు."
+],
+"nowords": [
+"[\"We couldn't make out any words. Try once more, or type it.\", \"\"]",
+"మాకు ఎలాంటి పదాలు అర్థం కాలేదు. ఇంకొకసారి ప్రయత్నించండి, లేదా టైప్ చేయండి."
+],
+"out1": [
+"[\"Stay for one more page.\", \"the umpire asks them to stay\"]",
+"ఇంకొక పేజీ పాటు ఉండండి."
+],
+"out2": [
+"[\"One last page, please.\", \"\"]",
+"దయచేసి ఇంకొక చివరి పేజీ."
+],
+"page": [
+"[\"Page {p}\", \"page number {p} of a book\"]",
+"పేజీ {p}"
+],
+"ph": [
+"[\"Say it or type it\", \"inside the empty box where they answer\"]",
+"చెప్పండి లేదా టైప్ చేయండి"
+],
+"pick": [
+"[\"Pick another book\", \"a button the READER presses\"]",
+"ఇంకొక పుస్తకం ఎంచుకోండి"
+],
+"place": [
+"[\"Go. Your place is safe.\", \"\"]",
+"వెళ్లండి. మీ స్థానం సురక్షితం."
+],
+"playshort": [
+"[\"Play the short over\", \"a button: play a short over (cricket)\"]",
+"చిన్న ఓవర్ ఆడండి"
+],
+"quiet": [
+"[\"Skip this question\", \"a button the READER presses: they would rather not give a reason\"]",
+"ఈ ప్రశ్నను వదిలేయండి"
+],
+"safe": [
+"[\"Go. Your {n} is safe.\", \"{n} is how many runs they have, such as 48. They may go, and these runs are kept\"]",
+"వెళ్లండి. మీ {n} సురక్షితంగా ఉంది."
+],
+"send": [
+"[\"Send\", \"\"]",
+"పంపండి"
+],
+"serious": [
+"[\"It's okay. You can go.\", \"very gentle, to somebody whose relative is in hospital or has died: nothing is asked of them, they may leave now. Nothing about reading or books\"]",
+"పర్లేదు, మీరు వెళ్ళవచ్చు."
+],
+"short": [
+"[\"Let's play a short match today.\", \"the umpire: they have little time, so today's reading is short\"]",
+"ఈరోజు ఒక చిన్న మ్యాచ్‌ ఆడుదాం."
+],
+"silent": [
+"[\"We didn't hear anything. Try again a little louder, or type it.\", \"\"]",
+"మాకు ఏమీ వినిపించలేదు. కొంచెం గట్టిగా మళ్ళీ ప్రయత్నించండి, లేదా టైప్ చేయండి."
+],
+"slow": [
+"[\"Taking a little longer than usual\", \"the answer is taking longer\"]",
+"మామూలు కంటే కొంచెం ఎక్కువ సమయం తీసుకుంటోంది"
+],
+"speaking": [
+"[\"I'm speaking\", \"the umpire, about himself, right now\"]",
+"నేను మాట్లాడుతున్నాను"
+],
+"start": [
+"[\"Where everybody starts\", \"under the word Hinglish in the language menu: the language every reader begins with\"]",
+"అందరూ ప్రారంభించేది ఇక్కడే"
+],
+"stay": [
+"[\"Back to the book\", \"a button: go back to reading the book\"]",
+"మళ్లీ పుస్తకానికి వెళ్దాం"
+],
+"stop": [
+"[\"Stop recording\", \"\"]",
+"రికార్డింగ్ ఆపండి"
+],
+"talk": [
+"[\"Speak your answer\", \"a button: say your answer aloud instead of typing it\"]",
+"మీ సమాధానాన్ని మాట్లాడండి"
+],
+"thinking": [
+"[\"I'm thinking\", \"the umpire, about himself, right now\"]",
+"నేను ఆలోచిస్తున్నాను"
+],
+"translating": [
+"[\"I'm translating this page\", \"the umpire, about himself, right now\"]",
+"నేను ఈ పేజీని అనువదిస్తున్నాను"
+],
+"walk": [
+"[\"Leave and lose my {n}\", \"a button the READER presses: they leave, and their {n} runs are gone\"]",
+"{n} కోల్పోయి వెళ్ళండి"
+],
+"walked": [
+"[\"Your page is safe.\", \"after they left: the page they had reached is kept\"]",
+"మీ పేజీ సురక్షితంగానే ఉంటుంది."
+],
+"writing": [
+"[\"I'm writing down your words\", \"the umpire, about himself, right now\"]",
+"మీ మాటలను రాస్తున్నాను"
+],
+"wrong": [
+"[\"Let's find a better book.\", \"the umpire: this book did not suit them\"]",
+"ఇంకొక మంచి పుస్తకం వెతుకుదాం."
+]
+}

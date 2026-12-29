@@ -1,0 +1,430 @@
+{
+"again": [
+"[\"Try again\", \"\"]",
+"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+],
+"allow": [
+"[\"Your browser may ask to use the microphone.\", \"\"]",
+"ನಿಮ್ಮ ಬ್ರೌಸರ್ ಮೈಕ್ರೊಫೋನ್ ಬಳಸಲು ಕೇಳಬಹುದು."
+],
+"ask": [
+"[\"Leaving so soon?\", \"the big question on the page: they want to stop reading after only a short time\"]",
+"ಇಷ್ಟು ಬೇಗ ಹೊರಡುತ್ತೀರಾ?"
+],
+"blocked": [
+"[\"The microphone is blocked. Allow it in your browser's settings, or type your reason.\", \"\"]",
+"ಮೈಕ್ರೊಫೋನ್ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದನ್ನು ಅನುಮತಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಕಾರಣವನ್ನು ಟೈಪ್ ಮಾಡಿ."
+],
+"book": [
+"[\"Same as the book\", \"a choice in the language menu: use the language that the open book is written in\"]",
+"ಪುಸ್ತಕದಲ್ಲಿರುವಂತೆಯೇ"
+],
+"booklang": [
+"[\"This one is in {lang}\", \"{lang} is the name of a language\"]",
+"ಇದು {lang} ನಲ್ಲಿದೆ"
+],
+"call_book": [
+"[\"Your book\", \"the name of the caller on the phone: the book itself phones\"]",
+"ನಿಮ್ಮ ಪುಸ್ತಕ"
+],
+"call_cost": [
+"[\"Hang up and you leave. Your page is safe, but your {n} runs go.\", \"{n} is how many runs they have\"]",
+"ಕಾಲ್ ಕಟ್ ಮಾಡಿದರೆ ನೀವು ಹೊರಡುತ್ತೀರಿ. ನಿಮ್ಮ ಪೇಜ್ ಸುರಕ್ಷಿತವಾಗಿದೆ, ಆದರೆ ನಿಮ್ಮ {n} ರನ್ ಹೋಗುತ್ತದೆ."
+],
+"call_free": [
+"[\"Hang up and you leave. Your page is safe.\", \"\"]",
+"ಕಾಲ್ ಕಟ್ ಮಾಡಿದರೆ ನೀವು ಹೊರಡುತ್ತೀರಿ. ನಿಮ್ಮ ಪೇಜ್ ಸುರಕ್ಷಿತವಾಗಿದೆ."
+],
+"call_from": [
+"[\"Page {p} is calling\", \"on a ringing phone: somebody from page {p} of the story phones the reader\"]",
+"ಪುಟ {p} ನಿಂದ ಕರೆ ಬರುತ್ತಿದೆ"
+],
+"call_go": [
+"[\"I'm coming back\", \"a button the READER presses: they go back to the story\"]",
+"ನಾನು ವಾಪಸ್ ಬರುತ್ತೇನೆ"
+],
+"call_hang": [
+"[\"Hang up\", \"a polite button: end the phone call\"]",
+"ಕರೆ ಕೊನೆಗೊಳಿಸಿ"
+],
+"call_over": [
+"[\"You hung up.\", \"\"]",
+"ನೀವು ಕಾಲ್ ಕಟ್ ಮಾಡಿದಿರಿ."
+],
+"call_rings": [
+"[\"Your phone is ringing\", \"\"]",
+"ನಿಮ್ಮ ಫೋನ್ ರಿಂಗ್ ಆಗುತ್ತಿದೆ"
+],
+"call_who": [
+"[\"Who is it?\", \"on a ringing phone, before we know who calls\"]",
+"ಯಾರು?"
+],
+"cancel": [
+"[\"Cancel\", \"\"]",
+"ರದ್ದುಮಾಡಿ"
+],
+"choose": [
+"[\"Or choose one\", \"\"]",
+"ಅಥವಾ ಒಂದನ್ನು ಆರಿಸಿಕೊಳ್ಳಿ"
+],
+"close": [
+"[\"Close the book\", \"a button the READER presses: they stop reading and leave\"]",
+"ಪುಸ್ತಕವನ್ನು ಮುಚ್ಚಿ"
+],
+"give": [
+"[\"Give it one more page\", \"a button the READER presses: they give this book one more page\"]",
+"ಇನ್ನೊಂದು ಪುಟ ಓದೋಣ"
+],
+"heard": [
+"[\"Heard in {lang}. Fix anything that's wrong, then send it.\", \"{lang} is the name of a language\"]",
+"{lang} ನಲ್ಲಿ ಕೇಳಿದೆ. ತಪ್ಪಿದ್ದರೆ ಸರಿಪಡಿಸಿ ಕಳುಹಿಸಿ."
+],
+"language": [
+"[\"Language\", \"the word for a language that people speak\"]",
+"ಭಾಷೆ"
+],
+"last": [
+"[\"Read one last page\", \"a button the READER presses: they agree to read one last page\"]",
+"ಇನ್ನೊಂದು ಕೊನೆಯ ಪುಟವನ್ನು ಓದಿ"
+],
+"leave": [
+"[\"Leave, score safe\", \"a button the READER presses\"]",
+"ನಿರ್ಗಮಿಸಿ, ಸ್ಕೋರ್ ಸುರಕ್ಷಿತವಾಗಿದೆ"
+],
+"leaving": [
+"[\"Leave anyway\", \"a button the READER presses after being asked to stay: they are going all the same\"]",
+"ಹಾಗಿದ್ದರೂ ಹೊರಡಿ"
+],
+"listening": [
+"[\"I'm listening\", \"the umpire, about himself, right now\"]",
+"ನಾನು ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ"
+],
+"lost": [
+"[\"We lost the umpire.\", \"the connection to the umpire is lost\"]",
+"ನಾವು ಅಂಪೈರ್ ಅನ್ನು ಕಳೆದುಕೊಂಡಿದ್ದೇವೆ."
+],
+"lostline": [
+"[\"Your runs are safe. Send your reason again, or leave with your score.\", \"\"]",
+"ನಿಮ್ಮ ರನ್ ಸುರಕ್ಷಿತವಾಗಿದೆ. ನಿಮ್ಮ ಕಾರಣವನ್ನು ಮತ್ತೆ ಕಳುಹಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಸ್ಕೋರ್‌ನೊಂದಿಗೆ ನಿರ್ಗಮಿಸಿ."
+],
+"mem_all": [
+"[\"What each stump was about\", \"\"]",
+"ಪ್ರತಿಯೊಂದು ಸ್ಟಂಪ್‌ನ ಅರ್ಥವೇನು"
+],
+"mem_ask": [
+"[\"What do you remember?\", \"the big question: what do you remember of the pages you have just read\"]",
+"ನಿಮಗೆ ಏನು ನೆನಪಿದೆ?"
+],
+"mem_blocked": [
+"[\"The microphone is blocked. Allow it next to the address, or type.\", \"address: the address of the website at the top of the browser\"]",
+"ಮೈಕ್ರೋಫೋನ್ ಬ್ಲಾಕ್ ಆಗಿದೆ. ವಿಳಾಸದ ಪಕ್ಕದಲ್ಲಿ ಅದನ್ನು ಅನುಮತಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ."
+],
+"mem_call": [
+"[\"Umpire's call\", \"cricket: it was close, and counts for the reader\"]",
+"ಅಂಪೈರ್ಸ್ ಕಾಲ್"
+],
+"mem_check": [
+"[\"The mic is off. Check the words, then send them.\", \"what they said has been written down, and they check it before they send it\"]",
+"ಮೈಕ್ ಆಫ್ ಆಗಿದೆ. ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ಕಳುಹಿಸಿ."
+],
+"mem_closed": [
+"[\"The mic is off.\", \"\"]",
+"ಮೈಕ್ ಆಫ್ ಆಗಿದೆ."
+],
+"mem_done": [
+"[\"I'm done speaking\", \"a button the READER presses when they have finished speaking\"]",
+"ನಾನು ಮಾತನಾಡುವುದು ಮುಗಿಸಿದೆ"
+],
+"mem_down": [
+"[\"Gone\", \"cricket: this stump has fallen\"]",
+"ಗಾನ್"
+],
+"mem_free": [
+"[\"Free hit. This ball can't get you out\", \"cricket: free hit\"]",
+"ಫ್ರೀ ಹಿಟ್. ಈ ಎಸೆತದಿಂದ ನೀವು ಔಟ್ ಆಗಲು ಸಾಧ್ಯವಿಲ್ಲ"
+],
+"mem_gone": [
+"[\"Missed\", \"this one they did not remember\"]",
+"ಮಿಸ್ಡ್"
+],
+"mem_heard": [
+"[\"Heard: {lang}\", \"{lang} is the name of the language they spoke\"]",
+"ಕೇಳಿಸಿಕೊಂಡೆ: {lang}"
+],
+"mem_here": [
+"[\"Type it here\", \"inside the empty box\"]",
+"ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ"
+],
+"mem_hit": [
+"[\"Free hit!\", \"cricket\"]",
+"ಫ್ರೀ ಹಿಟ್!"
+],
+"mem_how": [
+"[\"{who} hears 22 Indian languages and English. The mic turns off when you press the button, or after 4 quiet seconds.\", \"{who} is the name of a company. It understands these languages when somebody speaks\"]",
+"{who} 22 ಭಾರತೀಯ ಭಾಷೆಗಳು ಮತ್ತು ಇಂಗ್ಲಿಷ್ ಅನ್ನು ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತದೆ. ನೀವು ಬಟನ್ ಒತ್ತಿದಾಗ ಅಥವಾ 4 ಸೆಕೆಂಡುಗಳ ಮೌನದ ನಂತರ ಮೈಕ್ ಆಫ್ ಆಗುತ್ತದೆ."
+],
+"mem_left": [
+"[\"{n} seconds left.\", \"{n} seconds are left to speak\"]",
+"{n} ಸೆಕೆಂಡುಗಳು ಉಳಿದಿವೆ."
+],
+"mem_light": [
+"[\"Bad light\", \"cricket: play has stopped because it is too dark. Here the connection has failed\"]",
+"ಬೆಳಕಿನ ಕೊರತೆ"
+],
+"mem_more": [
+"[\"Say more\", \"a button the READER presses: they want to add something by voice\"]",
+"ಇನ್ನಷ್ಟು ಹೇಳಿ"
+],
+"mem_new": [
+"[\"Start a new innings here\", \"a button the READER presses: a new innings (cricket) begins on this page\"]",
+"ಇಲ್ಲಿ ಹೊಸ ಇನ್ನಿಂಗ್ಸ್ ಶುರು ಮಾಡಿ"
+],
+"mem_nocount": [
+"[\"This ball doesn't count\", \"cricket\"]",
+"ಈ ಬಾಲ್ ಲೆಕ್ಕಕ್ಕೆ ಬರುವುದಿಲ್ಲ"
+],
+"mem_nodecision": [
+"[\"No decision\", \"\"]",
+"ಯಾವುದೇ ನಿರ್ಧಾರವಿಲ್ಲ"
+],
+"mem_none": [
+"[\"I don't remember\", \"a button the READER presses\"]",
+"ನನಗೆ ನೆನಪಾಗುತ್ತಿಲ್ಲ"
+],
+"mem_notout": [
+"[\"Not out!\", \"cricket, a big happy shout\"]",
+"ನಾಟ್ ಔಟ್!"
+],
+"mem_off": [
+"[\"Mic off. {who} is writing...\", \"{who} is the name of a company. It writes down what they said\"]",
+"ಮೈಕ್ ಆಫ್. {who} ಬರೆಯುತ್ತಿದೆ..."
+],
+"mem_on": [
+"[\"Mic on. Speak now\", \"mic: the microphone. They may speak now\"]",
+"ಮೈಕ್ ಆನ್ ಇದೆ. ಈಗ ಮಾತನಾಡಿ"
+],
+"mem_once": [
+"[\"Try once more.\", \"\"]",
+"ಇನ್ನೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ."
+],
+"mem_one": [
+"[\"1 review left today\", \"cricket: review\"]",
+"ಇಂದು 1 ರಿವ್ಯೂ ಬಾಕಿ ಇದೆ"
+],
+"mem_opening": [
+"[\"Turning the mic on...\", \"mic: the microphone\"]",
+"ಮೈಕ್ ಆನ್ ಮಾಡಲಾಗುತ್ತಿದೆ..."
+],
+"mem_or": [
+"[\"Or type it here\", \"inside the empty box, under a button to speak\"]",
+"ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ"
+],
+"mem_out": [
+"[\"Out!\", \"cricket\"]",
+"ಔಟ್!"
+],
+"mem_pending": [
+"[\"Decision pending\", \"cricket: the third umpire is still deciding\"]",
+"ನಿರ್ಧಾರ ಬಾಕಿ ಇದೆ"
+],
+"mem_play": [
+"[\"Play on\", \"a button the READER presses: they go on reading\"]",
+"ಮುಂದುವರಿಸಿ"
+],
+"mem_red": [
+"[\"The red ones are what you missed\", \"the signs on the stumps are red where the reader was wrong. Signs, not balls\"]",
+"ನೀವು ತಪ್ಪಿಸಿಕೊಂಡವು ಕೆಂಪು ಬಣ್ಣದವು"
+],
+"mem_review": [
+"[\"That's out!\", \"cricket\"]",
+"ಅದು ಔಟ್!"
+],
+"mem_safe": [
+"[\"Safe\", \"cricket: this stump stands\"]",
+"ಸೇಫ್"
+],
+"mem_said": [
+"[\"You said\", \"a small heading over their own words\"]",
+"ನೀವು ಹೇಳಿದ್ದು"
+],
+"mem_say": [
+"[\"The pages are shut. Say what you remember about each stump, in any language, or type it.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"ಪುಟಗಳನ್ನು ಮುಚ್ಚಲಾಗಿದೆ. ಪ್ರತಿ ಸ್ಟಂಪ್ ಬಗ್ಗೆ ನಿಮಗೆ ನೆನಪಿದ್ದನ್ನು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಹೇಳಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ."
+],
+"mem_send": [
+"[\"That's what I remember\", \"a button the READER presses to send their answer\"]",
+"ನನಗೆ ನೆನಪಿರುವುದು ಇಷ್ಟೇ"
+],
+"mem_silent": [
+"[\"I heard nothing, and the mic is off. Try again, or type.\", \"\"]",
+"ನನಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ, ಮತ್ತು ಮೈಕ್ ಆಫ್ ಆಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ."
+],
+"mem_title": [
+"[\"Memory test\", \"the name of this page: the reader is asked what they remember of the story\"]",
+"ನೆನಪಿನ ಪರೀಕ್ಷೆ"
+],
+"mem_top": [
+"[\"Page {p} ends in 0. Remember two of three things, and your stumps stand\", \"the rule of the memory test. stumps: the three stumps in cricket\"]",
+"{p} ಪುಟವು 0 ರಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ. ಮೂರರಲ್ಲಿ ಎರಡನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳಿ, ಆಗ ನಿಮ್ಮ ಸ್ಟಂಪ್ಸ್ ಉಳಿಯುತ್ತದೆ"
+],
+"mem_two": [
+"[\"Lose two stumps and you're out\", \"cricket\"]",
+"ಎರಡು ಸ್ಟಂಪ್‌ಗಳನ್ನು ಕಳೆದುಕೊಂಡರೆ ನೀವು ಔಟ್"
+],
+"mem_type": [
+"[\"The pages are shut. Type what you remember about each stump, in any language.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"ಪುಟಗಳನ್ನು ಮುಚ್ಚಲಾಗಿದೆ. ಪ್ರತಿ ಸ್ಟಂಪ್ ಬಗ್ಗೆ ನಿಮಗೆ ನೆನಪಿದ್ದನ್ನು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ."
+],
+"mem_use": [
+"[\"Use my review\", \"a button the READER presses\"]",
+"ನನ್ನ ರಿವ್ಯೂ ಬಳಸಿ"
+],
+"mem_wait": [
+"[\"One moment...\", \"\"]",
+"ಒಂದು ಕ್ಷಣ..."
+],
+"mem_what": [
+"[\"But you have a review. What is that?\", \"cricket: a review is a second look at a decision\"]",
+"ಆದರೆ ನಿಮ್ಮ ಬಳಿ ರಿವ್ಯೂ ಇದೆ. ಅದು ಏನು?"
+],
+"mem_white": [
+"[\"Only the white ones are left. What happened there?\", \"the white signs on the stumps are still to be answered\"]",
+"ಈಗ ಕೇವಲ ಬಿಳಿ ಬಣ್ಣದವು ಮಾತ್ರ ಉಳಿದಿವೆ. ಅಲ್ಲಿ ಏನಾಯಿತು?"
+],
+"mem_why": [
+"[\"One more try, once a day. Answer the red ones again. If two of the three stumps stand, you are not out and you keep your {n} runs.\", \"{n} is how many runs they have. The red ones are signs on the stumps, not balls\"]",
+"ದಿನಕ್ಕೊಂದು ಅವಕಾಶ, ಇನ್ನೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ. ಕೆಂಪು ಪ್ರಶ್ನೆಗಳಿಗೆ ಮತ್ತೆ ಉತ್ತರಿಸಿ. ಮೂರು ಸ್ಟಂಪ್‌ಗಳಲ್ಲಿ ಎರಡು ಉರುಳದಿದ್ದರೆ, ನೀವು ಔಟ್ ಆಗುವುದಿಲ್ಲ ಮತ್ತು ನಿಮ್ಮ {n} ರನ್‌ಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತೀರಿ."
+],
+"mem_zero": [
+"[\"No reviews left today\", \"cricket: a review is a second look at a decision, not criticism\"]",
+"ಇಂದು ಯಾವುದೇ ರಿವ್ಯೂ ಬಾಕಿ ಇಲ್ಲ"
+],
+"more": [
+"[\"One more page is fine\", \"a button the READER presses: they stay for one more page after all\"]",
+"ಇನ್ನೊಂದು ಪುಟ ಸಾಕು"
+],
+"need": [
+"[\"Just {n} away from {mark}\", \"{n} runs are left to reach the score {mark}\"]",
+"{mark} ತಲುಪಲು ಕೇವಲ {n} ರನ್ ಬಾಕಿ ಇದೆ"
+],
+"noline": [
+"[\"We couldn't write that down. Check your connection and try again, or type it.\", \"\"]",
+"ನಮಗೆ ಅದನ್ನು ಬರೆದಿಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅದನ್ನು ಟೈಪ್ ಮಾಡಿ."
+],
+"nomic": [
+"[\"We can't find a microphone. You can type your reason.\", \"\"]",
+"ನಮಗೆ ಮೈಕ್ರೊಫೋನ್ ಸಿಗುತ್ತಿಲ್ಲ. ನೀವು ನಿಮ್ಮ ಕಾರಣವನ್ನು ಟೈಪ್ ಮಾಡಬಹುದು."
+],
+"nostart": [
+"[\"The microphone didn't start. Try again, or type your reason.\", \"\"]",
+"ಮೈಕ್ರೊಫೋನ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಕಾರಣವನ್ನು ಟೈಪ್ ಮಾಡಿ."
+],
+"novoice": [
+"[\"Voice isn't available right now. You can type your reason.\", \"\"]",
+"ಧ್ವನಿ ಸದ್ಯಕ್ಕೆ ಲಭ್ಯವಿಲ್ಲ. ನೀವು ನಿಮ್ಮ ಕಾರಣವನ್ನು ಟೈಪ್ ಮಾಡಬಹುದು."
+],
+"nowords": [
+"[\"We couldn't make out any words. Try once more, or type it.\", \"\"]",
+"ನಮಗೆ ಯಾವುದೇ ಪದಗಳು ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅದನ್ನು ಟೈಪ್ ಮಾಡಿ."
+],
+"out1": [
+"[\"Stay for one more page.\", \"the umpire asks them to stay\"]",
+"ಇನ್ನೊಂದು ಪುಟಕ್ಕೆ ಇರಿ."
+],
+"out2": [
+"[\"One last page, please.\", \"\"]",
+"ದಯವಿಟ್ಟು ಒಂದು ಕೊನೆಯ ಪುಟ."
+],
+"page": [
+"[\"Page {p}\", \"page number {p} of a book\"]",
+"ಪುಟ {p}"
+],
+"ph": [
+"[\"Say it or type it\", \"inside the empty box where they answer\"]",
+"ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ"
+],
+"pick": [
+"[\"Pick another book\", \"a button the READER presses\"]",
+"ಇನ್ನೊಂದು ಪುಸ್ತಕವನ್ನು ಆರಿಸಿಕೊಳ್ಳಿ"
+],
+"place": [
+"[\"Go. Your place is safe.\", \"\"]",
+"ಹೋಗಿ. ನಿಮ್ಮ ಸ್ಥಾನ ಸುರಕ್ಷಿತವಾಗಿದೆ."
+],
+"playshort": [
+"[\"Play the short over\", \"a button: play a short over (cricket)\"]",
+"ಸಣ್ಣ ಓವರ್ ಆಡಿ"
+],
+"quiet": [
+"[\"Skip this question\", \"a button the READER presses: they would rather not give a reason\"]",
+"ಈ ಪ್ರಶ್ನೆಯನ್ನು ಬಿಟ್ಟುಬಿಡಿ"
+],
+"safe": [
+"[\"Go. Your {n} is safe.\", \"{n} is how many runs they have, such as 48. They may go, and these runs are kept\"]",
+"ಹೋಗಿ. ನಿಮ್ಮ {n} ಸುರಕ್ಷಿತವಾಗಿದೆ."
+],
+"send": [
+"[\"Send\", \"\"]",
+"ಕಳುಹಿಸಿ"
+],
+"serious": [
+"[\"It's okay. You can go.\", \"very gentle, to somebody whose relative is in hospital or has died: nothing is asked of them, they may leave now. Nothing about reading or books\"]",
+"ಪರವಾಗಿಲ್ಲ. ನೀವು ಹೋಗಬಹುದು."
+],
+"short": [
+"[\"Let's play a short match today.\", \"the umpire: they have little time, so today's reading is short\"]",
+"ಇಂದು ಒಂದು ಸಣ್ಣ ಪಂದ್ಯ ಆಡೋಣ."
+],
+"silent": [
+"[\"We didn't hear anything. Try again a little louder, or type it.\", \"\"]",
+"ನಮಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಜೋರಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅದನ್ನು ಟೈಪ್ ಮಾಡಿ."
+],
+"slow": [
+"[\"Taking a little longer than usual\", \"the answer is taking longer\"]",
+"ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ"
+],
+"speaking": [
+"[\"I'm speaking\", \"the umpire, about himself, right now\"]",
+"ನಾನು ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ"
+],
+"start": [
+"[\"Where everybody starts\", \"under the word Hinglish in the language menu: the language every reader begins with\"]",
+"ಎಲ್ಲರೂ ಇಲ್ಲಿಂದಲೇ ಪ್ರಾರಂಭಿಸುತ್ತಾರೆ"
+],
+"stay": [
+"[\"Back to the book\", \"a button: go back to reading the book\"]",
+"ಮತ್ತೆ ಪುಸ್ತಕಕ್ಕೆ ಹಿಂತಿರುಗಿ"
+],
+"stop": [
+"[\"Stop recording\", \"\"]",
+"ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಿ"
+],
+"talk": [
+"[\"Speak your answer\", \"a button: say your answer aloud instead of typing it\"]",
+"ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಹೇಳಿ"
+],
+"thinking": [
+"[\"I'm thinking\", \"the umpire, about himself, right now\"]",
+"ನಾನು ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ"
+],
+"translating": [
+"[\"I'm translating this page\", \"the umpire, about himself, right now\"]",
+"ನಾನು ಈ ಪುಟವನ್ನು ಅನುವಾದಿಸುತ್ತಿದ್ದೇನೆ"
+],
+"walk": [
+"[\"Leave and lose my {n}\", \"a button the READER presses: they leave, and their {n} runs are gone\"]",
+"{n} ರನ್ ಕಳೆದುಕೊಳ್ಳುತ್ತಾ ಹೊರಡಿ"
+],
+"walked": [
+"[\"Your page is safe.\", \"after they left: the page they had reached is kept\"]",
+"ನಿಮ್ಮ ಪೇಜ್ ಸುರಕ್ಷಿತವಾಗಿದೆ."
+],
+"writing": [
+"[\"I'm writing down your words\", \"the umpire, about himself, right now\"]",
+"ನಿಮ್ಮ ಮಾತುಗಳನ್ನು ನಾನು ಬರೆದುಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ"
+],
+"wrong": [
+"[\"Let's find a better book.\", \"the umpire: this book did not suit them\"]",
+"ಉತ್ತಮ ಪುಸ್ತಕವನ್ನು ಹುಡುಕೋಣ."
+]
+}

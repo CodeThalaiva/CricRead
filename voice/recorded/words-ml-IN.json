@@ -1,0 +1,430 @@
+{
+"again": [
+"[\"Try again\", \"\"]",
+"വീണ്ടും ശ്രമിക്കൂ"
+],
+"allow": [
+"[\"Your browser may ask to use the microphone.\", \"\"]",
+"നിങ്ങളുടെ ബ്രൗസർ മൈക്രോഫോൺ ഉപയോഗിക്കാൻ ആവശ്യപ്പെട്ടേക്കാം."
+],
+"ask": [
+"[\"Leaving so soon?\", \"the big question on the page: they want to stop reading after only a short time\"]",
+"ഇത്ര പെട്ടെന്ന് പോയോ?"
+],
+"blocked": [
+"[\"The microphone is blocked. Allow it in your browser's settings, or type your reason.\", \"\"]",
+"മൈക്രോഫോൺ ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു. ബ്രൗസറിന്റെ സെറ്റിംഗ്‌സിൽ അത് അനുവദിക്കുക, അല്ലെങ്കിൽ കാരണം ടൈപ്പ് ചെയ്യുക"
+],
+"book": [
+"[\"Same as the book\", \"a choice in the language menu: use the language that the open book is written in\"]",
+"പുസ്തകത്തിലുള്ള അതേ ഭാഷ"
+],
+"booklang": [
+"[\"This one is in {lang}\", \"{lang} is the name of a language\"]",
+"ഇത് {lang} ലാണ്"
+],
+"call_book": [
+"[\"Your book\", \"the name of the caller on the phone: the book itself phones\"]",
+"നിങ്ങളുടെ പുസ്തകം"
+],
+"call_cost": [
+"[\"Hang up and you leave. Your page is safe, but your {n} runs go.\", \"{n} is how many runs they have\"]",
+"കോൾ അവസാനിപ്പിച്ചാൽ നിങ്ങൾ പോകും. നിങ്ങളുടെ പേജ് സുരക്ഷിതമാണ്, പക്ഷേ നിങ്ങളുടെ {n} റണ്ണുകൾ നഷ്ടപ്പെടും."
+],
+"call_free": [
+"[\"Hang up and you leave. Your page is safe.\", \"\"]",
+"കോൾ അവസാനിപ്പിച്ചാൽ നിങ്ങൾ പോകും. നിങ്ങളുടെ പേജ് സുരക്ഷിതമാണ്."
+],
+"call_from": [
+"[\"Page {p} is calling\", \"on a ringing phone: somebody from page {p} of the story phones the reader\"]",
+"പേജ് {p} നിങ്ങളെ വിളിക്കുന്നു"
+],
+"call_go": [
+"[\"I'm coming back\", \"a button the READER presses: they go back to the story\"]",
+"ഞാൻ തിരികെ വരുന്നു"
+],
+"call_hang": [
+"[\"Hang up\", \"a polite button: end the phone call\"]",
+"കോൾ അവസാനിപ്പിക്കാം"
+],
+"call_over": [
+"[\"You hung up.\", \"\"]",
+"നിങ്ങൾ കോൾ അവസാനിപ്പിച്ചു."
+],
+"call_rings": [
+"[\"Your phone is ringing\", \"\"]",
+"നിങ്ങളുടെ ഫോൺ ശബ്ദിക്കുന്നു"
+],
+"call_who": [
+"[\"Who is it?\", \"on a ringing phone, before we know who calls\"]",
+"ആരാണത്?"
+],
+"cancel": [
+"[\"Cancel\", \"\"]",
+"റദ്ദാക്കുക"
+],
+"choose": [
+"[\"Or choose one\", \"\"]",
+"അല്ലെങ്കിൽ ഒരെണ്ണം തിരഞ്ഞെടുക്കുക"
+],
+"close": [
+"[\"Close the book\", \"a button the READER presses: they stop reading and leave\"]",
+"പുസ്തകം അടച്ചു വെക്കൂ"
+],
+"give": [
+"[\"Give it one more page\", \"a button the READER presses: they give this book one more page\"]",
+"ഇനിയും ഒരു പേജ് വായിച്ചു നോക്കൂ"
+],
+"heard": [
+"[\"Heard in {lang}. Fix anything that's wrong, then send it.\", \"{lang} is the name of a language\"]",
+"{lang}-ൽ കേട്ടത്. എന്തെങ്കിലും തെറ്റുണ്ടെങ്കിൽ തിരുത്തി അയക്കുക."
+],
+"language": [
+"[\"Language\", \"the word for a language that people speak\"]",
+"ഭാഷ"
+],
+"last": [
+"[\"Read one last page\", \"a button the READER presses: they agree to read one last page\"]",
+"ഒരു അവസാന പേജ് കൂടി വായിക്കൂ"
+],
+"leave": [
+"[\"Leave, score safe\", \"a button the READER presses\"]",
+"പുറത്തുകടക്കുക, സ്കോർ സുരക്ഷിതമാണ്"
+],
+"leaving": [
+"[\"Leave anyway\", \"a button the READER presses after being asked to stay: they are going all the same\"]",
+"എങ്കിലും പോകാം"
+],
+"listening": [
+"[\"I'm listening\", \"the umpire, about himself, right now\"]",
+"ഞാൻ ശ്രദ്ധിക്കുന്നുണ്ട്"
+],
+"lost": [
+"[\"We lost the umpire.\", \"the connection to the umpire is lost\"]",
+"അമ്പയറെ നഷ്ടപ്പെട്ടു"
+],
+"lostline": [
+"[\"Your runs are safe. Send your reason again, or leave with your score.\", \"\"]",
+"നിങ്ങളുടെ റൺസ് സുരക്ഷിതമാണ്. നിങ്ങളുടെ കാരണം വീണ്ടും അയക്കൂ, അല്ലെങ്കിൽ സ്കോർ സഹിതം പുറത്തുപോകൂ"
+],
+"mem_all": [
+"[\"What each stump was about\", \"\"]",
+"ഓരോ സ്റ്റമ്പും എന്തിനെക്കുറിച്ചായിരുന്നു"
+],
+"mem_ask": [
+"[\"What do you remember?\", \"the big question: what do you remember of the pages you have just read\"]",
+"നിങ്ങൾ എന്താണ് ഓർക്കുന്നത്?"
+],
+"mem_blocked": [
+"[\"The microphone is blocked. Allow it next to the address, or type.\", \"address: the address of the website at the top of the browser\"]",
+"മൈക്രോഫോൺ ബ്ലോക്ക് ചെയ്തിരിക്കുകയാണ്. ബ്രൗസറിന്റെ മുകളിൽ കാണുന്ന അഡ്രസ്സിനടുത്തുവെച്ച് അനുവദിക്കൂ, അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യൂ."
+],
+"mem_call": [
+"[\"Umpire's call\", \"cricket: it was close, and counts for the reader\"]",
+"അമ്പയറുടെ തീരുമാനം"
+],
+"mem_check": [
+"[\"The mic is off. Check the words, then send them.\", \"what they said has been written down, and they check it before they send it\"]",
+"മൈക്ക് ഓഫാണ്. വാക്കുകൾ പരിശോധിച്ച് അയക്കൂ."
+],
+"mem_closed": [
+"[\"The mic is off.\", \"\"]",
+"മൈക്ക് ഓഫാണ്."
+],
+"mem_done": [
+"[\"I'm done speaking\", \"a button the READER presses when they have finished speaking\"]",
+"ഞാൻ സംസാരിച്ചു കഴിഞ്ഞു"
+],
+"mem_down": [
+"[\"Gone\", \"cricket: this stump has fallen\"]",
+"വിക്കറ്റ് വീണു"
+],
+"mem_free": [
+"[\"Free hit. This ball can't get you out\", \"cricket: free hit\"]",
+"ഫ്രീ ഹിറ്റ്. ഈ പന്തിൽ നിങ്ങൾക്ക് ഔട്ടാകാൻ കഴിയില്ല"
+],
+"mem_gone": [
+"[\"Missed\", \"this one they did not remember\"]",
+"നഷ്‌ടമായി"
+],
+"mem_heard": [
+"[\"Heard: {lang}\", \"{lang} is the name of the language they spoke\"]",
+"കേട്ടു: {lang}"
+],
+"mem_here": [
+"[\"Type it here\", \"inside the empty box\"]",
+"ഇവിടെ ടൈപ്പ് ചെയ്യുക"
+],
+"mem_hit": [
+"[\"Free hit!\", \"cricket\"]",
+"ഫ്രീ ഹിറ്റ്!"
+],
+"mem_how": [
+"[\"{who} hears 22 Indian languages and English. The mic turns off when you press the button, or after 4 quiet seconds.\", \"{who} is the name of a company. It understands these languages when somebody speaks\"]",
+"{who} 22 ഇന്ത്യൻ ഭാഷകളും ഇംഗ്ലീഷും കേൾക്കുന്നു. നിങ്ങൾ ബട്ടൺ അമർത്തുമ്പോഴോ അല്ലെങ്കിൽ 4 സെക്കൻഡ് നിശബ്ദതയ്ക്ക് ശേഷമോ മൈക്ക് ഓഫ് ആകും."
+],
+"mem_left": [
+"[\"{n} seconds left.\", \"{n} seconds are left to speak\"]",
+"{n} സെക്കൻഡ് ബാക്കിയുണ്ട്."
+],
+"mem_light": [
+"[\"Bad light\", \"cricket: play has stopped because it is too dark. Here the connection has failed\"]",
+"മോശം വെളിച്ചം"
+],
+"mem_more": [
+"[\"Say more\", \"a button the READER presses: they want to add something by voice\"]",
+"കൂടുതൽ പറയൂ"
+],
+"mem_new": [
+"[\"Start a new innings here\", \"a button the READER presses: a new innings (cricket) begins on this page\"]",
+"ഇവിടെ പുതിയ ഇന്നിങ്‌സ് ആരംഭിക്കുക"
+],
+"mem_nocount": [
+"[\"This ball doesn't count\", \"cricket\"]",
+"ഈ പന്ത് കണക്കാക്കില്ല"
+],
+"mem_nodecision": [
+"[\"No decision\", \"\"]",
+"തീരുമാനമില്ല"
+],
+"mem_none": [
+"[\"I don't remember\", \"a button the READER presses\"]",
+"എനിക്കൊന്നും ഓർമ്മയില്ല"
+],
+"mem_notout": [
+"[\"Not out!\", \"cricket, a big happy shout\"]",
+"ഔട്ടല്ല!"
+],
+"mem_off": [
+"[\"Mic off. {who} is writing...\", \"{who} is the name of a company. It writes down what they said\"]",
+"മൈക്ക് ഓഫ്. {who} എഴുതുകയാണ്..."
+],
+"mem_on": [
+"[\"Mic on. Speak now\", \"mic: the microphone. They may speak now\"]",
+"മൈക്ക് ഓണാണ്. ഇനി സംസാരിക്കാം"
+],
+"mem_once": [
+"[\"Try once more.\", \"\"]",
+"ഒരിക്കൽ കൂടി ശ്രമിക്കുക"
+],
+"mem_one": [
+"[\"1 review left today\", \"cricket: review\"]",
+"ഇന്ന് 1 റിവ്യൂ ബാക്കിയുണ്ട്"
+],
+"mem_opening": [
+"[\"Turning the mic on...\", \"mic: the microphone\"]",
+"മൈക്ക് ഓണാക്കുന്നു..."
+],
+"mem_or": [
+"[\"Or type it here\", \"inside the empty box, under a button to speak\"]",
+"അല്ലെങ്കിൽ ഇവിടെ ടൈപ്പ് ചെയ്യുക"
+],
+"mem_out": [
+"[\"Out!\", \"cricket\"]",
+"ഔട്ട്!"
+],
+"mem_pending": [
+"[\"Decision pending\", \"cricket: the third umpire is still deciding\"]",
+"തീരുമാനം വരാനുണ്ട്"
+],
+"mem_play": [
+"[\"Play on\", \"a button the READER presses: they go on reading\"]",
+"തുടരുക"
+],
+"mem_red": [
+"[\"The red ones are what you missed\", \"the signs on the stumps are red where the reader was wrong. Signs, not balls\"]",
+"ചുവന്ന അടയാളങ്ങൾ നിങ്ങൾക്ക് നഷ്ടപ്പെട്ടവയാണ്"
+],
+"mem_review": [
+"[\"That's out!\", \"cricket\"]",
+"ഔട്ട്!"
+],
+"mem_safe": [
+"[\"Safe\", \"cricket: this stump stands\"]",
+"സേഫ്"
+],
+"mem_said": [
+"[\"You said\", \"a small heading over their own words\"]",
+"നിങ്ങൾ പറഞ്ഞത്"
+],
+"mem_say": [
+"[\"The pages are shut. Say what you remember about each stump, in any language, or type it.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"പേജുകൾ അടച്ചിരിക്കുന്നു. ഓരോ സ്റ്റമ്പിനെയും കുറിച്ച് നിങ്ങൾക്ക് ഓർമ്മയുള്ളത് ഏത് ഭാഷയിലും പറയുക, അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക."
+],
+"mem_send": [
+"[\"That's what I remember\", \"a button the READER presses to send their answer\"]",
+"എനിക്ക് ഓർമ്മയുള്ളത് ഇതാണ്"
+],
+"mem_silent": [
+"[\"I heard nothing, and the mic is off. Try again, or type.\", \"\"]",
+"എനിക്ക് ഒന്നും കേൾക്കാനായില്ല, മൈക്ക് ഓഫാണ്. വീണ്ടും ശ്രമിക്കൂ, അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യൂ."
+],
+"mem_title": [
+"[\"Memory test\", \"the name of this page: the reader is asked what they remember of the story\"]",
+"ഓർമ്മശക്തി പരിശോധന"
+],
+"mem_top": [
+"[\"Page {p} ends in 0. Remember two of three things, and your stumps stand\", \"the rule of the memory test. stumps: the three stumps in cricket\"]",
+"പേജ് {p} 0 ൽ അവസാനിക്കുന്നു. മൂന്നിൽ രണ്ട് കാര്യങ്ങൾ ഓർമ്മിക്കുക, അപ്പോൾ നിങ്ങളുടെ സ്റ്റമ്പുകൾ നിലനിൽക്കും"
+],
+"mem_two": [
+"[\"Lose two stumps and you're out\", \"cricket\"]",
+"രണ്ട് സ്റ്റമ്പുകൾ നഷ്ടപ്പെട്ടാൽ നിങ്ങൾ ഔട്ട്"
+],
+"mem_type": [
+"[\"The pages are shut. Type what you remember about each stump, in any language.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"പേജുകൾ അടച്ചിരിക്കുന്നു. ഓരോ സ്റ്റമ്പിനെയും കുറിച്ച് നിങ്ങൾക്ക് ഓർമ്മയുള്ളത് ഏത് ഭാഷയിലും ടൈപ്പ് ചെയ്യുക."
+],
+"mem_use": [
+"[\"Use my review\", \"a button the READER presses\"]",
+"എന്റെ റിവ്യൂ ഉപയോഗിക്കുക"
+],
+"mem_wait": [
+"[\"One moment...\", \"\"]",
+"ഒരു നിമിഷം..."
+],
+"mem_what": [
+"[\"But you have a review. What is that?\", \"cricket: a review is a second look at a decision\"]",
+"എന്നാൽ നിങ്ങൾക്ക് ഒരു റിവ്യൂ ഉണ്ട്. അതെന്താണ്?"
+],
+"mem_white": [
+"[\"Only the white ones are left. What happened there?\", \"the white signs on the stumps are still to be answered\"]",
+"വെള്ള നിറത്തിലുള്ളവ മാത്രമേ ബാക്കിയുള്ളൂ. അവിടെ എന്താണ് സംഭവിച്ചത്?"
+],
+"mem_why": [
+"[\"One more try, once a day. Answer the red ones again. If two of the three stumps stand, you are not out and you keep your {n} runs.\", \"{n} is how many runs they have. The red ones are signs on the stumps, not balls\"]",
+"ദിവസത്തിൽ ഒരിക്കൽ കൂടി ശ്രമിക്കാം. ചുവന്ന അടയാളങ്ങൾക്ക് വീണ്ടും ഉത്തരം നൽകുക. മൂന്ന് സ്റ്റമ്പുകളിൽ രണ്ടെണ്ണം നിന്നാൽ, നിങ്ങൾ ഔട്ടല്ല, നിങ്ങളുടെ {n} റൺസ് നിലനിർത്തുകയും ചെയ്യാം."
+],
+"mem_zero": [
+"[\"No reviews left today\", \"cricket: a review is a second look at a decision, not criticism\"]",
+"ഇന്ന് റിവ്യൂകളൊന്നും ബാക്കിയില്ല"
+],
+"more": [
+"[\"One more page is fine\", \"a button the READER presses: they stay for one more page after all\"]",
+"ഒരു പേജ് കൂടി വായിക്കാം"
+],
+"need": [
+"[\"Just {n} away from {mark}\", \"{n} runs are left to reach the score {mark}\"]",
+"{mark}-ൽ എത്താൻ ഇനി {n} മാത്രം മതി."
+],
+"noline": [
+"[\"We couldn't write that down. Check your connection and try again, or type it.\", \"\"]",
+"അത് എഴുതിയെടുക്കാൻ കഴിഞ്ഞില്ല. കണക്ഷൻ പരിശോധിച്ചിട്ട് വീണ്ടും ശ്രമിക്കൂ, അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യൂ."
+],
+"nomic": [
+"[\"We can't find a microphone. You can type your reason.\", \"\"]",
+"മൈക്രോഫോൺ കണ്ടെത്താനായില്ല. നിങ്ങളുടെ കാരണം ടൈപ്പ് ചെയ്യാം"
+],
+"nostart": [
+"[\"The microphone didn't start. Try again, or type your reason.\", \"\"]",
+"മൈക്രോഫോൺ പ്രവർത്തിച്ചില്ല. വീണ്ടും ശ്രമിക്കൂ, അല്ലെങ്കിൽ കാരണം ടൈപ്പ് ചെയ്യുക"
+],
+"novoice": [
+"[\"Voice isn't available right now. You can type your reason.\", \"\"]",
+"വോയ്‌സ് ഇപ്പോൾ ലഭ്യമല്ല. നിങ്ങളുടെ കാരണം ടൈപ്പ് ചെയ്യാം"
+],
+"nowords": [
+"[\"We couldn't make out any words. Try once more, or type it.\", \"\"]",
+"വാക്കുകളൊന്നും വ്യക്തമായില്ല. ഒന്നുകൂടി ശ്രമിക്കൂ, അല്ലെങ്കിൽ അത് ടൈപ്പ് ചെയ്യൂ."
+],
+"out1": [
+"[\"Stay for one more page.\", \"the umpire asks them to stay\"]",
+"ഒരു പേജ് കൂടി നിൽക്കൂ."
+],
+"out2": [
+"[\"One last page, please.\", \"\"]",
+"ദയവായി ഒരു അവസാന പേജ് കൂടി."
+],
+"page": [
+"[\"Page {p}\", \"page number {p} of a book\"]",
+"പേജ് {p}"
+],
+"ph": [
+"[\"Say it or type it\", \"inside the empty box where they answer\"]",
+"പറയുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്യാം"
+],
+"pick": [
+"[\"Pick another book\", \"a button the READER presses\"]",
+"മറ്റൊരു പുസ്തകം തിരഞ്ഞെടുക്കുക"
+],
+"place": [
+"[\"Go. Your place is safe.\", \"\"]",
+"പോകാം. നിങ്ങളുടെ സ്ഥാനം സുരക്ഷിതമാണ്."
+],
+"playshort": [
+"[\"Play the short over\", \"a button: play a short over (cricket)\"]",
+"ചെറിയ ഓവർ കളിക്കാം"
+],
+"quiet": [
+"[\"Skip this question\", \"a button the READER presses: they would rather not give a reason\"]",
+"ഈ ചോദ്യം ഒഴിവാക്കുക"
+],
+"safe": [
+"[\"Go. Your {n} is safe.\", \"{n} is how many runs they have, such as 48. They may go, and these runs are kept\"]",
+"പോകാം. നിങ്ങളുടെ {n} സുരക്ഷിതമാണ്."
+],
+"send": [
+"[\"Send\", \"\"]",
+"അയയ്ക്കുക"
+],
+"serious": [
+"[\"It's okay. You can go.\", \"very gentle, to somebody whose relative is in hospital or has died: nothing is asked of them, they may leave now. Nothing about reading or books\"]",
+"കുഴപ്പമില്ല, നിങ്ങൾക്ക് പോകാം."
+],
+"short": [
+"[\"Let's play a short match today.\", \"the umpire: they have little time, so today's reading is short\"]",
+"ഇന്ന് നമുക്കൊരു ചെറിയ മത്സരം കളിക്കാം."
+],
+"silent": [
+"[\"We didn't hear anything. Try again a little louder, or type it.\", \"\"]",
+"കേട്ടൊന്നും കിട്ടിയില്ല. കുറച്ചുകൂടി ശബ്ദത്തിൽ ഒന്നുകൂടി ശ്രമിക്കൂ, അല്ലെങ്കിൽ അത് ടൈപ്പ് ചെയ്യൂ."
+],
+"slow": [
+"[\"Taking a little longer than usual\", \"the answer is taking longer\"]",
+"സാധാരണയേക്കാൾ കുറച്ചുകൂടി സമയമെടുക്കുന്നു"
+],
+"speaking": [
+"[\"I'm speaking\", \"the umpire, about himself, right now\"]",
+"ഞാൻ സംസാരിക്കുകയാണ്"
+],
+"start": [
+"[\"Where everybody starts\", \"under the word Hinglish in the language menu: the language every reader begins with\"]",
+"എല്ലാവരും തുടങ്ങുന്നത് ഇവിടെ നിന്നാണ്"
+],
+"stay": [
+"[\"Back to the book\", \"a button: go back to reading the book\"]",
+"പുസ്തകത്തിലേക്ക് തിരികെ പോകാം"
+],
+"stop": [
+"[\"Stop recording\", \"\"]",
+"റെക്കോർഡിംഗ് നിർത്തുക"
+],
+"talk": [
+"[\"Speak your answer\", \"a button: say your answer aloud instead of typing it\"]",
+"നിങ്ങളുടെ ഉത്തരം പറയുക"
+],
+"thinking": [
+"[\"I'm thinking\", \"the umpire, about himself, right now\"]",
+"ഞാൻ ചിന്തിക്കുകയാണ്"
+],
+"translating": [
+"[\"I'm translating this page\", \"the umpire, about himself, right now\"]",
+"ഞാൻ ഈ പേജ് വിവർത്തനം ചെയ്യുകയാണ്"
+],
+"walk": [
+"[\"Leave and lose my {n}\", \"a button the READER presses: they leave, and their {n} runs are gone\"]",
+"{n} റൺസ് നഷ്ടപ്പെടുത്തി പോകുക"
+],
+"walked": [
+"[\"Your page is safe.\", \"after they left: the page they had reached is kept\"]",
+"നിങ്ങളുടെ പേജ് സുരക്ഷിതമാണ്."
+],
+"writing": [
+"[\"I'm writing down your words\", \"the umpire, about himself, right now\"]",
+"ഞാൻ നിങ്ങളുടെ വാക്കുകൾ എഴുതിയെടുക്കുന്നു"
+],
+"wrong": [
+"[\"Let's find a better book.\", \"the umpire: this book did not suit them\"]",
+"നമുക്ക് ഇതിലും നല്ലൊരു പുസ്തകം കണ്ടെത്താം."
+]
+}

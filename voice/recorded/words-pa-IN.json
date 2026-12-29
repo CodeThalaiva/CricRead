@@ -1,0 +1,430 @@
+{
+"again": [
+"[\"Try again\", \"\"]",
+"ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+],
+"allow": [
+"[\"Your browser may ask to use the microphone.\", \"\"]",
+"ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਮਾਈਕ੍ਰੋਫੋਨ ਵਰਤਣ ਲਈ ਪੁੱਛ ਸਕਦਾ ਹੈ।"
+],
+"ask": [
+"[\"Leaving so soon?\", \"the big question on the page: they want to stop reading after only a short time\"]",
+"ਕੀ ਇੰਨੀ ਜਲਦੀ ਜਾ ਰਹੇ ਹੋ?"
+],
+"blocked": [
+"[\"The microphone is blocked. Allow it in your browser's settings, or type your reason.\", \"\"]",
+"ਮਾਈਕ੍ਰੋਫੋਨ ਬਲੌਕ ਹੈ। ਇਸਨੂੰ ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ, ਜਾਂ ਆਪਣਾ ਕਾਰਨ ਟਾਈਪ ਕਰੋ"
+],
+"book": [
+"[\"Same as the book\", \"a choice in the language menu: use the language that the open book is written in\"]",
+"ਕਿਤਾਬ ਵਾਲੀ ਹੀ ਭਾਸ਼ਾ"
+],
+"booklang": [
+"[\"This one is in {lang}\", \"{lang} is the name of a language\"]",
+"ਇਹ {lang} ਵਿੱਚ ਹੈ"
+],
+"call_book": [
+"[\"Your book\", \"the name of the caller on the phone: the book itself phones\"]",
+"ਤੁਹਾਡੀ ਕਿਤਾਬ"
+],
+"call_cost": [
+"[\"Hang up and you leave. Your page is safe, but your {n} runs go.\", \"{n} is how many runs they have\"]",
+"ਕਾਲ ਕੱਟਣ 'ਤੇ ਤੁਸੀਂ ਚਲੇ ਜਾਓਗੇ। ਤੁਹਾਡਾ ਪੇਜ ਸੁਰੱਖਿਅਤ ਹੈ, ਪਰ ਤੁਹਾਡੇ {n} ਰਨ ਚਲੇ ਜਾਣਗੇ।"
+],
+"call_free": [
+"[\"Hang up and you leave. Your page is safe.\", \"\"]",
+"ਕਾਲ ਕੱਟਣ 'ਤੇ ਤੁਸੀਂ ਚਲੇ ਜਾਓਗੇ। ਤੁਹਾਡਾ ਪੇਜ ਸੁਰੱਖਿਅਤ ਹੈ।"
+],
+"call_from": [
+"[\"Page {p} is calling\", \"on a ringing phone: somebody from page {p} of the story phones the reader\"]",
+"ਸਫ਼ਾ {p} ਤੋਂ ਫ਼ੋਨ ਆ ਰਿਹਾ ਹੈ"
+],
+"call_go": [
+"[\"I'm coming back\", \"a button the READER presses: they go back to the story\"]",
+"ਮੈਂ ਵਾਪਸ ਆ ਰਿਹਾ ਹਾਂ"
+],
+"call_hang": [
+"[\"Hang up\", \"a polite button: end the phone call\"]",
+"ਕਾਲ ਕੱਟੋ"
+],
+"call_over": [
+"[\"You hung up.\", \"\"]",
+"ਤੁਸੀਂ ਕਾਲ ਕੱਟ ਦਿੱਤੀ ਹੈ।"
+],
+"call_rings": [
+"[\"Your phone is ringing\", \"\"]",
+"ਤੁਹਾਡਾ ਫ਼ੋਨ ਵੱਜ ਰਿਹਾ ਹੈ"
+],
+"call_who": [
+"[\"Who is it?\", \"on a ringing phone, before we know who calls\"]",
+"ਕੌਣ ਹੈ?"
+],
+"cancel": [
+"[\"Cancel\", \"\"]",
+"ਰੱਦ ਕਰੋ"
+],
+"choose": [
+"[\"Or choose one\", \"\"]",
+"ਜਾਂ ਕੋਈ ਹੋਰ ਚੁਣੋ"
+],
+"close": [
+"[\"Close the book\", \"a button the READER presses: they stop reading and leave\"]",
+"ਕਿਤਾਬ ਬੰਦ ਕਰੋ"
+],
+"give": [
+"[\"Give it one more page\", \"a button the READER presses: they give this book one more page\"]",
+"ਇਸਨੂੰ ਇੱਕ ਹੋਰ ਸਫ਼ਾ ਦਿਓ"
+],
+"heard": [
+"[\"Heard in {lang}. Fix anything that's wrong, then send it.\", \"{lang} is the name of a language\"]",
+"{lang} ਵਿੱਚ ਸੁਣਿਆ ਗਿਆ। ਜੇ ਕੁਝ ਗਲਤ ਹੋਵੇ ਤਾਂ ਠੀਕ ਕਰਕੇ ਭੇਜ ਦਿਓ।"
+],
+"language": [
+"[\"Language\", \"the word for a language that people speak\"]",
+"ਭਾਸ਼ਾ"
+],
+"last": [
+"[\"Read one last page\", \"a button the READER presses: they agree to read one last page\"]",
+"ਇੱਕ ਆਖਰੀ ਪੰਨਾ ਪੜ੍ਹੋ"
+],
+"leave": [
+"[\"Leave, score safe\", \"a button the READER presses\"]",
+"ਛੱਡੋ, ਸਕੋਰ ਸੁਰੱਖਿਅਤ ਹੈ"
+],
+"leaving": [
+"[\"Leave anyway\", \"a button the READER presses after being asked to stay: they are going all the same\"]",
+"ਫਿਰ ਵੀ ਜਾਓ"
+],
+"listening": [
+"[\"I'm listening\", \"the umpire, about himself, right now\"]",
+"ਮੈਂ ਸੁਣ ਰਿਹਾ ਹਾਂ"
+],
+"lost": [
+"[\"We lost the umpire.\", \"the connection to the umpire is lost\"]",
+"ਅਸੀਂ ਅੰਪਾਇਰ ਨਾਲ ਸੰਪਰਕ ਗੁਆ ਦਿੱਤਾ ਹੈ"
+],
+"lostline": [
+"[\"Your runs are safe. Send your reason again, or leave with your score.\", \"\"]",
+"ਤੁਹਾਡੇ ਰਨ ਸੁਰੱਖਿਅਤ ਹਨ। ਆਪਣਾ ਕਾਰਨ ਦੁਬਾਰਾ ਭੇਜੋ, ਜਾਂ ਆਪਣੇ ਸਕੋਰ ਨਾਲ ਛੱਡੋ"
+],
+"mem_all": [
+"[\"What each stump was about\", \"\"]",
+"ਹਰ ਸਟੰਪ ਦਾ ਕੀ ਮਤਲਬ ਸੀ"
+],
+"mem_ask": [
+"[\"What do you remember?\", \"the big question: what do you remember of the pages you have just read\"]",
+"ਤੁਹਾਨੂੰ ਕੀ ਯਾਦ ਹੈ?"
+],
+"mem_blocked": [
+"[\"The microphone is blocked. Allow it next to the address, or type.\", \"address: the address of the website at the top of the browser\"]",
+"ਮਾਈਕ੍ਰੋਫੋਨ ਬਲੌਕ ਹੈ। ਇਸਨੂੰ ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਉੱਪਰ ਪਤੇ ਦੇ ਕੋਲ ਇਜਾਜ਼ਤ ਦਿਓ, ਜਾਂ ਲਿਖੋ।"
+],
+"mem_call": [
+"[\"Umpire's call\", \"cricket: it was close, and counts for the reader\"]",
+"ਅੰਪਾਇਰ ਦਾ ਫੈਸਲਾ"
+],
+"mem_check": [
+"[\"The mic is off. Check the words, then send them.\", \"what they said has been written down, and they check it before they send it\"]",
+"ਮਾਈਕ ਬੰਦ ਹੈ। ਸ਼ਬਦਾਂ ਦੀ ਜਾਂਚ ਕਰੋ, ਫਿਰ ਭੇਜੋ।"
+],
+"mem_closed": [
+"[\"The mic is off.\", \"\"]",
+"ਮਾਈਕ ਬੰਦ ਹੈ।"
+],
+"mem_done": [
+"[\"I'm done speaking\", \"a button the READER presses when they have finished speaking\"]",
+"ਮੇਰੀ ਬੋਲਣ ਦੀ ਕਾਰਵਾਈ ਪੂਰੀ ਹੋ ਗਈ ਹੈ"
+],
+"mem_down": [
+"[\"Gone\", \"cricket: this stump has fallen\"]",
+"ਆਊਟ"
+],
+"mem_free": [
+"[\"Free hit. This ball can't get you out\", \"cricket: free hit\"]",
+"ਫ੍ਰੀ ਹਿੱਟ। ਇਸ ਗੇਂਦ 'ਤੇ ਤੁਸੀਂ ਆਊਟ ਨਹੀਂ ਹੋ ਸਕਦੇ"
+],
+"mem_gone": [
+"[\"Missed\", \"this one they did not remember\"]",
+"ਛੁੱਟ ਗਿਆ"
+],
+"mem_heard": [
+"[\"Heard: {lang}\", \"{lang} is the name of the language they spoke\"]",
+"{lang} ਸੁਣਿਆ"
+],
+"mem_here": [
+"[\"Type it here\", \"inside the empty box\"]",
+"ਇਸਨੂੰ ਇੱਥੇ ਟਾਈਪ ਕਰੋ"
+],
+"mem_hit": [
+"[\"Free hit!\", \"cricket\"]",
+"ਫ੍ਰੀ ਹਿੱਟ!"
+],
+"mem_how": [
+"[\"{who} hears 22 Indian languages and English. The mic turns off when you press the button, or after 4 quiet seconds.\", \"{who} is the name of a company. It understands these languages when somebody speaks\"]",
+"{who} 22 ਭਾਰਤੀ ਭਾਸ਼ਾਵਾਂ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਸੁਣਦਾ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਬਟਨ ਦਬਾਉਂਦੇ ਹੋ, ਜਾਂ 4 ਸਕਿੰਟ ਚੁੱਪ ਰਹਿਣ ਤੋਂ ਬਾਅਦ ਮਾਈਕ ਬੰਦ ਹੋ ਜਾਂਦਾ ਹੈ।"
+],
+"mem_left": [
+"[\"{n} seconds left.\", \"{n} seconds are left to speak\"]",
+"{n} ਸਕਿੰਟ ਬਾਕੀ ਹਨ।"
+],
+"mem_light": [
+"[\"Bad light\", \"cricket: play has stopped because it is too dark. Here the connection has failed\"]",
+"ਮਾੜੀ ਰੌਸ਼ਨੀ"
+],
+"mem_more": [
+"[\"Say more\", \"a button the READER presses: they want to add something by voice\"]",
+"ਹੋਰ ਦੱਸੋ"
+],
+"mem_new": [
+"[\"Start a new innings here\", \"a button the READER presses: a new innings (cricket) begins on this page\"]",
+"ਇੱਥੇ ਨਵੀਂ ਪਾਰੀ ਸ਼ੁਰੂ ਕਰੋ"
+],
+"mem_nocount": [
+"[\"This ball doesn't count\", \"cricket\"]",
+"ਇਹ ਗੇਂਦ ਗਿਣੀ ਨਹੀਂ ਜਾਵੇਗੀ"
+],
+"mem_nodecision": [
+"[\"No decision\", \"\"]",
+"ਕੋਈ ਫੈਸਲਾ ਨਹੀਂ"
+],
+"mem_none": [
+"[\"I don't remember\", \"a button the READER presses\"]",
+"ਮੈਨੂੰ ਯਾਦ ਨਹੀਂ"
+],
+"mem_notout": [
+"[\"Not out!\", \"cricket, a big happy shout\"]",
+"ਨੌਟ ਆਊਟ!"
+],
+"mem_off": [
+"[\"Mic off. {who} is writing...\", \"{who} is the name of a company. It writes down what they said\"]",
+"ਮਾਈਕ ਬੰਦ। {who} ਲਿਖ ਰਿਹਾ ਹੈ..."
+],
+"mem_on": [
+"[\"Mic on. Speak now\", \"mic: the microphone. They may speak now\"]",
+"ਮਾਈਕ ਚਾਲੂ ਹੈ। ਹੁਣ ਬੋਲੋ"
+],
+"mem_once": [
+"[\"Try once more.\", \"\"]",
+"ਇੱਕ ਵਾਰ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+],
+"mem_one": [
+"[\"1 review left today\", \"cricket: review\"]",
+"ਅੱਜ 1 ਰਿਵਿਊ ਬਚਿਆ ਹੈ"
+],
+"mem_opening": [
+"[\"Turning the mic on...\", \"mic: the microphone\"]",
+"ਮਾਈਕ ਚਾਲੂ ਕਰ ਰਿਹਾ ਹਾਂ..."
+],
+"mem_or": [
+"[\"Or type it here\", \"inside the empty box, under a button to speak\"]",
+"ਜਾਂ ਇਸਨੂੰ ਇੱਥੇ ਟਾਈਪ ਕਰੋ"
+],
+"mem_out": [
+"[\"Out!\", \"cricket\"]",
+"ਆਊਟ!"
+],
+"mem_pending": [
+"[\"Decision pending\", \"cricket: the third umpire is still deciding\"]",
+"ਫੈਸਲਾ ਬਾਕੀ ਹੈ"
+],
+"mem_play": [
+"[\"Play on\", \"a button the READER presses: they go on reading\"]",
+"ਖੇਡ ਜਾਰੀ ਰੱਖੋ"
+],
+"mem_red": [
+"[\"The red ones are what you missed\", \"the signs on the stumps are red where the reader was wrong. Signs, not balls\"]",
+"ਲਾਲ ਨਿਸ਼ਾਨ ਉਨ੍ਹਾਂ ਸਵਾਲਾਂ ਦੇ ਹਨ ਜੋ ਤੁਹਾਡੇ ਤੋਂ ਛੁੱਟ ਗਏ"
+],
+"mem_review": [
+"[\"That's out!\", \"cricket\"]",
+"ਆਊਟ ਹੈ!"
+],
+"mem_safe": [
+"[\"Safe\", \"cricket: this stump stands\"]",
+"ਸੇਫ਼"
+],
+"mem_said": [
+"[\"You said\", \"a small heading over their own words\"]",
+"ਤੁਸੀਂ ਕਿਹਾ"
+],
+"mem_say": [
+"[\"The pages are shut. Say what you remember about each stump, in any language, or type it.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"ਪੰਨੇ ਬੰਦ ਹਨ। ਹਰ ਸਟੰਪ ਬਾਰੇ ਜੋ ਤੁਹਾਨੂੰ ਯਾਦ ਹੈ, ਉਹ ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਬੋਲੋ, ਜਾਂ ਟਾਈਪ ਕਰੋ।"
+],
+"mem_send": [
+"[\"That's what I remember\", \"a button the READER presses to send their answer\"]",
+"ਮੈਨੂੰ ਇਹੀ ਯਾਦ ਹੈ"
+],
+"mem_silent": [
+"[\"I heard nothing, and the mic is off. Try again, or type.\", \"\"]",
+"ਮੈਨੂੰ ਕੁਝ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤਾ, ਅਤੇ ਮਾਈਕ ਬੰਦ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਲਿਖੋ।"
+],
+"mem_title": [
+"[\"Memory test\", \"the name of this page: the reader is asked what they remember of the story\"]",
+"ਯਾਦਦਾਸ਼ਤ ਦਾ ਟੈਸਟ"
+],
+"mem_top": [
+"[\"Page {p} ends in 0. Remember two of three things, and your stumps stand\", \"the rule of the memory test. stumps: the three stumps in cricket\"]",
+"ਪੰਨਾ {p} 0 'ਤੇ ਖਤਮ ਹੁੰਦਾ ਹੈ। ਤਿੰਨ ਵਿੱਚੋਂ ਦੋ ਗੱਲਾਂ ਯਾਦ ਰੱਖੋ, ਅਤੇ ਤੁਹਾਡੇ ਸਟੰਪਸ ਸੁਰੱਖਿਅਤ ਰਹਿਣਗੇ"
+],
+"mem_two": [
+"[\"Lose two stumps and you're out\", \"cricket\"]",
+"ਦੋ ਸਟੰਪ ਡਿੱਗਣ ਅਤੇ ਤੁਸੀਂ ਆਊਟ ਹੋ"
+],
+"mem_type": [
+"[\"The pages are shut. Type what you remember about each stump, in any language.\", \"three stumps stand on the page, and each has one thing from the story written on it\"]",
+"ਪੰਨੇ ਬੰਦ ਹਨ। ਹਰ ਸਟੰਪ ਬਾਰੇ ਜੋ ਤੁਹਾਨੂੰ ਯਾਦ ਹੈ, ਉਹ ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਟਾਈਪ ਕਰੋ।"
+],
+"mem_use": [
+"[\"Use my review\", \"a button the READER presses\"]",
+"ਮੇਰਾ ਰਿਵਿਊ ਵਰਤੋ"
+],
+"mem_wait": [
+"[\"One moment...\", \"\"]",
+"ਇੱਕ ਪਲ ਰੁਕੋ..."
+],
+"mem_what": [
+"[\"But you have a review. What is that?\", \"cricket: a review is a second look at a decision\"]",
+"ਪਰ ਤੁਹਾਡੇ ਕੋਲ ਰਿਵਿਊ ਹੈ। ਉਹ ਕੀ ਹੈ?"
+],
+"mem_white": [
+"[\"Only the white ones are left. What happened there?\", \"the white signs on the stumps are still to be answered\"]",
+"ਸਿਰਫ਼ ਚਿੱਟੇ ਹੀ ਬਚੇ ਹਨ। ਉੱਥੇ ਕੀ ਹੋਇਆ ਸੀ?"
+],
+"mem_why": [
+"[\"One more try, once a day. Answer the red ones again. If two of the three stumps stand, you are not out and you keep your {n} runs.\", \"{n} is how many runs they have. The red ones are signs on the stumps, not balls\"]",
+"ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ ਇੱਕ ਹੋਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਲਾਲ ਵਾਲੇ ਸਵਾਲਾਂ ਦੇ ਦੁਬਾਰਾ ਜਵਾਬ ਦਿਓ। ਜੇਕਰ ਤਿੰਨ ਸਟੰਪਾਂ ਵਿੱਚੋਂ ਦੋ ਖੜ੍ਹੇ ਹਨ, ਤਾਂ ਤੁਸੀਂ ਆਊਟ ਨਹੀਂ ਹੋ ਅਤੇ ਤੁਸੀਂ ਆਪਣੇ {n} ਰਨ ਬਰਕਰਾਰ ਰੱਖਦੇ ਹੋ"
+],
+"mem_zero": [
+"[\"No reviews left today\", \"cricket: a review is a second look at a decision, not criticism\"]",
+"ਅੱਜ ਕੋਈ ਰਿਵਿਊ ਬਾਕੀ ਨਹੀਂ"
+],
+"more": [
+"[\"One more page is fine\", \"a button the READER presses: they stay for one more page after all\"]",
+"ਇੱਕ ਹੋਰ ਸਫ਼ਾ ਠੀਕ ਹੈ"
+],
+"need": [
+"[\"Just {n} away from {mark}\", \"{n} runs are left to reach the score {mark}\"]",
+"ਸਕੋਰ {mark} ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਸਿਰਫ਼ {n} ਰਨ ਬਾਕੀ ਹਨ।"
+],
+"noline": [
+"[\"We couldn't write that down. Check your connection and try again, or type it.\", \"\"]",
+"ਅਸੀਂ ਇਸਨੂੰ ਲਿਖ ਨਹੀਂ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਇਸਨੂੰ ਟਾਈਪ ਕਰੋ।"
+],
+"nomic": [
+"[\"We can't find a microphone. You can type your reason.\", \"\"]",
+"ਸਾਨੂੰ ਮਾਈਕ੍ਰੋਫੋਨ ਨਹੀਂ ਮਿਲਿਆ ਹੈ। ਤੁਸੀਂ ਆਪਣਾ ਕਾਰਨ ਟਾਈਪ ਕਰ ਸਕਦੇ ਹੋ"
+],
+"nostart": [
+"[\"The microphone didn't start. Try again, or type your reason.\", \"\"]",
+"ਮਾਈਕ੍ਰੋਫੋਨ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਆਪਣਾ ਕਾਰਨ ਟਾਈਪ ਕਰੋ"
+],
+"novoice": [
+"[\"Voice isn't available right now. You can type your reason.\", \"\"]",
+"ਆਵਾਜ਼ ਫਿਲਹਾਲ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਆਪਣਾ ਕਾਰਨ ਟਾਈਪ ਕਰ ਸਕਦੇ ਹੋ"
+],
+"nowords": [
+"[\"We couldn't make out any words. Try once more, or type it.\", \"\"]",
+"ਅਸੀਂ ਕੋਈ ਸ਼ਬਦ ਸਮਝ ਨਹੀਂ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਵਾਰ ਹੋਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਇਸਨੂੰ ਟਾਈਪ ਕਰੋ।"
+],
+"out1": [
+"[\"Stay for one more page.\", \"the umpire asks them to stay\"]",
+"ਇੱਕ ਹੋਰ ਪੰਨੇ ਲਈ ਰੁਕੋ।"
+],
+"out2": [
+"[\"One last page, please.\", \"\"]",
+"ਕਿਰਪਾ ਕਰਕੇ, ਸਿਰਫ਼ ਇੱਕ ਆਖਰੀ ਪੰਨਾ।"
+],
+"page": [
+"[\"Page {p}\", \"page number {p} of a book\"]",
+"ਪੇਜ {p}"
+],
+"ph": [
+"[\"Say it or type it\", \"inside the empty box where they answer\"]",
+"ਇਸਨੂੰ ਬੋਲੋ ਜਾਂ ਟਾਈਪ ਕਰੋ"
+],
+"pick": [
+"[\"Pick another book\", \"a button the READER presses\"]",
+"ਕੋਈ ਹੋਰ ਕਿਤਾਬ ਚੁਣੋ"
+],
+"place": [
+"[\"Go. Your place is safe.\", \"\"]",
+"ਜਾਓ। ਤੁਹਾਡੀ ਜਗ੍ਹਾ ਸੁਰੱਖਿਅਤ ਹੈ।"
+],
+"playshort": [
+"[\"Play the short over\", \"a button: play a short over (cricket)\"]",
+"ਛੋਟਾ ਓਵਰ ਖੇਡੋ"
+],
+"quiet": [
+"[\"Skip this question\", \"a button the READER presses: they would rather not give a reason\"]",
+"ਇਸ ਸਵਾਲ ਨੂੰ ਛੱਡੋ"
+],
+"safe": [
+"[\"Go. Your {n} is safe.\", \"{n} is how many runs they have, such as 48. They may go, and these runs are kept\"]",
+"ਜਾਓ। ਤੁਹਾਡੇ {n} ਸੁਰੱਖਿਅਤ ਹਨ।"
+],
+"send": [
+"[\"Send\", \"\"]",
+"ਭੇਜੋ"
+],
+"serious": [
+"[\"It's okay. You can go.\", \"very gentle, to somebody whose relative is in hospital or has died: nothing is asked of them, they may leave now. Nothing about reading or books\"]",
+"ਕੋਈ ਗੱਲ ਨਹੀਂ। ਤੁਸੀਂ ਜਾ ਸਕਦੇ ਹੋ।"
+],
+"short": [
+"[\"Let's play a short match today.\", \"the umpire: they have little time, so today's reading is short\"]",
+"ਅੱਜ ਇੱਕ ਛੋਟਾ ਮੈਚ ਖੇਡਦੇ ਹਾਂ।"
+],
+"silent": [
+"[\"We didn't hear anything. Try again a little louder, or type it.\", \"\"]",
+"ਸਾਨੂੰ ਕੁਝ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤਾ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਉੱਚੀ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਇਸਨੂੰ ਟਾਈਪ ਕਰੋ।"
+],
+"slow": [
+"[\"Taking a little longer than usual\", \"the answer is taking longer\"]",
+"ਆਮ ਨਾਲੋਂ ਥੋੜ੍ਹਾ ਵੱਧ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ"
+],
+"speaking": [
+"[\"I'm speaking\", \"the umpire, about himself, right now\"]",
+"ਮੈਂ ਬੋਲ ਰਿਹਾ ਹਾਂ"
+],
+"start": [
+"[\"Where everybody starts\", \"under the word Hinglish in the language menu: the language every reader begins with\"]",
+"ਜਿੱਥੋਂ ਹਰ ਕੋਈ ਸ਼ੁਰੂਆਤ ਕਰਦਾ ਹੈ"
+],
+"stay": [
+"[\"Back to the book\", \"a button: go back to reading the book\"]",
+"ਵਾਪਸ ਕਿਤਾਬ ਵੱਲ"
+],
+"stop": [
+"[\"Stop recording\", \"\"]",
+"ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ"
+],
+"talk": [
+"[\"Speak your answer\", \"a button: say your answer aloud instead of typing it\"]",
+"ਆਪਣਾ ਜਵਾਬ ਬੋਲੋ"
+],
+"thinking": [
+"[\"I'm thinking\", \"the umpire, about himself, right now\"]",
+"ਮੈਂ ਸੋਚ ਰਿਹਾ ਹਾਂ"
+],
+"translating": [
+"[\"I'm translating this page\", \"the umpire, about himself, right now\"]",
+"ਮੈਂ ਇਸ ਵੇਲੇ ਇਸ ਪੰਨੇ ਦਾ ਅਨੁਵਾਦ ਕਰ ਰਿਹਾ ਹਾਂ"
+],
+"walk": [
+"[\"Leave and lose my {n}\", \"a button the READER presses: they leave, and their {n} runs are gone\"]",
+"ਜਾਓ ਅਤੇ ਆਪਣੇ {n} ਰਨ ਗੁਆਓ"
+],
+"walked": [
+"[\"Your page is safe.\", \"after they left: the page they had reached is kept\"]",
+"ਤੁਹਾਡਾ ਪੇਜ ਸੁਰੱਖਿਅਤ ਹੈ।"
+],
+"writing": [
+"[\"I'm writing down your words\", \"the umpire, about himself, right now\"]",
+"ਮੈਂ ਤੁਹਾਡੇ ਲਫ਼ਜ਼ ਲਿਖ ਰਿਹਾ ਹਾਂ"
+],
+"wrong": [
+"[\"Let's find a better book.\", \"the umpire: this book did not suit them\"]",
+"ਆਓ ਕੋਈ ਬਿਹਤਰ ਕਿਤਾਬ ਲੱਭੀਏ।"
+]
+}

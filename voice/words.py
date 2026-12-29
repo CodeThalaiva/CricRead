@@ -37,6 +37,8 @@ def _ask(lang: str, some: dict) -> dict:
         try:
             got = sarvam.as_json(task, json.dumps({k: {"english": v["en"], "note": v.get("note", "")} for k, v in left.items()}, ensure_ascii=False), {k: f"{v['en']} (in {name})" for k, v in left.items()})
             fine = {k: got[k].strip() for k in left if is_good(got.get(k, "").strip(), left[k]["en"], lang)}
+            if fine and lang != "hinglish" and not sarvam.still_says([left[k]["en"] for k in fine], list(fine.values()), lang):
+                log.warning("words in %s: nonsense, once more", lang); continue
             good |= {k: words for k, words in fine.items() if not left[k].get("careful") or sarvam.lets_them_go(words)}
         except Exception as e:
             log.warning("words in %s: %s", lang, repr(e)[:200])
@@ -52,8 +54,10 @@ def translated(lang: str) -> dict:
     file = sarvam.CACHE / f"words-{lang}.json"
     with locks[lang]:
         if lang not in known:
-            try: known[lang] = json.loads(file.read_text(encoding="utf-8"))
-            except (OSError, ValueError): known[lang] = {}
+            known[lang] = {}
+            for place in (file, sarvam.RECORDED / file.name):      # Render forgets what it made at every start. Those in recorded/ came from Sarvam too, with python -m voice.words, and count only while the English is the same
+                try: known[lang] = {k: v for k, v in json.loads(place.read_text(encoding="utf-8")).items() if v[0] == made_from.get(k)} | known[lang]
+                except (OSError, ValueError): pass
         mine = known[lang]
         new = [k for k, source in made_from.items() if mine.get(k, [""])[0] != source and time.time() - resting.get(lang + source, 0) > 60]
         if new:
@@ -66,3 +70,9 @@ def translated(lang: str) -> dict:
             except OSError:
                 log.warning("could not keep the words in %s", lang)
         return done | {k: mine[k][1] for k, source in made_from.items() if mine.get(k, [""])[0] == source}
+
+if __name__ == "__main__":                                 # python -m voice.words   translates what is new in shared/words.json and keeps it in the repo, so that a server that has just started has it at once
+    for lang in sarvam.LANGS:
+        if lang != "en-IN":
+            translated(lang); mine = known[lang]; time.sleep(12)      # Sarvam takes 60 calls a minute, and readers need some of them
+            (sarvam.RECORDED / f"words-{lang}.json").write_text(json.dumps(mine, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8"); print(lang, len(mine))

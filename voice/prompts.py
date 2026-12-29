@@ -460,6 +460,7 @@ CALL_CLEAR = 'Somebody who has not read the story hears only this: "{call}" Do t
 REPLY_FIT = 'Two people watch a story. He says: "{call}" She answers: "{reply}" Would a listener find her answer natural and clear, does it make sense right after his words, and is it about the same thing?'
 REPLY_AHEAD = 'The reply: "{reply}" Does it claim something about the story, its people or its places that this page does not say, or does it ask what will happen next? A joke, a comparison, a feeling or what she herself would do are no claims.'
 REPLY_RUDE = 'The reply: "{reply}" Is it insulting, crude, or cruel about somebody\'s grief, illness or death?'
+SAME_LIST = "A is a list of short lines from an app. B is the same list after it was translated and translated back. Does B say about the same things as A, line by line? Answer no if B is nonsense or talks about other things."
 NATURAL = '{language}: "{own}" English: "{en}" Is the {language} correct and natural, the way people in India really speak, with the same meaning as the English and with no wrong or strange word?'
 ENGLISH = 'English: "{en}" Is this correct and natural spoken English that is easy to follow, with no wrong or strange word?'
 ANSWERS = 'The reader said: "{said}" The answer: "{line}" Is the answer clear, does it make sense, and does it really pick up what the reader said, so that it would not fit just any answer?'

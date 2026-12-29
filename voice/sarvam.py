@@ -202,6 +202,11 @@ def lets_them_go(words: str) -> bool:
     a = client.decisions.create(model="sarvam-prism", state={"line": back}, questions={"go": {"type": "noul", "instructions": P.GO_ASK}, "asks": {"type": "noul", "instructions": P.ASKS_ASK}}).answers
     return a["go"].noul >= 0.5 and a["asks"].noul < 0.5
 
+def still_says(english: list[str], own: list[str], lang: str) -> bool:
+    """One batch in fifty came back from 105B as nonsense in the right letters, all of its lines together. Mayura puts it back into English and Prism compares: nonsense got .03 to .06, good batches .43 to .94."""
+    back = client.text.translate(input="\n".join(own)[:1000], source_language_code=lang, target_language_code="en-IN", model="mayura:v1", mode="formal").translated_text
+    return judge({"A": "\n".join(english), "B": back}, {"same": P.SAME_LIST})["same"] >= 0.25
+
 def are_stated(ideas: list[str], pages: str) -> list[bool]:
     """Used by the books part: did these things really happen on these pages, and to exactly these people? In our test it caught 17 of 18 false facts, and let 30 of 36 true ones pass."""
     a = client.decisions.create(model="sarvam-prism", state={"pages": pages}, questions={f"s{i}": {"type": "noul", "instructions": P.STATED_ASK.format(idea=x)} for i, x in enumerate(ideas)}).answers
