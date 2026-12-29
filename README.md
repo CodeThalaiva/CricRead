@@ -173,15 +173,6 @@ start.py   One command to set up, run and test
 2. Run `python start.py test` before you push.
 3. Work goes to `main`. The `live` branch is what the website runs.
 
-## Team
-
-| | Looks after |
-|---|---|
-| [Ansh Darji](https://github.com/AnshDarji) | Voice: the umpire and the Sarvam calls |
-| [Saharsh Srivastava](https://github.com/codeforhim) | Books: the shelf and adding your own book |
-| [Swastik Gupta](https://github.com/Swastik-Gupta30) | Match: reading, scoring and the wicket ball |
-| [Meet](https://github.com/Meeeettttt) | Home: the first screens and the end of the day |
-
 ## Credits
 
 - **Books:** *The Hound of the Baskervilles* comes from Project Gutenberg, and the text of *Godaan* from the Internet Archive. Both are out of copyright in India. *Band Haveli*, the drawings and the characters are our own.
