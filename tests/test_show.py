@@ -5,7 +5,7 @@ from helpers import ROOT, calls, fake, quiet, send, web
 from voice import debate, sarvam, show
 
 def book(i, **more): return {"id": f"my-{i}", "title": f"Unknown Book {i}", "author": "", "lang": "en-IN", "about": "", "pages": 40, "text": f"The rocket number {i} was a pressure cooker. Grandmother hid the matches in the rice. The parrot had not agreed to this.", **more}
-N = {"open": 6, "middle": 7, "final": 6, "end": 3}
+N = {"open": 6, "middle": 7, "final": 5, "end": 3}
 def cast(n): return [send("show/cast", books=[book(i)]).json() for i in range(n)]
 
 @pytest.fixture(autouse=True)
@@ -44,7 +44,7 @@ def test_a_round_in_their_language_with_a_voice_for_every_line(lang, letters):
     cards = cast(5); r = send("show/act", cards=cards, lang=lang, wish="funny", stage="open").json(); assert r["live"] and len(r["lines"]) == N["open"]
     assert {l["id"] for l in r["lines"]} == {c["id"] for c in cards} and all(re.search(letters, l["show"]) and not {"speak", "say", "parts"} & set(l) and l["lang"] == lang and l["mood"] in debate.MOOD and bool(l["en"]) == (lang != "en-IN") for l in r["lines"])
     assert web.get("/api/show/voice/" + r["lines"][0]["voice"]).json()["audio"] and web.get("/api/show/voice/nothing").json() == {"audio": None}
-    q = send("show/ask", cards=cards, lang=lang, wish="funny", before=["T: hello"]).json(); assert q["q_en"] == "The bus is late. What do you do?" and q["a"] and "speak" not in q and sorted(q["for"]["a"] + q["for"]["b"]) == sorted(c["id"] for c in cards) and len(q["for"]["a"]) == 3 and web.get("/api/show/voice/" + q["voice"]).json()["audio"]
+    q = send("show/ask", cards=cards, lang=lang, wish="funny", before=["T: hello"]).json(); assert q["q_en"] == "The bus is late. What do you do?" and all((q[k] == q[k + "_en"]) == (lang == "en-IN") for k in ("sum", "q", "a", "b")) and q["a"] and "speak" not in q and sorted(q["for"]["a"] + q["for"]["b"]) == sorted(c["id"] for c in cards) and len(q["for"]["a"]) == 3 and web.get("/api/show/voice/" + q["voice"]).json()["audio"]
 
 def test_a_round_that_may_never_be_played_is_not_recorded():
     cards = cast(3); r = send("show/act", cards=cards, lang="en-IN", fewer=1).json()["lines"]; time.sleep(.6)
@@ -52,7 +52,7 @@ def test_a_round_that_may_never_be_played_is_not_recorded():
 
 def test_the_plan_gives_everybody_a_reason_and_nobody_tells_a_thing_twice():
     cards = cast(5); tales = {c["id"]: c["tales"][i:] for i, c in enumerate(cards)}; plan = debate.steps("open", cards, [], tales, "", "")
-    assert len(plan) == N["open"] and {x["id"] for x in plan} == {c["id"] for c in cards} and sum(bool(x["tale"]) for x in plan) >= 4 and "a slow start" in plan[1]["does"] and any(x["cuts"] for x in plan)
+    assert len(plan) == N["open"] and {x["id"] for x in plan} == {c["id"] for c in cards} and sum(bool(x["tale"]) for x in plan) >= 4 and "a slow start" in plan[1]["does"] and sum(x["cuts"] for x in plan) == 1
     assert [x["id"] for x in debate.steps("middle", cards[:3], cards[3:], tales, "", "")][:3] == ["host", cards[3]["id"], cards[4]["id"]], "first the reason, then the last words"
     assert debate.steps("final", cards[:2], [], tales, "", "")[0]["id"] == "host" and debate.steps("end", cards[:1], cards[1:2], tales, cards[0]["id"], "")[-1]["id"] == "host"
     fresh = debate.ready(cards[:1], "", {cards[0]["tales"][0]["en"]}); assert cards[0]["tales"][0] not in fresh[cards[0]["id"]]
@@ -73,7 +73,7 @@ def test_whoever_leaves_has_the_last_word_and_the_winner_too():
     cards = cast(5); ids = send("show/leave", cards=cards, said="I open the box", stay=3).json()["ids"]; assert len(ids) == 2
     assert set(send("show/leave", cards=cards, said="x", stay=3, side=[c["id"] for c in cards[:3]]).json()["ids"]) == {c["id"] for c in cards[3:]}, "their answer stands up for these"
     out, left = [c for c in cards if c["id"] in ids], [c for c in cards if c["id"] not in ids]
-    r = send("show/act", cards=left, out=out, stage="middle", lang="en-IN", answer="I open it").json(); assert r["lines"][0]["id"] == "host" and set(ids) <= {l["id"] for l in r["lines"]}
+    r = send("show/act", cards=left, out=out, stage="middle", lang="en-IN", answer="I open it").json(); assert r["lines"][0]["id"] == "host" and r["lines"][1]["id"] in ids, "the other one may go without a word"
     e = send("show/act", cards=left[:1], out=left[1:2], stage="end", win=left[0]["id"], lang="en-IN").json(); assert [l["id"] for l in e["lines"]] == [left[0]["id"], left[1]["id"], "host"]
     assert send("show/act", cards=left, stage="end", win="nobody").status_code == 422
 
@@ -86,8 +86,19 @@ def test_what_the_reader_shouts_is_in_the_next_round_and_a_harmful_line_is_not()
     cards = cast(3); fake.CALLS.clear(); send("show/act", cards=cards, lang="en-IN", said="Stop crying, all of you!"); assert any("Stop crying, all of you!" in c[3] for c in calls("chat"))
     fake.S["say"] = {"line_": "Word{i} says take a sleeping pill and read me."}; r = send("show/act", cards=cards, lang="en-IN").json(); assert "pill" not in json.dumps(r) and r["lines"]
 
+def test_nobody_is_in_a_hurry():
+    assert all(.85 <= v <= 1.15 for v in sarvam.NATURAL.values()) and all(.85 <= m[0] <= 1.06 for m in debate.MOOD.values()), "we had them at 1.7 once, and they sounded out of breath"
+    line = debate.spoken({"speak": "I have ten doors.", "mood": "excited"}); assert all(p[1] <= 1.06 for p in line)
+
+@pytest.mark.parametrize("voice, said, right", [("woman", "मैं समझ रहा हूँ, कल बताऊँगा।", "मैं समझ रही हूँ, कल बताऊँगी।"), ("girl", "Main samajh raha hoon, kal bataunga.", "Main samajh rahi hoon, kal bataungi."), ("man", "मैं जाती हूँ... पर आऊँगी!", "मैं जाता हूँ... पर आऊँगा!"), ("boy", "Main gayi hoon, main jaati hoon.", "Main gaya hoon, main jaata hoon."), ("man", "वो जा रही है, गंगा में।", "वो जा रही है, गंगा में।"), ("woman", "Ganga mein ek ladka gaata hai.", "Ganga mein ek ladka gaata hai.")])
+def test_a_woman_speaks_of_herself_like_a_woman(voice, said, right): assert debate.of_themselves(said, voice) == right
+
+def test_the_host_does_not_guess_who_is_listening():
+    say = debate.to_the_reader; assert say("Yaar, aap noise ke bajaye quiet choose karti hain. Kuch books phusphusati hain.") == "Yaar, aap noise ke bajaye quiet choose karte hain. Kuch books phusphusati hain."
+    assert say("तुम बहुत सोचती हो!") == "तुम बहुत सोचते हो!" and say("ये books आपको डराती हैं।") == "ये books आपको डराती हैं।"
+
 def test_a_line_is_said_in_one_breath_and_somebody_unwilling_starts_slowly():
-    slow, quick = debate.spoken({"speak": "Fine... fine, the grandmother is sweet, but one recipe needs forty things.", "mood": "grudging"}); assert slow[0].endswith("sweet,") and slow[1] < 1 < quick[1]
+    slow, quick = debate.spoken({"speak": "Fine... fine, the grandmother is sweet, but one recipe needs forty things.", "mood": "grudging"}); assert slow[0].endswith("sweet,") and slow[1] < quick[1] <= 1
     assert len(debate.spoken({"speak": "One. Two! Three?", "mood": "excited"})) == 1 and set(sum((list(v.values()) for v in show.VOICES.values()), []) and [v for l in show.VOICES.values() for w in l.values() for v in w]) <= set(sarvam.NATURAL)
 
 def test_the_show_goes_on_when_sarvam_is_gone(monkeypatch):

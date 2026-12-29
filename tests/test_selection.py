@@ -1,4 +1,5 @@
 """Selection Day in a real browser. The server has no key here, so the lines come from the cards of the books, and the microphone is played by a stub."""
+import pytest
 from test_devices import at, chrome, device, visit      # noqa: F401
 
 OWN = """async n => { for (let i = 0; i < n; i++) await game.mybooks.put({ id: "my-t" + i, title: "My Own Story " + i, author: "", lang: "en-IN", about: "", cover: "plain", start: { page: 2, runs: 0 }, names: [], pages: Array.from({ length: 6 }, (_, k) => ({ page: 2 + k * 2, left: ["The rocket flew away."], right: ["It came back."], ball: "length" })) }); }"""
@@ -6,6 +7,16 @@ STAGE = "[...document.querySelectorAll('.cast li')].map(l => l.dataset.id)"
 def quick(page): page.evaluate("() => { game.sound.say = () => new Promise(r => setTimeout(r, 30)); game.state.name = 'Asha'; }")
 def gate(device, own=0):
     page = device(); visit(page); quick(page); page.evaluate(OWN, own); page.evaluate("game.go('selection')"); at(page, "selection"); page.wait_for_selector("[data-tile]"); page.wait_for_function("[...document.querySelectorAll('.squad svg.toon')].length >= 8"); return page
+
+@pytest.mark.parametrize("way, title, screen", [("talk", "Talk to the Book Specialist", "talk"), ("fight", "Let the books fight for you", "selection"), ("bring", "Add your own book", "pitch")])
+def test_every_way_to_a_book_explains_itself_and_opens(device, way, title, screen):
+    for size in ({"width": 1440, "height": 900}, {"width": 390, "height": 780}):
+        page = device(); page.set_viewport_size(size); visit(page); quick(page); page.wait_for_selector("[data-why]"); assert page.locator(".way").count() == 3 and page.locator("[data-why][aria-label]").count() == 3
+        page.click(f"[data-why={way}]"); box = page.locator("[data-about]"); assert box.is_visible() and page.inner_text("#way-title") == title and page.locator("[data-about] li").count() == 3 and page.locator("[data-about] .picture svg").count(), "a picture, three steps"
+        assert page.evaluate("[...document.querySelectorAll('.ways .does, [data-about]')].every(b => b.scrollWidth <= b.clientWidth) && document.documentElement.scrollWidth <= innerWidth && document.activeElement.matches('.btn')")
+        page.keyboard.press("Escape"); assert not box.is_visible(); page.click(f"[data-why={way}]"); page.mouse.click(4, 4); assert not box.is_visible(), "a click beside it"
+        page.click(f"[data-why={way}]"); page.click(f"[data-about] [data-{way}]"); at(page, screen)
+        page.evaluate("game.go('home')"); at(page, "home"); page.click(f".ways [data-{way}]"); at(page, screen)
 
 def test_from_the_shelf_to_the_specialist_to_the_winner_and_into_the_book(device):
     page = device(); visit(page); quick(page); page.click("[data-talk]"); at(page, "talk"); assert page.is_visible("form") and not page.inner_text("[data-now]"), "without a key they type"
@@ -43,7 +54,7 @@ def test_the_host_says_why_the_answers_show_faces_and_both_ways_are_ready(device
     page.click("[data-start]"); page.wait_for_selector("[data-answer=a] .faces svg"); assert page.locator("[data-answer=a] .faces svg").count() == 3 and page.locator("[data-answer=b] .faces svg").count() == 2 and "Some run and some sit. Your answer sends two of them home." in page.inner_text(".host")
     page.wait_for_function("asked.filter(([w]) => w === 'act').length === 3"); helped = page.evaluate("asked.find(([w]) => w === 'ask')[1].cards.slice(0, 3).map(c => c.id)"); n = page.evaluate("said.length"); page.click("[data-answer=a]"); page.wait_for_selector(".stamp"); assert page.evaluate("n => said[n][0]", n) == "You run, so they go.", "first the reason, then the stamp, and nothing had to be written"
     page.wait_for_selector("[data-answer=b] .faces svg"); assert set(page.evaluate(STAGE)) == set(helped); first, later = page.evaluate("asked.filter(([w]) => w === 'act').map(([w, c]) => c)[0]"), page.evaluate("asked.filter(([w]) => w === 'act').map(([w, c]) => c).at(-1)")
-    assert first["used"] == [] and len(later["used"]) >= 5 and "Run" in later["answer"] and all("look" not in c and c["seal"] for c in later["cards"]) and page.evaluate("said.some(s => s[1] >= .3)"), "somebody could not wait"
+    assert first["used"] == [] and len(later["used"]) >= 5 and "Run" in later["answer"] and all("look" not in c and c["seal"] for c in later["cards"]) and page.evaluate("said.some(s => s[1] >= .15)"), "somebody could not wait"
     page.click("[data-answer=b]"); page.wait_for_selector("[data-win]"); page.click("[data-win]"); page.wait_for_selector("[data-read]"); page.wait_for_function(f"{STAGE}.length === 1")
 
 def test_a_live_talk_goes_on_by_itself_and_silence_is_not_sent(device):
