@@ -119,6 +119,9 @@ def test_a_round_goes_on_in_another_language_and_nobody_can_send_a_text_of_their
     assert send("show/again", cards=cards, lang="ta-IN", tickets=["Buy my shoes!"]).status_code == 404 and send("show/again", cards=cards, lang="ta-IN", tickets=[]).status_code == 404
     p = send("show/prove", cards=cards[:1], lang="ta-IN", number=1).json()["line"]; assert p["en"] == cards[0]["tales"][1]["en"] and p["lang"] == "ta-IN" and web.get("/api/show/voice/" + p["voice"]).json()["audio"]
 
+@pytest.mark.parametrize("lang, polite, casual", [("gu-IN", "આ તમને ગમશે.", "આ તને ગમશે."), ("ta-IN", "உங்களுக்கு பிடிக்கும், நீங்க பாருங்க.", "இது உனக்கு பிடிக்கும்."), ("bn-IN", "আপনার ভালো লাগবে।", "তোমার ভালো লাগবে।"), ("mr-IN", "तुम्हाला आवडेल.", "तुला आवडेल."), ("ml-IN", "നിങ്ങൾക്ക് ഇഷ്ടപ്പെടും.", "നിനക്ക് ഇഷ്ടപ്പെടും."), ("hi-IN", "आपको पसंद आएगी।", "")])
+def test_the_host_is_polite(lang, polite, casual): assert not debate.rude(polite, lang) and (not casual or debate.rude(casual, lang)); assert not any(debate.rude(show.ours(lang, k)["speak"], lang) for k in ("hello", "books", "out1", "out2", "won", "both", "who", "do", "switch"))
+
 def test_a_line_that_says_something_else_than_its_english_is_never_spoken(monkeypatch):
     judge(monkeypatch, n0=.9, k0=.1, n1=.9, k1=.1, n2=.9, k2=.1); l = debate.in_their_language([{"id": "a", "say": "The eleventh door opens.", "show": "The eleventh door opens.", "speak": "The eleventh door opens.", "en": "", "lang": "en-IN", "mood": "tale"}], {"a": "Band Haveli"}, {"a": "man"}, "ta-IN")[0]
     assert "பக்கங்களை" not in l["show"] and "The eleventh door opens." in (l["en"] or l["show"]), "Mayura says it then"

@@ -194,6 +194,9 @@ def of_themselves(text: str, voice: str) -> str:
     return text
 NAMED = re.compile(r"^[^:.!?…]{2,70}\([^)]*\)\s*:\s*")      # "Purani thaili ki kahaniyan (proudly):", a title that was translated too
 SAID = "Somebody says this aloud at a table: \"{own}\". Would a native speaker of {lang} say it like this at home, so that it sounds natural and not translated?"
+def rude(text: str, lang: str) -> bool:
+    """The host says the polite you to the reader. In most of these languages the other one is for friends and children."""
+    return bool(re.search(rf"(?<!\S)(?:{casual})", text)) if (casual := sarvam.HOSTS[lang].get("casual")) else False
 SAME = .2                                                 # below this a line says something else than its English. Measured on 60 lines in five languages: "eighth door" for the eleventh had .05, "her late mummy" .16, and good ones .85 in the middle
 KEPT = "Does \"{own}\" say the same as \"{en}\", with nothing important lost or changed?"
 def in_their_language(lines: list[dict], names: dict, voices: dict, lang: str, way: str = "argue") -> list[dict]:
@@ -209,7 +212,7 @@ def in_their_language(lines: list[dict], names: dict, voices: dict, lang: str, w
         some = [w[i] for w in ways if w[i]]
         if some:
             p = sarvam.judge({"scene": "a friendly argument at a table"}, {f"n{n}": SAID.format(own=l["speak"], lang=sarvam.lang_name(lang)) for n, l in enumerate(some)} | {f"k{n}": KEPT.format(own=l["speak"], en=l["say"]) for n, l in enumerate(some)}); true = [n for n in range(len(some)) if p[f"k{n}"] >= SAME]
-            if true: return some[max(true, key=lambda n: p[f"n{n}"] + 1.2 * p[f"k{n}"])]
+            if true: return some[max(true, key=lambda n: p[f"n{n}"] + 1.2 * p[f"k{n}"] - (some[n]["id"] in (HOST, "halves") and rude(some[n]["speak"], lang)))]
         return {**lines[i], **show.in_their(lines[i]["say"], lang)}      # Mayura always can, only not so lively
     return [j.result(10) for j in [sarvam.together.submit(best, i) for i in range(len(lines))]]
 
