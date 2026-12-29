@@ -27,10 +27,11 @@ export const still = () => { try { return localStorage.getItem(WHO) === who; } c
 export const owner = () => who;                                    // the username, or null for a guest
 export const mine = (name, of = who) => (of ? `${name}@${of}` : name);      // the name of a drawer: "book-cricket", or "book-cricket@asha"
 
-/* Somebody new sees only the landing page. Everything else opens after they have logged in, signed up or chosen to play as a guest. app/results/index.html asks in the same way */
-const GATE = KEY + "-in"; let chosen = false;            // chosen: also in a browser that keeps nothing
-export const isIn = () => { if (chosen || who) return true; try { return !!localStorage.getItem(GATE) || !!state.name || Object.keys(state.innings).length > 0; } catch { return false; } };      // whoever has played before does not have to choose
-export const letIn = on => { chosen = on; try { if (on) localStorage.setItem(GATE, "1"); else localStorage.removeItem(GATE); } catch {} };
+/* The landing page is open to everybody. All the rest opens only for somebody who is logged in, or who has pressed "Continue as guest" in this visit. What was played here before opens nothing.
+   A guest's choice lasts as long as the tab, also through a refresh. Their books and runs stay, whenever they come back. app/results/index.html asks in the same way */
+const GATE = KEY + "-guest"; let chosen = false;         // chosen: also in a browser that keeps nothing
+export const isIn = () => { if (chosen || who) return true; try { return !!sessionStorage.getItem(GATE); } catch { return false; } };
+export const letIn = on => { chosen = on; try { if (on) sessionStorage.setItem(GATE, "1"); else sessionStorage.removeItem(GATE); } catch {} };
 
 let temp = false, told = () => {};  // temp is true when a screen was opened alone with sample data, so nothing real is overwritten
 export const state = fresh();

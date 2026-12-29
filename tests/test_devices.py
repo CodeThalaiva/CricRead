@@ -1,7 +1,7 @@
 """One reader, two browsers: what the account carries over, and what logging out leaves behind. In a real browser, with the stand-in."""
 import json, time
 import pytest
-from browser import URL, browser
+from browser import ROOT, URL, browser
 
 PASSWORD = "chauka chhakka"
 
@@ -209,9 +209,21 @@ def test_signing_up_leads_to_what_they_pressed_and_logging_out_closes_the_door(d
     page = device(); page.goto(URL + "#leaders"); at(page, "login"); page.click("[data-face=register]"); page.fill("[name=username]", fresh_name()); page.fill("[name=password]", PASSWORD); page.keyboard.press("Enter"); page.click("[data-kept]"); at(page, "leaders")
     page.evaluate("game.go('login')"); page.click("[data-out]"); page.wait_for_selector("[data-guest]"); page.evaluate("game.go('innings')"); page.wait_for_timeout(300); at(page, "login")
 
-def test_whoever_has_played_before_is_not_asked(device):
-    page = device(); page.goto(URL + "welcome/"); page.evaluate("localStorage.setItem('book-cricket', JSON.stringify({ name: 'Asha', innings: {} }))"); page.goto(URL + "#home"); at(page, "home")
+def test_going_back_from_the_login_page_opens_nothing(device):
+    page = device(); page.goto(URL + "welcome/"); page.wait_for_selector("body[data-ready]"); page.click("header a[href='/#home']"); at(page, "login"); page.go_back(); page.wait_for_url("**/welcome/"); page.wait_for_selector("body[data-ready]")
+    for press in ("header a[href='/#home']", "header a[href='/#leaders']", "a[href='/#demo']"): page.evaluate("s => document.querySelector(s).click()", press); at(page, "login"); assert page.locator(".login").count(); page.go_back(); page.wait_for_url("**/welcome/"); page.wait_for_selector("body[data-ready]")
+    page.go_forward(); at(page, "login"); page.reload(); at(page, "login")
+    for button in ("home", "pitch", "innings", "leaders"): page.click(f".menu [data-{button}]"); page.wait_for_timeout(200); at(page, "login")
 
+def test_having_played_here_before_opens_nothing_but_nothing_is_lost(device):
+    page = device(); page.goto(URL + "#home"); page.click("[data-guest]"); at(page, "home"); play(page, "super-over", 2); runs = score(page); assert runs
+    page.evaluate("sessionStorage.clear()"); page.goto("about:blank")                    # they closed the tab, and come back another day
+    for where in ("#home", "#crease", "#innings"): page.goto("about:blank"); page.goto(URL + where); at(page, "login")
+    page.click("[data-guest]"); page.wait_for_function("document.body.dataset.screen !== 'login'"); assert score(page) == runs
+
+def test_the_inside_of_the_demo_is_no_way_around(device):
+    page = device(); page.goto(URL + "?demo"); at(page, "login"); page.click("[data-guest]"); at(page, "demo"); page.click("[data-play]"); page.wait_for_function("document.querySelector('iframe').contentDocument.body.dataset.screen === 'crease'")
+    source = (ROOT / "app/core/main.js").read_text(encoding="utf-8"); assert "HERE && (query.has(\"dev\") || query.has(\"fake\"))" in source, "our own ?fake and ?dev open nothing on the public site"
 def test_a_new_guest_goes_from_the_landing_page_to_a_saved_innings(device):
     page, name = device(), fresh_name(); page.goto(URL + "welcome/"); page.click("header [data-login]"); at(page, "login"); page.click("[data-guest]"); at(page, "home")
     page.evaluate("game.go('toss', { id: 'super-over', title: '2:17' })"); at(page, "toss"); page.keyboard.press("Enter"); page.fill("#who", "Asha"); page.keyboard.press("Enter"); page.wait_for_function("document.body.dataset.screen === 'crease'", timeout=20000); assert page.evaluate("game.book.id") == "super-over"

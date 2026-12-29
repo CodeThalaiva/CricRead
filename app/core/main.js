@@ -63,8 +63,9 @@ async function still(name, id) {
   try { if (!over) await game.open(state.current); else if (game.book?.id !== id) game.book = await api.book(id); return over ? name : "crease"; } catch { return "home"; }
 }
 
-/* What somebody new has pressed, until they have chosen how to play. It outlives a refresh of the login page */
-const OPEN = query.has("dev") || query.has("fake"), WANT = "cricread-want"; let wanted = null; try { wanted = sessionStorage.getItem(WANT); } catch {}
+/* OPEN: ?dev and ?fake are for us, so they open the door only on our own computers. The demo in its frame stands behind the door already.
+   wanted: what somebody has pressed, until they have chosen how to play. It outlives a refresh of the login page */
+const HERE = ["127.0.0.1", "localhost"].includes(location.hostname), OPEN = (HERE && (query.has("dev") || query.has("fake"))) || (query.has("demo") && parent !== window), WANT = "cricread-want"; let wanted = null; try { wanted = sessionStorage.getItem(WANT); } catch {}
 const want = name => { wanted = name; try { if (name) sessionStorage.setItem(WANT, name); else sessionStorage.removeItem(WANT); } catch {} };
 
 export const game = {
@@ -231,6 +232,7 @@ window.game = game;                                      // so you can look at i
 (async () => {
   try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start(), game.demo || account.start(quietly)]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
   mic.ok &&= api.live;                                   // the stand-in can't hear, so without a key everybody types
+  if (game.demo && parent === window) return location.replace("/#demo");      // the inside of the demo, opened alone
   if (game.demo) return demo();
   const first = location.hash.slice(1) || "home"; sound.mute(state.mute); game.go(first, first === "login" && wanted && !isIn() ? { stay: true } : {}, true);      // stay: a refresh of the login page keeps what they had pressed
 })();
