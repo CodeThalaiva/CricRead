@@ -30,8 +30,8 @@ export const sound = {
     const g = node("GainNode", { gain: 0 }, crowd), far = node("BiquadFilterNode", { type: "lowpass", frequency: 650 }, g); g.gain.setTargetAtTime(volume, ac.currentTime, .5);
     for (const playbackRate of [.71, .87]) { const s = node("AudioBufferSourceNode", { buffer: b, loop: true, loopStart: b.duration * .15, loopEnd: b.duration * .7, playbackRate }, far); s.start(0, b.duration * .2); add(s, g); }      // two speeds, so that nobody hears it come round again
   },
-  /* Resolves when it has been said, or at once when somebody hushes it or says something else. */
-  async say(line, seat = 0) {
+  /* Resolves when it has been said, or at once when somebody hushes it or says something else. early: so many seconds before the end, because the next one can't wait and speaks into it. The end is still heard, a little quieter. */
+  async say(line, seat = 0, early = 0) {
     quit(); const mine = ++turn; if (!line) return; let b = null;
     if (line.audio && ac && !muted) try { b = await ac.decodeAudioData(Uint8Array.from(atob(line.audio), c => c.charCodeAt(0)).buffer); } catch (e) { console.warn("this voice can't be played", e); }
     if (mine !== turn) return;
@@ -40,6 +40,7 @@ export const sound = {
       quit = (fade = .06) => { quit = () => {}; clearTimeout(timer); if (s) { clearInterval(beat); sound.voice(null); s.onended = null; g.gain.setTargetAtTime(0, ac.currentTime, fade / 4); s.stop(ac.currentTime + fade); crowd.gain.setTargetAtTime(1, ac.currentTime, .3); } done(); };
       if (!b) return; crowd.gain.setTargetAtTime(UNDER, ac.currentTime, .07);
       g = node("GainNode", {}, node("StereoPannerNode", { pan: seat }, booth)); s = node("AudioBufferSourceNode", { buffer: b }, g); s.onended = () => quit(); s.start(0, from, to - from);
+      if (early && to - from > early + .8) setTimeout(() => { if (mine !== turn || !s.onended) return; clearInterval(beat); clearTimeout(timer); add(s, g); g.gain.setTargetAtTime(.55, ac.currentTime, .05); quit = () => {}; sound.voice(0); done(); }, (to - from - early) * 1000);
       const meter = ac.createAnalyser(), buf = new Float32Array(1024); meter.fftSize = 1024; g.connect(meter); sound.voice(0); beat = setInterval(() => { meter.getFloatTimeDomainData(buf); sound.voice(Math.min(1, Math.hypot(...buf) / 32 * 5)); }, 60);
     });
   },

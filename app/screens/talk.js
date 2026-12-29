@@ -96,7 +96,7 @@ export const heard = r => (r.heard_en || r.heard || "").slice(0, 280);
 /* every book the reader has: ours, and the ones they added */
 export async function everyBook(game) {
   const [ours, own] = await Promise.all([game.api.books().catch(() => []), game.mybooks.all()]);
-  return [...ours.map(b => ({ ...b, pages: b.leaves * 2 })), ...own.filter(b => b.pages?.length).map(b => ({ id: b.id, title: b.title, author: b.author || "", lang: b.lang, about: b.about || "", mine: true, pages: b.pages.length * 2, text: b.pages.slice(0, 12).map(p => [...p.left, ...p.right].join(" ")).join(" ").slice(0, 3500) }))].slice(0, 60);
+  return [...ours.map(b => ({ ...b, pages: b.leaves * 2 })), ...own.filter(b => b.pages?.length).map(b => ({ id: b.id, title: b.title, author: b.author || "", lang: b.lang, about: b.about || "", mine: true, pages: b.pages.length * 2, text: b.pages.slice(0, Math.min(14, Math.max(3, Math.ceil(b.pages.length * .45)))).map(p => [...p.left, ...p.right].join(" ")).join(" ").slice(0, 9000) }))].slice(0, 60);
 }
 export const forShow = b => ({ id: b.id, title: b.title.slice(0, 200), author: (b.author || "").slice(0, 200), lang: b.lang || "en-IN", about: (b.about || "").slice(0, 400), pages: b.pages, text: b.mine ? b.text : "" });
 const forTalk = b => ({ ...forShow(b), text: b.mine ? b.text.slice(0, 300) : "" });
