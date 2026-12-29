@@ -98,6 +98,30 @@ def plain_card(b: dict) -> dict:
             "lines": {"boast": pick(f"I'm {title}. I'm not nervous. You're nervous.", "Pick me. My pages still smell new."), "jab": pick("You talk like a book with the last page missing.", "Nice cover. Is there anything inside?"),
                       "exit": pick("Fine. I'll be on the shelf, getting dusty. For you.", "I wasn't even trying. I was warming up."), "win": pick("I told my bookmark this would happen!", "Page one. Now. Before they change your mind.")}, "look": looks(title), "plain": True}
 
+SAY_IT = """You write down how the title of a book sounds, for voices that read it aloud in many Indian languages.
+
+- First think what the title means. An Indian title in English letters is never an English word: "Band Darwaza" is बंद दरवाज़ा, the closed door, and not बैंड. "Man Ki Baat" is मन की बात, and not मैन.
+- Every line has the same title, with the same sound, in the letters of another language. Never translate it.
+- Write the letters so that somebody who reads them aloud says it right. That also counts for the first line, in English letters: Bund and not Band.
+
+Example, "Band Khidki": 1. Bund Khidki 2. बंद खिड़की 3. பந்த் கிட்கி 4. బంద్ ఖిడ్కీ 5. বন্দ খিড়কি 6. बंद खिडकी 7. બંદ ખિડકી 8. ಬಂದ್ ಖಿಡ್ಕಿ 9. ਬੰਦ ਖਿੜਕੀ 10. ബന്ദ് ഖിഡ്കി 11. ବନ୍ଦ ଖିଡ଼କି"""
+IN_ENGLISH = "Is this title of a book made of English words only, like The Last Train, and not of words from an Indian language in English letters, like Band Khidki? The title: {title}"
+_said: OrderedDict = OrderedDict()                        # {title and the start of the book: how it is said}
+def said_as(b: dict) -> dict:
+    """{lang: title} for a book that isn't ours. {} when nothing has to change, or when nobody can tell now."""
+    if b["title"] in sarvam.TITLES or not sarvam.READY: return {}
+    key = f"{b['title']}|{(b.get('about') or b.get('text') or '')[:200]}"
+    if key not in _said:
+        try:
+            order = ["en-IN", "hi-IN", "ta-IN", "te-IN", "bn-IN", "mr-IN", "gu-IN", "kn-IN", "pa-IN", "ml-IN", "od-IN"]; what = " ".join((b.get("about") or b.get("text") or "").split())[:300]
+            plain = sarvam.together.submit(sarvam.judge, {"kind": "a title"}, {"x": IN_ENGLISH.format(title=b["title"])})
+            got = sarvam.as_lines(SAY_IT, f"{b['title']} | {sarvam.lang_name(b.get('lang') or 'en-IN')} | {what}\n\nWrite 11 numbered lines and nothing else: " + ", ".join(f"{i}. {'English letters' if l == 'en-IN' else sarvam.lang_name(l)}" for i, l in enumerate(order, 1)) + ".", 11, .2, 900, "sarvam-105b")
+            _said[key] = {} if plain.result(5)["x"] > .5 else {l: t for l, x in zip(order, got) if (t := tidy(x)) and re.search(r"\w", t) and len(t) < 2 * len(b["title"]) + 12 and sarvam.readable(t, l)}
+        except Exception as e:
+            log.warning("nobody knows how a title is said: %s", type(e).__name__); return {}
+        while len(_said) > 2000: _said.popitem(last=False)
+    return _said[key]
+
 def cast(b: dict) -> dict:
     """The card of one book: {id, title, pages, kind, habit, suits, voice, lines, look, pitch, good, weak, facts, tales}. Made once and then kept."""
     from voice import debate                              # it needs this file, so it comes late
@@ -107,7 +131,7 @@ def cast(b: dict) -> dict:
     if not sarvam.READY:
         return plain_card(b)
     pages = f"TITLE\n{b['title']}\n\n" + (f"BY\n{b['author']}\n\n" if b["author"] else "") + (f"DESCRIPTION\n{b['about']}\n\n" if b["about"] else "") + f"THE FIRST PAGES\n{b['text'][:3500]}"
-    backup, enum, knows = plain_card(b), lambda all: {"type": "string", "enum": all}, sarvam.together.submit(debate.facts_of, b)
+    backup, enum, knows = plain_card(b), lambda all: {"type": "string", "enum": all}, sarvam.together.submit(debate.facts_of, b); title = sarvam.together.submit(said_as, b)
     for turn in range(4):
         try:
             if turn:                                      # a book about prayers is still a book about a family, so it is read again without them
@@ -126,7 +150,7 @@ def cast(b: dict) -> dict:
             except Exception as e:
                 log.warning("no lines: %s", type(e).__name__); rude = {}
             fine = lambda k: 2 <= len(says.get(k, "").split()) <= 20 and not THIRD.match(says[k]) and not HOLY.search(says[k]) and not HARM.search(says[k]) and rude.get(k, 1) < .4
-            card = {**card, "facts": know["things"][:4], "suits": card["suits"][:110], "voice": got["voice"], "lines": {k: says[k] if fine(k) else backup["lines"][k] for k in SAYS}, "look": look.result(9), "pitch": know["pitch"], "good": know["good"], "weak": know["weak"], "tales": tells.result(30)}
+            card = {**card, "facts": know["things"][:4], "suits": card["suits"][:110], "voice": got["voice"], "lines": {k: says[k] if fine(k) else backup["lines"][k] for k in SAYS}, "look": look.result(9), "pitch": know["pitch"], "good": know["good"], "weak": know["weak"], "tales": tells.result(30), "aloud": title.result(9)}
             with _lock:
                 _cards[key] = card
                 while len(_cards) > 2000:
@@ -209,16 +233,16 @@ _takes: OrderedDict = OrderedDict()                       # {ticket: Future of b
 
 _lines: OrderedDict = OrderedDict()                       # {ticket: the line as it was written}. So a round can go on in another language, and nobody can send us a text of their own
 
-def voiced(lines: list[dict], cards: list[dict], later: bool = False) -> list[dict]:
+def voiced(lines: list[dict], cards: list[dict], later: bool = False, titles: dict | None = None) -> list[dict]:
     """Every line gets a ticket for GET /api/show/voice/{ticket}. later: nobody knows yet whether this round will be played, so only its first line is recorded, and the others when somebody asks for them."""
     from voice import debate
-    who, out, own = {}, [], {c["id"]: c["voice"] for c in cards} | {debate.HOST: "woman"}
+    who, out, own = {}, [], {c["id"]: c["voice"] for c in cards} | {debate.HOST: "woman"}; more = {c["title"]: c["aloud"] for c in cards if c.get("aloud")} | (titles or {})
     for l in lines:
         if l["lang"] == "hi-IN":
             me = lambda t: debate.of_themselves(debate.to_the_reader(t) if l["id"] == debate.HOST else t, own.get(l["id"], "man")); l = l | {k: me(l[k]) for k in ("show", "speak") if l.get(k)} | ({"parts": [{**p, "speak": me(p["speak"])} for p in l["parts"]]} if l.get("parts") else {})
-        who.setdefault(l["lang"], voices(cards, l["lang"])); ticket = uuid.uuid4().hex[:16]; mood = l.get("mood") or (l["parts"][0]["mood"] if l.get("parts") else "tale")
+        l = l | {k: sarvam.titles_right(l[k], l["lang"]) for k in ("show", "speak") if l.get(k)}; who.setdefault(l["lang"], voices(cards, l["lang"])); ticket = uuid.uuid4().hex[:16]; mood = l.get("mood") or (l["parts"][0]["mood"] if l.get("parts") else "tale")
         out.append({k: v for k, v in l.items() if k not in ("speak", "say", "parts", "reason", "fact")} | {"voice": ticket, "mood": mood}); remember(ticket, l | {"mood": mood})
-        keep(ticket, debate.spoken(l), l["lang"], specialist(l["lang"]) if l["id"] == debate.HOST else who[l["lang"]].get(l["id"], "friend"), later and len(out) > 1)
+        keep(ticket, [(sarvam.aloud(p[0], l["lang"], more), *p[1:]) for p in debate.spoken(l)], l["lang"], specialist(l["lang"]) if l["id"] == debate.HOST else who[l["lang"]].get(l["id"], "friend"), later and len(out) > 1)
     return out
 
 def remember(ticket: str, what: dict) -> None:

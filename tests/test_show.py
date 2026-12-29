@@ -126,6 +126,21 @@ def test_a_line_that_says_something_else_than_its_english_is_never_spoken(monkey
     judge(monkeypatch, n0=.9, k0=.1, n1=.9, k1=.1, n2=.9, k2=.1); l = debate.in_their_language([{"id": "a", "say": "The eleventh door opens.", "show": "The eleventh door opens.", "speak": "The eleventh door opens.", "en": "", "lang": "en-IN", "mood": "tale"}], {"a": "Band Haveli"}, {"a": "man"}, "ta-IN")[0]
     assert "பக்கங்களை" not in l["show"] and "The eleventh door opens." in (l["en"] or l["show"]), "Mayura says it then"
 
+def test_band_haveli_is_a_closed_house_and_not_a_music_band():
+    assert set(sarvam.TITLES) >= {"Band Haveli", "Shyamchi Aai", "Godaan"}
+    for title, said in sarvam.TITLES.items():
+        assert set(said) == set(sarvam.LANGS) and all(sarvam.readable(t, l) for l, t in said.items()), title
+        for l in sarvam.LANGS: assert said[l] in sarvam.aloud(f"... {title}!", l) and (l == "en-IN" or title not in sarvam.aloud(title, l))
+    assert sarvam.aloud("Toh pakka, BAND HAVELI! A band plays.", "en-IN") == "Toh pakka, Bund Haveli! A band plays." and sarvam.aloud("Husband Haveli", "en-IN") == "Husband Haveli"
+    assert sarvam.titles_right("मुझे बैंड हवेली पसंद है, और वो बैंड भी", "hi-IN") == "मुझे बंद हवेली पसंद है, और वो बैंड भी" and sarvam.titles_right("બેન્ડ હવેલી", "gu-IN") == "બંદ હવેલી" and sarvam.titles_right("பேண்ட் ஹவேலி", "ta-IN") == "பந்த் ஹவேலி"
+    assert sarvam.aloud("यह है Man Ke Rang.", "hi-IN", {"Man Ke Rang": {"hi-IN": "मन के रंग"}}) == "यह है मन के रंग."
+
+def test_the_voice_gets_the_right_title_and_the_screen_the_usual_one():
+    fake.CALLS.clear(); card = {"id": "a", "voice": "man", "title": "Man Ke Rang", "aloud": {"hi-IN": "मन के रंग"}}
+    l = show.voiced([{"id": "a", "show": "Main Man Ke Rang hoon, Band Haveli nahi.", "speak": "मैं Man Ke Rang हूँ, Band Haveli नहीं।", "en": "x", "lang": "hi-IN", "mood": "tale"}], [card])[0]; assert web.get("/api/show/voice/" + l["voice"]).json()["audio"]
+    assert "Man Ke Rang" in l["show"] and "Band Haveli" in l["show"] and any("मन के रंग" in c[3] and "बंद हवेली" in c[3] for c in calls("tts"))
+    fake.CALLS.clear(); sarvam.speak("So it is Band Haveli.", "en-IN", "sports"); assert any("Bund Haveli" in c[3] for c in calls("tts")), "the commentators, too"
+
 def test_nobody_is_in_a_hurry():
     assert all(.85 <= v <= 1.15 for v in sarvam.NATURAL.values()) and all(.85 <= m[0] <= 1.06 for m in debate.MOOD.values()), "we had them at 1.7 once, and they sounded out of breath"
     line = debate.spoken({"speak": "I have ten doors.", "mood": "excited"}); assert all(p[1] <= 1.06 for p in line)

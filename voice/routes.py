@@ -469,7 +469,7 @@ def show_talk(request: Request, data: str = Form(), audio: UploadFile | None = F
     got = show.talk(both(said), books, s.before, lang, s.decide, turned=bool(way.get("asked_in")) and lang != s.lang)
     if not got:
         return {**said, "verdict": "serious"}
-    line = show.voiced([got["line"] | {"id": debate.HOST, "mood": "host"}], [])[0]
+    named = {b["title"]: show.said_as(b) for b in books if b["id"] in got["books"] and b["title"] not in sarvam.TITLES}; line = show.voiced([got["line"] | {"id": debate.HOST, "mood": "host"}], [], titles=named)[0]
     return {**said, "lang": lang, "asked_in": way["asked_in"], "verdict": "go_on", "next": got["next"], "book": got["book"], "books": got["books"], "line": line}
 
 @router.get("/show/hello")
