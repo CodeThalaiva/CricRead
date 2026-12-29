@@ -20,7 +20,7 @@
 
 In the classroom game of book cricket, you open a book anywhere, and the last digit of the page number is your score. Nobody ever reads the book.
 
-CricRead turns that around: **a page scores only after you've read it.** It's for people who start books and never finish them.
+CricRead turns that around: **a page scores only after you've read it.** It's for people who start books and never finish them, and who promise themselves every January that this year will be different.
 
 - A commentator talks about the page you've just finished.
 - Three stumps test what you remember.
@@ -28,7 +28,16 @@ CricRead turns that around: **a page scores only after you've read it.** It's fo
 
 We built it for the Sarvam Year-End Hackathon, in the Read More Books track.
 
-> **To try it:** open the [live site](https://book-cricket-164m.onrender.com) and choose **Continue as guest**. You don't need an account or a microphone. If nobody has visited for a while, the first page can take about a minute to load.
+## Try it in three minutes
+
+Open the [live site](https://book-cricket-164m.onrender.com) and choose **Continue as guest**. You don't need an account or a microphone: everything can be typed.
+
+1. **Take the demo.** Six short page turns: runs, a guess, a memory test, and a commentator who remembers what you read.
+2. **Try to quit.** In the demo, press **I want to stop** and give the umpire an excuse in your own language. Then try a serious one, and see what he does.
+3. **Let the books fight for you.** Say what you're in the mood for, and five books argue about which one you should take home. In the middle of it, tell them: *"Can you switch to Gujarati?"*
+4. **Add your own book.** A PDF, or a photo of a page. You can start after the first over.
+
+![Five books as cartoon characters argue on a cricket ground. One speaks Gujarati, with English below it](docs/readme/fight.jpg)
 
 ## Features
 
@@ -37,9 +46,17 @@ We built it for the Sarvam Year-End Hackathon, in the Read More Books track.
 - **A third umpire who listens.** He understands 22 Indian languages and English, spoken or typed. If your reason is serious, there's no joke and no persuading.
 - **Memory tests that judge meaning.** Answer in your own words and in any of those languages, whatever language the book is in.
 - **Your own books.** Add a PDF, EPUB, text file, scan or photos. You can start once the first over is ready.
-- **Help choosing a book.** Talk to the Book Specialist, or let the books argue about which one you should read.
+- **A Book Specialist you can talk to.** Say your mood, and get one book with a reason. It speaks 11 languages and follows you when you switch.
+- **Books that argue.** Every book becomes a character with its own voice, and makes its case with true moments from its own pages. Books you add join in too.
+- **A New Year resolution that calls you back.** One over a day, about five minutes, as a daily appointment in your own calendar.
 - **Accounts are optional.** Log in to keep your innings and join the leaderboard, or play as a guest.
 - **It keeps working when things fail.** If the internet or an AI call fails, it's called bad light, and nobody loses runs.
+
+## What's new about it
+
+- **The page number is the score.** Runs can't be bought or tapped for. A page that you skip gives nothing.
+- **Quitting is a conversation.** Other apps send a notification after you've left. Here somebody asks why before you go, and lets you go kindly when the reason is good.
+- **The book speaks for itself.** The commentator, the memory test, the phone call and the argument are all made from the pages of that one book, also when it's one you've just added.
 
 ## How it works
 
@@ -63,7 +80,7 @@ Five balls make an over. On a wicket ball, remember two of the three things and 
 |---|---|---|
 | *The Hound of the Baskervilles* | Arthur Conan Doyle | English |
 | *Godaan* | Munshi Premchand | Hindi |
-| *Devdas* | Sarat Chandra Chattopadhyay | Bangla |
+| *Devdas* | Sarat Chandra Chattopadhyay | Bengali |
 | *Indulekha* | O. Chandu Menon | Malayalam |
 | *Kanyasulkam* | Gurajada Apparao | Telugu |
 | *Ponniyin Selvan* | Kalki Krishnamurthy | Tamil |
@@ -76,14 +93,34 @@ The longer classics are here as their opening chapters.
 
 Without Sarvam, there would be no commentator, no umpire and no game.
 
-| In the game | Sarvam model |
+| Sarvam model | What it does in the game |
 |---|---|
-| Voices of the commentators, the umpire and the characters | Bulbul v4 Flash |
-| Live commentary, and the umpire's replies | Sarvam 105B |
-| Understanding speech in 22 Indian languages and English | Saaras v4 |
-| Judging excuses and memory answers | Prism |
-| Explaining a hard line in the reader's language | Mayura |
-| Reading scanned books and photos | Document AI |
+| **Bulbul v4 Flash** | Every voice: commentators, umpire, characters from the story, the arguing books, and the crowd. Each voice has its own measured speed, and each line its own mood |
+| **Sarvam 105B** and **105B-Conversations** | Live commentary, the umpire's replies, the phone calls, the memory questions, the Specialist, and the whole argument between the books |
+| **Saaras v4** | Hears excuses, memories and questions in 22 Indian languages and English |
+| **Prism** | The judge: sorts excuses, notices when a reason is serious, checks each memory by its meaning, and picks the best of several versions of a line |
+| **Mayura** | Explains a hard line in the reader's language |
+| **Document AI** | Turns scans and photos of pages into text you can play |
+| **Transliteration** and **Language identification** | Hindi in Roman letters, and which language a typed answer is in |
+
+### How the models work together
+
+Nothing is a single call. This is one round of the books' argument:
+
+```mermaid
+flowchart LR
+    A["Reader speaks"] --> B["Saaras<br/>what, and in which language"]
+    B --> C["Our plan<br/>who tells which true moment"]
+    C --> D["105B<br/>several versions in English"]
+    D --> E["Prism<br/>best version of each line"]
+    E --> F["105B<br/>said again in their language"]
+    F --> G["Prism<br/>does it still mean the same?"]
+    G --> H["Bulbul<br/>one voice for each book"]
+```
+
+- **Nobody waits.** The next lines are written while the reader is still on the page, or while the books are still talking.
+- **Lines are checked before they are spoken.** What the commentator tells is compared with the pages it comes from, and in the argument a line that says something else than its English is thrown away.
+- **No spoilers.** Only pages that the reader has finished are sent.
 
 Every call to Sarvam is in one file: [`voice/sarvam.py`](voice/sarvam.py).
 
@@ -95,7 +132,7 @@ flowchart LR
         A["Screens<br/>app/screens"] --> B["Rules, sound and microphone<br/>app/core"]
     end
     subgraph Server["FastAPI server"]
-        C["voice/<br/>umpire and commentators"]
+        C["voice/<br/>umpire, commentators,<br/>Specialist and arguing books"]
         D["books/<br/>turns files into playable books"]
         E["accounts.py<br/>logins and leaderboard"]
     end
@@ -138,6 +175,7 @@ The first run installs everything, then the game opens at `http://127.0.0.1:8000
 | Setting in `.env` | Needed? | What it does |
 |---|---|---|
 | `SARVAM_API_KEY` | For live voices and answers | Your key from the [Sarvam dashboard](https://dashboard.sarvam.ai) |
+| `VOICE_CHARS_A_DAY` | No | How many characters Bulbul may speak in a day, so that nobody can empty the account. 150,000 if you don't set it |
 | `DATABASE_URL` | No | A Postgres database for accounts. Without it, they're kept in a local SQLite file |
 
 Never commit `.env`. Git already ignores it.
@@ -156,7 +194,7 @@ While the game runs, `/?dev` adds a strip that opens any screen, and `/?fake` us
 
 ```text
 app/       The website, with one file for each screen
-voice/     The umpire, the commentators and every Sarvam call
+voice/     The umpire, the commentators, the arguing books and every Sarvam call
 books/     Turns a file into a book you can play
 shared/    The books, the prepared lines and the API contract
 tests/     The checks, and a full automatic play-through
@@ -165,7 +203,7 @@ main.py    The server
 start.py   One command to set up, run and test
 ```
 
-**Read more:** [the whole project](docs/1-HANDOVER.md) · [setup](docs/2-SETUP.md) · [API contract](shared/API.md) · [how we use Sarvam](docs/SARVAM.md) · [design decisions](docs/design-decisions.md)
+**Read more:** [the whole project](docs/1-HANDOVER.md) · [setup](docs/2-SETUP.md) · [API contract](shared/API.md) · [how we use Sarvam](docs/SARVAM.md) · [design decisions](docs/design-decisions.md) · [where it stands today](HANDOVER.md)
 
 ## Contributing
 

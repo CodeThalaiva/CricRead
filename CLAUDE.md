@@ -4,7 +4,7 @@ Four people build this at the same time, each with their own AI. Your job is to 
 
 ## Before you write anything
 
-1. Read `docs/1-HANDOVER.md`. It is the whole project: what it is, the rules, every screen, the formats, the plan. If another file disagrees with it, the handover wins. If the code disagrees with it, say so. Then read `HANDOVER.md`: what is built and what is left, as of 27 December.
+1. Read `docs/1-HANDOVER.md`. It is the whole project: what it is, the rules, every screen, the formats, the plan. If another file disagrees with it, the handover wins. If the code disagrees with it, say so. Then read `HANDOVER.md`: where it stands today.
 2. Find out which person you're helping. If they haven't said, ask. Then read their list of what is left, and work through it in order. Round 1 is built, so their older file is there for its recipes and its traps.
 3. Read `shared/API.md` before you call the server or change a format, and `docs/SARVAM.md` before you touch a Sarvam call.
 
