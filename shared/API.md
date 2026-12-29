@@ -47,7 +47,7 @@ All are `POST /api/<name>` with a form. The form has one field, `data`, which is
   "line": { "show": "Kal? Tara ka haath darwaze par hai. Ek panna. Bas ek!", "speak": "...", "en": "...", "lang": "hi-IN", "audio": "..." } }
 ```
 
-`verdict` is `not_out`, `retired_hurt`, `short_time`, `wrong_book` or `serious`. With `retired_hurt` the line can also have `bye`: a few words for the button that closes the book, such as "Off to study". `line` is missing when the live line failed, and **always** missing with `serious`. Then use `game.line(...)`.
+`verdict` is `not_out`, `retired_hurt`, `short_time`, `wrong_book` or `serious`. After `serious` there is also `help`: true when they may want to die or to hurt themselves. Then the page shows a helpline (`core/care.js`), and never "you can go". The Specialist, the presenter, `rank` and `heard` of the show send the same two. With `retired_hurt` the line can also have `bye`: a few words for the button that closes the book, such as "Off to study". `line` is missing when the live line failed, and **always** missing with `serious`. Then use `game.line(...)`.
 
 **`stumps` returns** `heard`, `heard_en`, `lang`, `lang_name`, and `stumps`: the same three, in the same order, each with `p` (how sure the judge is, 0 to 1) and `call`: `safe`, `call` (umpire's call) or `gone`.
 

@@ -235,11 +235,16 @@ def umpire(request: Request, data: str = Form(), audio: UploadFile | None = File
     a = ask(data)
     said = answer(a, audio)
     lang, words = sarvam.can_speak(a.lang if a.keep else said["lang"], a.lang), both(said)
-    call = sarvam.umpire(words)
+    try:
+        call = sarvam.umpire(words)
+    except Exception:
+        if sarvam.PLAIN.search(words):
+            return {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), "verdict": "serious", "sure": 1, "help": True}
+        raise
     verdict, kind = call["verdict"], call.pop("kind")
     out = {**said, "lang_name": sarvam.lang_name(said["lang"] or a.lang), **call}
-    if verdict == "serious":                               # only ever the prepared, kind line
-        return out
+    if verdict == "serious":                               # only ever the prepared, kind line. help: they may want to hurt themselves, so the page shows a helpline
+        return {**out, "help": sarvam.needs_help(words)}
     if verdict == "not_out":                               # a joke for this kind of excuse, the decision, where the story stands or how near the fifty is, and a page to ask for
         parts = [unheard(request, P.EXCUSES.get(kind, P.EXCUSES["other"])[1]), P.NOT_OUT]
         if a.round < 2 and a.near:
@@ -295,7 +300,7 @@ def presenter(request: Request, data: str = Form(), audio: UploadFile | None = F
     if a.round:                                            # real trouble? Then there is no question and no show
         said = {**said, "verdict": "serious" if sarvam.in_trouble(words, a.read) else "go_on"}
         if said["verdict"] == "serious":
-            return said
+            return {**said, "help": sarvam.needs_help(words)}
     line = sarvam.best(jobs, 4) or sarvam.localise(random.choice(SAY[WHOSE["presenter"][job]]["sports"]), lang)
     return {**said, "line": with_voice(line, lang, "presenter")}
 
@@ -384,7 +389,10 @@ def show_cast(request: Request, data: str = Form()):
 def show_rank(request: Request, data: str = Form()):
     """Who comes on the stage, out of all the books that the reader lets in."""
     s, books = the_show(request, data)
-    return {"ids": show.rank(s.wish, books, s.most)}
+    look = sarvam.together.submit(show.is_serious, s.wish); ids = show.rank(s.wish, books, s.most)
+    if look.result():                                      # nobody fights over this wish
+        return {"ids": [], "verdict": "serious", "help": sarvam.needs_help(s.wish)}
+    return {"ids": ids}
 
 def the_cards(some: list[Card]) -> list[dict]:
     cards = [c.model_dump() for c in some]
@@ -427,6 +435,8 @@ def show_heard(request: Request, data: str = Form(), audio: UploadFile | None = 
     said = answer(Ask(lang=s.lang, text=s.said[:300], names=[n[:60] for n in s.names]), audio) if audio or s.said else None
     if not said:
         raise HTTPException(422, "Nothing was heard")
+    if show.is_serious(both(said)):
+        return {**said, "verdict": "serious", "help": sarvam.needs_help(both(said))}
     return said | show.go_on_in(said, s.lang, s.asked_in)
 
 @router.post("/show/again")
@@ -473,7 +483,7 @@ def show_talk(request: Request, data: str = Form(), audio: UploadFile | None = F
     way = {"lang": s.lang, "asked_in": s.asked_in} if s.keep else show.go_on_in(said, s.lang, s.asked_in, bool(s.before)); lang = way["lang"]
     got = show.talk(both(said), books, s.before, lang, s.decide, turned=bool(way.get("asked_in")) and lang != s.lang)
     if not got:
-        return {**said, "verdict": "serious"}
+        return {**said, "verdict": "serious", "help": sarvam.needs_help(both(said))}
     named = {b["title"]: show.said_as(b) for b in books if b["id"] in got["books"] and b["title"] not in sarvam.TITLES}; line = show.voiced([got["line"] | {"id": debate.HOST, "mood": "host"}], [], titles=named)[0]
     return {**said, "lang": lang, "asked_in": way["asked_in"], "verdict": "go_on", "next": got["next"], "book": got["book"], "books": got["books"], "line": line}
 

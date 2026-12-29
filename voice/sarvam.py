@@ -27,6 +27,19 @@ class Twice(httpx.HTTPTransport):
     """On some networks a connection goes silent halfway, and the answer never comes. Then we ask once more, or the reader's ball doesn't count.
     That is safe, because nothing we ask changes anything at Sarvam."""
     def handle_request(self, request):
+        """Many readers in the same second: Sarvam says 429 and "retry after 1". With 15 at once, 9 had got an error. A judge at work waits longest, because nothing is lost while he thinks."""
+        for n in range(5 if "systemone" in request.url.path else 2):
+            answer = self.once(request)
+            if answer.status_code != 429:
+                break
+            try: wait = float(answer.headers.get("retry-after", 1))
+            except ValueError: wait = 1
+            if wait > 3:                                  # the minute is used up. Our own lines are quicker
+                break
+            time.sleep(wait * random.uniform(.6, 1.3) + n * .3)
+        return answer
+
+    def once(self, request):
         try:
             answer = super().handle_request(request)
             answer.read()                                 # a voice can stop in the middle too
@@ -201,6 +214,16 @@ def ball(page_text: str) -> str:
     r = client.decisions.create(model="sarvam-prism", state={"page": page_text}, questions={
         "kind": {"type": "choice", "instructions": "What does this page of a story feel like to read?", "criteria": BALLS}})
     return r.answers["kind"].choice
+
+def needs_help(said: str) -> bool:
+    """Asked only after a serious reason. "You can go" is kind to somebody whose father is in hospital, and terrible to somebody who wants to die. When Prism can't answer, a helpline too many is the smaller mistake."""
+    try:
+        return judge({"person_said": said}, {"harm": P.HARM_ASK})["harm"] >= 0.2      # measured on 24 sentences in five languages: .26 or more when they need help, .09 or less for grief, illness and slang
+    except Exception:
+        log.exception("nobody could ask whether they need help, so they see where to find it"); return True
+
+# When Sarvam can't be reached at all, these words alone are enough
+PLAIN = re.compile(r"\b(want(ed)? to die|kill(ing)? myself|end(ing)? my life|suicid\w*|hurt(ing)? myself|(mar|mer) ja+na? cha+ht\w+|khudkh?ushi|a+tma ?hatya|jeena? nahi+n? cha+ht\w+)\b|आत्महत्या|ख़ुदकुशी|खुदकुशी|मर(ना| जाना) चाहत|தற்கொலை|ఆత్మహత్య|আত্মহত্যা|আত্মহত্যা|આત્મહત્યા|ಆತ್ಮಹತ್ಯೆ|ആത്മഹത്യ|ਖ਼ੁਦਕੁਸ਼ੀ|ਖੁਦਕੁਸ਼ੀ|ଆତ୍ମହତ୍ୟା", re.I)
 
 def in_trouble(said: str, read: str) -> bool:
     """In a talk about the story, the umpire's question would take every ghost for a real one."""

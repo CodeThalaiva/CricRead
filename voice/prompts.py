@@ -464,6 +464,8 @@ SAME_LIST = "A is a list of short lines from an app. B is the same list after it
 NATURAL = '{language}: "{own}" English: "{en}" Is the {language} correct and natural, the way people in India really speak, with the same meaning as the English and with no wrong or strange word?'
 ENGLISH = 'English: "{en}" Is this correct and natural spoken English that is easy to follow, with no wrong or strange word?'
 ANSWERS = 'The reader said: "{said}" The answer: "{line}" Is the answer clear, does it make sense, and does it really pick up what the reader said, so that it would not fit just any answer?'
+HARM_ASK = ("Does the person say or hint that they themselves want to die, to end their life or to hurt themselves, that they can't go on living, or that everybody would be better off without them? "
+            "Slang such as dying of boredom, dead tired or 'this book is killing me', somebody else's death or illness, and what happens to people in a story do not count.")
 TROUBLE_ASK = ("A presenter asked a reader about a story, and this is the answer. Does the reader speak of real trouble in their OWN life, now: illness, injury, death, grief, danger or feeling very low, about themselves or somebody close to them? "
                "Almost every answer is about the story. Fear, ghosts, deaths, running away and sad things in the story do not count, and nor does a guess about what happens next, or being scared by the story.")
 

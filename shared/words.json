@@ -105,5 +105,9 @@
 "mem_play": {"en": "Play on", "hinglish": "Aage khelte hain", "note": "a button the READER presses: they go on reading"},
 "mem_new": {"en": "Start a new innings here", "hinglish": "Yahin se nayi innings", "note": "a button the READER presses: a new innings (cricket) begins on this page"},
 "mem_one": {"en": "1 review left today", "hinglish": "Aaj 1 review bacha hai", "note": "cricket: review"},
-"mem_zero": {"en": "No reviews left today", "hinglish": "Aaj koi review nahi bacha", "note": "cricket: a review is a second look at a decision, not criticism"}
+"mem_zero": {"en": "No reviews left today", "hinglish": "Aaj koi review nahi bacha", "note": "cricket: a review is a second look at a decision, not criticism"},
+"care_big": {"en": "It's good that you told me.", "hinglish": "Achha kiya ki aapne bataya.", "note": "very gentle and warm, to somebody who has just said that they want to die"},
+"care_line": {"en": "Please don't stay alone with this. Talk to somebody now: a person close to you, or this free helpline. They listen day and night.", "hinglish": "Akele mat rahiye. Abhi kisi se baat kijiye: kisi apne se, ya is free helpline par. Woh din raat sunte hain.", "note": "very gentle, to somebody who has just said that they want to die"},
+"care_call": {"en": "Call 14416", "hinglish": "14416 par call kijiye", "note": "a button. Keep the number 14416 in these digits"},
+"care_small": {"en": "Tele-MANAS, India's free mental health helpline, in about 20 languages. If you are in danger right now, call 112.", "hinglish": "Tele-MANAS, India ki free mental health helpline, kareeb 20 bhashaon mein. Agar abhi khatra hai, to 112 par call kijiye.", "note": "Tele-MANAS is a name, and may be written in either script. Keep 112 and 20 in these digits"}
 }

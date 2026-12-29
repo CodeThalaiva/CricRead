@@ -5,6 +5,7 @@
    They type, or they press the microphone, press stop, check what was written down, and send it. Nothing they say is sent to him before they have seen it.
    The label with the bars says "Sarvam" only while Sarvam is really listening, thinking or speaking. */
 import { words, tongue, htmlLang, inScript, loadWords, languageChip, openWith } from "../core/words.js";
+import { call } from "../core/care.js";
 const css = `
 .ump{min-height:100vh;min-height:100dvh;height:100vh;height:100dvh;display:grid;grid-template-columns:42% 1fr;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--ui)}
 .ump :is(p,h1,h2){margin:0;min-width:0;overflow-wrap:break-word;text-wrap:pretty}
@@ -165,10 +166,11 @@ export default function umpire(el, game) {
     asking = false; answer(""); said(r.heard, r.heard_en); if (r.heard) before = r.heard; const runs = game.inn.runs;
     const line = r.line || game.line({ not_out: "not_out_" + round }[r.verdict] || r.verdict), foreign = !r.line && waits();
     put(foreign ? { show: "" } : line);      // speak() brings the translation. After a serious reason nothing is spoken, and the big words are the kind ones
-    if (r.verdict === "not_out") paint.big("out" + round); else if (r.verdict === "retired_hurt") paint.big(runs ? "safe" : "place", { n: runs }); else paint.big({ short_time: "short", wrong_book: "wrong", serious: "serious" }[r.verdict]);
+    if (r.verdict === "not_out") paint.big("out" + round); else if (r.verdict === "retired_hurt") paint.big(runs ? "safe" : "place", { n: runs }); else paint.big({ short_time: "short", wrong_book: "wrong", serious: r.help ? "care_big" : "serious" }[r.verdict]);
     arrive();
     if (r.verdict === "serious") {                       // no voice, no crowd, no persuading
       next(); game.sound.hush(1); paint.score(true); soon = null;
+      if (r.help) { room.classList.add("help"); put({ show: "" }); paint.live("care_line"); paint.hint("care_small"); $("[data-hint]").hidden = false; return paint.buttons(["care_call", true, call], ["close", false, () => out("serious")]); }      // "you can go" would be terrible here
       return paint.buttons(["close", true, () => out("serious")]);
     }
     verdict = r.verdict; decided = true; phone();

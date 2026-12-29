@@ -4,6 +4,7 @@
    Keep the names data-home and data-more: the automatic test uses them. */
 import { isSample, mine as drawer } from "../core/state.js";
 import { resolve } from "../core/resolve.js";
+import { care } from "../core/care.js";
 
 /* The reader's last guess for each book: { id, day, page, text, audio }. It stays in this browser. main.js reads it when they come back:
    import { guess } from "./stumps.js"   await guess.get(book.id)   guess.hear(audio) plays it and returns { done, stop } */
@@ -81,7 +82,7 @@ export default function stumps(el, game) {
     const me = next(), n = round + 1; game.sound.hush(.2); $("form").hidden = $("[data-skip]").hidden = true; big("Let me think.", "", text ? `You said: "${text}"` : ""); let r, quiet;
     try { r = await game.api.presenter({ ...game.ctx(), round: n, read, text, before: said }, audio); } catch (e) { quiet = audio && e.status === 422; if (!quiet) console.error(e); }
     if (gone || me !== turn) return; if (quiet) { big(said, "", ""); return nothing(); } if (!r) return cut();
-    if (r.verdict === "serious") { next(); const l = game.line("presenter_serious"); $(".page").style.visibility = "hidden"; $("[data-more]").hidden = true; game.sound.hush(1); main($("[data-home]")); return big("It's okay.", l.en || l.show); }      // no voice, no more questions
+    if (r.verdict === "serious") { next(); const l = game.line("presenter_serious"); $(".page").style.visibility = "hidden"; $("[data-more]").hidden = true; game.sound.hush(1); main($("[data-home]")); if (r.help) { care(game, r.lang); return big(l.en || l.show); } return big("It's okay.", l.en || l.show); }      // no voice, no more questions
     round = n; if (n < 3) return question(r.line);
     last = { id: book.id, page, text: r.heard, day: inn.day, audio: audio || null };
     write(r.heard, true); big("Let's see if you are right.", audio ? "Your guess waits on the next page. We keep your voice on this device only." : "Your guess waits on the next page."); $("[data-keep]").hidden = $("[data-again]").hidden = false; $("[data-hear]").hidden = !audio; $("[data-more]").hidden = true; main($("[data-keep]")); speak(r.line);

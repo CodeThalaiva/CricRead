@@ -1,6 +1,7 @@
 import { everyBook, forShow, heard, langs, own as native, read, spoken } from "./talk.js";
 import { cartoon, dress } from "../core/cartoon.js";
 import { mine as own } from "../core/state.js";
+import { care } from "../core/care.js";
 
 /* SELECTION DAY: the books argue about which of them this reader should take home. OWNER: person 1. The server's half is voice/debate.py: it writes every line for these books, this wish and these answers.
    First the reader says who may come: all the books, or some of them. Then five walk in. The host, the Book Specialist, stands below: he opens, asks a question that belongs to the argument, and says why somebody goes home.
@@ -144,10 +145,13 @@ export default function selection(el, game) {
     li.remove(); css("--n", rows(el.querySelectorAll(".cast li").length));
   }
 
+  /* Something is really wrong. Then nobody fights and nobody laughs */
+  function kind(r) { run++; sound.hush(.5); quiet_(); stage = ""; asked = null; wish = ""; const l = game.line("presenter_serious"); gate(); $("[data-note]").textContent = l.en || l.show; if (r.help) care(game, r.lang || "en-IN"); }
+  const quiet_ = () => { try { mic.stop(); } catch {} };
   async function start() {
     wish = $("[data-wish]").value.trim().slice(0, 280); if (wish && wish !== told_()) show.said = [wish]; said = wish; before = []; used = []; bench = []; last = []; review = true; answer = ""; sides = coming = null; const my = ++run, all = inn(); stage = "open"; sound.play("dhol", .7); sound.ground(.22);
     $("[data-start]").disabled = true; $("[data-note]").textContent = "They are pushing each other at the door..."; let ids = all.map(b => b.id);
-    if (all.length > 5) try { ids = (await api.show("rank", { wish, books: all.map(b => ({ ...forShow(b), text: b.mine ? b.text.slice(0, 500) : "" })), most: 5 })).ids; } catch { ids = ids.sort(() => Math.random() - .5).slice(0, 5); }
+    if (all.length > 5 || wish && api.live) try { const r = await api.show("rank", { wish, books: all.map(b => ({ ...forShow(b), text: b.mine ? b.text.slice(0, 500) : "" })), most: 5 }); if (r.verdict === "serious") return my === run && !gone && kind(r); ids = r.ids; } catch { ids = ids.sort(() => Math.random() - .5).slice(0, 5); }
     if (my !== run || gone) return; const five = await Promise.all(ids.map(id => meetOne(all.find(b => b.id === id)))); if (my !== run || gone) return;
     here = dress(five); if (here.length === 2) stage = "final"; ground(); sound.play("roar", .6); next(my, {}, true);
   }
@@ -221,6 +225,7 @@ export default function selection(el, game) {
   const hears = (more, audio) => { const names = here.map(c => c.title.slice(0, 60)); return api.live ? api.show("heard", { lang: show.lang, asked_in: show.asked, names, ...more }, audio) : api.hear({ lang: show.lang, names }, audio); };
   async function typed(words) { sound.hush(.1); const my = ++run; let r = null; if (api.live) try { r = await hears({ said: words }); } catch {} if (my === run && !gone) told(words, r ? heard(r) : words, r); }
   async function told(words, en, r) {
+    if (r?.verdict === "serious") return kind(r);
     if (r?.lang) turnTo(r.lang, r.asked_in); if (r?.only) return goOn();
     if (asked?.final) { const low_ = words.toLowerCase(), named = here.filter(c => [c.title, c.kind].some(t => t.toLowerCase().split(/\s+/).some(w => w.length > 3 && low_.includes(w)))); if (named.length === 1) return wins(named[0].id); const my = ++run; try { const { ids } = await send("leave", { cards: here, said: en, stay: 1 }); if (my === run && !gone) wins(here.find(c => !ids.includes(c.id)).id); } catch {} return; }
     if (asked) return decide(words, en); const my = ++run; before.push("Reader shouts: " + en); said = `${said}. ${en}`.slice(-560); host(`“${words}”`, "They heard you.", ""); next(my, { said: en.slice(0, 280) });

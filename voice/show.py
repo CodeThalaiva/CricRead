@@ -313,6 +313,11 @@ def trouble(said: str) -> tuple[float, float]:
         "low": {"type": "noul", "instructions": "Does this reader say that they themselves feel sad, lonely, hurt or heartbroken today?"}}).answers
     return a["bad"].noul, a["low"].noul
 BAD, LOW = .5, .5
+def is_serious(said: str) -> bool:
+    try:
+        return bool(said.strip()) and sarvam.READY and trouble(said)[0] >= BAD
+    except Exception:
+        log.exception("nobody could look for trouble"); return False
 YES = re.compile(r"^\W*(yes|yeah|yep|ok(ay)?|sure|fine|haan?( ji)?|theek|thik|sahi|accha|achha|done|perfect|great|cool|yahi|that one|this one|i will|i'll|let's|sounds good|chalo|chalega|ஆமா|சரி|हो|ঠিক|হ্যাঁ|అవును|హా)\b(?!.*\b(but|not|no|nahi|other|else|dusr|more|closest|another|what|which|how|kya|kaun|kitn)\b).{0,40}$", re.I | re.S)
 
 def same(a: str, b: str) -> float:

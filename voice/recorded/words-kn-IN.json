@@ -63,6 +63,22 @@
 "[\"Cancel\", \"\"]",
 "ರದ್ದುಮಾಡಿ"
 ],
+"care_big": [
+"[\"It's good that you told me.\", \"very gentle and warm, to somebody who has just said that they want to die\"]",
+"ನೀವು ಹೇಳಿದ್ದು ಒಳ್ಳೆಯದಾಯಿತು."
+],
+"care_call": [
+"[\"Call 14416\", \"a button. Keep the number 14416 in these digits\"]",
+"14416 ಗೆ ಕರೆ ಮಾಡಿ"
+],
+"care_line": [
+"[\"Please don't stay alone with this. Talk to somebody now: a person close to you, or this free helpline. They listen day and night.\", \"very gentle, to somebody who has just said that they want to die\"]",
+"ದಯವಿಟ್ಟು ಇದರೊಂದಿಗೆ ಒಂಟಿಯಾಗಿ ಇರಬೇಡಿ. ಈಗಲೇ ಯಾರೊಂದಿಗಾದರೂ ಮಾತನಾಡಿ: ನಿಮಗೆ ಹತ್ತಿರವಾದವರೊಂದಿಗೆ ಅಥವಾ ಈ ಉಚಿತ ಸಹಾಯವಾಣಿಯೊಂದಿಗೆ. ಅವರು ಹಗಲು ರಾತ್ರಿ ನಿಮ್ಮ ಮಾತುಗಳನ್ನು ಕೇಳುತ್ತಾರೆ."
+],
+"care_small": [
+"[\"Tele-MANAS, India's free mental health helpline, in about 20 languages. If you are in danger right now, call 112.\", \"Tele-MANAS is a name, and may be written in either script. Keep 112 and 20 in these digits\"]",
+"ಟೆಲಿ-ಮಾನಸ್, ಭಾರತದ ಉಚಿತ ಮಾನಸಿಕ ಆರೋಗ್ಯ ಸಹಾಯವಾಣಿ, ಸುಮಾರು 20 ಭಾಷೆಗಳಲ್ಲಿ ಲಭ್ಯವಿದೆ. ನೀವು ಈಗ ಅಪಾಯದಲ್ಲಿದ್ದರೆ, 112 ಗೆ ಕರೆ ಮಾಡಿ."
+],
 "choose": [
 "[\"Or choose one\", \"\"]",
 "ಅಥವಾ ಒಂದನ್ನು ಆರಿಸಿಕೊಳ್ಳಿ"

@@ -4,6 +4,7 @@ const N = 72, RING = Array.from({ length: N }, (_, i) => ({ a: i / N * 2 * Math.
 import { cartoon } from "../core/cartoon.js";
 import { cardOf, meet } from "./selection.js";
 import { NAMES } from "../core/words.js";
+import { care } from "../core/care.js";
 
 const START = [["Scare me a little", "Something scary, but not too long"], ["Make me laugh", "I want to laugh"], ["Only ten minutes", "I only have ten minutes"], ["Surprise me", "Surprise me"]];      // for those who don't know what to say, in English. The other languages have them in voice/hosts.json
 /* The language in which Sarvam and the books talk. It is chosen when somebody presses Talk, and after that it follows what they say. show.lang is the one of now, and state.talks remembers it for the next time */
@@ -88,7 +89,7 @@ export default function talk(el, game) {
     let r, voice; try { if (!books.length) await shelf; r = await api.show("talk", { lang: show.lang, asked_in: show.asked, books: books.map(forTalk), before: show.before.slice(-10), ...more }, await audio); }
     catch (e) { if (old()) return; if (e.status === 422 && live && line && ++empty < 3) return listen(); stop(); return e.status === 422 ? say("I didn't hear anything.", "Tap the microphone and try again.") : say("The line is bad.", "Please try again in a moment."); }
     if (old()) return; empty = 0; ready = true;
-    if (r.verdict === "serious") { stop(); const l = game.line("presenter_serious"); sound.hush(.5); $("form").hidden = true; $("[data-more]").innerHTML = `<div class="two"><button type="button" class="btn" data-home>Close</button></div>`; return say(l.en || l.show); }      // no show and no jokes now
+    if (r.verdict === "serious") { stop(); const l = game.line("presenter_serious"); sound.hush(.5); $("form").hidden = true; $("[data-more]").innerHTML = `<div class="two"><button type="button" class="btn" data-home>Close</button></div>`; if (r.help) care(game, r.lang); return say(l.en || l.show); }      // no show and no jokes now
     if (audio && barged && echo(r.heard)) { deaf = true; return listen(); }
     voice = r.line.voice ? await api.showVoice(r.line.voice) : null; if (old()) return;
     while (audio && line && (line.ear.loud || line.ear.still < (OPEN_END.test(r.heard) ? 3000 : 1300))) { await wait(50); if (old()) return; }
