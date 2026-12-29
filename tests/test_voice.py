@@ -48,7 +48,7 @@ def test_live_lines_in_the_other_languages():
 @pytest.mark.parametrize("change", [{"stated": .1}, {"wrong": .9}, {"natural": .1}, {"broken": True}, {"say": {"build": "Goosebumps everywhere"}}, {"say": {"turn_hi": ""}}, {"say": {"build_hi": "Tara opens the door"}}, {"say": {"build_hi": "तारा ने দরজা खोला"}}, {"say": {"build_roman": "तारा ने दरवाज़ा खोला"}}])
 def test_a_bad_call_is_refused(change):
     """It didn't happen like that, nobody talks like that, the answer was empty, or it has the wrong letters."""
-    fake.S.update(change); assert send("line", hit=4, **C).status_code == 503
+    fake.S.update(change); assert "none" in send("line", hit=4, **C).json()
 
 @pytest.mark.parametrize("change", [{"ahead": .9}, {"rude": .8}, {"fit": .05}, {"say": {"reply_a": "", "reply_b_hi": "Tara"}}])
 def test_a_bad_answer_is_left_out_and_the_call_stays(change):
@@ -165,7 +165,7 @@ def test_twelfth_man():
 def test_an_outage_is_never_a_pass():
     fake.S["down"] = True
     for path, more in (("stumps", {"stumps": STUMPS, "text": "eleven, nobody, tape"}), ("umpire", {"text": "kal"}), ("line", {"hit": 4}), ("live", {"key": "why"}), ("meaning", {})):
-        assert send(path, client=quiet, **more, **C).status_code >= 500, path
+        r = send(path, client=quiet, **more, **C); assert r.status_code >= 500 or path in ("line", "live") and "none" in r.json(), path      # a prepared line then
 
 def test_a_lost_connection_is_tried_again_soon(monkeypatch):
     """Some networks lose one new connection in four. He must not stay silent for nine seconds each time, and nobody should see bad light for it."""
@@ -252,8 +252,8 @@ def test_a_title_that_nobody_could_read_out_is_left_out():
 
 def test_he_asks_why_with_the_last_page_in_front_of_them():
     r = send("live", key="why", **C).json(); assert any(r["show"].startswith(fake.LINES[k][2].rstrip(".")) for k in ("now_a", "now_b")) and r["now"]["show"] not in r["show"] and calls("tts")[-1][1] == sarvam.LANGS["hi-IN"]["umpire"]
-    fake.S["say"] = {"sad": "yes"}; assert send("live", key="why", **C).status_code == 503, "he makes jokes, so not on a page where somebody is dying"
-    assert send("live", key="why", **{**C, "read": ""}).status_code == 503
+    fake.S["say"] = {"sad": "yes"}; assert "none" in send("live", key="why", **C).json(), "he makes jokes, so not on a page where somebody is dying"
+    assert "none" in send("live", key="why", **{**C, "read": ""}).json()
 
 def test_the_wicket_question_names_all_three():
     cues = ["The doors", "Behind the door", "The voice"]; r = send("live", key="wicket", cues=cues, **C).json(); at = [r["show"].index(c) for c in cues]

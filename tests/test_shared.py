@@ -1,5 +1,6 @@
 """The shared formats, the rules of the game, and the things that must never leak."""
 import json, re, shutil, subprocess
+from pathlib import Path
 import pytest
 from helpers import ROOT, web
 
@@ -219,10 +220,28 @@ def test_the_microphone_opens_only_when_they_press_it():
         page.wait_for_function("document.querySelector('iframe').contentDocument.body.dataset.screen === 'umpire'"); page.wait_for_timeout(3500); assert page.evaluate("opened") == 0, "the demo's umpire asked, and nobody pressed"
         assert not page.mistakes, page.mistakes
 
+def test_the_resolution_goes_into_their_own_calendar(tmp_path):
+    from browser import URL, browser
+    for size in ((1280, 640), (390, 780)):
+        with browser(*size) as page:
+            page.goto(URL + "?fake#home"); page.wait_for_selector("[data-resolve]"); page.click("[data-resolve]"); assert page.is_visible("dialog.resolve") and page.evaluate("(d => d.scrollWidth <= d.clientWidth)(document.querySelector('dialog.resolve'))")
+            page.fill("[type=time]", "07:15"); page.check(".resolve [type=checkbox]"); link = page.get_attribute("[data-google]", "href"); assert "calendar.google.com" in link and "BYDAY%3DMO" in link and "T071500" in link
+            with page.expect_download() as got: page.click("[data-file]")
+            text = Path(got.value.path()).read_bytes().decode(); assert got.value.suggested_filename.endswith(".ics") and text.startswith("BEGIN:VCALENDAR\r\n") and "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=" in text and "T071500" in text and "BEGIN:VALARM" in text and all(len(l.encode()) <= 75 for l in text.split("\r\n"))
+            page.keyboard.press("Escape"); assert not page.locator("dialog.resolve").count()
+            day = page.evaluate("import('/core/resolve.js').then(m => { const at = (...d) => m.plan({ now: new Date(...d), title: 'पोन्नियिन; सेल्वन' }); return [at(2026, 11, 29, 20).from, at(2026, 11, 29, 20).last, at(2027, 4, 1).last, m.plan({ now: new Date(2027, 0, 1), week: true }).from, m.file(at(2026, 11, 31)).includes('पोन्नियिन\\\\;'), m.year(new Date(2026, 11, 29)), m.year(new Date(2027, 1, 1))]; })")
+            assert day == ["20261230T210000", "20271231T235900", "20271231T235900", "20270104T210000", True, 2027, 2027], day
+            page.evaluate("game.go('innings')"); page.wait_for_selector(".innings [data-resolve]"); page.click(".innings [data-resolve]"); page.go_back(); page.wait_for_function("!document.querySelector('dialog.resolve')"); assert not page.mistakes, page.mistakes
+
+def test_a_lost_page_and_a_shared_link():
+    r = web.get("/no-such-page"); assert r.status_code == 404 and "Lost ball" in r.text and "/#home" in r.text
+    for path in ("/welcome/", "/index.html"): assert 'property="og:image" content="https://' in web.get(path).text
+    assert web.get("/share.jpg").content[:2] == b"\xff\xd8"; assert "Without Sarvam there is no game" in web.get("/welcome/").text
+
 def test_the_demo():
     """It is the real game: the same screens, with one line under them. They leave, somebody phones, and the story goes on. Nothing of it is in the reader's own memory."""
     from browser import URL, browser
-    book = json.loads((ROOT / "shared/demo.json").read_text(encoding="utf-8")); assert [p["page"] for p in book["pages"]] == [2, 4, 6, 8, 10] and len(book["pages"][-1]["stumps"]) == 3 and web.get("/api/books/demo").status_code == 404, "it is not on the shelf"
+    book = json.loads((ROOT / "shared/demo.json").read_text(encoding="utf-8")); assert [p["page"] for p in book["pages"]] == [2, 4, 6, 8, 10, 12] and len(book["pages"][-2]["stumps"]) == 3 and web.get("/api/books/demo").status_code == 404, "it is not on the shelf"
     assert "demo" not in (ROOT / "app/screens/umpire.js").read_text(encoding="utf-8") + (ROOT / "app/screens/call.js").read_text(encoding="utf-8") + (ROOT / "app/screens/wicket.js").read_text(encoding="utf-8"), "no screen may play another way in the demo"
     for size in ((1280, 640), (390, 780)):
         with browser(*size) as page:
@@ -234,7 +253,8 @@ def test_the_demo():
             page.click("[data-try]"); on("umpire"); page.wait_for_selector(".strip p:has-text('excuse')"); inside.locator("#excuse").fill("I am sleepy"); inside.locator("#excuse").press("Enter"); inside.locator("[data-do=close]").click(); on("call")
             inside.locator("[data-hang]:enabled").click(); inside.locator("[data-on]").click(); on("crease"); leaf(6); assert page.evaluate("document.querySelector('iframe').contentWindow.game.inn.runs") == 6 and "Here the story goes on" in inside.locator("body").inner_text() and not page.is_visible("[data-try]"), "they left, and are back on the same page"
             turn(8); turn(10); page.wait_for_selector(".strip p:has-text('memory test')"); page.evaluate("document.querySelector('iframe').contentWindow.game.go('wicket', { page: 10 })"); on("wicket"); inside.locator("#memory").fill("a basket full of lost cricket balls, she bowled him out, she took ten wickets"); inside.locator("#memory").press("Enter"); inside.locator(".row [data-on]").click(timeout=20000)
-            on("finish"); assert "you made 13 runs" in inside.locator("body").inner_text() and inside.locator("[data-save]").count() == 0, "there is nothing to save"; inside.locator("[data-home]").click(); page.wait_for_function("document.body.dataset.screen === 'home'")
+            on("crease"); leaf(12); page.wait_for_selector(".strip p:has-text('the page you read')"); inside.locator(".pause [data-show]:has-text('basket')").wait_for(timeout=15000); assert "page 6" in inside.locator(".about").inner_text(), "he tells the best page of the over once more, and it is about the story"
+            inside.locator("[data-on]").click(); page.evaluate("document.querySelector('iframe').contentWindow.game.play('turn')"); page.evaluate("document.querySelector('iframe').contentWindow.game.go('finish')"); on("finish"); assert inside.locator("[data-fight]").is_visible() and "you made 15 runs" in inside.locator("body").inner_text() and inside.locator("[data-save]").count() == 0, "there is nothing to save"; inside.locator("[data-home]").click(); page.wait_for_function("document.body.dataset.screen === 'home'")
             assert page.evaluate("localStorage.getItem('book-cricket')") == before; assert not page.mistakes, page.mistakes
 
 def test_a_voice_is_seen_and_so_is_who_makes_it():

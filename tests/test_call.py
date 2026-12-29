@@ -21,9 +21,9 @@ def test_the_main_person_phones_with_a_voice(story):
     prompts = story["asked"]; assert prompts and all("Tara hears the lock turn" in p and "Who locked the eleventh door?" in p and "lamp" not in p and "found an eleventh door" not in p for p in prompts), "the call is written from the checked note, not from the pages"
 
 def test_what_is_not_on_the_pages_is_never_said(story, monkeypatch):
-    fake.S["ahead"] = .9; assert send("call", **C).status_code == 503, "a line that tells more than they have read is refused"
-    fake.S["ahead"] = .05; story["who"] = "Ravi"; assert send("call", **C).status_code == 503, "a name from our example is not a person in this book"
-    story["who"] = "Tara"; monkeypatch.setattr(sarvam, "are_stated", lambda ideas, pages: [False]); assert send("call", **C).status_code == 503, "a moment that never happened"
+    fake.S["ahead"] = .9; assert "none" in send("call", **C).json(), "a line that tells more than they have read is refused"
+    fake.S["ahead"] = .05; story["who"] = "Ravi"; assert "none" in send("call", **C).json(), "a name from our example is not a person in this book"
+    story["who"] = "Tara"; monkeypatch.setattr(sarvam, "are_stated", lambda ideas, pages: [False]); assert "none" in send("call", **C).json(), "a moment that never happened"
     assert send("call", **{**C, "read": " "}).status_code == 422
 
 def test_a_book_on_our_shelf_needs_no_note(story, monkeypatch):
@@ -94,7 +94,7 @@ def test_an_added_book_decides_by_itself_who_phones(monkeypatch):
 def test_a_caller_never_makes_up_a_page_number(story, monkeypatch):
     global LINE
     real = LINE; LINE = "Hello? The lock just turned! Who is there? I am waiting on page 23."
-    try: assert send("call", **C).status_code == 503
+    try: assert "none" in send("call", **C).json()
     finally: LINE = real
 
 def test_everybody_in_an_added_book_keeps_their_voice(monkeypatch):
