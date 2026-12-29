@@ -3,10 +3,15 @@
 const N = 72, RING = Array.from({ length: N }, (_, i) => ({ a: i / N * 2 * Math.PI, k: .35 + .65 * Math.abs(Math.sin(i * 1.9) * .55 + Math.sin(i * .53 + 1) * .45), c: (Math.sin(i / N * 2 * Math.PI) + 1) * 50 }));
 import { cartoon } from "../core/cartoon.js";
 import { cardOf, meet } from "./selection.js";
+import { NAMES } from "../core/words.js";
 
-const START = [["Scare me a little", "Something scary, but not too long"], ["Make me laugh", "I want to laugh"], ["Only ten minutes", "I only have ten minutes"], ["Surprise me", "Surprise me"]];      // for those who don't know what to say
+const START = [["Scare me a little", "Something scary, but not too long"], ["Make me laugh", "I want to laugh"], ["Only ten minutes", "I only have ten minutes"], ["Surprise me", "Surprise me"]];      // for those who don't know what to say, in English. The other languages have them in voice/hosts.json
+/* The language in which Sarvam and the books talk. It is chosen when somebody presses Talk, and after that it follows what they say. show.lang is the one of now, and state.talks remembers it for the next time */
+export const langs = game => Object.keys(game.api.speaks).sort((a, b) => (b === "hi-IN") - (a === "hi-IN") || (b === "en-IN") - (a === "en-IN"));
+export const own = (game, code) => NAMES[code] || game.api.speaks[code] || "English";      // "ગુજરાતી"
+export const spoken = game => { const { state, api } = game; return api.speaks[state.talks] ? state.talks : api.speaks[state.lang] ? state.lang : "en-IN"; };
 export default function talk(el, game) {
-  const { art, api, mic, sound, state } = game, show = (game.show = { said: [], lang: state.lang, before: [] }); let gone = false, turn = 0, level = 0, face = "idle", raf = 0, loud = 0, books = [], hmm = [], asks = 0; const shelf = everyBook(game).then(all => (books = all));
+  const { art, api, mic, sound, state } = game, show = (game.show = { said: [], lang: spoken(game), asked: "", before: [] }); let gone = false, turn = 0, level = 0, face = "idle", raf = 0, loud = 0, books = [], hmm = [], asks = 0, chosen = false, wishes = null; const shelf = everyBook(game).then(all => (books = all));
   el.innerHTML = `<div class="talk"><style>
     .talk { min-height: 100%; display: flex; flex-direction: column; color: #fff; } .talk main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(20px, 2vh); padding: 8px var(--side) 26px; text-align: center; }
     .talk h1 { margin: 0; font: 800 min(7.6vw, 7vh, 62px)/1.05 var(--title); letter-spacing: -.04em; } .talk h1:focus { outline: none; }
@@ -20,17 +25,22 @@ export default function talk(el, game) {
     .talk .now { min-height: 42px; } .talk .now:empty { min-height: 0; } .talk .pill { display: inline-block; background: var(--mint, #8FE3BE); color: var(--ink); border-radius: 99px; padding: 8px 20px; font: 800 17px/1.2 var(--ui); }
     .talk [data-words] { margin: 0; max-width: 24em; min-height: 2.5em; font: 700 min(5.4vw, 3.3vh, 30px)/1.26 var(--title); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; } .talk [data-en] { margin: 0; max-width: 40em; color: #BFE6D2; font-size: 17px; } .talk [data-en]:empty { display: none; }
     .talk .two { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px; } .talk .two button { width: min(310px, 86vw); text-align: left; background: #fff; color: var(--ink); border: 4px solid #03150d; border-radius: 20px; box-shadow: 0 8px 0 #03150d; padding: 10px 18px 12px; font: 600 15.5px/1.3 var(--ui); } .talk .two b { display: block; font: 800 20px/1.15 var(--title); } .talk .two .hot { background: var(--ball); color: #fff; } .talk .two button:active { transform: translateY(5px); box-shadow: 0 3px 0 #03150d; } .talk .two button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
-    .talk form { display: flex; gap: 10px; width: min(560px, 100%); } .talk form input { flex: 1; min-width: 0; min-height: 52px; border: 3px solid #03150d; border-radius: 14px; padding: 0 16px; font: 600 18px var(--ui); } .talk form .btn { margin: 0; min-height: 52px; }
+    .talk form { display: flex; gap: 10px; width: min(640px, 100%); } .talk form input { flex: 1; min-width: 0; min-height: 52px; border: 3px solid #03150d; border-radius: 14px; padding: 0 16px; font: 600 18px var(--ui); } .talk form .btn { margin: 0; min-height: 52px; }
     .talk .found { display: flex; align-items: center; gap: 30px; text-align: left; } .talk .found .cover { width: min(150px, 30vw); flex: none; } .talk .found .go { display: grid; gap: 12px; justify-items: start; } .talk [hidden] { display: none !important; }
+    .talk .which { display: none; } .talk.choosing .which { display: block; width: min(760px, 100%); } .talk.choosing :is(.stage, .now, .you, [data-words], [data-en], [data-more], form, .tongue) { display: none; }
+    .talk .which h2 { margin: 0; font: 800 min(6.4vw, 30px)/1.15 var(--title); letter-spacing: -.02em; } .talk .which p { margin: 8px auto 24px; color: #BFE6D2; font: 500 16px/1.4 var(--ui); text-wrap: balance; } .talk .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .talk .langs button { flex: 0 1 156px; min-height: 68px; border: 3px solid #03150d; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: 0 6px 0 #03150d; padding: 8px 10px; display: grid; align-content: center; justify-items: center; gap: 1px; transition: transform .12s, box-shadow .12s; } .talk .langs b { font: 800 21px/1.25 "Funnel Display", "Indic", sans-serif; } .talk .langs small { font: 600 14px/1.2 var(--ui); color: var(--ink-soft); } .talk .langs [aria-pressed=true] { background: #FFD45E; } .talk .langs button:active { transform: translateY(4px); box-shadow: 0 2px 0 #03150d; } .talk .langs button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; } @media (hover: hover) { .talk .langs button:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #03150d; } }
+    .talk .tongue { flex: none; border: 2.5px solid #8FE3BE88; border-radius: 14px; background: #ffffff14; color: #fff; padding: 0 18px; font: 700 16.5px/1.2 "Funnel Display", "Indic", sans-serif; } .talk .tongue:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
     @media (max-height: 760px) and (min-width: 761px) { .talk.small h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; } .talk form input, .talk form .btn { min-height: 44px; } }
-    @media (max-width: 760px) { .talk.small h1 { display: none; } .talk main { justify-content: flex-start; gap: 12px; padding-top: 14px; } .talk .orb { width: 62vw; } .talk.small .orb { width: 34vw; } .talk .stage { gap: 4vw; } .talk .pals { gap: 2px; } .talk .pals svg.toon { height: 118px; } .talk .pals button { max-width: 27vw; font-size: 13px; } .talk .two { flex-wrap: nowrap; gap: 10px; width: 100%; } .talk .two button { width: 50%; padding: 9px 12px; font-size: 13.5px; } .talk .two b { font-size: 16.5px; } .talk [data-en] { font-size: 15.5px; } }
+    @media (max-width: 760px) { .talk.small h1 { display: none; } .talk main { justify-content: flex-start; gap: 12px; padding-top: 14px; } .talk .orb { width: 50vw; } .talk.small .orb { width: 34vw; } .talk .stage { gap: 4vw; } .talk .pals { gap: 2px; } .talk .pals svg.toon { height: 118px; } .talk .pals button { max-width: 27vw; font-size: 13px; } .talk .tongue { padding: 0 11px; font-size: 15px; } .talk form { gap: 7px; } .talk form .btn { padding: 8px 14px; } .talk .langs { gap: 9px; } .talk .langs button { flex: 0 1 calc(33.3% - 6px); min-height: 62px; padding: 6px 4px; } .talk .langs b { font-size: 18px; } .talk .which p { margin: 6px auto 16px; font-size: 15px; } .talk .two { flex-wrap: nowrap; gap: 10px; width: 100%; } .talk .two button { width: 50%; padding: 9px 12px; font-size: 13.5px; } .talk .two b { font-size: 16.5px; } .talk [data-en] { font-size: 15.5px; } }
     @media (prefers-reduced-motion: reduce) { .talk [data-mic] { transition: none; } }
   </style><header></header><main>
     <h1 class="thick" tabindex="-1">Talk to the <i>Book Specialist</i></h1>
+    <div class="which" data-which></div>
     <div class="stage"><div class="orb"><svg class="ring" viewBox="-200 -200 400 400" aria-hidden="true">${RING.map(r => `<line/>`).join("")}</svg><button type="button" data-mic aria-label="Start talking">${art.mic(90)}</button></div><div class="pals" data-pals></div></div>
     <div class="now" data-now aria-live="polite"></div><p class="you" data-you></p><p data-words aria-live="polite"></p><p data-en></p>
     <div data-more></div>
-    <form data-type><input name="said" maxlength="280" autocomplete="off" aria-label="Type what you feel like reading" placeholder="${mic.ok ? "Or type it here" : "Something funny and short..."}"><button type="submit" class="btn">Send</button></form></main></div>`;
+    <form data-type><button type="button" class="tongue" data-langs></button><input name="said" maxlength="280" autocomplete="off" aria-label="Type what you feel like reading" placeholder="${mic.ok ? "Or type it here" : "Something funny and short..."}"><button type="submit" class="btn">Send</button></form></main></div>`;
   const $ = s => el.querySelector(s), box = $(".talk"), lines = [...el.querySelectorAll(".ring line")];
 
   /* the waves: they listen with the reader and move with the voice of Sarvam */
@@ -59,12 +69,12 @@ export default function talk(el, game) {
   async function ask(more, audio) {
     const mine = ++turn; mic.stop(); look("think"); $("[data-more]").innerHTML = ""; let filler = null;
     if (asks++ >= 0 && hmm.length) { const h = hmm[asks % hmm.length]; filler = (async () => { await new Promise(r => setTimeout(r, 250)); if (mine === turn && !gone && h.audio) await sound.say(h); })(); }      // he makes a sound at once, like somebody who thinks
-    let r; try { if (!books.length) await shelf; r = await api.show("talk", { lang: show.lang, books: books.map(forTalk), before: show.before.slice(-10), ...more }, audio); }
+    let r; try { if (!books.length) await shelf; r = await api.show("talk", { lang: show.lang, asked_in: show.asked, books: books.map(forTalk), before: show.before.slice(-10), ...more }, audio); }
     catch (e) { if (mine !== turn || gone) return; look("idle"); return e.status === 422 ? say("I didn't hear anything.", "Tap the microphone and try again.") : say("The line is bad.", "Please try again in a moment."); }
     if (mine !== turn || gone) return;
     if (r.verdict === "serious") { look("idle"); const l = game.line("presenter_serious"); sound.hush(.5); $("form").hidden = true; $("[data-more]").innerHTML = `<div class="two"><button type="button" class="btn" data-home>Close</button></div>`; return say(l.en || l.show); }      // no show and no jokes now
     if (r.heard) { show.said.push(heard(r)); show.before.push("Reader: " + heard(r)); }
-    if (r.lang && api.speaks[r.lang]) show.lang = r.lang; const text = r.line.en || r.line.show, about = books.find(b => b.id === r.book)?.title; show.before.push("Specialist: " + text + (about && !text.includes(about) ? ` (${about})` : ""));
+    if (r.lang && api.speaks[r.lang]) { show.asked = r.asked_in || ""; if (r.lang !== show.lang) turnTo(r.lang); } const text = r.line.en || r.line.show, about = books.find(b => b.id === r.book)?.title; show.before.push("Specialist: " + text + (about && !text.includes(about) ? ` (${about})` : ""));
     const voice = r.line.voice ? api.showVoice(r.line.voice) : null; if (r.heard && !more.decide) you(r.heard); pals(r.next === "pick" ? [] : r.books || []); const [audioOf] = await Promise.all([voice, filler]); if (mine !== turn || gone) return;
     say(r.line.show, r.line.en); look(audioOf ? "speak" : "idle"); if (["talk", "choose"].includes(r.next)) choice(); if (r.next === "pick") found(r.book); if (r.next === "bye") starters();
     await sound.say({ ...r.line, audio: audioOf }); if (mine !== turn || gone) return; look("idle"); if (r.next === "fight") { show.ready = true; return game.go("selection"); }
@@ -73,21 +83,36 @@ export default function talk(el, game) {
   const choice = () => { if (matchMedia("(max-width: 760px)").matches) scrollTo(0, 0); box.classList.add("small"); $("[data-more]").innerHTML = `<div class="two"><button type="button" data-decide><b>Let the specialist decide</b>One book, chosen for you</button><button type="button" class="hot" data-fight><b>Let the books convince me</b>They argue, you throw them out</button></div>`; };
   function found(id) { const b = books.find(b => b.id === id); if (!b) return choice(); box.classList.add("small"); $("[data-more]").innerHTML = `<div class="found"><div class="cover">${art.cover(b, 200)}</div><div class="go"><b style="font:800 28px/1.1 var(--title)">${art.esc(b.title)}</b><button type="button" class="btn red" data-read="${art.esc(b.id)}">Start reading</button><button type="button" class="btn" data-fight>Let the others argue</button></div></div>`; }
 
-  const starters = () => { $("[data-more]").innerHTML = `<div class="chips">${START.map(([word], i) => `<button type="button" data-start-with="${i}">${word}</button>`).join("")}</div>`; };
-  const tell = said => { sound.hush(.1); you(said); say(""); ask({ said }); };
+  const starters = () => { const some = wishes || START.map(([show]) => ({ show, en: "" })); $("[data-more]").innerHTML = `<div class="chips">${some.map((w, i) => `<button type="button" data-start-with="${i}">${art.esc(w.show)}</button>`).join("")}</div>`; };
+  const tell = (said, more = {}) => { sound.hush(.1); you(said); say(""); ask({ said, ...more }); };
   el.onsubmit = e => { e.preventDefault(); const f = e.target.said, said = f.value.trim(); if (!said || face === "think") return; f.value = ""; tell(said); };
   el.onclick = e => {
     const b = e.target.closest("button"); if (!b) return; if ("home" in b.dataset) return game.go("home");
     if ("mic" in b.dataset) { if (face === "hear") return mic.done(); if (face !== "think") listen(); }
-    if (b.dataset.startWith) tell(START[b.dataset.startWith][1]); if (b.dataset.pal && face !== "think") tell(`Tell me more about ${b.dataset.pal}`);
+    if (b.dataset.startWith) wishes ? tell(wishes[b.dataset.startWith].show, { keep: true }) : tell(START[b.dataset.startWith][1], { keep: true }); if (b.dataset.pal && face !== "think") tell(`Tell me more about ${b.dataset.pal}`, { keep: true });
+    if (b.dataset.lang) return choose(b.dataset.lang); if ("langs" in b.dataset) return which();
     if ("decide" in b.dataset) { sound.hush(.1); you(""); ask({ said: "Please choose one for me.", decide: true, keep: true }); }
     if ("fight" in b.dataset) { show.ready = true; game.go("selection"); }
     if (b.dataset.read) read(game, books.find(x => x.id === b.dataset.read), text => say(text));
   };
-  look("idle"); say("What do you feel like reading?", mic.ok ? "Tap the microphone and just talk, in any Indian language." : "Tell me your mood, and I'll find the book."); if (!mic.ok) $("form input").focus(); draw(0);
-  starters();
-  /* he says hello, and his little words are fetched now, so that they are there when he needs them. The microphone stays closed until they press it */
-  api.showHello(show.lang).then(async h => { const mine = turn, a = await api.showVoice(h.hello.voice); h.hmm.forEach(async x => { x.audio = await api.showVoice(x.voice); if (x.audio) hmm.push(x); }); if (gone || mine !== turn || turn) return; say(h.hello.show, h.hello.en || (mic.ok ? "Tap the microphone and just talk, in any Indian language." : "")); if (a) { look("speak"); await sound.say({ ...h.hello, audio: a }); if (!gone && !turn) look("idle"); } }, () => {});
+  /* first the language. The answer always comes in the one they talk in, so this is only how it begins */
+  function which() {
+    turn++; chosen = false; mic.stop(); sound.hush(.2); look("idle"); box.classList.add("choosing"); $("[data-more]").innerHTML = "";
+    $("[data-which]").innerHTML = `<h2>Which language do you want to talk in?</h2><p>The answer comes in the language you talk in. You can switch at any time: just say it.</p><div class="langs">${langs(game).map(c => `<button type="button" data-lang="${c}" aria-pressed="${c === show.lang}" lang="${c.slice(0, 2)}"><b>${own(game, c)}</b>${c === "en-IN" ? "" : `<small>${art.esc(api.speaks[c])}</small>`}</button>`).join("")}</div>`;
+  }
+  const pill = () => { $("[data-langs]").innerHTML = `${own(game, show.lang)} <span aria-hidden="true">▾</span>`; $("[data-langs]").setAttribute("aria-label", `Talking in ${api.speaks[show.lang] || "English"}. Change the language`); };
+  /* its little sounds and wishes are fetched now, so that they are there when somebody needs them */
+  function turnTo(lang) {
+    show.lang = lang; state.talks = lang; game.save(); hmm = []; pill();
+    return api.showHello(lang).then(h => { if (gone || show.lang !== lang) return null; wishes = h.wishes; h.hmm.forEach(async x => { x.audio = await api.showVoice(x.voice); if (x.audio && show.lang === lang) hmm.push(x); }); return h; }, () => null);
+  }
+  /* he says hello in it. The microphone stays closed until they press it */
+  async function choose(lang) {
+    const mine = ++turn; chosen = true; box.classList.remove("choosing"); show.before = []; wishes = null; look("idle"); you(""); pals([]); say("What do you feel like reading?", mic.ok ? "Tap the microphone and just talk." : "Tell me your mood, and I'll find the book."); starters(); $("[data-mic]").focus({ preventScroll: true });
+    const h = await turnTo(lang); if (!h || gone || mine !== turn) return; const tap = mic.ok ? "Tap the microphone and just talk." : ""; say(h.hello.show, [h.hello.en, tap].filter(Boolean).join(" ")); starters();
+    const audio = await api.showVoice(h.hello.voice); if (audio && !gone && mine === turn) { look("speak"); await sound.say({ ...h.hello, audio }); if (!gone && mine === turn) look("idle"); }
+  }
+  which(); draw(0);
   return () => { gone = true; turn++; cancelAnimationFrame(raf); el.onclick = el.onsubmit = null; sound.hush(.2); };
 }
 

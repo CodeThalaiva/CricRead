@@ -6,6 +6,7 @@ export const fresh = () => ({
   name: "",                        // what the commentator calls them
   speak: null,                     // what they picked on the umpire's page: { pick: "hinglish", "book" or a code, lang: the code it gave }. core/words.js
   lang: "hi-IN",                   // language of the commentary. The umpire answers in whatever language they speak.
+  talks: "",                       // the language in which they last talked with the Book Specialist and the books
   box: "sports",                   // the commentator: "sports" or "shayari"
   paper: "day", size: 21,          // "day", "evening" or "night", and the text size in pixels
   sized: false,                    // true once they have chosen a size. Until then the text is as big as the book allows
