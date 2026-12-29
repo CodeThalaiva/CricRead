@@ -5,7 +5,7 @@ import { fake } from "./fake.js";
 import * as mybooks from "./mybooks.js";
 
 const params = new URLSearchParams(location.search);
-async function read(r) { if (r.ok) return r.json(); const why = await r.json().catch(() => ({})); throw Object.assign(new Error(why.detail || "Something went wrong"), { status: r.status }); }
+async function read(r) { if (r.ok) { const got = await r.json(); if (got?.none) throw new Error(got.none); return got; } const why = await r.json().catch(() => ({})); throw Object.assign(new Error(why.detail || "Something went wrong"), { status: r.status }); }
 const get = url => fetch(url).then(read);
 function send(path, data, audio, ms = 20000) {
   const form = new FormData(); form.append("data", JSON.stringify(data)); if (audio) form.append("audio", audio, "say");

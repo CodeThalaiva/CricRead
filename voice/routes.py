@@ -88,6 +88,10 @@ def guard(request: Request, limit: int = 300, window: int = 600):
     if len(q) > limit:
         raise HTTPException(429, "Too many calls. Try again in a few minutes.")
 
+def nothing(why: str) -> dict:
+    """Sarvam has answered, and what it wrote did not pass the checks. That is no failure, so it is no error: the app plays a prepared line."""
+    return {"none": why}
+
 def with_voice(line: dict, lang: str, role: str, pace: float = 0, free: bool = False) -> dict:
     line = {**line, "lang": lang, **({"en": ""} if lang == "en-IN" else {})}      # English needs no English under it
     if "audio" in line:
@@ -137,7 +141,7 @@ def line(request: Request, data: str = Form()):
             pace = sarvam.PACE.get(a.box, 1.0) + (-.05 if calm else .05 if a.hit == 6 else 0)      # a sad page is told slower, and a six a little faster
             answer = reply and sarvam.recording.submit(with_voice, reply, a.lang, "soft" if calm else "friend")
             return {**with_voice(got, a.lang, a.box, round(pace, 2)), "reply": answer.result() if answer else None}
-    raise HTTPException(503, "The line was not good enough, use the prepared one")
+    return nothing("The line was not good enough, use the prepared one")
 
 @router.post("/live")
 def live(request: Request, data: str = Form()):
@@ -147,7 +151,7 @@ def live(request: Request, data: str = Form()):
     if a.key == "why":                                     # the umpire asks why they are leaving, and puts the last page in front of them. now: another sentence like that, for his answer
         got = stands(a)
         if not got:
-            raise HTTPException(503, "Nothing good to say about this page, use the prepared one")
+            return nothing("Nothing good to say about this page, use the prepared one")
         first, *more = got["lines"]
         return {**with_voice(joined([{k: v.rstrip(" .!।") for k, v in first.items()}, unheard(request, P.AND_WHY)], a.lang), a.lang, "umpire"), "now": more[0] if more else None}
     if a.key not in P.MOMENTS:
@@ -304,7 +308,7 @@ def call(request: Request, data: str = Form()):
         raise HTTPException(422, "call needs read")
     got = sarvam.phone(a.read, a.lang, a.names, a.name, a.caller and a.caller.model_dump()) or sarvam.phone(a.read, a.lang, a.names, a.name)      # it rings long enough for a second try
     if not got:
-        raise HTTPException(503, "The call was not good enough, use the prepared one")
+        return nothing("The call was not good enough, use the prepared one")
     return {"who": got["who"], "line": with_voice(got["line"], a.lang, got["role"])}
 
 @router.post("/new_ball")

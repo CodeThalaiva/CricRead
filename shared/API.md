@@ -37,7 +37,7 @@ All are `POST /api/<name>` with a form. The form has one field, `data`, which is
 
 - `show` is what we print (Hindi in Roman letters), `speak` is what the voice reads (Hindi in its own script), `en` is the English meaning.
 - `audio` is an MP3 in base64. It can be missing. Then the line is only shown, and `sound.say(line)` waits as long as somebody needs to read it. The browser's own voice never speaks: one robot spoils the whole stadium.
-- `line` and `live` answer 503 when the live line wasn't good enough. Then use the line that came with the page, or a prepared one. `game.either(...)` does that by itself.
+- `line`, `live` and `call` answer `{"none": "why"}` when what Sarvam wrote wasn't good enough. `api.js` turns that into a rejected promise. Then use the line that came with the page, or a prepared one. `game.either(...)` does that by itself.
 
 **`umpire` returns**
 
@@ -60,7 +60,6 @@ Any error code, or no answer in time, means **bad light**. It is never a pass an
 | 422 | Something was missing, or nothing was heard. The reason is in `detail` |
 | 429 | More than 300 calls in ten minutes from one address |
 | 500 | Sarvam failed |
-| 503 | The live line was not good enough. Use the prepared one |
 
 ## 2. Calls about books
 

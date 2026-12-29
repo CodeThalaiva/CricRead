@@ -86,7 +86,7 @@ ONLY_HEARD = {"as-IN": "Assamese", "ur-IN": "Urdu", "ne-IN": "Nepali", "kok-IN":
 
 SAFE, CLOSE = 0.45, 0.30   # a stump is safe from 0.45, and umpire's call from 0.30. Measured with voice/try_memories.py: wrong answers score 0.17 or less
 SERIOUS = 0.20             # above this there are no jokes. Measured on 80 excuses: serious ones score 0.30 or more, nearly all others 0.12 or less
-CHARS_A_DAY = 60_000       # about Rs 120 of Bulbul a day. After that only what is recorded already can be heard, and the rest is text.
+CHARS_A_DAY = int(os.environ.get("VOICE_CHARS_A_DAY") or 150_000)      # about Rs 300 of Bulbul a day at most. After that only what is recorded already can be heard, and the rest is text. A setting on Render changes it without a new version
 
 def lang_name(code: str) -> str:
     return LANGS[code]["name"] if code in LANGS else ONLY_HEARD.get(code, "Hindi")

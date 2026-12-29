@@ -16,7 +16,7 @@ for kind, ending in (("text/javascript", ".js"), ("text/css", ".css"), ("image/s
     mimetypes.add_type(kind, ending)
 
 ROOT = Path(__file__).resolve().parent
-app = FastAPI(title="Book cricket")
+app = FastAPI(title="CricRead", description="The server of CricRead. The contract is shared/API.md.")
 app.include_router(voice, prefix="/api")
 app.include_router(books, prefix="/api")
 app.include_router(accounts, prefix="/api")
