@@ -103,6 +103,10 @@ def hear(audio: bytes, mime: str, names: list[str]) -> dict:
             return ""
     return {"heard": (quietly("translit") or said) if lang == "hi-IN" else said, "heard_en": "" if lang == "en-IN" else quietly("translate"), "lang": lang}
 
+def language_of(text: str) -> str:
+    """The language that its letters give away. "" for Roman letters, which can be anything."""
+    return next((lang for lang, own in OWN.items() if re.search(f"[{own}]", text)), "")
+
 def language(text: str) -> str:
     """For typed answers. Returns "" when it can't tell."""
     try:

@@ -208,7 +208,8 @@ A **book** is `{id, title, author, lang, about, pages, text}`. `text`: the first
 | `rank` | `books` (60 at most), `wish`, `most` | `ids`: who comes on the stage. The last one doesn't fit the wish, on purpose |
 | `act` | `stage` (`open`, `middle`, `final`, `end`), `cards`, `out` (just thrown out), `wish`, `answer`, `said` (what the reader shouted), `before`, `win`, `lang` | `lines`: `[{id, show, en, lang, voice}]`, `ask`: `{q, a, b, q_en, a_en, b_en, voice}` or null, `live` |
 | `leave` | `cards`, `said` (all they have said so far, in English), `stay` | `ids`: who goes home |
-| `talk` | `books`, `said` or audio, `before`, `lang`, `decide` | `heard`, `heard_en`, `lang`, `verdict`, `next` (`talk`, `choose`, `pick`, `fight`, `bye`), `book`, `line`. When `verdict` is `serious` there is no line and no show |
+| `talk` | `books`, `said` or audio, `before`, `lang`, `decide` | `heard`, `heard_en`, `lang`, `verdict`, `next` (`talk`, `choose`, `pick`, `fight`, `bye`), `book`, `books` (everybody he named), `line`. When `verdict` is `serious` there is no line and no show |
+| `GET /api/show/hello?lang=` | | `hello`, and `hmm`: three little words for while he thinks. Hindi or English |
 | `GET /api/show/voice/{voice}` | | `{audio}`, or null. Only a line that was written here has one, so nobody can use our key to read out their own text |
 
 `python start.py -m voice.show` casts new books of our own shelf into `voice/cast.json`. Read the file afterwards.

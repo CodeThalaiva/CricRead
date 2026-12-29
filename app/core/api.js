@@ -51,6 +51,7 @@ export const api = {
   presenter: (ctx, audio) => (api.live ? send("presenter", ctx, audio, 30000) : fake.presenter(ctx)),
   /* Selection Day. These also answer without a key, from the lines on the books' own cards. voice/show.py */
   show: (what, ctx, audio) => send("show/" + what, ctx, audio, 25000),      // what: "talk", "cast", "rank", "act" or "leave"
+  showHello: lang => (api.live ? get("/api/show/hello?lang=" + lang) : Promise.reject(new Error("no key"))),      // { hello, hmm }: how the Specialist says hello, and what he says while he thinks
   showVoice: ticket => get("/api/show/voice/" + ticket).then(r => r.audio, () => null),
   stats: () => get("/api/stats"),
   leaders: (runs = 0) => get("/api/account/leaders?runs=" + runs),      // runs: a guest's own, to see where they would be

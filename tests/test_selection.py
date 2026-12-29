@@ -14,6 +14,11 @@ def test_from_the_shelf_to_the_specialist_to_the_winner_and_into_the_book(device
     page.click("[data-answer=a]"); page.wait_for_function(f"{STAGE}.length === 3"); page.wait_for_selector("[data-answer=b]"); page.click("[data-answer=b]"); page.wait_for_selector("[data-win]"); page.wait_for_function(f"{STAGE}.length === 2")
     win = page.get_attribute("[data-win]", "data-win"); page.click("[data-win]"); page.wait_for_selector("[data-read]"); page.wait_for_function(f"{STAGE}.join() === '{win}'"); page.click("[data-read]"); at(page, "crease"); assert page.evaluate("game.book.id") == win
 
+def test_somebody_who_does_not_know_what_to_say_gets_help_and_sees_the_books_he_names(device):
+    page = device(); visit(page); quick(page); page.evaluate("game.go('talk')"); at(page, "talk"); assert page.locator("[data-start-with]").count() == 4
+    page.click("[data-start-with='1']"); page.wait_for_selector("[data-decide]"); assert page.inner_text("[data-you]") == "You: I want to laugh" and page.locator("[data-start-with]").count() == 0
+    page.wait_for_selector("[data-pal] svg.toon"); page.click("[data-pal]"); page.wait_for_function("document.querySelector('[data-you]').textContent.startsWith('You: Tell me more about')"); page.wait_for_selector("[data-decide]"); page.click("[data-decide]"); page.wait_for_selector("[data-read]"); page.click("[data-read]"); at(page, "crease")
+
 def test_the_reader_says_who_may_come(device):
     page = gate(device, 3); assert page.locator("[data-tile]").count() == 11 and page.inner_text("[data-kind=mine]") == "My own 3"
     page.click("[data-kind=mine]"); assert page.locator("[data-tile][aria-pressed=true]").count() == 3; page.click("[data-tile=my-t0]"); page.click("[data-tile=my-t1]"); assert page.is_disabled("[data-start]"), "one book has nobody to argue with"

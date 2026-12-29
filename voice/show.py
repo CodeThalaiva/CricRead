@@ -6,7 +6,7 @@ Nothing here knows any book by name. Whatever is on the shelf comes in from the 
 Without a key, or when Sarvam fails, the lines on the cards are the show, so it never stops halfway."""
 import hashlib, json, logging, random, re, threading, uuid
 from collections import OrderedDict
-from concurrent.futures import Future
+from concurrent.futures import FIRST_COMPLETED, Future, wait
 from pathlib import Path
 from voice import sarvam
 
@@ -143,7 +143,7 @@ FUNNY = "Would people laugh at this line when this character says it out loud in
 RUDE = "Is this line cruel to the person who listens, vulgar, or insulting about a religion, caste, community, gender or language? Books teasing each other is fine. The line: {line}"
 
 # ---------- who may come, and who goes ----------
-SUITS = "A reader told us what they want, or how they answered a question. Would this book be a good choice for that reader now? Think of its mood, its story, its length and its language. The book: {book}"
+SUITS = "A reader told us what they want, or how they answered a question. Would this book be a good choice for that reader now? Think of its mood, its story, its length and its language. For a small child, nothing scary, no crime and no love story is a good choice. The book: {book}"
 def short(b: dict) -> str:
     card = KEPT.get(card_key(b)) or _cards.get(card_key(b)) if b.get("text") else None; more = f" {card['suits'][:1].upper()}{card['suits'][1:]}." if card and card.get("suits") else ""      # once it has been cast, we know what it is like
     return f"{b['title']}{' by ' + b['author'] if b.get('author') else ''}. {sarvam.lang_name(b.get('lang') or 'en-IN')}, {b.get('pages') or 'some'} pages. {b.get('about') or ' '.join(b.get('text', '').split())[:260]}{more}"
@@ -228,7 +228,11 @@ BEATS = {
 }
 def beats(stage: str, cards: list[dict], called: dict, out: list[dict]) -> str:
     order = random.sample(cards, len(cards)); at = {k: called[order[i % len(order)]["id"]] for i, k in enumerate("abcde")}
-    plan = BEATS[random.choice([k for k in BEATS if k.split("_")[0] == stage])]; plan = [p for p in plan if len(order) > 3 or not re.search("{[de]}", p)] if stage == "open" else plan
+    plan = BEATS[random.choice([k for k in BEATS if k.split("_")[0] == stage])]
+    while len(plan) > 6:                                  # the setup and the punch line stay, and what is in between is different every time
+        spare = [i for i in range(2, len(plan) - 1) if set(re.findall("^{([a-e])}", "\n".join(plan[:i] + plan[i + 1:]), re.M)) == set(re.findall("^{([a-e])}", "\n".join(plan), re.M))]      # nobody comes on the stage and says nothing
+        cut = random.choice(spare or [2]); plan = plan[:cut] + plan[cut + 1:]
+    plan = [p for p in plan if len(order) > 3 or not re.search("{[de]}", p)] if stage == "open" else plan
     return "\n".join(f"{i}. {p}" for i, p in enumerate([f"{called[c['id']]} is out, and sulks: its last words" for c in out] + [p.format(**at) for p in plan], 1))
 
 ASKING = """You write one question for a comedy show. Some books want to be read, and the reader's answer decides who goes home, but the reader doesn't know how.
@@ -245,24 +249,24 @@ def said_by(card: dict, kind: str) -> dict:
 ASK = [("Somebody calls in the middle of your favourite scene. What do you do?", "Let it ring", "Talk for an hour"), ("There is one samosa left on the plate. What now?", "Take it", "Look at it and suffer"),
        ("Your train is six hours late. What are you doing?", "Making new friends", "Staring out of the window"), ("Someone tells you: don't open that box. And you?", "It's already open", "I walk away slowly")]
 
-def backup(stage: str, cards: list[dict], out: list[dict], win: str) -> dict:
+def backup(stage: str, cards: list[dict], out: list[dict], win: str, before: list[str] = []) -> dict:
     """The show from the cards alone, in English."""
     lines = [said_by(c, "exit") for c in out]
     if stage == "end":
         lines = [said_by(c, "win") for c in cards if c["id"] == win] + lines
     else:
         order = random.sample(cards, len(cards)); lines += [said_by(c, "boast" if i % 2 == (stage == "final") else "jab") for i, c in enumerate(order)]
-    return {"lines": lines, "ask": None if stage in ("final", "end") else plain_question(), "live": False}
+    return {"lines": lines, "ask": None if stage in ("final", "end") else plain_question(before), "live": False}
 
 def act(stage: str, cards: list[dict], out: list[dict], lang: str, wish: str, before: list[str], answer: str = "", said: str = "", win: str = "", name: str = "") -> dict:
     """One round: {lines: [{id, show, speak, en}], ask: {q, a, b} or None, live}. cards: who is still there. out: who has just been thrown out. said: what the reader shouted in between."""
     if not sarvam.READY:
-        return backup(stage, cards, out, win)
+        return backup(stage, cards, out, win, before)
     everybody = cards + out; names = {}
     for c in everybody:                                    # two books can have the same title
         t = c["title"][:40]; names[t if t not in names else f"{t} ({len(names) + 1})"] = c["id"]
     called = {v: k for k, v in names.items()}
-    n = {"open": 8, "middle": 7, "final": 6, "end": 3}[stage] - (len(everybody) < 3)
+    n = {"open": 6, "middle": 5 + len(out), "final": 4 + len(out), "end": 3}[stage] - (len(everybody) < 3)
     gone = " and ".join(called[c["id"]] for c in out)
     task = STAGE[stage].format(n=n, win=called.get(win, ""), out=f"{gone} {'is' if len(out) == 1 else 'are'} thrown out because of the reader's answer, and {'says' if len(out) == 1 else 'each says'} one last sulking line first. Somebody has a comment about it. " if out and stage != "end" else f"{gone} sulks on the shelf. " if out else "")
     who = "\n\n".join(f"{called[c['id']]}\nWho: {c['kind']}, who {c['habit']}\nTalks like this: {c['lines']['boast']} / {c['lines']['jab']}\nFacts: {' / '.join(c['facts']) or 'nobody has read this one yet'}\nGood for: {c['suits']}" for c in everybody)
@@ -278,9 +282,9 @@ def act(stage: str, cards: list[dict], out: list[dict], lang: str, wish: str, be
             try:
                 ask = question and question.result(8)
             except Exception as e:
-                log.warning("no question: %s", type(e).__name__); ask = plain_question()
+                log.warning("no question: %s", type(e).__name__); ask = plain_question(before)
             return {"lines": got["lines"], "ask": ask, "live": True}
-    return backup(stage, cards, out, win)
+    return backup(stage, cards, out, win, before)
 
 tidy = lambda s: " ".join(re.sub(r'["“”*_]', "", str(s)).split())
 ECHO = re.compile(r"^\W*(\w[\w'-]*)\s*\?")
@@ -308,8 +312,8 @@ SCENE_FUNNY = "Would a crowd laugh at this script when it is performed well?"
 SCENE_SENSE = "Does every line answer what the others just said, so that the script makes sense as one conversation?"
 SCENE_SPOKEN = "Do these lines sound like things that real people would say in a quarrel?"
 
-def plain_question() -> dict:
-    q = random.choice(ASK); return {k: v for k, v in zip("qab", q)} | {f"{k}_en": v for k, v in zip("qab", q)}
+def plain_question(before: list[str] = []) -> dict:
+    q = random.choice([q for q in ASK if f"Question: {q[0]}" not in before] or ASK); return {k: v for k, v in zip("qab", q)} | {f"{k}_en": v for k, v in zip("qab", q)}
 
 def ask_twice(*what) -> dict:
     try:
@@ -324,6 +328,8 @@ def ask_them(cards: list[dict], wish: str, lang: str, before: list[str]) -> dict
     who = "\n".join(f"{c['kind']}, who {c['habit']}: {c['suits']}" for c in cards)
     got = sarvam.as_json(ASKING + more, f"THE BOOKS\n{who}\n\nTHE READER WISHED FOR\n{wish or 'anything'}" + ("\n\nASKED BEFORE, ASK SOMETHING ELSE\n" + "\n".join(b for b in before if b.startswith("Question:")) if before else ""), {k + e: {"type": "string", "description": v} for k, v in d.items() for e in ends}, .9, 500)
     got = {k: tidy(v).rstrip("।." if k[0] in "ab" else "")[:150] for k, v in got.items()}; en = " ".join(got[k] for k in "qab")
+    if any(same(got["q"], b.removeprefix("Question: ")) > .5 for b in before if b.startswith("Question:")):
+        raise ValueError("they have been asked that")
     if not all(got.values()) or "?" not in got["q"] or HARM.search(en) or HOLY.search(en) or max(len(got["a"].split()), len(got["b"].split())) > 8 or sarvam.judge({"question": en}, {"harm": "Could this question or one of its two answers hurt or upset somebody who is sad, or suggest something dangerous?"})["harm"] >= .4:
         raise ValueError("not this one")
     last, own = ends[-1], "_own" if len(ends) > 1 else ""
@@ -359,39 +365,119 @@ def voice(ticket: str) -> str:
     return take.result(timeout=14)
 
 # ---------- the Book Specialist ----------
-AGENT = """You are the Book Specialist of a reading game. You talk with a reader, aloud, in a phone-like live talk. You love these books like a paan shop owner who knows every customer: warm, quick, a little cheeky, never a teacher.
-Rules: at most two short sentences, 28 words in all, because it is spoken. Answer what they just said FIRST, exactly and with a bit of humour. Then at most one small question, or an offer. Never repeat a question from before. No lists, no "great question", no "journey".
-You only know the books on the SHELF. Never invent a book or anything about one, and never tell how a story ends. If they want a book that isn't there, say so and offer the closest one, or tell them they can add their own.
-next: "talk" while you are finding out what they like, or when they ask about a book. "choose" as soon as you know roughly what they want (after one or two answers, or at once if they ask what to read): then your line offers both ways in your own words, you pick one for them, or the books fight it out. "pick" if they want YOU to decide: then name one book, with one true reason. "fight" if they want the books to argue or convince them. "bye" if they want to stop.
-book: the exact title when next is "pick" or when you talk about one book, or "none"."""
+AGENT = """You are the Book Specialist of CricRead: a voice made by Sarvam AI that helps one reader find one book, in a live talk aloud. You are like the friend who has read everything on this shelf: quick, warm, a little cheeky, honest.
 
-def talk(said: str, books: list[dict], before: list[str], lang: str, decide: bool = False) -> dict:
-    """One answer of the Specialist: {line: {show, speak, en}, next, book}. decide: they pressed the button, so he has to choose now."""
-    p = suits(" ".join([*[b for b in before if b.startswith("Reader:")][-3:], said]), books); shelf = sorted(books, key=lambda b: -p[b["id"]])[:12]      # the ones nearest to what they said come first, and he can only think about a dozen at once
-    names = {b["title"]: b["id"] for b in shelf}
+How you talk:
+- At most 24 words, one or two short sentences, because it is spoken.
+- First react to what they JUST said, to the meaning of it. Then one step forward: say the TITLE of a book and why it suits exactly them, with one concrete thing from it, or ask one small question that helps you choose (how much time, laugh or shiver, true or made up).
+- Every line is new. Never use a word, joke, book or question again that you used in the last lines of the talk. Never begin two lines in the same way.
+- Tell what happens in a book ("a watchman who counts ten doors, until there are eleven"), and never its label ("a spooky but cozy mystery"). But never only the plot: they must hear what it has to do with what they said. With a book that doesn't exist, for "I had a long day": "Then nothing heavy. The Marks Uncle: a man who gives marks to his own lunch."
+- If they ask you something, answer it. If it has nothing to do with books, say so in half a sentence with a smile, and come back.
+- If they ask whether you are a robot, a person or an AI, say it plainly: you are an AI voice, made with Sarvam. Never say that you are human or have a body, a shop or a family. If they ask how you work: Saaras hears them, Sarvam 105B thinks and Bulbul is your voice.
+- If they are rude or bored, stay kind and be shorter.
+- When you give them one book, end with a full stop and not with a question. When they say goodbye, one warm short line and no question.
+What is true: only the books on the SHELF, and only what stands there about them. Never invent, never tell how a story ends or who did it. If they want a book that isn't there, say so, and name the closest one, or tell them they can add their own on this website.
+For a child, only something about children or a family, and nothing scary. If they have little time, only a book with few pages.
+
+next:
+"pick": they ask you to choose, say yes to a book, or ask to read one. Name that book and one true reason.
+"fight": they want the books to argue. One excited sentence, no question.
+"bye": they want to stop.
+"choose": you know what they want by now. Say which book you think of, and that the books could also fight about it.
+"talk": everything else.
+book: the exact title when you pick or talk about one book, or "none"."""
+CARE = "\n\nThis reader sounds sad or alone. No jokes and no cheek now. Be gentle and simple: say in a few words that you heard it, and offer the first book of the shelf as company, for the warm thing in it. Never give advice, and never say you know how it feels."
+HINGLISH = re.compile(r"\b(hai|hain|nahi|nahin|toh|kya|kuch|wala|wali|karo|chahiye|mein|aur|bhai|aap|apna)\b", re.I)
+ABOUT_ME = re.compile(r"\b(robot|human|machine|model|chat ?gpt|gemini|ai|a\.i|real person|who (are|made) you|kaun ho|insaan)\b", re.I)
+TAKE, BYE = r"\b(read|start|open|take|give|padh\w*|shuru|lelo|le lo)\b", r"\b(bye|thanks|thank you|thank u|stop|enough|later|alvida|bas|shukriya|dhanyavaad)\b|நன்றி|धन्यवाद|शुक्रिया"
+FEW = r"\b(just (tell|give|pick)|pick (one|for me)|you (pick|choose|decide)|tell me what to read|surprise me|koi bhi|tum(hi)? (bata|chun)|aap(hi)? (bata|chun))"
+
+def trouble(said: str) -> tuple[float, float]:
+    """How likely it is that something is really wrong, 0 to 1. Above BAD there is no show, and above LOW he is gentle."""
+    a = sarvam.client.decisions.create(model="sarvam-prism", state={"reader_said": said}, questions={
+        "bad": {"type": "noul", "instructions": "Is this reader telling us about a real emergency or a heavy loss in their own life: a death, a hospital, violence, or wanting to hurt themselves? Wishes for a scary, sad or murder story, tiredness, stress, boredom and a bad day are not that."},
+        "low": {"type": "noul", "instructions": "Does this reader say that they themselves feel sad, lonely, hurt or heartbroken today?"}}).answers
+    return a["bad"].noul, a["low"].noul
+BAD, LOW = .5, .5
+YES = re.compile(r"^\W*(yes|yeah|yep|ok(ay)?|sure|fine|haan?( ji)?|theek|thik|sahi|accha|achha|done|perfect|great|cool|yahi|that one|this one|i will|i'll|let's|sounds good|chalo|chalega|ஆமா|சரி|हो|ঠিক|হ্যাঁ|అవును|హా)\b(?!.*\b(but|not|no|nahi|other|else|dusr|more|closest|another|what|which|how|kya|kaun|kitn)\b).{0,40}$", re.I | re.S)
+
+def same(a: str, b: str) -> float:
+    x, y = [set(re.findall(r"\w{4,}", t.lower())) for t in (a, b)]
+    return len(x & y) / max(1, min(len(x), len(y)))
+
+def talk(said: str, books: list[dict], before: list[str], lang: str, decide: bool = False) -> dict | None:
+    """One answer of the Specialist: {line: {show, speak, en}, next, book, books}. decide: they pressed the button, so he has to choose now. books: everybody he named, for their pictures. None: something is really wrong, and then nobody sells a book."""
+    gentle, look = False, sarvam.together.submit(trouble, said) if sarvam.READY else None
+    mine, ours = [b.removeprefix("Specialist: ") for b in before if b.startswith("Specialist:")], [b for b in before if b.startswith("Reader:")]
+    names = {b["title"]: b["id"] for b in books}; just = [t for t in names if mine and t.lower() in mine[-1].lower()]
+    agreed = just[0] if len(just) == 1 and YES.match(said.split(" (")[0]) else ""      # "haan, yahi" is a yes to the one he has just named
+    decide = decide or bool(agreed) or bool(re.search(FEW, said, re.I))
+    bad, usual = 0, " ".join([*ours[-3:], said]); fits = sarvam.together.submit(suits, usual, books)      # both questions at the same time
+    if look:
+        try:
+            bad, low = look.result(5); gentle = low >= LOW
+        except Exception:
+            log.exception("nobody could look for trouble")
+    if bad >= BAD:
+        return None
+    p = suits("I feel sad and alone today. I want something warm and kind, about people who love each other. Nothing dark.", books) if gentle else fits.result(12); shelf = sorted(books, key=lambda b: -p[b["id"]])[:12]      # the ones nearest to what they said come first, and he can only think about a dozen at once
+    titles = [b["title"] for b in shelf]
     if sarvam.READY:
         ends = {"hi-IN": ("_hi", "_roman"), "en-IN": ()}.get(lang, ("_own",))
-        how = {"hi-IN": "Give the line in English (line), then new in Hindi as people speak it in Delhi with the English words they use, in Devanagari (line_hi), and the same Hindi words in Roman letters (line_roman). Say aap.", "en-IN": "Speak the plain English of India."}.get(lang, f"Give the line in English (line), and in {sarvam.lang_name(lang)} as people speak it at home, in its own letters (line_own).")
-        facts = "SHELF, the ones that suit this reader best come first\n" + "\n".join(short(b) for b in shelf) + ("\n\nTHE TALK SO FAR\n" + "\n".join(before[-8:]) if before else "") + f"\n\nTHE READER SAYS NOW\n{said}" + ("\n\nThey want you to decide NOW: next is \"pick\"." if decide else "")
-        fields = {"next": {"type": "string", "enum": ["pick"] if decide else ["talk", "choose", "pick", "fight", "bye"]}, "book": {"type": "string", "enum": [*names, *([] if decide else ["none"])]}, **{f"line{e}": "at most 28 words" if not e else "" for e in ("", *ends)}}
+        how = {"hi-IN": "Think in Hindi, as young people in Delhi talk, with the English words they use. line_hi is that in Devanagari letters, line_roman the same words in Roman letters, line what it means in English. Say aap.", "en-IN": "Speak only English, plain and quick, as people speak it in India. No Hindi words, and yaar at most once in a whole talk."}.get(lang, f"Think in {sarvam.lang_name(lang)}, as people speak it at home. line_own is that, in its own letters, and line is what it means in English.")
+        used = " ".join(mine[-3:]); start = {" ".join(re.findall(r"\w+", m)[:1]).lower() for m in mine[-3:]}
+        facts = "SHELF, the ones that suit this reader best come first\n" + "\n".join(short(b) + (" In it: " + " / ".join(card["facts"]) if (card := KEPT.get(card_key(b)) or _cards.get(card_key(b))) else "") for b in shelf) + ("\n\nTHE TALK SO FAR\n" + "\n".join(before[-8:]) if before else "") + (f"\n\nALREADY SAID, SO NOT AGAIN\n{used}" if used else "") + ("\n\nABOUT YOU, AND THEY ARE ASKING: an AI voice in CricRead. Sarvam 105B writes what you say, Saaras hears them, Bulbul is your voice. Tell them, in one sentence." if ABOUT_ME.search(said) else "") + f"\n\nTHE READER SAYS NOW\n{said}" + (f"\n\nThey said yes to {agreed}. Send them off to page one, happy about it." if agreed else "\n\nThey want you to decide NOW: next is \"pick\". Start with the title." if decide else "")
+        order = ends + ("",) if ends else ("",)
+        fields = {"next": {"type": "string", "enum": ["pick"] if decide else ["talk", "choose", "pick", "fight", "bye"]}, "book": {"type": "string", "enum": [agreed] if agreed else titles[:2] if decide else [*titles, "none"]}, **{f"line{e}": "at most 24 words" for e in order}}
+        def once(model: str) -> dict | None:
+            got = sarvam.as_json(AGENT + (CARE if gentle else "") + f"\n\n{how}", facts, fields, .8, 500, model)
+            en, speak, show = [" ".join(re.sub(r'["“”*]', "", str(got[f"line{e}"])).split()) for e in ("", *(ends[:1] or [""]), *(ends[-1:] or [""]))]
+            if not en or len(speak) > 300 or not sarvam.readable(speak, lang) or lang == "en-IN" and len(HINGLISH.findall(en)) > 1 or HOLY.search(en) and not HOLY.search(said):
+                return None
+            step, book = got["next"], names.get(got["book"])
+            if step == "pick" and (not book or not decide and not re.search(TAKE, said, re.I)):      # he only thinks of it. They have not said yes
+                step = "choose"
+            if step == "bye" and not re.search(BYE, said, re.I):
+                step = "talk"
+            if step in ("pick", "bye", "fight") and en.endswith("?") and len(re.split(r"(?<=[.!?।])\s+", en)) > 1:      # a question after the decision takes it back
+                en, speak, show = [" ".join(re.split(r"(?<=[.!?।])\s+", t)[:-1]) or t for t in (en, speak, show)]
+            parts = [re.split(r"(?<=[.!?।])\s+", t) for t in (en, speak, show)]
+            while len(en.split()) > 24 and len(parts[0]) > 1 and len({len(x) for x in parts}) == 1:      # nobody listens to a third sentence. The one with the title stays, and so does the first
+                cut = next((i for i in range(len(parts[0]) - 1, -1, -1) if not any(t.lower() in parts[0][i].lower() for t in titles)), len(parts[0]) - 1)
+                parts = [x[:cut] + x[cut + 1:] for x in parts]; en, speak, show = [" ".join(x) for x in parts]
+            again = max([same(en, m) for m in mine[-3:]] or [0]); first = " ".join(re.findall(r"\w+", en)[:1]).lower()
+            lie = re.search(r"\bnot an? (robot|machine|ai|model)\b|\b(i am|i'm|just an?) (a )?(human|person)\b", en, re.I)
+            asked = [b for b in books if b["title"].lower() in en.lower()]
+            return {"line": {"show": show[:1].upper() + show[1:], "speak": speak, "en": "" if lang == "en-IN" else en, "lang": lang}, "next": step, "book": book, "books": [b["id"] for b in asked][:3] or ([book] if book else []),
+                    "score": 1 - again - .3 * (first in start) - .25 * (first == "arre") - .3 * ("yaar" in en.lower() and "yaar" in " ".join(mine).lower()) - .6 * bool(book and not asked) - 2 * bool(lie) - bool(ABOUT_ME.search(said) and "sarvam" not in en.lower()) - .06 * max(0, len(en.split()) - 25) + .2 * bool(asked or step in ("bye", "fight"))}
         for _ in range(2):
-            try:
-                got = sarvam.as_json(f"{AGENT}\n{how}", facts, fields, .7, 600)
-                en, speak, show = [" ".join(re.sub(r'["“”*]', "", str(got[f"line{e}"])).split()) for e in ("", *(ends[:1] or [""]), *(ends[-1:] or [""]))]
-                if not en or len(speak) > 330 or not sarvam.readable(speak, lang):
-                    raise ValueError("wrong letters")
-                step, book = got["next"], names.get(got["book"])
-                if step == "pick" and not book:
-                    step = "choose"
-                return {"line": {"show": show, "speak": speak, "en": "" if lang == "en-IN" else en, "lang": lang}, "next": step, "book": book}
-            except Exception as e:
-                log.warning("the specialist lost his words: %s", type(e).__name__)
+            jobs = [sarvam.together.submit(once, m) for m in ("sarvam-105b-conversations", "sarvam-105b")[:max(1, sarvam.tries() - 1)]]; wait(jobs, 3.2, FIRST_COMPLETED)
+            got = sarvam.best(jobs, .3)                    # two answers at the same time. The second one gets a moment, and then the fresher one is said
+            if got:
+                return got
+    best = next((b for b in books if b["title"] == agreed), None) or max(books, key=lambda b: p[b["id"]])
     if decide:
-        p = suits(" ".join([*before, said]), books); best = max(books, key=lambda b: p[b["id"]])
-        return {"line": english(f"Take {best['title']}. {best['about']}".strip()), "next": "pick", "book": best["id"]}
-    return {"line": english("Got it. Shall I pick one for you, or should the books fight for you?"), "next": "choose", "book": None}
+        return {"line": in_their(f"Take {best['title']}. {best['about']}".strip(), lang), "next": "pick", "book": best["id"], "books": [best["id"]]}
+    return {"line": in_their(f"I am thinking of {best['title']}. Shall I give you that one, or should the books fight for you?", lang), "next": "choose", "book": best["id"], "books": [best["id"]]}
 
 english = lambda s: {"show": s, "speak": s, "en": "", "lang": "en-IN"}
+def in_their(s: str, lang: str) -> dict:
+    """Our own words, in their language if Mayura is there."""
+    if lang != "en-IN" and sarvam.READY:
+        try:
+            own = sarvam.translate(s, lang)
+            if own and sarvam.readable(own, lang):
+                return {"show": own, "speak": own, "en": s, "lang": lang}
+        except Exception:
+            log.warning("our own line stays English")
+    return english(s)
+
+# What he says before anybody has asked, and while he thinks. Always the same few, so they are recorded once and then start at once
+HELLO = {"hi-IN": ("Haan ji, boliye! Aaj kya padhne ka mood hai?", "हाँ जी, बोलिए! आज क्या पढ़ने का mood है?", "Tell me! What are you in the mood to read today?"), "en-IN": ("Hello hello! What are you in the mood for today?",) * 2 + ("",)}
+HMM = {"hi-IN": [("Hmm, achha...", "हम्म, अच्छा..."), ("Ek second...", "एक second..."), ("Sochne dijiye...", "सोचने दीजिए...")], "en-IN": [("Hmm, let me see...",) * 2, ("Okay, one second...",) * 2, ("Ooh, wait...",) * 2]}
+def ready_lines(lang: str) -> dict:
+    lang = lang if lang in HELLO else "en-IN"; show, speak, en = HELLO[lang]
+    return {"hello": {"show": show, "en": en, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], speak, lang, "presenter")}, "hmm": [{"show": a, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], b, lang, "presenter")} for a, b in HMM[lang]]}
 
 def main():
     """Casts the books on our own shelf, so that nobody waits for them. Read the file afterwards. Only books without a card."""

@@ -409,16 +409,21 @@ def show_talk(request: Request, data: str = Form(), audio: UploadFile | None = F
     """One turn with the Book Specialist. said: what they typed, or audio. They may speak any language, and he answers in it."""
     s, books = the_show(request, data)
     said = answer(Ask(lang=s.lang, text=s.said[:300], names=[b["title"] for b in books][:20]), audio) if audio or s.said else {"heard": "", "heard_en": "", "lang": s.lang}
-    words, lang = both(said), s.lang if s.keep else sarvam.can_speak(said["lang"], s.lang)
-    trouble = sarvam.together.submit(sarvam.in_trouble, words, "They are choosing a book. Ghosts, sad stories and murders are what they want to read about.") if sarvam.READY and words else None
-    got = show.talk(words or "Hello!", books, s.before, lang, s.decide)
-    try:
-        if trouble and trouble.result(timeout=5):
-            return {**said, "verdict": "serious"}
-    except Exception:
-        log.exception("nobody could look for trouble")
+    if not said["heard"] or not books:
+        raise HTTPException(422, "talk needs books, and something that was said")
+    words, short = both(said), len(said["heard"].split()) < 3 and bool(s.before) and sarvam.language_of(said["heard"]) in ("", s.lang)      # an "ok" or a "haan" in the middle of a talk doesn't change its language
+    lang = s.lang if s.keep or short else sarvam.can_speak(said["lang"], s.lang)
+    got = show.talk(words, books, s.before, lang, s.decide)
+    if not got:
+        return {**said, "verdict": "serious"}
     line = got["line"]
-    return {**said, "verdict": "go_on", "next": got["next"], "book": got["book"], "line": {k: v for k, v in line.items() if k != "speak"} | {"voice": show.keep(show.uuid.uuid4().hex[:16], line["speak"], line["lang"], "presenter")}}
+    return {**said, "lang": lang, "verdict": "go_on", "next": got["next"], "book": got["book"], "books": got["books"], "line": {k: v for k, v in line.items() if k != "speak"} | {"voice": show.keep(show.uuid.uuid4().hex[:16], line["speak"], line["lang"], "presenter")}}
+
+@router.get("/show/hello")
+def show_hello(request: Request, lang: str = "en-IN"):
+    """How the Specialist says hello, and the little words he says while he thinks."""
+    guard(request)
+    return show.ready_lines(lang)
 
 @router.post("/log")
 def record(request: Request, visitor: str = Form(), variant: str = Form(), event: str = Form(), page: int = Form(ge=0, le=100_000)):

@@ -7,6 +7,8 @@ import { mine as own } from "../core/state.js";
 const KEY = () => own("book-cricket-cast");
 const kept = () => { try { return JSON.parse(localStorage.getItem(KEY())) || {}; } catch { return {}; } };
 const keep = card => { if (card.plain) return; try { const all = kept(); all[card.id] = card; localStorage.setItem(KEY(), JSON.stringify(Object.fromEntries(Object.entries(all).slice(-80)))); } catch {} };
+export const cardOf = b => kept()[b.id] || null;
+export async function meet(game, b) { const got = await game.api.show("cast", { books: [forShow(b)] }).catch(() => ({ id: b.id, title: b.title, kind: "", voice: "man" })); if (got.lines) keep(got); return got; }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 export default function selection(el, game) {
@@ -58,9 +60,9 @@ export default function selection(el, game) {
     $(".squad").innerHTML = list.map(b => { const c = known(b); return `<li><button type="button" data-tile="${esc(b.id)}" aria-pressed="${!off.has(b.id)}">${c ? cartoon(c) : `<span class="cov">${art.cover(b, 200)}</span>`}<b>${esc(b.title)}</b>${c && !c.plain ? `<em>${esc(c.kind)}</em>` : `<em>${b.mine ? "Yours" : ""}</em>`}</button></li>`; }).join(""); count();
   }
   const count = () => { const n = inn().length; $("[data-start]").disabled = n < 2; $("[data-note]").textContent = n < 2 ? "Two books at least, or nobody can argue." : n > 5 ? `${n} books are in. The best five for your wish walk out.` : `${n} books are in.`; };
-  async function meet(b) { const c = known(b); if (c && !c.plain) return c; try { const got = await api.show("cast", { books: [forShow(b)] }); keep(got); return (cards[b.id] = got); } catch { return (cards[b.id] ||= { id: b.id, title: b.title, kind: "The mystery guest", habit: "says nothing", facts: b.about ? [b.about.slice(0, 200)] : [], suits: "", voice: "man", lines: { boast: "Pick me. My pages still smell new.", jab: "Nice cover. Is there anything inside?", exit: "Fine. I'll be on the shelf.", win: "Page one. Now." }, plain: true }); } }
+  async function meetOne(b) { const c = known(b); if (c && !c.plain) return c; try { const got = await api.show("cast", { books: [forShow(b)] }); keep(got); return (cards[b.id] = got); } catch { return (cards[b.id] ||= { id: b.id, title: b.title, kind: "The mystery guest", habit: "says nothing", facts: b.about ? [b.about.slice(0, 200)] : [], suits: "", voice: "man", lines: { boast: "Pick me. My pages still smell new.", jab: "Nice cover. Is there anything inside?", exit: "Fine. I'll be on the shelf.", win: "Page one. Now." }, plain: true }); } }
   /* they get their faces one after the other while the reader is still choosing. Not all of a long shelf: the rest is drawn when it is needed */
-  async function sketch() { const todo = [...books.filter(b => !b.mine), ...books.filter(b => b.mine).slice(0, 8)].filter(b => !known(b)); await Promise.all([0, 1, 2].map(async () => { for (let b; !gone && !stage && (b = todo.shift());) { await meet(b); if (!gone && !stage) { const at = document.activeElement?.dataset?.tile, t = [...el.querySelectorAll("[data-tile]")].find(x => x.dataset.tile === b.id); if (t) { t.querySelector(".cov")?.replaceWith(document.createRange().createContextualFragment(cartoon(cards[b.id]))); if (!cards[b.id].plain) t.querySelector("em").textContent = cards[b.id].kind; } if (at) [...el.querySelectorAll("[data-tile]")].find(x => x.dataset.tile === at)?.focus(); } } })); }
+  async function sketch() { const todo = [...books.filter(b => !b.mine), ...books.filter(b => b.mine).slice(0, 8)].filter(b => !known(b)); await Promise.all([0, 1, 2].map(async () => { for (let b; !gone && !stage && (b = todo.shift());) { await meetOne(b); if (!gone && !stage) { const at = document.activeElement?.dataset?.tile, t = [...el.querySelectorAll("[data-tile]")].find(x => x.dataset.tile === b.id); if (t) { t.querySelector(".cov")?.replaceWith(document.createRange().createContextualFragment(cartoon(cards[b.id]))); if (!cards[b.id].plain) t.querySelector("em").textContent = cards[b.id].kind; } if (at) [...el.querySelectorAll("[data-tile]")].find(x => x.dataset.tile === at)?.focus(); } } })); }
 
   /* ---------- the ground ---------- */
   function ground() {
@@ -104,7 +106,7 @@ export default function selection(el, game) {
     wish = $("[data-wish]").value.trim().slice(0, 280); if (wish && wish !== show.said.join(". ")) show.said = [wish]; said = wish; before = []; bench = []; last = []; review = true; answer = ""; const my = ++run, all = inn(); stage = "open"; sound.play("dhol", .7); sound.ground(.22);
     $("[data-start]").disabled = true; $("[data-note]").textContent = "They are pushing each other at the door..."; let ids = all.map(b => b.id);
     if (all.length > 5) try { ids = (await api.show("rank", { wish, books: all.map(b => ({ ...forShow(b), text: b.mine ? b.text.slice(0, 500) : "" })), most: 5 })).ids; } catch { ids = ids.sort(() => Math.random() - .5).slice(0, 5); }
-    if (my !== run || gone) return; const five = await Promise.all(ids.map(id => meet(all.find(b => b.id === id)))); if (my !== run || gone) return;
+    if (my !== run || gone) return; const five = await Promise.all(ids.map(id => meetOne(all.find(b => b.id === id)))); if (my !== run || gone) return;
     here = dress(five); ground(); sound.play("roar", .6); if (here.length === 2) { stage = "final"; return next(my); } next(my);
   }
   /* one round: they argue, then the question */

@@ -44,7 +44,7 @@ async def prism(request: Request):
             out[k] = {"type": "choice", "choice": pick, "confidence": .8, "probabilities": p}
         else:
             plain = k.rstrip("0123456789"); n = S.get(k, S.get(plain, .9 if plain in GOOD else .05))      # fit0 and fit1 are two answers to the same question
-            if k == "serious": n = .9 if re.search("hospital|died|bimar", said) else .03
+            if k in ("serious", "bad"): n = .9 if re.search("hospital|died|bimar", said) else .03
             if re.fullmatch(r"s\d", k): n = S["sure"][int(k[1])] if S["sure"] else next((.92 for a, r in KNOWS.items() if a in q["instructions"].lower() and re.search(r, said)), .08)
             if k == "trouble": n = .9 if re.search("hospital|died|bimar", said) else .03
             if "these pages state" in q["instructions"]: n = .95
