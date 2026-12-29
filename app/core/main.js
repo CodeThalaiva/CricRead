@@ -113,7 +113,7 @@ export const game = {
   live: (key, more = {}) => api.moment({ name: state.name || "Batter", runs: game.inn?.runs ?? 0, page: game.leaf?.page ?? 0, lang: state.lang, box: state.box, title: game.book?.title || "", key, ...more }).then(l => ({ ...l, key }), () => null),
   async either(soon, ms, key, more) { return (soon && (await Promise.race([soon, wait(ms)]))) || game.line(key, more, true); },
   /* gets the voice of a line now, so it can start at once later:  const soon = game.ready(line); ... game.say(await soon) */
-  async ready(line) { if (line.audio) return line; try { const l = await api.say({ name: state.name || "Batter", lang: state.lang, box: state.box, key: line.key || "", line: { show: line.show, speak: line.speak, en: line.en || line.show } }); return { ...line, ...l, ...(state.lang === "en-IN" ? { en: "" } : {}) }; } catch { return line; } },
+  async ready(line) { if (line.audio) return line; const { lang } = state; try { const l = await api.say({ name: state.name || "Batter", lang, box: state.box, key: line.key || "", line: { show: line.show, speak: line.speak, en: line.en || line.show } }); return { ...line, ...l, ...(lang === "en-IN" ? { en: "" } : {}) }; } catch { return line; } },
   /* speaks a line, unless the reader has already moved to another screen. Resolves when it has been said.
      Our prepared lines are in Hindi and English. In the other nine languages the server translates them, and put(line) gets the new words to show. */
   async say(line, put, seat) { const mine = ticket, l = await game.ready(line); if (mine !== ticket) return; if (l.show !== line.show) put?.(l); return sound.say(l, seat); },

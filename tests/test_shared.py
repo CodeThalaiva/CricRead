@@ -253,6 +253,9 @@ def test_the_memory_test_speaks_their_language():
             page.click("[data-speak=ta-IN]"); page.wait_for_function("document.querySelector('.ask').textContent.trim() === 'அ'"); page.wait_for_function("said.length === 2"); assert page.input_value("#memory") == "ten doors" and page.inner_text("[data-show]") == "தமிழ்" and page.evaluate("[document.querySelector('.wkt').lang, said[1]]") == ["ta-IN", "ta-IN"] and "30" in page.inner_text("[data-top]")
             assert not re.search("[a-z]{4}", page.inner_text(".wkt .right").replace("Speaking", "").replace("Powered by Sarvam", "")), page.inner_text(".wkt .right")
             page.click("[data-tongue]"); page.click("[data-speak=en-IN]"); page.wait_for_function("document.querySelector('.ask').textContent === 'What do you remember?'"); assert page.inner_text("[data-send]") == "That's what I remember"; assert not page.mistakes, page.mistakes
+    with browser(1280, 640) as page:                                             # they switch while his line is still on its way: it comes in the new language, and never in the old one
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("game.state.lang = 'ta-IN'")
+        assert page.evaluate("""async () => { let go; game.api.say = c => new Promise(r => { go = () => r({ show: c.lang === "en-IN" ? c.line.en : "தமிழ்", lang: c.lang, audio: "" }); }); const p = game.ready({ show: "Kya baat!", speak: "क्या बात!", en: "Well read!" }); game.state.lang = "en-IN"; go(); const l = await p; return [l.lang, l.show, l.en]; }""") == ["ta-IN", "தமிழ்", "Well read!"]
 
 def test_a_phone_has_sound():
     """A phone allows sound when the finger goes up, not when it comes down. We asked once, when it came down, and an iPhone stayed silent for good. After a call it has to be asked again, too."""
