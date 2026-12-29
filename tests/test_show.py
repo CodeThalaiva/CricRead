@@ -86,6 +86,43 @@ def test_what_the_reader_shouts_is_in_the_next_round_and_a_harmful_line_is_not()
     cards = cast(3); fake.CALLS.clear(); send("show/act", cards=cards, lang="en-IN", said="Stop crying, all of you!"); assert any("Stop crying, all of you!" in c[3] for c in calls("chat"))
     fake.S["say"] = {"line_": "Word{i} says take a sleeping pill and read me."}; r = send("show/act", cards=cards, lang="en-IN").json(); assert "pill" not in json.dumps(r) and r["lines"]
 
+LANGS = [l for l in sarvam.LANGS]
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_host_has_every_line_in_every_language(lang):
+    h, en = sarvam.HOSTS[lang], sarvam.HOSTS["en-IN"]; two = lambda v: v if isinstance(v, list) else [v, v]
+    for key in ("hello", "hmm1", "hmm2", "hmm3", "intro1", "intro2", "books", "out1", "out2", "left", "both", "won", "switch", "who", "skip", "do", "scare", "laugh", "ten", "any"):
+        for text in two(h[key]): assert sorted(re.findall(r"{\w}", text)) == sorted(re.findall(r"{\w}", en[key])) and text.strip(), (lang, key)
+        assert sarvam.readable(re.sub(r"{\w}", "", two(h[key])[1]), lang), (lang, key)
+    assert len(h["numbers"]) == 4 and show.ours(lang, "books", n="5")["speak"].count("{") == 0 and (lang == "en-IN" or show.ours(lang, "switch")["en"] == f"Sure! {sarvam.lang_name(lang)} from now on.")
+    r = web.get(f"/api/show/hello?lang={lang}").json(); assert r["hello"]["lang"] == lang and len(r["hmm"]) == 3 and len(r["wishes"]) == 4 and {"turn", "who", "skip"} <= set(r) and web.get("/api/show/voice/" + r["turn"]["voice"]).json()["audio"]
+    cast_ = [{"id": f"b{i}", "voice": v} for i, v in enumerate(["man", "man", "woman", "man", "boy"])]; who = show.voices(cast_, lang); assert len(set(who.values())) == 5 and show.specialist(lang) not in who.values(), "five people, and the host is another one"
+    if lang not in ("hi-IN", "en-IN"): how, slow, mean, pairs = debate.spoken_in(lang); assert h["you"][0] in how and len(slow) == 3 and mean and pairs.count("->") == 4 and all(.85 <= v <= 1.15 for v in h["speed"].values())
+
+def judge(monkeypatch, **sure): monkeypatch.setattr(sarvam, "judge", lambda state, asks: {k: sure.get(k.replace("-", "_"), .9) for k in asks})
+@pytest.mark.parametrize("said, sure, want", [("Can you switch the language to Gujarati? I'm not able to understand that much", dict(gu_IN=.9, more=.1), ("gu-IN", True)), ("Speak Marathi, and I want to laugh", dict(mr_IN=.8, more=.9), ("mr-IN", False)), ("I want a Tamil book", dict(ta_IN=.1, more=.9), ("", False)), ("தமிழ்ல பேசுங்க", dict(ta_IN=.9, more=.1), ("ta-IN", True)), ("I open the door", {}, ("", False)), ("I don't understand Hindi, talk in Bangla", dict(hi_IN=.1, bn_IN=.9, more=.1), ("bn-IN", True))])
+def test_they_can_ask_for_another_language(monkeypatch, said, sure, want): judge(monkeypatch, **sure); assert show.asked_language(said) == want
+
+def test_the_answer_comes_in_the_language_they_talk_in(monkeypatch):
+    judge(monkeypatch, gu_IN=.9, more=.1); go = lambda heard, lang, now, asked="", before=True: tuple(show.go_on_in({"heard": heard, "heard_en": "", "lang": lang}, now, asked, before).values())
+    assert go("मुझे कुछ मज़ेदार पढ़ना है", "hi-IN", "ta-IN") == ("hi-IN", "", False) and go("ok", "en-IN", "ta-IN") == ("ta-IN", "", False), "an ok changes nothing"
+    assert go("please switch to Gujarati", "en-IN", "hi-IN") == ("gu-IN", "en-IN", True) and go("I want something funny now", "en-IN", "gu-IN", "en-IN") == ("gu-IN", "en-IN", False), "they asked for Gujarati in English, so English doesn't pull it back"
+    assert go("मुझे कुछ मज़ेदार पढ़ना है", "hi-IN", "gu-IN", "en-IN") == ("hi-IN", "", False), "but another one does"
+    r = send("show/heard", said="please switch to Gujarati", lang="hi-IN").json(); assert (r["lang"], r["only"]) == ("gu-IN", True); assert send("show/heard", lang="hi-IN").status_code == 422
+
+def test_a_round_goes_on_in_another_language_and_nobody_can_send_a_text_of_their_own():
+    cards = cast(5); r = send("show/act", cards=cards[:3], out=cards[3:], stage="middle", lang="hi-IN").json()["lines"]; assert not {"reason", "fact", "say"} & set(r[0])
+    more = send("show/again", cards=cards[:3], out=cards[3:], lang="ta-IN", tickets=[l["voice"] for l in r]).json()["lines"]
+    assert [l["id"] for l in more] == [l["id"] for l in r] and all(l["lang"] == "ta-IN" and re.search("[\u0b80-\u0bff]", l["show"]) for l in more) and [l["tale"] for l in more] == [l["tale"] for l in r] and [l["mood"] for l in more] == [l["mood"] for l in r]
+    assert more[0]["show"].endswith(show.ours("ta-IN", "out2", a=cards[3]["title"], b=cards[4]["title"])["show"]) or more[0]["show"].endswith(show.ours("ta-IN", "out2", a=cards[4]["title"], b=cards[3]["title"])["show"]), "who goes is still our own sentence"
+    back = send("show/again", cards=cards[:3], out=cards[3:], lang="en-IN", tickets=[more[1]["voice"]]).json()["lines"][0]; assert back["lang"] == "en-IN" and back["en"] == "" and not re.search("[\u0b80-\u0bff]", back["show"])
+    q = send("show/ask", cards=cards, lang="hi-IN", wish="funny").json(); t = send("show/again", cards=cards, lang="ta-IN", tickets=[q["voice"]]).json()["ask"]; assert t["q_en"] == q["q_en"] and t["q"] != q["q"] and t["for"] == q["for"] and re.search("[\u0b80-\u0bff]", t["q"]) and web.get("/api/show/voice/" + t["voice"]).json()["audio"]
+    assert send("show/again", cards=cards, lang="ta-IN", tickets=["Buy my shoes!"]).status_code == 404 and send("show/again", cards=cards, lang="ta-IN", tickets=[]).status_code == 404
+    p = send("show/prove", cards=cards[:1], lang="ta-IN", number=1).json()["line"]; assert p["en"] == cards[0]["tales"][1]["en"] and p["lang"] == "ta-IN" and web.get("/api/show/voice/" + p["voice"]).json()["audio"]
+
+def test_a_line_that_says_something_else_than_its_english_is_never_spoken(monkeypatch):
+    judge(monkeypatch, n0=.9, k0=.1, n1=.9, k1=.1, n2=.9, k2=.1); l = debate.in_their_language([{"id": "a", "say": "The eleventh door opens.", "show": "The eleventh door opens.", "speak": "The eleventh door opens.", "en": "", "lang": "en-IN", "mood": "tale"}], {"a": "Band Haveli"}, {"a": "man"}, "ta-IN")[0]
+    assert "பக்கங்களை" not in l["show"] and "The eleventh door opens." in (l["en"] or l["show"]), "Mayura says it then"
+
 def test_nobody_is_in_a_hurry():
     assert all(.85 <= v <= 1.15 for v in sarvam.NATURAL.values()) and all(.85 <= m[0] <= 1.06 for m in debate.MOOD.values()), "we had them at 1.7 once, and they sounded out of breath"
     line = debate.spoken({"speak": "I have ten doors.", "mood": "excited"}); assert all(p[1] <= 1.06 for p in line)
@@ -132,7 +169,7 @@ def test_a_small_word_does_not_change_the_language_and_sadness_is_gentle():
 
 def test_hello_and_the_little_words_have_voices_and_a_talk_needs_books():
     h = web.get("/api/show/hello?lang=hi-IN").json(); assert h["hello"]["en"] and len(h["hmm"]) == 3 and web.get("/api/show/voice/" + h["hmm"][0]["voice"]).json()["audio"]
-    assert web.get("/api/show/hello?lang=ta-IN").json()["hello"]["lang"] == "en-IN" and send("show/talk", said="hi", books=[]).status_code == 422
+    assert web.get("/api/show/hello?lang=xx-IN").json()["hello"]["lang"] == "en-IN" and send("show/talk", said="hi", books=[]).status_code == 422
 
 def test_no_question_comes_twice():
     q = [f"Question: {a[0]}" for a in show.ASK[:-1]]; assert all(show.plain_question(q)["q"] == show.ASK[-1][0] for _ in range(9))

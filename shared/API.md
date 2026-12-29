@@ -210,9 +210,14 @@ A **book** is `{id, title, author, lang, about, pages, text}`. `text`: the first
 | `act` | `stage` (`open`, `middle`, `final`, `end`), `cards`, `out` (just thrown out), `wish`, `answer` (all they have answered), `said` (what the reader shouted), `before`, `used` (tales that were told), `win`, `lang`, `fewer` (1: it is only written in case they answer like this) | `lines`: `[{id, show, en, lang, voice, mood, cuts, tale}]`, `live`. `id` can be `host`. `cuts`: they can't wait, and speak into the end of the line before |
 | `ask` | `cards`, `wish`, `before`, `lang` | `{sum, q, a, b, each also _en, for: {a: [ids], b: [ids]}, voice}`. `for`: whom each answer helps. The app asks while the books are still talking |
 | `leave` | `cards`, `said` (all they have said so far, in English), `stay`, `side` (the ids that their answer helps) | `ids`: who goes home |
-| `talk` | `books`, `said` or audio, `before`, `lang`, `decide` | `heard`, `heard_en`, `lang`, `verdict`, `next` (`talk`, `choose`, `pick`, `fight`, `bye`), `book`, `books` (everybody he named), `line`. When `verdict` is `serious` there is no line and no show |
-| `GET /api/show/hello?lang=` | | `hello`, and `hmm`: three little words for while he thinks. Hindi or English |
+| `heard` | `said` or audio, `names` (who is on the stage), `lang`, `asked_in` | `{heard, heard_en, lang, asked_in, only}`: what they have called out or answered, and the language in which it goes on. `only`: they want nothing but another language |
+| `again` | `tickets` (the `voice` of each line, or of the question), `cards`, `out`, `lang` | `lines`, or `ask`: the same ones in another language. Only what was written here is remembered (404 otherwise: ask for a new round) |
+| `prove` | `cards`: one, `number`, `lang` | `line`: one true thing about the book, said by the book |
+| `talk` | `books`, `said` or audio, `before`, `lang`, `asked_in`, `decide`, `keep` (don't change the language) | `heard`, `heard_en`, `lang`, `asked_in`, `verdict`, `next` (`talk`, `choose`, `pick`, `fight`, `bye`), `book`, `books` (everybody he named), `line`. When `verdict` is `serious` there is no line and no show |
+| `GET /api/show/hello?lang=` | | in any of the 11 languages: `hello`, `hmm` (three little sounds for while he thinks), `turn` ("Sure! Gujarati from now on."), `who`, `skip`, and `wishes`: four things to tap |
 | `GET /api/show/voice/{voice}` | | `{audio}`, or null. Only a line that was written here has one, so nobody can use our key to read out their own text |
+
+**Languages.** Everything works in all 11: the reader chooses one, and after that it follows what they say. `lang` of the answer is the language of the next line. `asked_in`: they asked in English for Gujarati, so English doesn't pull it back; send it along with every call. A round is always written in English first and then said in their language, and a line that doesn't say the same as its English is never spoken. The host's fixed lines, the voices, their speed and how people talk there are in `voice/hosts.json`.
 
 `python start.py -m voice.show` casts new books of our own shelf into `voice/cast.json`. Read the file afterwards.
 

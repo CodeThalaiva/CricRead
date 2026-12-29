@@ -5,6 +5,8 @@ from test_devices import at, chrome, device, visit      # noqa: F401
 OWN = """async n => { for (let i = 0; i < n; i++) await game.mybooks.put({ id: "my-t" + i, title: "My Own Story " + i, author: "", lang: "en-IN", about: "", cover: "plain", start: { page: 2, runs: 0 }, names: [], pages: Array.from({ length: 6 }, (_, k) => ({ page: 2 + k * 2, left: ["The rocket flew away."], right: ["It came back."], ball: "length" })) }); }"""
 STAGE = "[...document.querySelectorAll('.cast li')].map(l => l.dataset.id)"
 def quick(page): page.evaluate("() => { game.sound.say = () => new Promise(r => setTimeout(r, 30)); game.state.name = 'Asha'; }")
+def tongue(page, lang="en-IN"):      # the first thing they are asked
+    at(page, "talk"); assert not page.is_visible("form") and not page.is_visible("[data-mic]") and "language you talk in" in page.inner_text("[data-which]"); page.click(f"[data-lang={lang}]"); assert not page.is_visible("[data-which]")
 def gate(device, own=0):
     page = device(); visit(page); quick(page); page.evaluate(OWN, own); page.evaluate("game.go('selection')"); at(page, "selection"); page.wait_for_selector("[data-tile]"); page.wait_for_function("[...document.querySelectorAll('.squad svg.toon')].length >= 8"); return page
 
@@ -19,14 +21,14 @@ def test_every_way_to_a_book_explains_itself_and_opens(device, way, title, scree
         page.evaluate("game.go('home')"); at(page, "home"); page.click(f".ways [data-{way}]"); at(page, screen)
 
 def test_from_the_shelf_to_the_specialist_to_the_winner_and_into_the_book(device):
-    page = device(); visit(page); quick(page); page.click("[data-talk]"); at(page, "talk"); assert page.is_visible("form") and not page.inner_text("[data-now]"), "without a key they type"
+    page = device(); visit(page); quick(page); page.click("[data-talk]"); tongue(page); assert page.is_visible("form") and not page.inner_text("[data-now]"), "without a key they type"
     page.fill("[name=said]", "something funny"); page.keyboard.press("Enter"); page.click(".talk [data-fight]"); at(page, "selection"); assert page.input_value("[data-wish]") == "something funny"
     page.click("[data-start]"); page.wait_for_selector("[data-answer=a]"); assert len(page.evaluate(STAGE)) == 5
     page.click("[data-answer=a]"); page.wait_for_function(f"{STAGE}.length === 3"); page.wait_for_selector("[data-answer=b]"); page.click("[data-answer=b]"); page.wait_for_selector("[data-win]"); page.wait_for_function(f"{STAGE}.length === 2"); assert not page.locator("[data-back]").count(), "no review in the super over"
     win = page.get_attribute("[data-win]", "data-win"); page.click("[data-win]"); page.wait_for_selector("[data-read]"); page.wait_for_function(f"{STAGE}.join() === '{win}'"); page.click("[data-read]"); at(page, "crease"); assert page.evaluate("game.book.id") == win
 
 def test_somebody_who_does_not_know_what_to_say_gets_help_and_sees_the_books_he_names(device):
-    page = device(); visit(page); quick(page); page.evaluate("game.go('talk')"); at(page, "talk"); assert page.locator("[data-start-with]").count() == 4
+    page = device(); visit(page); quick(page); page.evaluate("game.go('talk')"); tongue(page); assert page.locator("[data-start-with]").count() == 4
     page.click("[data-start-with='1']"); page.wait_for_selector("[data-decide]"); assert page.inner_text("[data-you]") == "You: I want to laugh" and page.locator("[data-start-with]").count() == 0
     page.wait_for_selector("[data-pal] svg.toon"); page.click("[data-pal]"); page.wait_for_function("document.querySelector('[data-you]').textContent.startsWith('You: Tell me more about')"); page.wait_for_selector("[data-decide]"); page.click("[data-decide]"); page.wait_for_selector("[data-read]"); page.click("[data-read]"); at(page, "crease")
 
@@ -61,8 +63,36 @@ def test_a_live_talk_goes_on_by_itself_and_silence_is_not_sent(device):
     page = device(); visit(page); page.evaluate("""() => { window.sent = []; window.heard = 0; game.mic.ok = true; game.sound.say = () => new Promise(r => setTimeout(r, 40)); game.api.showVoice = async () => null;
       game.mic.listen = async ({ onLevel }) => { heard++; if (heard === 3) { await new Promise(r => setTimeout(r, 200)); return new Blob(["x"]); } onLevel(.6); await new Promise(r => setTimeout(r, 60)); return new Blob(["x"]); };
       game.api.show = async (w, c, audio) => { sent.push([w, !!audio]); return { heard: "kuch funny", heard_en: "something funny", lang: "hi-IN", verdict: "go_on", next: "talk", book: null, line: { show: "Kitna time hai?", en: "How much time?", voice: "x" } }; }; }""")
-    page.evaluate("game.go('talk')"); at(page, "talk"); page.click("[data-mic]"); page.wait_for_function("document.querySelector('[data-words]').textContent.includes('hear anything')"); assert page.evaluate("[heard, sent.length, sent.every(s => s[1]), game.show.lang, game.show.said.join()]") == [3, 2, True, "hi-IN", "something funny,something funny"]
+    page.evaluate("game.go('talk')"); tongue(page, "hi-IN"); page.click("[data-mic]"); page.wait_for_function("document.querySelector('[data-words]').textContent.includes('hear anything')"); assert page.evaluate("[heard, sent.length, sent.every(s => s[1]), game.show.lang, game.show.said.join()]") == [3, 2, True, "hi-IN", "something funny,something funny"]
     page.evaluate("""() => { game.api.show = async () => ({ heard: "x", heard_en: "", lang: "en-IN", verdict: "serious" }); heard = 5; }"""); page.click("[data-mic]"); page.wait_for_selector(".talk .two [data-home]"); assert not page.is_visible("form") and not page.locator("[data-fight]").count(), "no show when it is serious"
+
+ELEVEN = """() => { const f = game.api.show; game.api.live = true; game.api.speaks = { "hi-IN": "Hindi", "en-IN": "English", "ta-IN": "Tamil", "te-IN": "Telugu", "bn-IN": "Bengali", "mr-IN": "Marathi", "gu-IN": "Gujarati", "kn-IN": "Kannada", "pa-IN": "Punjabi", "ml-IN": "Malayalam", "od-IN": "Odia" };
+  window.asked = []; window.said = []; game.api.showVoice = async v => v; game.sound.say = async l => { said.push(l.show); await new Promise(r => setTimeout(r, l.id ? 220 : 20)); }; const own = (lang, show) => ({ show, en: "In English", lang, voice: "v" });
+  game.api.showHello = async lang => { asked.push(["hello", { lang }]); return { hello: own(lang, "hello " + lang), hmm: [own(lang, "hmm " + lang)], turn: own(lang, "turn " + lang), who: own(lang, "who " + lang), skip: own(lang, "skip " + lang), wishes: [1, 2, 3, 4].map(i => ({ show: "wish " + i + " " + lang, en: "" })) }; };
+  let t = 0; const line = (id, lang, text) => ({ id, show: text + " " + lang, en: text, lang, mood: "tale", voice: "t" + ++t + "|" + id + "|" + text }), q = lang => ({ sum: "sum " + lang, q: "question? " + lang, a: "Yes", b: "No", sum_en: "The sum.", q_en: "The question?", a_en: "Yes", b_en: "No", for: { a: [], b: [] }, voice: "q" });
+  game.api.show = async (w, c, audio) => { asked.push([w, c]); const hear = { ...window.next, heard: window.next?.heard || c.said };
+    if (w === "rank" || w === "leave") return w === "rank" ? f(w, c) : { ids: c.cards.slice(c.stay).map(x => x.id) }; if (w === "cast") return f(w, c); if (w === "intro") return { line: line("host", c.lang, "intro") }; if (w === "ask") return q(c.lang); if (w === "heard") return hear;
+    if (w === "act") return { live: true, lines: [...c.out.map(x => line(x.id, c.lang, "bye")), ...c.cards.map(x => line(x.id, c.lang, "tale of " + x.title))] }; if (w === "prove") return { line: line(c.cards[0].id, c.lang, "true thing " + c.number) };
+    if (w === "again") return c.tickets[0] === "q" ? { ask: q(c.lang) } : { live: true, lines: c.tickets.map(x => x.split("|")).map(([, id, text]) => line(id, c.lang, text)) };
+    if (w === "talk") return { ...hear, heard_en: "x", verdict: "go_on", next: "talk", books: [], line: { show: "answer " + hear.lang, en: "The answer", voice: "v" } }; return f(w, c); }; }"""
+
+def test_they_choose_a_language_and_it_follows_what_they_say(device):
+    page = device(); visit(page); quick(page); page.evaluate(ELEVEN); page.evaluate("game.go('talk')"); at(page, "talk"); assert page.locator("[data-lang]").count() == 11 and "ગુજરાતી" in page.inner_text("[data-lang=gu-IN]") and page.evaluate("asked.length") == 0
+    for w, h in ((1280, 640), (390, 780)): page.set_viewport_size({"width": w, "height": h}); assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.langs button')].every(b => b.scrollWidth <= b.clientWidth && b.offsetHeight >= 44)")
+    page.click("[data-lang=gu-IN]"); page.wait_for_function("said.includes('hello gu-IN')"); assert page.inner_text("[data-start-with='0']") == "wish 1 gu-IN" and page.evaluate("[game.show.lang, game.state.talks]") == ["gu-IN", "gu-IN"]
+    page.evaluate("window.next = { lang: 'ta-IN', asked_in: '' }"); page.fill("[name=said]", "வணக்கம்"); page.keyboard.press("Enter"); page.wait_for_function("said.includes('answer ta-IN')"); assert page.evaluate("[game.show.lang, asked.filter(([w]) => w === 'talk').at(-1)[1].lang]") == ["ta-IN", "gu-IN"] and "தமிழ்" in page.inner_text("[data-langs]"), "the answer comes in the language they talk in"
+    page.evaluate("window.next = { lang: 'mr-IN', asked_in: 'en-IN' }"); page.fill("[name=said]", "Marathi please"); page.keyboard.press("Enter"); page.wait_for_function("game.show.lang === 'mr-IN'"); page.wait_for_function("said.includes('answer mr-IN')"); page.fill("[name=said]", "x"); page.keyboard.press("Enter"); page.wait_for_function("asked.filter(([w]) => w === 'talk').length === 3"); assert page.evaluate("asked.filter(([w]) => w === 'talk').at(-1)[1].asked_in") == "en-IN"
+    page.click("[data-langs]"); assert page.is_visible("[data-lang=od-IN]") and page.get_attribute("[data-lang=mr-IN]", "aria-pressed") == "true"
+
+def test_the_books_go_on_in_another_language_in_the_middle_of_it(device):
+    page = gate(device); page.evaluate(ELEVEN); page.evaluate("game.go('home')"); at(page, "home"); page.evaluate("game.state.talks = 'hi-IN'; game.show = null; game.mic.ok = false; game.go('selection')"); at(page, "selection"); page.wait_for_selector("[data-start]:not([disabled])"); assert page.input_value("[data-tongue]") == "hi-IN" and page.locator("[data-tongue] option").count() == 11
+    page.click("[data-start]"); page.wait_for_function("said.filter(s => s.startsWith('tale of')).length === 2"); page.evaluate("window.next = { lang: 'gu-IN', asked_in: 'en-IN', only: true }"); page.click("[data-barge]"); before = page.evaluate("said.filter(s => s.startsWith('tale of'))")
+    page.fill(".low [name=said]", "Can you switch to Gujarati?"); page.keyboard.press("Enter"); page.wait_for_function("said.includes('turn gu-IN')"); page.wait_for_selector("[data-answer=a]"); after = page.evaluate("said.slice(said.indexOf('turn gu-IN') + 1).filter(s => s.startsWith('tale of'))")
+    assert after[0] == before[-1].replace("hi-IN", "gu-IN") and len(after) == 4 and all(s.endswith("gu-IN") for s in after), "the line that they didn't understand comes again, and then the rest"
+    assert page.input_value("[data-tongue]") == "gu-IN" and "question? gu-IN" in page.inner_text(".host b") and "The sum. The question?" in page.inner_text(".host small") and page.evaluate("asked.filter(([w]) => w === 'act' && w[1]?.stage !== 'open').length") >= 1
+    page.select_option("[data-tongue]", "ta-IN"); page.wait_for_function("document.querySelector('.host b').textContent.includes('question? ta-IN')"); assert len(page.evaluate(STAGE)) == 5, "the same question, and nobody has gone"
+    page.evaluate("window.next = { lang: 'bn-IN', asked_in: '', heard_en: 'I open the door' }"); page.fill(".low [name=said]", "আমি দরজা খুলব"); page.keyboard.press("Enter"); page.wait_for_function("said.some(s => s.startsWith('bye') && s.endsWith('bn-IN'))"); assert page.evaluate("game.show.lang") == "bn-IN" and "I open the door" in page.evaluate("asked.filter(([w]) => w === 'leave').at(-1)[1].said"), "an answer in Bengali moves the whole round there"
+    page.wait_for_selector("[data-answer=a]"); page.click("[data-answer=a]"); page.wait_for_selector("[data-win]"); page.wait_for_function("said.includes('who bn-IN')"); assert "who bn-IN" in page.inner_text(".host b"); page.click("[data-win]"); page.wait_for_selector("[data-read]")
 
 def test_it_fits_every_size(device):
     page = gate(device, 4); page.evaluate("() => { let n = 0; game.sound.say = () => new Promise(r => setTimeout(r, n++ ? 60000 : 30)); }"); page.click("[data-start]"); page.wait_for_selector(".bub:not([hidden])"); page.wait_for_timeout(1300)
