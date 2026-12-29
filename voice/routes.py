@@ -333,9 +333,7 @@ def meaning(request: Request, data: str = Form()):
     a = ask(data)
     if not a.read.strip():
         raise HTTPException(422, "meaning needs read: the words to explain")
-    if a.lang == "en-IN" and a.explain:
-        return {"text": sarvam.explain(a.read.strip()[:300], a.text)}
-    return {"text": sarvam.translate(a.read.strip()[:1000], a.lang)}
+    return {"text": sarvam.meaning(a.read.strip()[:1000], a.text[:600], a.lang)}
 
 
 # ---------- how people play. It proves whether the cricket works: /?quiet is the same book with no cricket. ----------

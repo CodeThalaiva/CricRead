@@ -474,18 +474,38 @@ def now(read: str, lang: str) -> dict | None:
 
 # ---------- Mayura: the twelfth man ----------
 @lru_cache(maxsize=4000)
-def translate(text: str, lang: str) -> str:
-    r = client.text.translate(input=text[:1000], source_language_code="auto", target_language_code=lang, model="mayura:v1", mode="modern-colloquial")
+def translate(text: str, lang: str, mode: str = "modern-colloquial") -> str:
+    r = client.text.translate(input=text[:1000], source_language_code="auto", target_language_code=lang, model="mayura:v1", mode=mode)
     return r.translated_text
 
 @lru_cache(maxsize=4000)
-def explain(words: str, sentence: str) -> str:
-    """An English book for someone who reads English: a translation would explain nothing, so 105B says it in simple words. The words themselves again are no answer."""
-    try:
-        got = as_json(P.MEANING, f"WORDS: {words}\nWHERE THEY STAND: {sentence}", {"meaning": "the meaning in simple English, at most 12 words"})["meaning"].strip().rstrip(".")
-    except Exception as e:
-        logging.warning("explain: %s", e); got = ""
-    return got if got and got.lower() != words.lower() else translate(words, "hi-IN")
+def explain(words: str, sentence: str, lang: str = "en-IN") -> str:
+    """What the words mean where they stand, in simple words of the reader's language. The words themselves again are no answer, so then it is asked once more."""
+    own = lang_name(lang)
+    for n in range(2):
+        text = f"WORDS: {words}\nWHERE THEY STAND: {sentence}" + ("\nSay it with other words than these." if n else "")
+        if lang == "en-IN":
+            got = as_json(P.MEANING, text, {"meaning": "the meaning in simple English, at most 12 words"})["meaning"]
+        else:
+            got = as_lines(P.MEANING + P.MEANING_OWN.format(language=own), text, 2, temperature=.3, most=300, model="sarvam-105b")[1]
+        got = got.strip().rstrip(".।")
+        if got and not same_words(got, words) and (lang == "en-IN" or readable(got, lang)):
+            return got
+    raise ValueError("only the same words again, or the wrong letters")
+
+def same_words(a: str, b: str) -> bool:
+    a, b = (re.sub(r"[^\w\s]|।", "", x).casefold().strip() for x in (a, b))
+    return a == b or len(b.split()) <= 3 and difflib.SequenceMatcher(None, a, b).ratio() > .8
+
+def meaning(words: str, sentence: str, lang: str) -> str:
+    """Mayura gives a single English word back as it is: melancholy was "Melancholy" in Hindi, Bengali, Punjabi and Malayalam. So 105B explains up to three words, and everything for an English reader. A longer piece is translated."""
+    if not re.search(INDIC, words) and (lang == "en-IN" or len(words.split()) <= 3):
+        try:
+            return explain(words, sentence, lang)
+        except Exception as e:
+            logging.warning("explain: %s", e)
+    got = translate(words, lang, "formal")                 # the colloquial one keeps the hard English words, and those are what they asked about
+    return "" if same_words(got, words) else got           # with no text the page says "try again"
 
 def localise(line: dict, lang: str) -> dict:
     """The prepared lines are written in Hindi and English. Other languages come from Mayura."""

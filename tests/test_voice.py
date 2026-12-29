@@ -179,6 +179,13 @@ def test_twelfth_man():
     assert send("meaning", **{**C, "read": " "}).status_code == 422
     r = send("meaning", text="a mischievous smile came to her face", explain=True, **{**C, "lang": "en-IN", "read": "mischievous"}).json(); assert r["text"] and "[" not in r["text"] and "ten-year-old" in calls("chat")[-1][2], "an English reader of an English book gets simple words, not the same word again"
 
+def test_a_word_is_never_explained_with_itself(monkeypatch):
+    """Mayura gives a single word back as it is, in Hindi, Bengali, Punjabi and Malayalam."""
+    monkeypatch.setattr(sarvam, "translate", lambda t, lang, mode: t.title() if len(t.split()) < 2 else f"[{lang}] {t}"); monkeypatch.setattr(sarvam, "as_json", lambda *a: {"meaning": "a sad feeling"}); monkeypatch.setattr(sarvam, "as_lines", lambda *a, **k: ["a sad feeling", "उदास"]); sarvam.explain.cache_clear()
+    assert send("meaning", text="a melancholy man", **{**C, "read": "melancholy"}).json()["text"] == "उदास"
+    assert send("meaning", **{**C, "lang": "en-IN", "read": "melancholy"}).json()["text"] == "a sad feeling", "also when the page doesn't ask for simple words"
+    monkeypatch.setattr(sarvam, "as_json", lambda *a: {"meaning": "Melancholy."}); monkeypatch.setattr(sarvam, "as_lines", lambda *a, **k: ["Melancholy", "Melancholy"]); sarvam.explain.cache_clear(); assert send("meaning", **{**C, "read": "melancholy"}).json()["text"] == "", "then the page says: try again"
+
 def test_an_outage_is_never_a_pass():
     fake.S["down"] = True
     for path, more in (("stumps", {"stumps": STUMPS, "text": "eleven, nobody, tape"}), ("umpire", {"text": "kal"}), ("line", {"hit": 4}), ("live", {"key": "why"}), ("meaning", {})):

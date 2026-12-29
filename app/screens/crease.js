@@ -282,7 +282,7 @@ export default function crease(el, game) {
   const picked = () => { clearTimeout(helpTimer); if (getSelection().isCollapsed) noHelp(); else helpTimer = setTimeout(offer, 250); };
   async function explain(words, side) {
     noNote(); const mine = asking, name = words.length > 34 ? words.slice(0, 30).trim() + "..." : words, own = game.book.lang === state.lang, simple = own && state.lang === "en-IN", all = rules.textOf(leaf), from = Math.max(0, all.indexOf(words) - 140); note(side, "", plain ? "One moment" : "On his way");
-    let text; try { ({ text } = await game.api.meaning({ ...game.ctx(), lang: own && !simple ? "en-IN" : state.lang, read: words, ...(simple ? { explain: true, text: all.slice(from, from + 290) } : {}) })); } catch (e) { console.warn(e); }      // the same language would explain nothing, so an English reader gets simple words, and everybody else the translation
+    let text; try { ({ text } = await game.api.meaning({ ...game.ctx(), lang: own && !simple ? "en-IN" : state.lang, read: words, text: all.slice(from, from + 290), ...(simple ? { explain: true } : {}) })); } catch (e) { console.warn(e); }      // the same language would explain nothing, so an English reader gets simple words, and everybody else the translation
     if (gone || mine !== asking) return; text ? note(side, name + ": ", text) : note(side, "", plain ? "That didn't work. Try again." : "The twelfth man didn't hear you. Try again.");
   }
   /* At the foot of this page if there is room under the text, or of the other page, or else in the dark bar. Never over the text. */
