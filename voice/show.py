@@ -31,15 +31,15 @@ def looks(seed: str) -> dict:
     return {k: go.choice([v for v in all if v not in ("nothing", "spooky", "fangs", "skull")]) for k, all in LOOK.items()}
 
 # ---------- voices ----------
-# Sarvam has many voices in Hindi and English, so every book on the stage gets its own: the ones whose melody moves most, measured on one line of an argument. In the other languages the few there are take turns
+# Every book on the stage gets its own voice. Hindi and English have many, and these are the ones whose melody moves most, measured on one line of an argument. The other nine languages: voice/hosts.json
 VOICES = {
     "hi-IN": {"man": ["ratan_hi_customer_expressive", "rehan_hi_social", "mohit_hi_conversational", "vaibhav_hi_social", "mukul_hi_suspense", "shubh_hi_stories_dramatic"],
               "woman": ["suhani_hi_social", "ritu_hi_social_lively", "roopa_hi_market", "shalini_hi_social", "simran_hi_social_energetic"], "girl": ["kavya_hi_conversational", "ritu_hi_kids"], "boy": ["advait_hi_character", "manan_hi_conversational"]},
     "en-IN": {"man": ["sunny_en_social", "sarang_en_narration", "nachiket_en_ads", "shubh_en_ads", "ashwin_en_sports_energetic"],
               "woman": ["ishita_en_social", "ritu_en_reels", "roopa_en_conversational", "sanchita_en_social"], "girl": ["nupur_en_kids", "ritu_en_reels"], "boy": ["nupur_en_kids", "sunny_en_social"]},
 }
-SPECIALIST = {"hi-IN": "ritu_hi_reels", "en-IN": "aditi_en_stories"}      # the Book Specialist, who is also the host. Everywhere the same voice
-specialist = lambda lang: SPECIALIST.get(lang, "presenter")
+SPECIALIST = {"hi-IN": "ritu_hi_reels", "en-IN": "aditi_en_stories"}      # the Book Specialist, who is also the host. In the other languages it is a voice from there: voice/hosts.json
+specialist = lambda lang: SPECIALIST.get(lang) or sarvam.HOSTS[lang]["host"]
 def voices(cards: list[dict], lang: str) -> dict:
     """{id: voice}. Everybody on the stage sounds different, as far as there are voices, and a book keeps its voice for the whole show."""
     out, used = {}, set()
@@ -47,6 +47,9 @@ def voices(cards: list[dict], lang: str) -> dict:
         if lang in VOICES:
             pool = VOICES[lang][c["voice"]]; at = int(hashlib.sha1(c["id"].encode()).hexdigest(), 16) % len(pool); turn = pool[at:] + pool[:at]
             out[c["id"]] = next((v for v in turn if v not in used), turn[0]); used.add(out[c["id"]])
+        elif lang in sarvam.HOSTS:                        # first the voices from there, then the neighbours. Nobody has the host's voice, or that of another book
+            n = int(hashlib.sha1(c["id"].encode()).hexdigest(), 16); turn = [v for pool in sarvam.HOSTS[lang]["voices"][c["voice"]] if pool for v in pool[n % len(pool):] + pool[:n % len(pool)]]; person = lambda v: v.split("_")[0]
+            out[c["id"]] = next((v for v in turn if person(v) not in used | {person(specialist(lang))}), turn[0]); used.add(person(out[c["id"]]))
         else:
             out[c["id"]] = "friend" if c["voice"] in ("woman", "girl") else random.Random(c["id"]).choice(["sports", "umpire"])
     return out
@@ -204,6 +207,8 @@ ENDS = "Does this line give away how a story ends or who did it? The line: {line
 # ---------- the voices of a round ----------
 _takes: OrderedDict = OrderedDict()                       # {ticket: Future of base64}. The words are on the way to the app while Bulbul is still speaking them. Only a line that was written here can be heard, so nobody can use our key to read out their own text
 
+_lines: OrderedDict = OrderedDict()                       # {ticket: the line as it was written}. So a round can go on in another language, and nobody can send us a text of their own
+
 def voiced(lines: list[dict], cards: list[dict], later: bool = False) -> list[dict]:
     """Every line gets a ticket for GET /api/show/voice/{ticket}. later: nobody knows yet whether this round will be played, so only its first line is recorded, and the others when somebody asks for them."""
     from voice import debate
@@ -212,9 +217,14 @@ def voiced(lines: list[dict], cards: list[dict], later: bool = False) -> list[di
         if l["lang"] == "hi-IN":
             me = lambda t: debate.of_themselves(debate.to_the_reader(t) if l["id"] == debate.HOST else t, own.get(l["id"], "man")); l = l | {k: me(l[k]) for k in ("show", "speak") if l.get(k)} | ({"parts": [{**p, "speak": me(p["speak"])} for p in l["parts"]]} if l.get("parts") else {})
         who.setdefault(l["lang"], voices(cards, l["lang"])); ticket = uuid.uuid4().hex[:16]; mood = l.get("mood") or (l["parts"][0]["mood"] if l.get("parts") else "tale")
-        out.append({k: v for k, v in l.items() if k not in ("speak", "say", "parts")} | {"voice": ticket, "mood": mood})
+        out.append({k: v for k, v in l.items() if k not in ("speak", "say", "parts", "reason", "fact")} | {"voice": ticket, "mood": mood}); remember(ticket, l | {"mood": mood})
         keep(ticket, debate.spoken(l), l["lang"], specialist(l["lang"]) if l["id"] == debate.HOST else who[l["lang"]].get(l["id"], "friend"), later and len(out) > 1)
     return out
+
+def remember(ticket: str, what: dict) -> None:
+    _lines[ticket] = what
+    while len(_lines) > 900:
+        _lines.popitem(last=False)
 
 def keep(ticket: str, text: str | list, lang: str, role: str, later: bool = False) -> str:
     """text: words, or [(words, speed, height, loudness)] from voice/debate.py."""
@@ -274,12 +284,12 @@ def same(a: str, b: str) -> float:
     x, y = [set(re.findall(r"\w{4,}", t.lower())) for t in (a, b)]
     return len(x & y) / max(1, min(len(x), len(y)))
 
-def talk(said: str, books: list[dict], before: list[str], lang: str, decide: bool = False) -> dict | None:
+def talk(said: str, books: list[dict], before: list[str], lang: str, decide: bool = False, turned: bool = False) -> dict | None:
     """One answer of the Specialist: {line: {show, speak, en}, next, book, books}. decide: they pressed the button, so he has to choose now. books: everybody he named, for their pictures. None: something is really wrong, and then nobody sells a book."""
     gentle, look = False, sarvam.together.submit(trouble, said) if sarvam.READY else None
     mine, ours = [b.removeprefix("Specialist: ") for b in before if b.startswith("Specialist:")], [b for b in before if b.startswith("Reader:")]
     names = {b["title"]: b["id"] for b in books}; just = [t for t in names if mine and t.lower() in mine[-1].lower()]
-    agreed = just[0] if len(just) == 1 and YES.match(said.split(" (")[0]) else ""      # "haan, yahi" is a yes to the one he has just named
+    agreed = just[0] if len(just) == 1 and any(YES.match(x) for x in said.rstrip(")").split(" (")) else ""      # "haan, yahi" is a yes to the one he has just named
     decide = decide or bool(agreed) or bool(re.search(FEW, said, re.I))
     bad, usual = 0, " ".join([*ours[-3:], said]); fits = sarvam.together.submit(suits, usual, books)      # both questions at the same time
     if look:
@@ -292,19 +302,19 @@ def talk(said: str, books: list[dict], before: list[str], lang: str, decide: boo
     p = suits("I feel sad and alone today. I want something warm and kind, about people who love each other. Nothing dark.", books) if gentle else fits.result(12); shelf = sorted(books, key=lambda b: -p[b["id"]])[:12]      # the ones nearest to what they said come first, and he can only think about a dozen at once
     titles = [b["title"] for b in shelf]
     if sarvam.READY:
-        ends = {"hi-IN": ("_hi", "_roman"), "en-IN": ()}.get(lang, ("_own",))
-        how = {"hi-IN": "Think in Hindi, as young people in Delhi talk, with the English words they use. line_hi is that in Devanagari letters, line_roman the same words in Roman letters, line what it means in English. Say aap.", "en-IN": "Speak only English, plain and quick, as people speak it in India. No Hindi words, and yaar at most once in a whole talk."}.get(lang, f"Think in {sarvam.lang_name(lang)}, as people speak it at home. line_own is that, in its own letters, and line is what it means in English.")
+        ends = ("_hi", "_roman") if lang == "hi-IN" else ()
+        how = "Think in Hindi, as young people in Delhi talk, with the English words they use. line_hi is that in Devanagari letters, line_roman the same words in Roman letters, line what it means in English. Say aap." if ends else "Speak only English, plain and quick, as people speak it in India. No Hindi words, and yaar at most once in a whole talk." + ("" if lang == "en-IN" else f" Afterwards somebody says it in {sarvam.lang_name(lang)}, so no jokes with words.")
         used = " ".join(mine[-3:]); start = {" ".join(re.findall(r"\w+", m)[:1]).lower() for m in mine[-3:]}
-        facts = "SHELF, the ones that suit this reader best come first\n" + "\n".join(short(b) + (" In it: " + " / ".join(card["facts"]) if (card := KEPT.get(card_key(b)) or _cards.get(card_key(b))) else "") for b in shelf) + ("\n\nTHE TALK SO FAR\n" + "\n".join(before[-8:]) if before else "") + (f"\n\nALREADY SAID, SO NOT AGAIN\n{used}" if used else "") + ("\n\nABOUT YOU, AND THEY ARE ASKING: an AI voice in CricRead. Sarvam 105B writes what you say, Saaras hears them, Bulbul is your voice. Tell them, in one sentence." if ABOUT_ME.search(said) else "") + f"\n\nTHE READER SAYS NOW\n{said}" + (f"\n\nThey said yes to {agreed}. Send them off to page one, happy about it." if agreed else "\n\nThey want you to decide NOW: next is \"pick\". Start with the title." if decide else "")
+        facts = "SHELF, the ones that suit this reader best come first\n" + "\n".join(short(b) + (" In it: " + " / ".join(card["facts"]) if (card := KEPT.get(card_key(b)) or _cards.get(card_key(b))) else "") for b in shelf) + ("\n\nTHE TALK SO FAR\n" + "\n".join(before[-8:]) if before else "") + (f"\n\nALREADY SAID, SO NOT AGAIN\n{used}" if used else "") + ("\n\nABOUT YOU, AND THEY ARE ASKING: an AI voice in CricRead. Sarvam 105B writes what you say, Saaras hears them, Bulbul is your voice. Tell them, in one sentence." if ABOUT_ME.search(said) else "") + f"\n\nTHE READER SAYS NOW\n{said}" + (f"\n\nThey have just asked you to talk {sarvam.lang_name(lang)}. Say yes to that in two or three words, and then go on with the books." if turned else "") + (f"\n\nThey said yes to {agreed}. Send them off to page one, happy about it." if agreed else "\n\nThey want you to decide NOW: next is \"pick\". Start with the title." if decide else "")
         order = ends + ("",) if ends else ("",)
-        fields = {"next": {"type": "string", "enum": ["pick"] if decide else ["talk", "choose", "pick", "fight", "bye"]}, "book": {"type": "string", "enum": [agreed] if agreed else titles[:2] if decide else [*titles, "none"]}, **{f"line{e}": "at most 24 words" for e in order}}
+        fields = {"next": {"type": "string", "enum": ["pick"] if decide else ["talk", "choose", "pick", "fight", "bye"]}, "book": {"type": "string", "enum": [agreed] if agreed else titles[:2] if decide else [*titles, "none"]}, **{f"line{e}": f"at most {24 if lang in ('hi-IN', 'en-IN') else 17} words" for e in order}}
         def once(model: str) -> dict | None:
             got = sarvam.as_json(AGENT + (CARE if gentle else "") + f"\n\n{how}", facts, fields, .8, 500, model)
             en, speak, show = [" ".join(re.sub(r'["“”*]', "", str(got[f"line{e}"])).split()) for e in ("", *(ends[:1] or [""]), *(ends[-1:] or [""]))]
-            if not en or len(speak) > 300 or not sarvam.readable(speak, lang) or lang == "en-IN" and len(HINGLISH.findall(en)) > 1 or HOLY.search(en) and not HOLY.search(said):
+            if not en or len(speak) > 300 or not sarvam.readable(speak, "hi-IN" if ends else "en-IN") or not ends and len(HINGLISH.findall(en)) > 1 or HOLY.search(en) and not HOLY.search(said):
                 return None
             step, book = got["next"], names.get(got["book"])
-            if step == "pick" and (not book or not decide and not re.search(TAKE, said, re.I)):      # he only thinks of it. They have not said yes
+            if step == "pick" and (not book or not decide and not (mine and re.search(TAKE, said, re.I))):      # he only thinks of it. They have not said yes, and "I want to read something scary" is no yes before he has named a book
                 step = "choose"
             if step == "bye" and not re.search(BYE, said, re.I):
                 step = "talk"
@@ -317,17 +327,26 @@ def talk(said: str, books: list[dict], before: list[str], lang: str, decide: boo
             again = max([same(en, m) for m in mine[-3:]] or [0]); first = " ".join(re.findall(r"\w+", en)[:1]).lower()
             lie = re.search(r"\bnot an? (robot|machine|ai|model)\b|\b(i am|i'm|just an?) (a )?(human|person)\b", en, re.I)
             asked = [b for b in books if b["title"].lower() in en.lower()]
-            return {"line": {"show": show[:1].upper() + show[1:], "speak": speak, "en": "" if lang == "en-IN" else en, "lang": lang}, "next": step, "book": book, "books": [b["id"] for b in asked][:3] or ([book] if book else []),
+            return {"line": {"show": show[:1].upper() + show[1:], "speak": speak, "en": en if ends else "", "lang": "hi-IN" if ends else "en-IN"}, "next": step, "book": book, "books": [b["id"] for b in asked][:3] or ([book] if book else []),
                     "score": 1 - again - .3 * (first in start) - .25 * (first == "arre") - .3 * ("yaar" in en.lower() and "yaar" in " ".join(mine).lower()) - .6 * bool(book and not asked) - 2 * bool(lie) - bool(ABOUT_ME.search(said) and "sarvam" not in en.lower()) - .06 * max(0, len(en.split()) - 25) + .2 * bool(asked or step in ("bye", "fight"))}
         for _ in range(2):
             jobs = [sarvam.together.submit(once, m) for m in ("sarvam-105b-conversations", "sarvam-105b")[:max(1, sarvam.tries() - 1)]]; wait(jobs, 3.2, FIRST_COMPLETED)
             got = sarvam.best(jobs, .3)                    # two answers at the same time. The second one gets a moment, and then the fresher one is said
             if got:
-                return got
+                return got | {"line": in_the_talk(got["line"], lang)}
     best = next((b for b in books if b["title"] == agreed), None) or max(books, key=lambda b: p[b["id"]])
     if decide:
         return {"line": in_their(f"Take {best['title']}. {best['about']}".strip(), lang), "next": "pick", "book": best["id"], "books": [best["id"]]}
     return {"line": in_their(f"I am thinking of {best['title']}. Shall I give you that one, or should the books fight for you?", lang), "next": "choose", "book": best["id"], "books": [best["id"]]}
+
+def in_the_talk(line: dict, lang: str) -> dict:
+    """What the Specialist has decided to say, in the language of the reader. Written in English first, so that both say the same."""
+    if lang in ("hi-IN", "en-IN"): return line
+    from voice import debate
+    try:
+        l = debate.in_their_language([{"id": debate.HOST, "say": line["show"], "show": line["show"], "speak": line["speak"], "en": "", "lang": "en-IN", "mood": "host"}], {debate.HOST: "HOST"}, {debate.HOST: "woman"}, lang, "talk")[0]; return {k: l[k] for k in ("show", "speak", "en", "lang")}
+    except Exception:
+        log.exception("the Specialist stays English"); return line
 
 english = lambda s: {"show": s, "speak": s, "en": "", "lang": "en-IN"}
 def in_their(s: str, lang: str) -> dict:
@@ -343,12 +362,47 @@ def in_their(s: str, lang: str) -> dict:
             log.warning("our own line stays English")
     return english(s)
 
-# What he says before anybody has asked, and while he thinks. Always the same few, so they are recorded once and then start at once
-HELLO = {"hi-IN": ("Haan ji, boliye! Aaj kya padhne ka mood hai?", "हाँ जी, बोलिए! आज क्या पढ़ने का mood है?", "Tell me! What are you in the mood to read today?"), "en-IN": ("Hello hello! What are you in the mood for today?",) * 2 + ("",)}
-HMM = {"hi-IN": [("Hmm, achha...", "हम्म, अच्छा..."), ("Ek second...", "एक second..."), ("Sochne dijiye...", "सोचने दीजिए...")], "en-IN": [("Hmm, let me see...",) * 2, ("Okay, one second...",) * 2, ("Ooh, wait...",) * 2]}
+def ours(lang: str, key: str, **fill: str) -> dict:
+    """A line that the host always says the same way, out of voice/hosts.json. It is there at once in every language, and no model can get it wrong. {n}: a number from 2 to 5."""
+    own, en = sarvam.HOSTS[lang][key], sarvam.HOSTS["en-IN"][key]
+    def put(s: str, i: int, code: str) -> str:
+        num = sarvam.HOSTS[code]["numbers"][int(fill["n"]) - 2] if "n" in fill else ""; num = num if isinstance(num, str) else num[i]
+        return s.replace("{n}", num).replace("{a}", fill.get("a", "")).replace("{b}", fill.get("b", ""))
+    show, speak = own if isinstance(own, list) else (own, own)
+    return {"show": put(show, 0, lang), "speak": put(speak, 1, lang), "en": "" if lang == "en-IN" else f"Sure! {sarvam.lang_name(lang)} from now on." if key == "switch" else put(en, 0, "en-IN"), "lang": lang}
+
 def ready_lines(lang: str) -> dict:
-    lang = lang if lang in HELLO else "en-IN"; show, speak, en = HELLO[lang]
-    return {"hello": {"show": show, "en": en, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], [(speak, .98, .03, 1.08)], lang, specialist(lang))}, "hmm": [{"show": a, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], [(b, .92, 0, 1)], lang, specialist(lang))} for a, b in HMM[lang]]}
+    """What the app needs before anybody has said a word in this language: hello, three little sounds while he thinks, the host's own short lines, and four wishes to tap. Always the same, so they are recorded once and then start at once."""
+    lang = lang if lang in sarvam.HOSTS else "en-IN"
+    def said(key: str, mood: str = "host", later: bool = False) -> dict:
+        l = ours(lang, key); return {k: l[k] for k in ("show", "en", "lang")} | {"voice": keep(uuid.uuid4().hex[:16], [(l["speak"], *MOODS[mood])], lang, specialist(lang), later)}
+    return {"hello": said("hello"), "hmm": [said(f"hmm{i}", "think") for i in (1, 2, 3)], "turn": said("switch", later=True), "who": said("who", later=True), "skip": said("skip", later=True), "wishes": [{k: ours(lang, w)[k] for k in ("show", "en")} for w in ("scare", "laugh", "ten", "any")]}
+MOODS = {"host": (.98, .03, 1.08), "think": (.92, 0, 1)}
+
+# ---------- which language ----------
+SPOKEN = {"hi-IN": "hindi|हिन्दी|हिंदी", "en-IN": "english|angrezi|inglish|अंग्रेज़ी|इंग्लिश", "ta-IN": "tamil|tamizh|thamizh|தமிழ்", "te-IN": "telugu|తెలుగు", "bn-IN": "bengali|bangla|bangali|বাংলা", "mr-IN": "marathi|मराठी",
+          "gu-IN": "gujarati|gujrati|gujarathi|ગુજરાતી|गुजराती", "kn-IN": "kannada|ಕನ್ನಡ", "pa-IN": "punjabi|panjabi|ਪੰਜਾਬੀ|पंजाबी", "ml-IN": "malayalam|malyalam|മലയാളം", "od-IN": "odia|oriya|odiya|ଓଡ଼ିଆ"}
+WANTS = "Somebody talks with a voice agent. Do they ask it to talk, answer or go on in {name} from now on? To wish for a book in {name}, or to say that they don't understand {name}, is not that. They say: {said}"
+MORE = "Somebody listens to books that argue aloud, and is asked questions in between. Besides the language they should speak in, and that something is hard to understand, do they also say what kind of book or story they want, something about one of the books, or an answer to a question? They say: {said}"
+TALK_IN = re.compile(r"\b(speak|talk|switch|change|answer|go on|continue|bolo|baat|mein|say it|in)\b", re.I)
+def asked_language(said: str) -> tuple[str, bool]:
+    """("gu-IN", True) for "can you switch to Gujarati?": the language they ask for, or "", and whether that is all they have said. said: their words, with the English behind them if we have it."""
+    named = [code for code, words in SPOKEN.items() if re.search(words, said, re.I)]
+    if not named:
+        return "", False
+    if not sarvam.READY:
+        return (named[-1], len(said.split()) < 9) if TALK_IN.search(said) else ("", False)
+    try:
+        p = sarvam.judge({"situation": "a live talk about books"}, {c: WANTS.format(name=sarvam.lang_name(c), said=said) for c in named} | {"more": MORE.format(said=said)}); best = max(named, key=lambda c: p[c]); return (best, p["more"] < .5) if p[best] > .5 else ("", False)
+    except Exception:
+        log.exception("nobody could tell which language they want"); return "", False
+def go_on_in(said: dict, now: str, asked_in: str = "", before: bool = True) -> dict:
+    """{lang, asked_in, only}: the language of the next line. It follows the reader. asked_in: they have asked in this language for another one, and so it doesn't pull us back."""
+    text = f"{said['heard']} ({said['heard_en']})" if said.get("heard_en") else said["heard"]; want, only = asked_language(text); spoken = sarvam.can_speak(said.get("lang"), now)
+    if want:
+        return {"lang": want, "asked_in": spoken if spoken != want else "", "only": only}
+    short = len(said["heard"].split()) < 3 and before and sarvam.language_of(said["heard"]) in ("", now)      # an "ok" or a "haan" in the middle of a talk doesn't change its language
+    return {"lang": now if short or spoken == asked_in else spoken, "asked_in": asked_in if short or spoken == asked_in else "", "only": False}
 
 def main():
     """Casts the books on our own shelf, so that nobody waits for them. Read the file afterwards. Only books without a card."""

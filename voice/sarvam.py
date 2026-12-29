@@ -61,6 +61,8 @@ LANGS = {
     "ml-IN": {"name": "Malayalam", "sports": "sreejith_ml_customer"},       # new from Sarvam on 23 December
     "od-IN": {"name": "Odia", "sports": "manas_or_customer", "friend": "rashmita_or_companion", "presenter": "ipsita_or_customer"},      # new from Sarvam on 23 December
 }
+# What the host of the argument always says, who speaks and how fast, in every language. Written with Sarvam 105B, judged by Prism, corrected by hand and translated back to English to check it
+HOSTS = json.loads((ROOT / "voice/hosts.json").read_text(encoding="utf-8"))
 CALLERS = {"hi-IN": {"woman": "roopa_hi_market", "man": "ratan_hi_latenight", "girl": "chhavi_hi_kids", "boy": "kunal_hi_kids"},      # somebody from the story, on the phone
            "en-IN": {"woman": "aditi_en_stories", "man": "varun_en_suspense", "girl": "nupur_en_kids", "boy": "nupur_en_kids"}}
 LIKE = {"woman": "friend", "girl": "friend", "soft": "friend", "presenter": "friend", "morning": "friend", "toss": "friend"}      # who takes the part in a language with fewer voices. Everything else is the caller
@@ -477,7 +479,7 @@ def quickly(*what) -> bytes:
     raise calls[0].exception()
 
 def voice_for(lang: str, role: str) -> str:
-    if f"_{lang[:2]}_" in role:                           # voice/show.py names the voice itself
+    if re.search(r"_[a-z]{2}_", role):                    # voice/show.py names the voice itself. A voice speaks every language, and Saaras understands it as well as a native one
         return role
     return CALLERS.get(lang, {}).get(role) or LANGS[lang].get(role) or LANGS[lang].get(LIKE.get(role)) or LANGS[lang]["sports"]
 
@@ -508,7 +510,7 @@ def speak(text: str, lang: str, role: str = "sports", pace: float = 0, free: boo
 NATURAL = {"shubh_en_ads": 1.12, "nachiket_en_ads": 1.1, "ashwin_en_sports_energetic": 1.01, "roopa_en_conversational": 1.0, "ishita_en_social": 0.97, "nupur_en_kids": 1.05, "ritu_en_reels": 0.97, "aditi_en_stories": 0.99, "sarang_en_narration": 1.07, "sanchita_en_social": 0.97, "sunny_en_social": 0.94, "shalini_hi_social": 1.11, "ritu_hi_kids": 1.1, "simran_hi_social_energetic": 1.04, "advait_hi_character": 1.11, "roopa_hi_market": 0.98, "ritu_hi_social_lively": 1.05, "rehan_hi_social": 0.97, "manan_hi_conversational": 0.96, "mukul_hi_suspense": 1.03, "ritu_hi_reels": 0.97, "suhani_hi_social": 0.98, "kavya_hi_conversational": 0.93, "mohit_hi_conversational": 0.94, "vaibhav_hi_social": 0.9, "shubh_hi_stories_dramatic": 0.92, "ratan_hi_customer_expressive": 0.9}      # close to the speed that each voice has by itself: about 2.6 words a second in a real round, pauses included. Measured. We had them at 4 to 5 once, and everybody sounded out of breath. At 2.2 they drag
 def perform(parts: list[tuple], lang: str, role: str) -> str:
     """One line of an argument: [(text, speed, height, loudness)], each said in one breath and with full expression. tones() cuts a line into sentences, and measured side by side that has the flattest melody of all (11 semitones, and 16 like this)."""
-    voice, own = voice_for(lang, role), NATURAL.get(voice_for(lang, role), 1); name = hashlib.sha1(f"play|{voice}|{own}|{parts}".encode()).hexdigest() + ".mp3"
+    voice = voice_for(lang, role); own = HOSTS[lang].get("speed", NATURAL).get(voice, 1); name = hashlib.sha1(f"play|{voice}|{own}|{parts}".encode()).hexdigest() + ".mp3"
     for file in (RECORDED / name, CACHE / name):
         if file.exists():
             return base64.b64encode(file.read_bytes()).decode()

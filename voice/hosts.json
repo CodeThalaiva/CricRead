@@ -1,0 +1,955 @@
+{
+ "en-IN": {
+  "name": "English",
+  "hello": "Hello hello! What are you in the mood for today?",
+  "hmm1": "Hmm, let me see...",
+  "hmm2": "Okay, one second...",
+  "hmm3": "Ooh, wait...",
+  "intro1": "All right, everybody, listen!",
+  "intro2": "Okay, okay, quiet please!",
+  "books": "{n} books, and only one goes home tonight. So tell them... why you?",
+  "numbers": [
+   "Two",
+   "Three",
+   "Four",
+   "Five"
+  ],
+  "out1": "So {a}... sorry, that's you out.",
+  "out2": "So {a} and {b}... sorry, that's you out.",
+  "left": "Only {a} and {b} are left. One last reason each!",
+  "both": "{a} against {b}. One of them goes home with you.",
+  "won": "So it is {a}. Page one is waiting for you.",
+  "switch": "Sure! English from now on.",
+  "who": "So, who comes home with you?",
+  "skip": "All right, all right. One question then.",
+  "do": "What do you do?",
+  "scare": "Something scary, but not too long",
+  "laugh": "I want to laugh",
+  "ten": "I only have ten minutes",
+  "any": "Surprise me",
+  "slow1": "",
+  "slow2": "",
+  "slow3": "",
+  "mean": "",
+  "p1": "Yes, the grandmother is sweet, I admit it. But one of her recipes needs forty things. Forty!",
+  "p2": "They have to read it, not cook it.",
+  "p3": "One minute, one minute. He is sitting in the wrong train, no? Then who reached the wedding?",
+  "p4": "All right, I am going. But why that cat goes to the office... now you will never know."
+ },
+ "hi-IN": {
+  "name": [
+   "Hindi",
+   "हिन्दी"
+  ],
+  "hello": [
+   "Haan ji, boliye! Aaj kya padhne ka mood hai?",
+   "हाँ जी, बोलिए! आज क्या पढ़ने का mood है?"
+  ],
+  "hmm1": [
+   "Hmm, achha...",
+   "हम्म, अच्छा..."
+  ],
+  "hmm2": [
+   "Ek second...",
+   "एक second..."
+  ],
+  "hmm3": [
+   "Sochne dijiye...",
+   "सोचने दीजिए..."
+  ],
+  "intro1": [
+   "Theek hai, sab suniye!",
+   "ठीक है, सब सुनिए!"
+  ],
+  "intro2": [
+   "Achha achha, shaanti!",
+   "अच्छा अच्छा, शांति!"
+  ],
+  "books": [
+   "{n} kitaabein, aur ghar sirf ek jaayegi. Bataiye inhe... aap hi kyun?",
+   "{n} किताबें, और घर सिर्फ़ एक जाएगी। बताइए इन्हें... आप ही क्यों?"
+  ],
+  "numbers": [
+   [
+    "Do",
+    "दो"
+   ],
+   [
+    "Teen",
+    "तीन"
+   ],
+   [
+    "Chaar",
+    "चार"
+   ],
+   [
+    "Paanch",
+    "पाँच"
+   ]
+  ],
+  "out1": [
+   "Toh {a}... sorry, aapko jaana padega.",
+   "तो {a}... sorry, आपको जाना पड़ेगा।"
+  ],
+  "out2": [
+   "Toh {a} aur {b}... sorry, aapko jaana padega.",
+   "तो {a} और {b}... sorry, आपको जाना पड़ेगा।"
+  ],
+  "left": [
+   "Ab bache sirf {a} aur {b}. Ek-ek aakhri baat!",
+   "अब बचे सिर्फ़ {a} और {b}। एक-एक आख़िरी बात!"
+  ],
+  "both": [
+   "{a} aur {b}. Inmein se ek aapke saath ghar jaayegi.",
+   "{a} और {b}। इनमें से एक आपके साथ घर जाएगी।"
+  ],
+  "won": [
+   "Toh pakka, {a}! Page one aapka intezaar kar raha hai.",
+   "तो पक्का, {a}! Page one आपका इंतज़ार कर रहा है।"
+  ],
+  "switch": [
+   "Zaroor! Ab se hum Hindi mein baat karenge.",
+   "ज़रूर! अब से हम हिन्दी में बात करेंगे।"
+  ],
+  "who": [
+   "Toh bataiye, aapke saath ghar kaun jaayega?",
+   "तो बताइए, आपके साथ घर कौन जाएगा?"
+  ],
+  "skip": [
+   "Achha achha, theek hai. Toh bas ek sawaal.",
+   "अच्छा अच्छा, ठीक है। तो बस एक सवाल।"
+  ],
+  "do": [
+   "Aap kya karenge?",
+   "आप क्या करेंगे?"
+  ],
+  "scare": [
+   "Kuch darawna, par zyada lamba nahi",
+   "कुछ डरावना, पर ज़्यादा लंबा नहीं"
+  ],
+  "laugh": [
+   "Mujhe hasna hai",
+   "मुझे हँसना है"
+  ],
+  "ten": [
+   "Mere paas bas das minute hain",
+   "मेरे पास बस दस मिनट हैं"
+  ],
+  "any": [
+   "Koi bhi book dekar surprise kijiye",
+   "कोई भी book देकर surprise कीजिए"
+  ]
+ },
+ "ta-IN": {
+  "name": "தமிழ்",
+  "hello": "ஆமா, சொல்லுங்க! இன்னைக்கு என்ன படிக்கணும்னு தோணுது?",
+  "hmm1": "ஹ்ம்ம், ஓகே...",
+  "hmm2": "ஒரு செகண்ட்...",
+  "hmm3": "என்னை கொஞ்சம் யோசிக்க விடுங்க...",
+  "intro1": "ஓகே, எல்லாரும் கேளுங்க!",
+  "intro2": "சரி, சரி, அமைதியா இருங்க!",
+  "books": "{n} books, ஆனா வீட்டுக்கு போறது ஒண்ணு தான். சொல்லுங்க... ஏன் நீங்க?",
+  "numbers": [
+   "ரெண்டு",
+   "மூணு",
+   "நாலு",
+   "அஞ்சு"
+  ],
+  "out1": "அப்போ {a}... சாரி, நீங்க கிளம்பணும்.",
+  "out2": "அப்போ {a}, {b}... சாரி, நீங்க ரெண்டு பேரும் கிளம்பணும்.",
+  "left": "இப்போ {a}, {b} மட்டும் தான் மிச்சம். ஆளுக்கு ஒரு கடைசி வார்த்தை!",
+  "both": "{a}, {b}. இதுல ஒருத்தர் தான் உங்க கூட வீட்டுக்கு வருவாங்க.",
+  "won": "அப்போ முடிவாயிடுச்சு, {a}! முதல் page உங்களுக்காக காத்துட்டு இருக்கு.",
+  "switch": "கண்டிப்பா! இனிமே தமிழ்லயே பேசலாம்.",
+  "who": "சரி சொல்லுங்க, யார் உங்க கூட வீட்டுக்கு வராங்க?",
+  "skip": "சரி சரி. அப்போ ஒரு கேள்வி.",
+  "do": "நீங்க என்ன பண்ண போறீங்க?",
+  "scare": "கொஞ்சம் பயமா இருக்கணும், ஆனா ரொம்ப நீளமா வேண்டாம்",
+  "laugh": "எனக்கு சிரிக்கணும்",
+  "ten": "என்கிட்ட பத்து நிமிஷம் தான் இருக்கு",
+  "any": "ஏதாவது ஒரு book குடுத்து surprise பண்ணுங்க",
+  "slow1": "ஆமா... ஆமா, ஓகே, ஆனா",
+  "slow2": "ஹ்ம்ம்... அது கரெக்ட் தான், ஆனா",
+  "slow3": "ஓகே... சரி, நான் ஒத்துக்கிறேன், ஆனா",
+  "mean": "அப்படின்னா?",
+  "p1": "ஆமா, பாட்டி ரொம்ப ஸ்வீட், ஒத்துக்கிறேன். ஆனா அவங்க ஒரு recipe-க்கு நாப்பது பொருள் வேணும். நாப்பது!",
+  "p2": "படிக்கணும்ப்பா, சமைக்க வேண்டாம்.",
+  "p3": "ஒரு நிமிஷம், ஒரு நிமிஷம். அவரு தப்பான train-ல உக்காந்திருக்காரு இல்ல? அப்போ கல்யாணத்துக்கு போனது யாரு?",
+  "p4": "சரி, நான் கிளம்புறேன். ஆனா அந்த பூனை ஏன் office-க்கு போகுதுன்னு... இனி உங்களுக்கு தெரியவே தெரியாது.",
+  "host": "thenmozhi_ta_customer",
+  "voices": {
+   "man": [
+    [
+     "aravind_ta_suspense",
+     "gokul_ta_narration",
+     "vijay_ta_narration"
+    ],
+    [
+     "tarun_te_narration",
+     "chetan_kn_conversation"
+    ]
+   ],
+   "woman": [
+    [],
+    [
+     "pooja_te_conversation",
+     "suchitra_kn_narration",
+     "kavitha_te_conversation",
+     "chaitra_kn_conversation"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "thenmozhi_ta_customer": 0.89,
+   "aravind_ta_suspense": 1.03,
+   "gokul_ta_narration": 0.98,
+   "vijay_ta_narration": 1.01,
+   "tarun_te_narration": 0.99,
+   "chetan_kn_conversation": 0.97,
+   "pooja_te_conversation": 1.0,
+   "suchitra_kn_narration": 1.13,
+   "kavitha_te_conversation": 0.97,
+   "chaitra_kn_conversation": 1.04
+  },
+  "you": [
+   "நீங்க",
+   "நீ"
+  ]
+ },
+ "te-IN": {
+  "name": "తెలుగు",
+  "hello": "హా, చెప్పండి! ఈరోజు ఏం చదవాలని ఉంది?",
+  "hmm1": "హ్మ్, సరే...",
+  "hmm2": "ఒక్క సెకండ్...",
+  "hmm3": "కొంచెం ఆలోచించనివ్వండి...",
+  "intro1": "ఓకే, అందరూ వినండి!",
+  "intro2": "సరే సరే, సైలెంట్!",
+  "books": "{n} books, కానీ ఇంటికి వెళ్ళేది ఒక్కటే. చెప్పండి... మీరే ఎందుకు?",
+  "numbers": [
+   "రెండు",
+   "మూడు",
+   "నాలుగు",
+   "ఐదు"
+  ],
+  "out1": "సో {a}... సారీ, మీరు వెళ్ళాల్సిందే.",
+  "out2": "సో {a}, {b}... సారీ, మీరిద్దరూ వెళ్ళాల్సిందే.",
+  "left": "ఇప్పుడు {a}, {b} మాత్రమే మిగిలారు. చెరో చివరి మాట!",
+  "both": "{a}, {b}. వీళ్ళలో ఒకరు మీతో ఇంటికి వస్తారు.",
+  "won": "సరే, ఫిక్స్, {a}! మొదటి page మీకోసం ఎదురుచూస్తోంది.",
+  "switch": "తప్పకుండా! ఇకనుంచి మనం తెలుగులోనే మాట్లాడుకుందాం.",
+  "who": "సో చెప్పండి, మీతో ఇంటికి ఎవరు వస్తారు?",
+  "skip": "సరే సరే. అయితే ఒక ప్రశ్న.",
+  "do": "మీరు ఏం చేస్తారు?",
+  "scare": "కొంచెం భయంగా ఉండాలి, కానీ మరీ పెద్దది వద్దు",
+  "laugh": "నాకు నవ్వుకోవాలని ఉంది",
+  "ten": "నా దగ్గర పది నిమిషాలే ఉన్నాయి",
+  "any": "ఏదైనా ఒక book ఇచ్చి surprise చేయండి",
+  "slow1": "అవును... అవును, సరే, కానీ",
+  "slow2": "హ్మ్... అది కరెక్టే, కానీ",
+  "slow3": "ఓకే... సరే, ఒప్పుకున్నాను, కానీ",
+  "mean": "అంటే?",
+  "p1": "అవును, నానమ్మ చాలా స్వీట్, ఒప్పుకుంటాను. కానీ ఆవిడ ఒక recipe కి నలభై వస్తువులు కావాలి. నలభై!",
+  "p2": "చదవాలి బాబూ, వండటం కాదు.",
+  "p3": "ఒక్క నిమిషం, ఒక్క నిమిషం. అతను తప్పు train లో కూర్చున్నాడు కదా? మరి పెళ్ళికి వెళ్ళింది ఎవరు?",
+  "p4": "సరే, నేను వెళ్తున్నాను. కానీ ఆ పిల్లి office కి ఎందుకు వెళ్తుందో... ఇక మీకు ఎప్పటికీ తెలియదు.",
+  "host": "kavitha_te_conversation",
+  "voices": {
+   "man": [
+    [
+     "tarun_te_narration"
+    ],
+    [
+     "aravind_ta_suspense",
+     "chetan_kn_conversation",
+     "gokul_ta_narration",
+     "vijay_ta_narration"
+    ]
+   ],
+   "woman": [
+    [
+     "pooja_te_conversation"
+    ],
+    [
+     "suchitra_kn_narration",
+     "thenmozhi_ta_customer",
+     "chaitra_kn_conversation"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "kavitha_te_conversation": 1.11,
+   "tarun_te_narration": 0.96,
+   "aravind_ta_suspense": 1.02,
+   "chetan_kn_conversation": 0.97,
+   "gokul_ta_narration": 1.1,
+   "vijay_ta_narration": 0.98,
+   "pooja_te_conversation": 1.02,
+   "suchitra_kn_narration": 1.11,
+   "thenmozhi_ta_customer": 0.89,
+   "chaitra_kn_conversation": 0.97
+  },
+  "you": [
+   "మీరు",
+   "నువ్వు"
+  ]
+ },
+ "bn-IN": {
+  "name": "বাংলা",
+  "hello": "হ্যাঁ, বলুন! আজ কী পড়তে ইচ্ছে করছে?",
+  "hmm1": "হুম, ঠিক আছে...",
+  "hmm2": "এক সেকেন্ড...",
+  "hmm3": "একটু ভাবতে দিন...",
+  "intro1": "আচ্ছা, সবাই শুনুন!",
+  "intro2": "ঠিক আছে, ঠিক আছে, চুপ!",
+  "books": "{n} বই, আর বাড়ি যাবে শুধু একটা। বলুন তো... আপনিই কেন?",
+  "numbers": [
+   "দুটো",
+   "তিনটে",
+   "চারটে",
+   "পাঁচটা"
+  ],
+  "out1": "তাহলে {a}... সরি, আপনাকে যেতে হবে।",
+  "out2": "তাহলে {a} আর {b}... সরি, আপনাদের যেতে হবে।",
+  "left": "এখন শুধু {a} আর {b} বাকি। একটা করে শেষ কথা!",
+  "both": "{a} আর {b}। এদের মধ্যে একজন আপনার সঙ্গে বাড়ি যাবে।",
+  "won": "তাহলে ঠিক হয়ে গেল, {a}! প্রথম page আপনার জন্য অপেক্ষা করছে।",
+  "switch": "নিশ্চয়ই! এখন থেকে আমরা বাংলায় কথা বলব।",
+  "who": "তাহলে বলুন, কে আপনার সঙ্গে বাড়ি যাবে?",
+  "skip": "আচ্ছা, আচ্ছা। তাহলে একটা প্রশ্ন।",
+  "do": "আপনি কী করবেন?",
+  "scare": "একটু ভয়ের কিছু, কিন্তু খুব লম্বা নয়",
+  "laugh": "আমার হাসতে ইচ্ছে করছে",
+  "ten": "আমার কাছে মাত্র দশ মিনিট আছে",
+  "any": "যেকোনো একটা বই দিয়ে surprise দিন",
+  "slow1": "হ্যাঁ... হ্যাঁ, ঠিক আছে, কিন্তু",
+  "slow2": "হুম... সেটা ঠিক, কিন্তু",
+  "slow3": "আচ্ছা... বেশ, মেনে নিলাম, কিন্তু",
+  "mean": "মানে?",
+  "p1": "হ্যাঁ, দিদা খুব মিষ্টি, মানছি। কিন্তু ওঁর একটা recipe-তে চল্লিশটা জিনিস লাগে। চল্লিশটা!",
+  "p2": "পড়তে হবে রে বাবা, রান্না করতে হবে না।",
+  "p3": "এক মিনিট, এক মিনিট। সে তো ভুল train-এ বসে আছে, তাই না? তাহলে বিয়েবাড়িতে পৌঁছালো কে?",
+  "p4": "আচ্ছা, আমি যাচ্ছি। কিন্তু ওই বিড়ালটা কেন office-এ যায়... সেটা আর কোনোদিন জানতে পারবেন না।",
+  "host": "roopa_bn_conversational",
+  "voices": {
+   "man": [
+    [
+     "arnab_bn_conversation",
+     "bimal_bn_suspense"
+    ],
+    [
+     "manas_or_customer",
+     "mohit_hi_conversational",
+     "rehan_hi_social"
+    ]
+   ],
+   "woman": [
+    [],
+    [
+     "rashmita_or_companion",
+     "ipsita_or_customer",
+     "suhani_hi_social",
+     "shalini_hi_social"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "roopa_bn_conversational": 1.05,
+   "arnab_bn_conversation": 1.14,
+   "bimal_bn_suspense": 0.95,
+   "manas_or_customer": 0.92,
+   "mohit_hi_conversational": 0.99,
+   "rehan_hi_social": 1.01,
+   "rashmita_or_companion": 0.95,
+   "ipsita_or_customer": 1.03,
+   "suhani_hi_social": 1.04,
+   "shalini_hi_social": 0.99
+  },
+  "you": [
+   "আপনি",
+   "তুমি"
+  ]
+ },
+ "mr-IN": {
+  "name": "मराठी",
+  "hello": "हो, सांगा ना! आज काय वाचायचा मूड आहे?",
+  "hmm1": "हम्म, ठीक आहे...",
+  "hmm2": "एक second...",
+  "hmm3": "मला विचार करू द्या...",
+  "intro1": "ठीक आहे, सर्वांनी ऐका!",
+  "intro2": "बरं, बरं, शांत व्हा!",
+  "books": "{n} books, आणि घरी फक्त एकच जाणार. सांगा मग... तुम्हीच का?",
+  "numbers": [
+   "दोन",
+   "तीन",
+   "चार",
+   "पाच"
+  ],
+  "out1": "तर {a}... सॉरी, तुम्हाला जावं लागेल.",
+  "out2": "तर {a} आणि {b}... सॉरी, तुम्हाला जावं लागेल.",
+  "left": "आता फक्त {a} आणि {b} उरलेत. प्रत्येकी एक शेवटची गोष्ट!",
+  "both": "{a} आणि {b}. त्यांच्यापैकी एक तुमच्यासोबत घरी जाणार.",
+  "won": "तर ठरलं, {a}! Page one तुमची वाट बघतंय.",
+  "switch": "नक्कीच! इथून पुढे आपण मराठीत बोलूया.",
+  "who": "तर सांगा, तुमच्यासोबत घरी कोण जाणार?",
+  "skip": "बरं, बरं. मग एक प्रश्न.",
+  "do": "तुम्ही काय करणार?",
+  "scare": "काहीतरी भीतीदायक, पण जास्त लांब नको",
+  "laugh": "मला हसायचं आहे",
+  "ten": "माझ्याकडे फक्त दहा minute आहेत",
+  "any": "मला surprise करा, कोणतंही book द्या",
+  "slow1": "हो... हो, ठीक आहे, पण",
+  "slow2": "हम्म... ते बरोबर आहे, पण",
+  "slow3": "बरं... चला, मान्य, पण",
+  "mean": "म्हणजे?",
+  "p1": "हो, आजी गोड आहे, मान्य. पण तिच्या एका recipe मध्ये चाळीस गोष्टी लागतात. चाळीस!",
+  "p2": "वाचायचं आहे रे, शिजवायचं नाही.",
+  "p3": "एक minute, एक minute. तो चुकीच्या train मध्ये बसलाय ना? मग लग्नाला पोहोचलं कोण?",
+  "p4": "ठीक आहे, मी जातेय. पण ती मांजर office मध्ये का जाते... हे तुम्हाला आता कधीच कळणार नाही.",
+  "host": "rupali_mr_stories",
+  "voices": {
+   "man": [
+    [
+     "nilesh_mr_conversation",
+     "mukul_mr_stories",
+     "soham_mr_narration"
+    ],
+    [
+     "mohit_hi_conversational",
+     "vaibhav_hi_social"
+    ]
+   ],
+   "woman": [
+    [
+     "ishita_mr_conversational",
+     "neha_mr_narration",
+     "mrunal_mr_narration",
+     "ritu_mr_narration"
+    ],
+    []
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "rupali_mr_stories": 1.04,
+   "nilesh_mr_conversation": 1.0,
+   "mukul_mr_stories": 0.91,
+   "soham_mr_narration": 1.0,
+   "mohit_hi_conversational": 0.93,
+   "vaibhav_hi_social": 0.88,
+   "ishita_mr_conversational": 0.96,
+   "neha_mr_narration": 1.04,
+   "mrunal_mr_narration": 1.0,
+   "ritu_mr_narration": 1.01
+  },
+  "you": [
+   "तुम्ही",
+   "तू"
+  ]
+ },
+ "gu-IN": {
+  "name": "ગુજરાતી",
+  "hello": "હા, બોલો! આજે શું વાંચવાનું મન છે?",
+  "hmm1": "હં, ઠીક છે...",
+  "hmm2": "એક સેકન્ડ...",
+  "hmm3": "મને વિચારવા દો...",
+  "intro1": "ઓકે, બધા સાંભળો!",
+  "intro2": "સારું, સારું, શાંત થાઓ!",
+  "books": "{n} books, અને ઘરે ફક્ત એક જ જશે. એમને કહો... તમે જ કેમ?",
+  "numbers": [
+   "બે",
+   "ત્રણ",
+   "ચાર",
+   "પાંચ"
+  ],
+  "out1": "તો {a}... સોરી, તમારે જવું પડશે.",
+  "out2": "તો {a} અને {b}... સોરી, તમારે જવું પડશે.",
+  "left": "હવે ફક્ત {a} અને {b} જ બચ્યા છે. છેલ્લી એક-એક વાત!",
+  "both": "{a} અને {b}. આ બેમાંથી એક તમારી સાથે ઘરે જશે.",
+  "won": "તો નક્કી, {a}! પહેલું page તમારી રાહ જુએ છે.",
+  "switch": "ચોક્કસ! હવેથી આપણે ગુજરાતીમાં વાત કરીશું.",
+  "who": "તો કહો, તમારી સાથે ઘરે કોણ આવશે?",
+  "skip": "બરાબર, બરાબર. તો એક સવાલ.",
+  "do": "તમે શું કરશો?",
+  "scare": "કંઈક ડરામણું, પણ બહુ લાંબુ નહિ",
+  "laugh": "મારે હસવું છે",
+  "ten": "મારી પાસે ફક્ત દસ મિનિટ છે",
+  "any": "મને કોઈ પણ book આપીને surprise કરો",
+  "slow1": "હા... હા, ઠીક છે, પણ",
+  "slow2": "હમ્મ... એ વાત સાચી, પણ",
+  "slow3": "ઓકે... ચાલો, માની લીધું, પણ",
+  "mean": "મતલબ?",
+  "p1": "હા, દાદીમા બહુ મીઠાં છે, માની લીધું. પણ એમની એક recipe માં ચાલીસ વસ્તુઓ જોઈએ છે. ચાલીસ!",
+  "p2": "વાંચવાની છે ભાઈ, રાંધવાની નથી.",
+  "p3": "એક મિનિટ, એક મિનિટ. એ તો ખોટી train માં બેઠો છે ને? તો લગ્નમાં પહોંચ્યું કોણ?",
+  "p4": "ઠીક છે, હું જાઉં છું. પણ એ બિલાડી office કેમ જાય છે... એ હવે તમને ક્યારેય ખબર નહીં પડે.",
+  "host": "pooja_gu_conversational",
+  "voices": {
+   "man": [
+    [
+     "bhavik_gu_conversation"
+    ],
+    [
+     "mohit_hi_conversational",
+     "nilesh_mr_conversation",
+     "vaibhav_hi_social",
+     "rehan_hi_social"
+    ]
+   ],
+   "woman": [
+    [],
+    [
+     "ishita_mr_conversational",
+     "suhani_hi_social",
+     "neha_mr_narration",
+     "shalini_hi_social"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "pooja_gu_conversational": 0.98,
+   "bhavik_gu_conversation": 1.04,
+   "mohit_hi_conversational": 0.88,
+   "nilesh_mr_conversation": 0.9,
+   "vaibhav_hi_social": 0.88,
+   "rehan_hi_social": 1.01,
+   "ishita_mr_conversational": 1.01,
+   "suhani_hi_social": 1.05,
+   "neha_mr_narration": 0.99,
+   "shalini_hi_social": 1.14
+  },
+  "you": [
+   "તમે",
+   "તું"
+  ]
+ },
+ "kn-IN": {
+  "name": "ಕನ್ನಡ",
+  "hello": "ಹೌದು, ಹೇಳಿ! ಇವತ್ತು ಏನ್ ಓದೋ ಮೂಡ್ ಇದೆ?",
+  "hmm1": "ಹ್ಮ್ಮ್, ಓಕೆ...",
+  "hmm2": "ಒಂದು second...",
+  "hmm3": "ಸ್ವಲ್ಪ ಯೋಚನೆ ಮಾಡ್ತೀನಿ...",
+  "intro1": "ಓಕೆ, ಎಲ್ಲರೂ ಕೇಳಿ!",
+  "intro2": "ಸರಿ ಸರಿ, ಸುಮ್ಮನಿರಿ!",
+  "books": "{n} books, ಆದ್ರೆ ಮನೆಗೆ ಹೋಗೋದು ಒಂದೇ. ಹೇಳಿ... ನೀವೇ ಯಾಕೆ?",
+  "numbers": [
+   "ಎರಡು",
+   "ಮೂರು",
+   "ನಾಲ್ಕು",
+   "ಐದು"
+  ],
+  "out1": "ಸೋ {a}... ಸಾರಿ, ನೀವು ಹೋಗ್ಬೇಕಾಗುತ್ತೆ.",
+  "out2": "ಸೋ {a}, {b}... ಸಾರಿ, ನೀವಿಬ್ಬರೂ ಹೋಗ್ಬೇಕಾಗುತ್ತೆ.",
+  "left": "ಈಗ {a} ಮತ್ತೆ {b} ಮಾತ್ರ ಉಳಿದಿದ್ದಾರೆ. ಒಬ್ಬೊಬ್ಬರದು ಒಂದೊಂದು ಕೊನೆಯ ಮಾತು!",
+  "both": "{a} ಮತ್ತೆ {b}. ಇವರಲ್ಲಿ ಒಬ್ಬರು ನಿಮ್ಮ ಜೊತೆ ಮನೆಗೆ ಬರ್ತಾರೆ.",
+  "won": "ಹಾಗಾದ್ರೆ ಡಿಸೈಡ್ ಆಯ್ತು, {a}! ಮೊದಲನೇ page ನಿಮಗೋಸ್ಕರ ಕಾಯ್ತಿದೆ.",
+  "switch": "ಖಂಡಿತ! ಇನ್ಮುಂದೆ ನಾವು ಕನ್ನಡದಲ್ಲೇ ಮಾತಾಡೋಣ.",
+  "who": "ಸೋ ಹೇಳಿ, ನಿಮ್ಮ ಜೊತೆ ಮನೆಗೆ ಯಾರು ಬರ್ತಾರೆ?",
+  "skip": "ಸರಿ ಸರಿ. ಹಾಗಾದ್ರೆ ಒಂದು ಪ್ರಶ್ನೆ.",
+  "do": "ನೀವು ಏನ್ ಮಾಡ್ತೀರಾ?",
+  "scare": "ಏನಾದ್ರೂ ಭಯ ಆಗೋ ತರ, ಆದ್ರೆ ತುಂಬಾ ಉದ್ದ ಬೇಡ",
+  "laugh": "ನನಗೆ ನಗ್ಬೇಕು ಅನ್ಸ್ತಿದೆ",
+  "ten": "ನನ್ನ ಹತ್ರ ಬರೀ ಹತ್ತು ನಿಮಿಷ ಇದೆ",
+  "any": "ಯಾವುದಾದ್ರೂ book ಕೊಟ್ಟು surprise ಮಾಡಿ",
+  "slow1": "ಹೌದು... ಹೌದು, ಓಕೆ, ಆದ್ರೆ",
+  "slow2": "ಹ್ಮ್... ಅದು ಸರಿನೇ, ಆದ್ರೆ",
+  "slow3": "ಓಕೆ... ಸರಿ, ಒಪ್ಕೊಂಡೆ, ಆದ್ರೆ",
+  "mean": "ಅಂದ್ರೆ?",
+  "p1": "ಹೌದು, ಅಜ್ಜಿ ತುಂಬಾ sweet, ಒಪ್ಕೊಂಡೆ. ಆದ್ರೆ ಅವರ ಒಂದು recipe ಗೆ ನಲವತ್ತು ಐಟಂ ಬೇಕು. ನಲವತ್ತು!",
+  "p2": "ಓದ್ಬೇಕು ಮಾರಾಯ, ಅಡುಗೆ ಮಾಡೋದಲ್ಲ.",
+  "p3": "ಒಂದು ನಿಮಿಷ, ಒಂದು ನಿಮಿಷ. ಅವನು ತಪ್ಪು train ಅಲ್ಲಿ ಕೂತಿದ್ದಾನೆ ಅಲ್ವಾ? ಹಾಗಾದ್ರೆ ಮದುವೆಗೆ ತಲುಪಿದ್ದು ಯಾರು?",
+  "p4": "ಸರಿ, ನಾನು ಹೋಗ್ತಿದ್ದೀನಿ. ಆದ್ರೆ ಆ ಬೆಕ್ಕು ಯಾಕೆ office ಗೆ ಹೋಗುತ್ತೆ ಅಂತ... ಇನ್ನು ನಿಮಗೆ ಯಾವತ್ತೂ ಗೊತ್ತಾಗಲ್ಲ.",
+  "host": "chaitra_kn_conversation",
+  "voices": {
+   "man": [
+    [
+     "chetan_kn_conversation"
+    ],
+    [
+     "tarun_te_narration",
+     "aravind_ta_suspense",
+     "gokul_ta_narration",
+     "vijay_ta_narration"
+    ]
+   ],
+   "woman": [
+    [
+     "suchitra_kn_narration"
+    ],
+    [
+     "pooja_te_conversation",
+     "kavitha_te_conversation",
+     "thenmozhi_ta_customer"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "chaitra_kn_conversation": 1.0,
+   "chetan_kn_conversation": 0.91,
+   "tarun_te_narration": 1.06,
+   "aravind_ta_suspense": 1.02,
+   "gokul_ta_narration": 1.02,
+   "vijay_ta_narration": 0.96,
+   "suchitra_kn_narration": 1.0,
+   "pooja_te_conversation": 0.93,
+   "kavitha_te_conversation": 1.02,
+   "thenmozhi_ta_customer": 0.88
+  },
+  "you": [
+   "ನೀವು",
+   "ನೀನು"
+  ]
+ },
+ "pa-IN": {
+  "name": "ਪੰਜਾਬੀ",
+  "hello": "ਹਾਂਜੀ, ਦੱਸੋ! ਅੱਜ ਕੀ ਪੜ੍ਹਨ ਦਾ ਮਨ ਹੈ?",
+  "hmm1": "ਹਮਮ, ਠੀਕ ਏ...",
+  "hmm2": "ਇੱਕ second...",
+  "hmm3": "ਮੈਨੂੰ ਸੋਚਣ ਦਿਓ...",
+  "intro1": "ਠੀਕ ਹੈ, ਸਾਰੇ ਸੁਣੋ!",
+  "intro2": "ਬੱਸ ਬੱਸ, ਸ਼ਾਂਤ ਹੋ ਜਾਓ!",
+  "books": "{n} ਕਿਤਾਬਾਂ, ਤੇ ਘਰ ਸਿਰਫ਼ ਇੱਕ ਹੀ ਜਾਵੇਗੀ। ਦੱਸੋ... ਤੁਸੀਂ ਹੀ ਕਿਉਂ?",
+  "numbers": [
+   "ਦੋ",
+   "ਤਿੰਨ",
+   "ਚਾਰ",
+   "ਪੰਜ"
+  ],
+  "out1": "ਸੋ {a}... sorry, ਤੁਹਾਨੂੰ ਜਾਣਾ ਪਵੇਗਾ।",
+  "out2": "ਸੋ {a} ਤੇ {b}... sorry, ਤੁਹਾਨੂੰ ਜਾਣਾ ਪਵੇਗਾ।",
+  "left": "ਹੁਣ ਸਿਰਫ਼ {a} ਤੇ {b} ਬਚੇ ਨੇ। ਆਖ਼ਰੀ ਇੱਕ-ਇੱਕ ਗੱਲ!",
+  "both": "{a} ਤੇ {b}। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਇੱਕ ਤੁਹਾਡੇ ਨਾਲ ਘਰ ਜਾਵੇਗੀ।",
+  "won": "ਸੋ ਗੱਲ ਪੱਕੀ, {a}! Page one ਤੁਹਾਡੀ ਉਡੀਕ ਕਰ ਰਿਹਾ ਹੈ।",
+  "switch": "ਜ਼ਰੂਰ! ਹੁਣ ਤੋਂ ਅਸੀਂ ਪੰਜਾਬੀ ਵਿੱਚ ਗੱਲ ਕਰਾਂਗੇ।",
+  "who": "ਸੋ ਦੱਸੋ, ਤੁਹਾਡੇ ਨਾਲ ਘਰ ਕੌਣ ਜਾਵੇਗਾ?",
+  "skip": "ਠੀਕ ਹੈ, ਠੀਕ ਹੈ। ਫਿਰ ਇੱਕ ਸਵਾਲ।",
+  "do": "ਤੁਸੀਂ ਕੀ ਕਰੋਗੇ?",
+  "scare": "ਕੁਝ ਡਰਾਉਣਾ, ਪਰ ਬਹੁਤਾ ਲੰਬਾ ਨਹੀਂ",
+  "laugh": "ਮੈਂ ਹੱਸਣਾ ਹੈ",
+  "ten": "ਮੇਰੇ ਕੋਲ ਸਿਰਫ਼ ਦਸ ਮਿੰਟ ਨੇ",
+  "any": "ਕੋਈ ਵੀ book ਦੇ ਕੇ ਮੈਨੂੰ surprise ਕਰੋ",
+  "slow1": "ਹਾਂ... ਹਾਂ, ਠੀਕ ਹੈ, ਪਰ",
+  "slow2": "ਹਮਮ... ਉਹ ਸਹੀ ਹੈ, ਪਰ",
+  "slow3": "ਠੀਕ ਏ... ਚਲੋ, ਮੰਨ ਲਿਆ, ਪਰ",
+  "mean": "ਮਤਲਬ?",
+  "p1": "ਹਾਂ, ਦਾਦੀ ਜੀ ਬਹੁਤ ਪਿਆਰੇ ਨੇ, ਮੰਨ ਲਿਆ। ਪਰ ਉਹਨਾਂ ਦੀ ਇੱਕ recipe ਵਿੱਚ ਚਾਲੀ ਚੀਜ਼ਾਂ ਚਾਹੀਦੀਆਂ ਨੇ। ਚਾਲੀ!",
+  "p2": "ਪੜ੍ਹਨਾ ਹੈ ਭਾਈ, ਪਕਾਉਣਾ ਥੋੜ੍ਹੀ ਹੈ।",
+  "p3": "ਇੱਕ minute, ਇੱਕ minute। ਉਹ ਗਲਤ train ਵਿੱਚ ਬੈਠਾ ਹੈ, ਹੈ ਨਾ? ਫਿਰ ਵਿਆਹ ਵਿੱਚ ਕੌਣ ਪਹੁੰਚਿਆ?",
+  "p4": "ਠੀਕ ਹੈ, ਮੈਂ ਜਾਂਦੀ ਹਾਂ। ਪਰ ਉਹ ਬਿੱਲੀ office ਕਿਉਂ ਜਾਂਦੀ ਹੈ... ਹੁਣ ਤੁਹਾਨੂੰ ਕਦੇ ਪਤਾ ਨਹੀਂ ਲੱਗੇਗਾ।",
+  "host": "harpreet_pa_narration",
+  "voices": {
+   "man": [
+    [
+     "anand_pa_conversation",
+     "jaspal_pa_banking"
+    ],
+    [
+     "mohit_hi_conversational",
+     "vaibhav_hi_social",
+     "rehan_hi_social"
+    ]
+   ],
+   "woman": [
+    [],
+    [
+     "suhani_hi_social",
+     "shalini_hi_social",
+     "ritu_hi_social_lively",
+     "roopa_hi_market"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "harpreet_pa_narration": 0.89,
+   "anand_pa_conversation": 1.03,
+   "jaspal_pa_banking": 0.98,
+   "mohit_hi_conversational": 0.96,
+   "vaibhav_hi_social": 1.05,
+   "rehan_hi_social": 0.99,
+   "suhani_hi_social": 1.06,
+   "shalini_hi_social": 1.08,
+   "ritu_hi_social_lively": 0.99,
+   "roopa_hi_market": 1.01
+  },
+  "you": [
+   "ਤੁਸੀਂ",
+   "ਤੂੰ"
+  ]
+ },
+ "ml-IN": {
+  "name": "മലയാളം",
+  "hello": "അതെ, പറയൂ! ഇന്ന് എന്ത് വായിക്കാനാ തോന്നുന്നത്?",
+  "hmm1": "ഹും, ശരി...",
+  "hmm2": "ഒരു സെക്കൻഡ്...",
+  "hmm3": "ഞാനൊന്ന് ആലോചിക്കട്ടെ...",
+  "intro1": "ഓക്കെ, എല്ലാവരും കേൾക്കൂ!",
+  "intro2": "ശരി ശരി, ഒന്ന് മിണ്ടാതിരിക്കൂ!",
+  "books": "{n} books, പക്ഷേ വീട്ടിൽ പോകുന്നത് ഒരെണ്ണം മാത്രം. പറയൂ... എന്തുകൊണ്ട് നിങ്ങൾ?",
+  "numbers": [
+   "രണ്ട്",
+   "മൂന്ന്",
+   "നാല്",
+   "അഞ്ച്"
+  ],
+  "out1": "അപ്പൊ {a}... സോറി, നിങ്ങൾ പോകേണ്ടി വരും.",
+  "out2": "അപ്പൊ {a}, {b}... സോറി, നിങ്ങൾ രണ്ടുപേരും പോകേണ്ടി വരും.",
+  "left": "ഇനി {a}, {b} മാത്രമേ ബാക്കിയുള്ളൂ. ഓരോരുത്തർക്കും അവസാനമായി ഒരു കാര്യം പറയാം!",
+  "both": "{a}, {b}. ഇവരിൽ ഒരാൾ നിങ്ങളുടെ കൂടെ വീട്ടിലേക്ക് വരും.",
+  "won": "അപ്പൊ തീരുമാനമായി, {a}! ആദ്യത്തെ page നിങ്ങളെ കാത്തിരിക്കുന്നു.",
+  "switch": "തീർച്ചയായും! ഇനി മുതൽ നമുക്ക് മലയാളത്തിൽ സംസാരിക്കാം.",
+  "who": "അപ്പോൾ പറയൂ, നിങ്ങളുടെ കൂടെ വീട്ടിലേക്ക് ആരാ വരുന്നത്?",
+  "skip": "ശരി ശരി. എന്നാൽ ഒരു ചോദ്യം.",
+  "do": "നിങ്ങൾ എന്ത് ചെയ്യും?",
+  "scare": "കുറച്ച് പേടിപ്പിക്കുന്നത്, പക്ഷേ അധികം നീളം വേണ്ട",
+  "laugh": "എനിക്ക് ചിരിക്കണം",
+  "ten": "എന്റെ കയ്യിൽ പത്ത് മിനിറ്റേ ഉള്ളൂ",
+  "any": "ഏതെങ്കിലും ഒരു book തന്ന് എന്നെ surprise ചെയ്യൂ",
+  "slow1": "അതെ... അതെ, ഓക്കെ, പക്ഷേ",
+  "slow2": "ഹും... അത് ശരിയാണ്, പക്ഷെ",
+  "slow3": "ശരി... എന്നാൽ സമ്മതിച്ചു, പക്ഷേ",
+  "mean": "എന്നുവെച്ചാൽ?",
+  "p1": "അതെ, മുത്തശ്ശി പാവമാണ്, സമ്മതിച്ചു. പക്ഷേ അവരുടെ ഒരു recipe-ക്ക് നാല്പത് സാധനങ്ങൾ വേണം. നാല്പത്!",
+  "p2": "വായിക്കാനാണ്, പാചകം ചെയ്യാനല്ല.",
+  "p3": "ഒരു മിനിറ്റ്, ഒരു മിനിറ്റ്. അവൻ തെറ്റായ train-ലാണ് ഇരിക്കുന്നത്, അല്ലേ? അപ്പൊ കല്യാണത്തിന് എത്തിയത് ആരാ?",
+  "p4": "ശരി, ഞാൻ പോകുന്നു. പക്ഷേ ആ പൂച്ച എന്തിനാ office-ൽ പോകുന്നത്... ഇനി അത് നിങ്ങൾ ഒരിക്കലും അറിയില്ല.",
+  "host": "sreejith_ml_customer",
+  "voices": {
+   "man": [
+    [],
+    [
+     "aravind_ta_suspense",
+     "tarun_te_narration",
+     "gokul_ta_narration",
+     "chetan_kn_conversation",
+     "vijay_ta_narration"
+    ]
+   ],
+   "woman": [
+    [],
+    [
+     "thenmozhi_ta_customer",
+     "pooja_te_conversation",
+     "suchitra_kn_narration",
+     "chaitra_kn_conversation"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "sreejith_ml_customer": 0.94,
+   "aravind_ta_suspense": 1.01,
+   "tarun_te_narration": 0.99,
+   "gokul_ta_narration": 1.03,
+   "chetan_kn_conversation": 1.02,
+   "vijay_ta_narration": 0.95,
+   "thenmozhi_ta_customer": 0.88,
+   "pooja_te_conversation": 0.9,
+   "suchitra_kn_narration": 1.08,
+   "chaitra_kn_conversation": 1.01
+  },
+  "you": [
+   "നിങ്ങൾ",
+   "നീ"
+  ]
+ },
+ "od-IN": {
+  "name": "ଓଡ଼ିଆ",
+  "hello": "ହଁ, କୁହନ୍ତୁ! ଆଜି କ'ଣ ପଢ଼ିବାକୁ ମନ ହେଉଛି?",
+  "hmm1": "ହୁମ୍, ଠିକ୍ ଅଛି...",
+  "hmm2": "ଟିକେ ରୁହ...",
+  "hmm3": "ମୋତେ ଟିକେ ଭାବିବାକୁ ଦିଅନ୍ତୁ...",
+  "intro1": "ଠିକ୍ ଅଛି, ସମସ୍ତେ ଶୁଣନ୍ତୁ!",
+  "intro2": "ହଉ ହଉ, ଟିକେ ଚୁପ୍ ରୁହନ୍ତୁ!",
+  "books": "{n} ବହି, ଆଉ ଘରକୁ ଯିବ କେବଳ ଗୋଟିଏ। କୁହନ୍ତୁ... ଆପଣ ହିଁ କାହିଁକି?",
+  "numbers": [
+   "ଦୁଇଟି",
+   "ତିନିଟି",
+   "ଚାରୋଟି",
+   "ପାଞ୍ଚଟି"
+  ],
+  "out1": "ତେବେ {a}... ସରି, ଆପଣଙ୍କୁ ଯିବାକୁ ପଡ଼ିବ।",
+  "out2": "ତେବେ {a} ଆଉ {b}... ସରି, ଆପଣମାନଙ୍କୁ ଯିବାକୁ ପଡ଼ିବ।",
+  "left": "ଏବେ କେବଳ {a} ଆଉ {b} ବାକି ଅଛନ୍ତି। ଶେଷ ଥର ଗୋଟିଏ ଲେଖାଏଁ କଥା!",
+  "both": "{a} ଆଉ {b}। ଏମାନଙ୍କ ଭିତରୁ ଜଣେ ଆପଣଙ୍କ ସାଙ୍ଗରେ ଘରକୁ ଯିବ।",
+  "won": "ତେବେ ପକ୍କା, {a}! Page one ଆପଣଙ୍କୁ ଅପେକ୍ଷା କରିଛି।",
+  "switch": "ନିଶ୍ଚୟ! ଏବେଠାରୁ ଆମେ ଓଡ଼ିଆରେ କଥା ହେବା।",
+  "who": "ତେବେ କୁହନ୍ତୁ, ଆପଣଙ୍କ ସାଙ୍ଗରେ କିଏ ଘରକୁ ଯିବ?",
+  "skip": "ଆଚ୍ଛା ଆଚ୍ଛା। ତାହେଲେ ଗୋଟିଏ ପ୍ରଶ୍ନ।",
+  "do": "ଆପଣ କ'ଣ କରିବେ?",
+  "scare": "କିଛି ଡର ଲାଗିବା ଭଳି, କିନ୍ତୁ ବେଶି ଲମ୍ବା ନୁହେଁ",
+  "laugh": "ମୋର ହସିବାକୁ ମନ ହେଉଛି",
+  "ten": "ମୋ ପାଖରେ ମାତ୍ର ଦଶ ମିନିଟ୍ ଅଛି",
+  "any": "ଯେକୌଣସି ବହି ଦେଇ ମୋତେ surprise କରନ୍ତୁ",
+  "slow1": "ହଁ... ହଁ, ଠିକ୍, କିନ୍ତୁ",
+  "slow2": "ହୁଁ... ସେଇଟା ସତ, କିନ୍ତୁ",
+  "slow3": "ଠିକ୍ ଅଛି... ହଉ, ମୁଁ ରାଜି, କିନ୍ତୁ",
+  "mean": "ମାନେ?",
+  "p1": "ହଁ, ଜେଜେମାଆ ବହୁତ ଭଲ, ମୁଁ ମାନୁଛି। କିନ୍ତୁ ତାଙ୍କର ଗୋଟେ recipe ରେ ଚାଳିଶଟା ଜିନିଷ ଦରକାର। ଚାଳିଶଟା!",
+  "p2": "ପଢ଼ିବାର ଅଛି ଭାଇ, ରାନ୍ଧିବାର ନୁହେଁ।",
+  "p3": "ଗୋଟିଏ minute, ଗୋଟିଏ minute। ସେ ଭୁଲ୍ train ରେ ବସିଯାଇଛି ନା? ତାହେଲେ ବାହାଘରରେ କିଏ ପହଞ୍ଚିଲା?",
+  "p4": "ଠିକ୍ ଅଛି, ମୁଁ ଯାଉଛି। କିନ୍ତୁ ସେଇ ବିଲେଇ କାହିଁକି office କୁ ଯାଏ... ଏବେ ଆପଣ କେବେ ବି ଜାଣିପାରିବେ ନାହିଁ।",
+  "host": "rashmita_or_companion",
+  "voices": {
+   "man": [
+    [
+     "manas_or_customer"
+    ],
+    [
+     "arnab_bn_conversation",
+     "bimal_bn_suspense",
+     "mohit_hi_conversational",
+     "rehan_hi_social"
+    ]
+   ],
+   "woman": [
+    [
+     "ipsita_or_customer"
+    ],
+    [
+     "roopa_bn_conversational",
+     "suhani_hi_social",
+     "shalini_hi_social"
+    ]
+   ],
+   "girl": [
+    [],
+    [
+     "ritu_hi_kids",
+     "kavya_hi_conversational"
+    ]
+   ],
+   "boy": [
+    [],
+    [
+     "advait_hi_character",
+     "manan_hi_conversational"
+    ]
+   ]
+  },
+  "speed": {
+   "rashmita_or_companion": 0.94,
+   "manas_or_customer": 0.9,
+   "arnab_bn_conversation": 1.1,
+   "bimal_bn_suspense": 0.9,
+   "mohit_hi_conversational": 0.96,
+   "rehan_hi_social": 0.97,
+   "ipsita_or_customer": 1.12,
+   "roopa_bn_conversational": 1.05,
+   "suhani_hi_social": 1.14,
+   "shalini_hi_social": 1.03
+  },
+  "you": [
+   "ଆପଣ",
+   "ତୁମେ"
+  ]
+ }
+}

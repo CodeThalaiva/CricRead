@@ -345,6 +345,7 @@ class Card(BaseModel):
 class Show(BaseModel):
     """What the app sends. The server keeps nothing about a show."""
     lang: str = "hi-IN"; name: str = Field("", max_length=16); wish: str = Field("", max_length=600); said: str = Field("", max_length=600); answer: str = Field("", max_length=600)
+    asked_in: str = Field("", max_length=8); names: list[str] = Field([], max_length=8); tickets: list[str] = Field([], max_length=14); number: int = Field(0, ge=0, le=99)
     side: list[str] = Field([], max_length=6); used: list[str] = Field([], max_length=40); fewer: int = Field(0, ge=0, le=2); books: list[Book] = Field([], max_length=60); cards: list[Card] = Field([], max_length=6); out: list[Card] = Field([], max_length=6); before: list[str] = Field([], max_length=30)
     stage: Literal["open", "middle", "final", "end"] = "open"; stay: int = Field(2, ge=1, le=5); win: str = Field("", max_length=80); most: int = Field(5, ge=2, le=5); decide: bool = False; keep: bool = False
 
@@ -406,8 +407,43 @@ def show_act(request: Request, data: str = Form()):
 def show_ask(request: Request, data: str = Form()):
     """The question after a round. The app asks for it while the books are still talking."""
     s, _ = the_show(request, data)
-    ask = debate.question(the_cards(s.cards), s.wish, s.lang, s.before); spoken, lang = ask.pop("speak", ask["q"]), ask.pop("lang", "en-IN")
-    return {**ask, "voice": show.keep(show.uuid.uuid4().hex[:16], [(spoken, *debate.MOOD["host"])], lang, show.specialist(lang))}
+    return with_ticket(debate.question(the_cards(s.cards), s.wish, s.lang, s.before))
+
+def with_ticket(ask: dict) -> dict:
+    """The question, and how the host asks it. It is remembered, so that it can be asked again in another language."""
+    ask = {**ask}; spoken, lang, ticket = ask.pop("speak", ask["q"]), ask.pop("lang", "en-IN"), show.uuid.uuid4().hex[:16]
+    show.remember(ticket, {"ask": {k: ask.get(f"{k}_en") or ask.get(k, "") for k in ("sum", "q", "a", "b")} | {"for": ask.get("for") or {}}})
+    return {**ask, "voice": show.keep(ticket, [(spoken, *debate.MOOD["host"])], lang, show.specialist(lang))}
+
+@router.post("/show/heard")
+def show_heard(request: Request, data: str = Form(), audio: UploadFile | None = File(None)):
+    """What the reader has called out or answered, and the language in which it goes on. only: they want nothing but another language."""
+    s, _ = the_show(request, data)
+    said = answer(Ask(lang=s.lang, text=s.said[:300], names=[n[:60] for n in s.names]), audio) if audio or s.said else None
+    if not said:
+        raise HTTPException(422, "Nothing was heard")
+    return said | show.go_on_in(said, s.lang, s.asked_in)
+
+@router.post("/show/again")
+def show_again(request: Request, data: str = Form()):
+    """The same lines, or the same question, in another language. tickets: the voices that they came with. The app sends no text, because what is spoken here is spoken with our key."""
+    s, _ = the_show(request, data)
+    cards, kept = the_cards(s.cards) + the_cards(s.out), [show._lines.get(t) for t in s.tickets]
+    if not kept or None in kept or not sarvam.READY:
+        raise HTTPException(404, "Nobody remembers these lines. Ask for a new round.")
+    if "ask" in kept[0]:
+        return {"ask": with_ticket(debate.asked_in(kept[0]["ask"], s.lang))}
+    there = {c["id"] for c in cards} | {debate.HOST}
+    return {"live": True, "lines": show.voiced(debate.told_in([l for l in kept if l.get("id") in there], cards, s.lang), cards)}
+
+@router.post("/show/prove")
+def show_prove(request: Request, data: str = Form()):
+    """One true thing about a book, said by the book itself in their language."""
+    s, _ = the_show(request, data)
+    card = the_cards(s.cards)[0]; true = [t["en"] for t in card.get("tales", [])] or card["facts"]
+    if not true:
+        raise HTTPException(422, "This book has told nothing yet")
+    return {"line": show.voiced(debate.told_in([{"id": card["id"], "show": true[s.number % len(true)], "say": true[s.number % len(true)], "mood": "tale"}], [card], s.lang), [card])[0]}
 
 @router.post("/show/leave")
 def show_leave(request: Request, data: str = Form()):
@@ -429,17 +465,16 @@ def show_talk(request: Request, data: str = Form(), audio: UploadFile | None = F
     said = answer(Ask(lang=s.lang, text=s.said[:300], names=[b["title"] for b in books][:20]), audio) if audio or s.said else {"heard": "", "heard_en": "", "lang": s.lang}
     if not said["heard"] or not books:
         raise HTTPException(422, "talk needs books, and something that was said")
-    words, short = both(said), len(said["heard"].split()) < 3 and bool(s.before) and sarvam.language_of(said["heard"]) in ("", s.lang)      # an "ok" or a "haan" in the middle of a talk doesn't change its language
-    lang = s.lang if s.keep or short else sarvam.can_speak(said["lang"], s.lang)
-    got = show.talk(words, books, s.before, lang, s.decide)
+    way = {"lang": s.lang, "asked_in": s.asked_in} if s.keep else show.go_on_in(said, s.lang, s.asked_in, bool(s.before)); lang = way["lang"]
+    got = show.talk(both(said), books, s.before, lang, s.decide, turned=bool(way.get("asked_in")) and lang != s.lang)
     if not got:
         return {**said, "verdict": "serious"}
-    line = got["line"]
-    return {**said, "lang": lang, "verdict": "go_on", "next": got["next"], "book": got["book"], "books": got["books"], "line": {k: v for k, v in line.items() if k != "speak"} | {"voice": show.keep(show.uuid.uuid4().hex[:16], [(line["speak"], *debate.MOOD["host"])], line["lang"], show.specialist(line["lang"]))}}
+    line = show.voiced([got["line"] | {"id": debate.HOST, "mood": "host"}], [])[0]
+    return {**said, "lang": lang, "asked_in": way["asked_in"], "verdict": "go_on", "next": got["next"], "book": got["book"], "books": got["books"], "line": line}
 
 @router.get("/show/hello")
 def show_hello(request: Request, lang: str = "en-IN"):
-    """How the Specialist says hello, and the little words he says while he thinks."""
+    """How the Specialist says hello in this language, the little words while he thinks, and the host's own short lines."""
     guard(request)
     return show.ready_lines(lang)
 
