@@ -10,7 +10,7 @@
 ![Plain JavaScript](https://img.shields.io/badge/JavaScript-no%20framework-F7DF1E?logo=javascript&logoColor=black)
 ![Powered by Sarvam AI](https://img.shields.io/badge/Powered%20by-Sarvam%20AI-E0263E)
 
-**[Play it now](https://book-cricket-164m.onrender.com)** · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself) · [Architecture](#architecture)
+**[Play it now](https://book-cricket-164m.onrender.com)** · [Try it in three minutes](#try-it-in-three-minutes) · [What Sarvam does](#powered-by-sarvam-ai) · [Run it yourself](#run-it-yourself)
 
 <img src="docs/readme/home.jpg" alt="The CricRead bookshelf, with eight books in seven languages" width="860">
 
@@ -34,60 +34,16 @@ Open the [live site](https://book-cricket-164m.onrender.com) and choose **Contin
 
 1. **Take the demo.** Six short page turns: runs, a guess, a memory test, and a commentator who remembers what you read.
 2. **Try to quit.** In the demo, press **I want to stop** and give the umpire an excuse in your own language. Then try a serious one, and see what he does.
-3. **Let the books fight for you.** Say what you're in the mood for, and five books argue about which one you should take home. In the middle of it, tell them: *"Can you switch to Gujarati?"*
+3. **Let the books fight for you.** Say what you're in the mood for, and five books argue about which one you should take home. Press **Interrupt them** and say: *"Can you switch to Gujarati?"*
 4. **Add your own book.** A PDF, or a photo of a page. You can start after the first over.
 
 ![Five books as cartoon characters argue on a cricket ground. One speaks Gujarati, with English below it](docs/readme/fight.jpg)
-
-## Features
-
-- **Silent reading.** Nothing moves and nothing makes a sound while you read. The stadium wakes up only between pages.
-- **Live commentary.** Lines are written about the page you've just read, as sports commentary or as shayari, in 11 languages.
-- **A third umpire who listens.** He understands 22 Indian languages and English, spoken or typed. If your reason is serious, there's no joke and no persuading.
-- **Memory tests that judge meaning.** Answer in your own words and in any of those languages, whatever language the book is in.
-- **Your own books.** Add a PDF, EPUB, text file, scan or photos. You can start once the first over is ready.
-- **A Book Specialist you can talk to.** Say your mood, and get one book with a reason. It speaks 11 languages and follows you when you switch.
-- **Books that argue.** Every book becomes a character with its own voice, and makes its case with true moments from its own pages. Books you add join in too.
-- **A New Year resolution that calls you back.** One over a day, about five minutes, as a daily appointment in your own calendar.
-- **Accounts are optional.** Log in to keep your innings and join the leaderboard, or play as a guest.
-- **It keeps working when things fail.** If the internet or an AI call fails, it's called bad light, and nobody loses runs.
 
 ## What's new about it
 
 - **The page number is the score.** Runs can't be bought or tapped for. A page that you skip gives nothing.
 - **Quitting is a conversation.** Other apps send a notification after you've left. Here somebody asks why before you go, and lets you go kindly when the reason is good.
 - **The book speaks for itself.** The commentator, the memory test, the phone call and the argument are all made from the pages of that one book, also when it's one you've just added.
-
-## How it works
-
-You read two facing pages at a time. The number on the left page decides the ball:
-
-| Left page ends in | What happens |
-|---|---|
-| **2**, **4** or **6** | You score 2, 4 or 6 runs |
-| **8** | You score a single |
-| **0** | Wicket ball: the book shuts, and you say what you remember |
-
-Five balls make an over. On a wicket ball, remember two of the three things and you're not out. Skipping through pages scores nothing.
-
-| Reading | Wicket ball | Third umpire |
-|---|---|---|
-| ![An open book on a dark desk, with the score above it](docs/readme/reading.jpg) | ![Three stumps, each with something to remember](docs/readme/wicket.jpg) | ![The umpire asks why the reader wants to stop](docs/readme/umpire.jpg) |
-
-### On the shelf
-
-| Book | Author | Language |
-|---|---|---|
-| *The Hound of the Baskervilles* | Arthur Conan Doyle | English |
-| *Godaan* | Munshi Premchand | Hindi |
-| *Devdas* | Sarat Chandra Chattopadhyay | Bengali |
-| *Indulekha* | O. Chandu Menon | Malayalam |
-| *Kanyasulkam* | Gurajada Apparao | Telugu |
-| *Ponniyin Selvan* | Kalki Krishnamurthy | Tamil |
-| *Shyamchi Aai* | Sane Guruji | Marathi |
-| *Band Haveli* | An original story by our team | English |
-
-The longer classics are here as their opening chapters.
 
 ## Powered by Sarvam AI
 
@@ -124,6 +80,59 @@ flowchart LR
 
 Every call to Sarvam is in one file: [`voice/sarvam.py`](voice/sarvam.py).
 
+## How it works
+
+You read two facing pages at a time. The number on the left page decides the ball:
+
+| Left page ends in | What happens |
+|---|---|
+| **2**, **4** or **6** | You score 2, 4 or 6 runs |
+| **8** | You score a single |
+| **0** | Wicket ball: the book shuts, and you say what you remember |
+
+Five balls make an over. On a wicket ball, remember two of the three things and you're not out. Skipping through pages scores nothing.
+
+| Reading | Wicket ball | Third umpire |
+|---|---|---|
+| ![An open book on a dark desk, with the score above it](docs/readme/reading.jpg) | ![Three stumps, each with something to remember](docs/readme/wicket.jpg) | ![The umpire asks why the reader wants to stop](docs/readme/umpire.jpg) |
+
+### On the shelf
+
+| Book | Author | Language |
+|---|---|---|
+| *The Hound of the Baskervilles* | Arthur Conan Doyle | English |
+| *Godaan* | Munshi Premchand | Hindi |
+| *Devdas* | Sarat Chandra Chattopadhyay | Bengali |
+| *Indulekha* | O. Chandu Menon | Malayalam |
+| *Kanyasulkam* | Gurajada Apparao | Telugu |
+| *Ponniyin Selvan* | Kalki Krishnamurthy | Tamil |
+| *Shyamchi Aai* | Sane Guruji | Marathi |
+| *Band Haveli* | An original story by our team | English |
+
+The longer classics are here as their opening chapters.
+
+## Features
+
+**While you read**
+
+- **Silence.** Nothing moves and nothing makes a sound. The stadium wakes up only between pages.
+- **Live commentary** about the page you've just finished, as sports commentary or as shayari, in 11 languages.
+- **Memory tests that judge meaning.** Speak or type in your own words, in any of 22 Indian languages or English. You see what was heard before you send it.
+
+**When you want to stop**
+
+- **A third umpire who listens.** He asks why, argues with a weak excuse, and lets you go with a good one.
+- **A phone call from the story.** A character rings before you leave.
+- **A New Year resolution that calls you back.** One over a day, about five minutes, in your own calendar.
+
+**When you don't know what to read**
+
+- **A Book Specialist you can talk to**, in 11 languages. Pause, interrupt or switch the language, and the Specialist follows.
+- **Books that argue.** Each one is a character with its own voice, and makes its case with true moments from its own pages.
+- **Your own books.** A PDF, EPUB, text file, scan or photos. You can start once the first over is ready.
+
+An account is optional. If the internet or an AI call fails, it's called bad light, and nobody loses runs.
+
 ## Architecture
 
 ```mermaid
@@ -156,8 +165,10 @@ flowchart LR
 
 - The Sarvam key stays on the server and never reaches the browser.
 - The commentators and the memory tests use only pages the reader has finished, so there are no spoilers.
+- Buttons and messages that Sarvam translates are put back into English and compared before anybody sees them.
+- When Sarvam is busy, the server waits a second and asks again.
 - Passwords are stored only as salted scrypt hashes.
-- If someone says they want to die or hurt themselves, the game stops. They see [Tele-MANAS](https://pib.gov.in/PressReleasePage.aspx?PRID=1866498), India's free helpline, with one button to call. Prism decides this from the meaning, in any language, wherever a reader can talk to the game.
+- **Safety first.** Grief and illness get kind words and no joke. If someone says they want to die or hurt themselves, the game stops. They see [Tele-MANAS](https://pib.gov.in/PressReleasePage.aspx?PRID=1866498), India's free helpline, with one button to call. Prism decides this from the meaning, in any language, wherever a reader can talk to the game.
 
 ## Run it yourself
 
@@ -172,6 +183,9 @@ python start.py
 The first run installs everything, then the game opens at `http://127.0.0.1:8000`.
 
 **You don't need a key to try it.** Without one, a simple stand-in answers in place of Sarvam, and you hear only the voices that are already recorded. For the full game, put your key in the `.env` file that the first run creates, then start again.
+
+<details>
+<summary><b>Settings and commands</b></summary>
 
 | Setting in `.env` | Needed? | What it does |
 |---|---|---|
@@ -191,7 +205,10 @@ Never commit `.env`. Git already ignores it.
 
 While the game runs, `/?dev` adds a strip that opens any screen, and `/?fake` uses the stand-in even if you have a key.
 
-## Project structure
+</details>
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 app/       The website, with one file for each screen
@@ -204,17 +221,22 @@ main.py    The server
 start.py   One command to set up, run and test
 ```
 
-**Read more:** [the whole project](docs/1-HANDOVER.md) · [setup](docs/2-SETUP.md) · [API contract](shared/API.md) · [how we use Sarvam](docs/SARVAM.md) · [design decisions](docs/design-decisions.md) · [where it stands today](HANDOVER.md)
+</details>
 
-## Contributing
+<details>
+<summary><b>Contributing</b></summary>
 
 1. Read [`CLAUDE.md`](CLAUDE.md) for the rules of the project and who looks after which files.
 2. Run `python start.py test` before you push.
 3. Work goes to `main`. The `live` branch is what the website runs.
 
+</details>
+
+**Read more:** [the whole project](docs/1-HANDOVER.md) · [setup](docs/2-SETUP.md) · [API contract](shared/API.md) · [how we use Sarvam](docs/SARVAM.md) · [design decisions](docs/design-decisions.md) · [where it stands today](HANDOVER.md)
+
 ## Credits
 
-- **Books:** *The Hound of the Baskervilles* comes from Project Gutenberg, and the text of *Godaan* from the Internet Archive. Both are out of copyright in India. *Band Haveli*, the drawings and the characters are our own.
+- **Books:** *The Hound of the Baskervilles* comes from Project Gutenberg, and the text of *Godaan* from the Internet Archive. All the authors of the classics on the shelf died more than 60 years ago, so their books are out of copyright in India. *Band Haveli*, the drawings and the characters are our own.
 - **Voices:** every voice, and the crowd too, is made with Sarvam. No commentator is based on a real person.
 - **Fonts:** Geist, Literata, Anek, Mukta, Teko, the Tiro family, Noto Serif Malayalam, Atkinson Hyperlegible, Caveat and Baloo 2, under the [SIL Open Font License](app/fonts/LICENSE.txt).
 - **Animation:** GSAP, under its standard licence.
