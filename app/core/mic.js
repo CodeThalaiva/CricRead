@@ -6,7 +6,8 @@ let finish = null, dropped = false;
 const session = type => { try { navigator.audioSession.type = type; } catch {} };      // an iPhone wants to know what the sound is for
 export const mic = {
   ok: !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder),
-  async listen({ onLevel = () => {}, max = 15000, quiet = 1300 } = {}) {
+  /* skip: so many ms at the beginning don't count, because they are the last of the voice they have just interrupted. patience: how long it waits for the first word */
+  async listen({ onLevel = () => {}, onOpen = () => {}, max = 15000, quiet = 1300, skip = 0, patience = 0 } = {}) {
     mic.stop(); dropped = false; session("play-and-record");
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(e => { session("playback"); throw e; }), close = () => { stream.getTracks().forEach(t => t.stop()); session("playback"); };
     if (dropped) { close(); throw new Error("stopped"); }
@@ -14,9 +15,9 @@ export const mic = {
     rec.ondataavailable = e => parts.push(e.data);
     const ended = new Promise(r => { rec.onstop = r; }), pressed = new Promise(r => { finish = r; });
     const ac = new AudioContext(), meter = ac.createAnalyser(), buf = new Float32Array(1024); meter.fftSize = 1024; ac.createMediaStreamSource(stream).connect(meter); ac.resume();
-    let on = true, spoke = false, since = 0;
-    const hush = (async () => { while (on) { await wait(60); meter.getFloatTimeDomainData(buf); const v = Math.hypot(...buf) / 32; onLevel(Math.min(1, v * 7)); if (v > .015) { spoke = true; since = 0; } else if (spoke) { since ||= Date.now(); if (Date.now() - since > quiet) return; } } })();
-    rec.start(); await Promise.race([hush, pressed, wait(max)]); on = false; onLevel(0); finish = null;
+    let on = true, spoke = false, since = 0, run = 0; const began = Date.now();
+    const hush = (async () => { while (on) { await wait(60); meter.getFloatTimeDomainData(buf); const v = Math.hypot(...buf) / 32; const age = Date.now() - began; if (age < skip) continue; onLevel(Math.min(1, v * 7)); run = v > .015 ? run + 60 : 0; if (patience && !spoke && age > skip + patience) return; if (v > .015) { spoke ||= !skip || run >= 180; since = 0; } else if (spoke) { since ||= Date.now(); if (Date.now() - since > quiet) return; } } })();
+    rec.start(); onOpen(); await Promise.race([hush, pressed, wait(max)]); on = false; onLevel(0); finish = null;
     rec.stop(); await ended; close(); ac.close();
     if (dropped) throw new Error("stopped");
     return new Blob(parts, { type: rec.mimeType });

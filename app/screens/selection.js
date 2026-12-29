@@ -215,10 +215,21 @@ export default function selection(el, game) {
   }
 
   /* the reader speaks: an answer, or something shouted in the middle of it */
+  /* "Interrupt them": they fall silent at once, the page says when the microphone is on, and nobody goes on before the reader has spoken or let them */
+  const cutBtn = (what, text, red) => `<button type="button" class="${red === null ? "link" : "btn" + (red ? " red" : "")}" ${what}>${text}</button>`, asks_ = (b, small, buttons) => low(`<div class="q" aria-live="polite"><b>${b}</b><small>${small}</small></div>${buttons}`);
+  async function shout() {
+    const my = ++run, old = () => my !== run || gone; let spoke = 0, audio, r = null; sound.hush(.08); quiet(); asks_("One moment...", "Turning the microphone on. If your browser asks, press Allow.", cutBtn("data-skip", "Skip ahead", null));
+    const again = small => asks_("They are waiting for you.", small, cutBtn("data-barge", `${art.mic(22)}Speak`, true) + cutBtn("data-go-on", "Let them go on"));
+    try { audio = await mic.listen({ quiet: 1700, max: 20000, skip: 450, patience: 8000, onLevel: v => { spoke = Math.max(spoke, v); el.querySelector(".low .bars")?.style.setProperty("--v", v); }, onOpen: () => { if (!old()) asks_("Mic is on. Speak now.", `They have stopped talking and are listening to you. ${art.bars()}`, cutBtn("data-heard-all", `${art.stop(18)}I'm done speaking`, true) + cutBtn("data-go-on", "Never mind", null)); } }); }
+    catch { if (!old()) again("The microphone is blocked. Allow it next to the address, then press Speak."); return; }
+    if (old()) return; if (spoke < .08) return again("I didn't hear anything. Come a little closer and try again."); asks_("Mic is off.", "Sarvam is listening to what you said...", "");
+    try { r = await hears({}, audio); } catch (e) { console.warn("nothing heard", e.message); } if (old()) return;
+    r?.heard ? told(r.heard, heard(r), r) : again("I couldn't make out the words. Please say it once more.");
+  }
   async function hear(button) {
     if (button.classList.contains("on")) return mic.done(); const my = ++run, was = asked; sound.hush(.1); quiet(); button.classList.add("on"); button.setAttribute("aria-label", "That's all"); const small = $(".low small"); if (small) small.textContent = "Sarvam is listening..."; let most = 0, audio;
-    try { audio = await mic.listen({ quiet: 1100, onLevel: v => { most = Math.max(most, v); button.style.boxShadow = `0 0 0 ${(4 + v * 22).toFixed(0)}px #8FE3BE55`; } }); } catch { if (my !== run || gone) return; button.classList.remove("on"); if (small) small.textContent = "I can't hear you. Allow the microphone, or tap an answer."; return was ? 0 : next(my); }
-    if (my !== run || gone) return; button.classList.remove("on"); button.style.boxShadow = ""; if (small) small.textContent = "Just a second..."; let r = null; if (most >= .11) try { r = await hears({}, audio); } catch {} if (my !== run || gone) return;
+    try { audio = await mic.listen({ quiet: 1500, skip: 300, patience: 9000, onLevel: v => { most = Math.max(most, v); button.style.boxShadow = `0 0 0 ${(4 + v * 22).toFixed(0)}px #8FE3BE55`; } }); } catch { if (my !== run || gone) return; button.classList.remove("on"); if (small) small.textContent = "I can't hear you. Allow the microphone, or tap an answer."; return was ? 0 : next(my); }
+    if (my !== run || gone) return; button.classList.remove("on"); button.style.boxShadow = ""; if (small) small.textContent = "Just a second..."; let r = null; if (most >= .08) try { r = await hears({}, audio); } catch {} if (my !== run || gone) return;
     if (!r?.heard) { if (!was) return next(my); if (small) small.textContent = "I didn't hear anything. Try again, or tap an answer."; return; } told(r.heard, heard(r), r);
   }
   /* what they said, and in which language it goes on */
@@ -242,8 +253,9 @@ export default function selection(el, game) {
     if (d.tile) { off.has(d.tile) ? off.delete(d.tile) : off.add(d.tile); filter = off.size ? "" : "all"; b.setAttribute("aria-pressed", !off.has(d.tile)); el.querySelectorAll("[data-kind]").forEach(x => x.setAttribute("aria-pressed", x.dataset.kind === filter)); count(); }
     if ("start" in d) start(); if (d.answer && asked) decide(asked[d.answer], asked[d.answer + "_en"], d.answer); if (d.win) wins(d.win); if ("hear" in d) hear(b); if (d.prove && stage !== "end") prove(d.prove); if (d.back) back(d.back);
     if ("on" in d) next(++run); if ("again" in d) free?.(); if ("anew" in d) { run++; stage = ""; asked = null; sound.hush(.2); gate(); }
-    if ("barge" in d) { if (mic.ok) return hear(b); run++; sound.hush(.1); quiet(); low(`<div class="q"><b>They are quiet. Say it.</b></div>${typing("What do you want to tell them?", "Devdas, stop crying!")}`); $(".low input").focus(); }
-    if ("skip" in d) { sound.hush(.1); skipping(); }
+    if ("heardAll" in d) return mic.done(); if ("goOn" in d) { mic.stop(); next(++run); return; }
+    if ("barge" in d) { if (mic.ok) return shout(); run++; sound.hush(.1); quiet(); low(`<div class="q"><b>They are quiet. Say it.</b></div>${typing("What do you want to tell them?", "Devdas, stop crying!")}`); $(".low input").focus(); }
+    if ("skip" in d) { mic.stop(); sound.hush(.1); skipping(); }
     if (d.read) read(game, books.find(x => x.id === d.read), text => { $("[data-note]").textContent = text; });
   };
   /* straight to the next question, without the rest of the quarrel */

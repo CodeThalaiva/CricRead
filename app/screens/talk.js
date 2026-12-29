@@ -23,7 +23,7 @@ export default function talk(el, game) {
     .talk .orb svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .talk .orb line { stroke-width: 6; stroke-linecap: round; }
     .talk [data-mic] { position: absolute; inset: 24%; border-radius: 50%; border: 5px solid #03150d; background: var(--ball); color: #fff; display: grid; place-items: center; padding: 0; box-shadow: 0 10px 0 #03150d; transition: transform .12s; } .talk [data-mic]:active { transform: translateY(6px); box-shadow: 0 4px 0 #03150d; } .talk [data-mic]:focus-visible { outline: 4px solid #fff; outline-offset: 6px; }
     .talk [data-mic] svg { width: 40%; height: auto; } .talk [data-mic] svg rect { fill: #fff; } .talk [data-mic] svg path { stroke: #fff; } .talk [data-mic][disabled] { opacity: 1; }
-    .talk .now { min-height: 42px; } .talk .now:empty { min-height: 0; } .talk .pill { display: inline-block; background: var(--mint, #8FE3BE); color: var(--ink); border-radius: 99px; padding: 8px 20px; font: 800 17px/1.2 var(--ui); }
+    .talk .now { min-height: 42px; } .talk .now:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; } .talk .now .btn { min-height: 46px; margin: 0 0 5px; padding: 6px 18px; } .talk .now .red svg { flex: none; } .talk .on-air i { display: inline-block; width: 12px; height: 12px; margin-right: 9px; border-radius: 50%; background: var(--ball); } .talk .now:empty { min-height: 0; } .talk .pill { display: inline-block; background: var(--mint, #8FE3BE); color: var(--ink); border-radius: 99px; padding: 8px 20px; font: 800 17px/1.2 var(--ui); }
     .talk [data-words] { margin: 0; max-width: 24em; min-height: 2.5em; font: 700 min(5.4vw, 3.3vh, 30px)/1.26 var(--title); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; } .talk [data-en] { margin: 0; max-width: 40em; color: #BFE6D2; font-size: 17px; } .talk [data-en]:empty { display: none; }
     .talk .two { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px; } .talk .two button { width: min(310px, 86vw); text-align: left; background: #fff; color: var(--ink); border: 4px solid #03150d; border-radius: 20px; box-shadow: 0 8px 0 #03150d; padding: 10px 18px 12px; font: 600 15.5px/1.3 var(--ui); } .talk .two b { display: block; font: 800 20px/1.15 var(--title); } .talk .two .hot { background: var(--ball); color: #fff; } .talk .two button:active { transform: translateY(5px); box-shadow: 0 3px 0 #03150d; } .talk .two button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
     .talk form { display: flex; gap: 10px; width: min(640px, 100%); } .talk form input { flex: 1; min-width: 0; min-height: 52px; border: 3px solid #03150d; border-radius: 14px; padding: 0 16px; font: 600 18px var(--ui); } .talk form .btn { margin: 0; min-height: 52px; }
@@ -52,8 +52,8 @@ export default function talk(el, game) {
   }
   function look(to) {
     face = to; level = 0; lines.forEach((e, i) => { e.style.stroke = to === "speak" ? `color-mix(in srgb, #7a6bff ${RING[i].c.toFixed(0)}%, #F9730F)` : to === "hear" ? `color-mix(in srgb, #fff ${(RING[i].k * 60).toFixed(0)}%, #8FE3BE)` : "#8FE3BE99"; });
-    $("[data-now]").innerHTML = { idle: "", hear: `<span class="pill">Sarvam is listening</span>`, think: `<span class="pill">Thinking</span>`, speak: art.voice("Speaking") }[to];
-    $("[data-mic]").setAttribute("aria-label", { idle: "Start talking", hear: "Answer me, or stop listening", think: "Thinking", speak: "Interrupt and talk" }[to]);
+    $("[data-now]").innerHTML = { idle: "", open: `<span class="pill">Turning the mic on...</span>`, hear: `<span class="pill on-air"><i></i>Sarvam is listening. Speak now</span><button type="button" class="btn red" data-mic-done>${art.stop(18)}I'm done speaking</button>`, think: `<span class="pill">Thinking</span>${mic.ok ? `<button type="button" class="btn" data-cut>${art.mic(20)}Interrupt</button>` : ""}`, speak: art.voice("Speaking") + (mic.ok ? `<button type="button" class="btn" data-cut>${art.mic(20)}Interrupt</button>` : "") }[to];
+    $("[data-mic]").setAttribute("aria-label", { idle: "Start talking", open: "Turning the microphone on", hear: "Answer me, or stop listening", think: "Thinking", speak: "Interrupt and talk" }[to]);
   }
   const you = text => { $("[data-you]").textContent = text ? `You: ${text}` : ""; };
   /* the books he has just named stand beside him. A tap asks about one */
@@ -69,7 +69,7 @@ export default function talk(el, game) {
   function stop() { live = false; turn++; shut(); if (face !== "idle") look("idle"); }
   const quiet = () => { stop(); sound.hush(.1); say("I didn't hear anything.", "Tap the microphone and try again."); };
   async function listen() {
-    if (!mic.ok) return $("form input").focus(); const mine = ++turn; sound.hush(.1); live = true; barged = false;
+    if (!mic.ok) return $("form input").focus(); const mine = ++turn; const cut = ["speak", "think"].includes(face) ? (line ? 450 : 300) : 0; sound.hush(.08); live = true; barged = false; if (!line) look("open");
     if (!line) {
       let open; try {
         open = await mic.open({ onLevel: v => { if (face === "hear") level = v; }, onNobody: quiet, onPause: () => void ask({}, line.audio()),
@@ -78,7 +78,7 @@ export default function talk(el, game) {
       } catch { if (mine !== turn || gone) return; stop(); return say("I can't hear you.", "Allow the microphone in your browser, or type below."); }
       if (mine !== turn || gone || !live) return open.close(); line = open;
     }
-    line.ear.speaks(false); line.fresh(); look("hear");
+    line.ear.speaks(false); line.fresh(); if (cut) line.ear.cut(cut); look("hear");
   }
   const wait = ms => new Promise(r => setTimeout(r, ms)), words = s => new Set((s || "").toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) || []);
   const echo = text => { const a = words(text), b = words(said); return a.size > 2 && [...a].filter(w => b.has(w)).length / a.size > .9; };      // his own words, out of the speaker and back into the microphone
@@ -111,7 +111,8 @@ export default function talk(el, game) {
   el.onsubmit = e => { e.preventDefault(); const f = e.target.said, said = f.value.trim(); if (!said || face === "think") return; f.value = ""; stop(); tell(said); };
   el.onclick = e => {
     const b = e.target.closest("button"); if (!b) return; if ("home" in b.dataset) return game.go("home");
-    if ("mic" in b.dataset) { if (face === "hear") return line?.ear.said ? line.ear.now() : stop(); if (face !== "think") listen(); }
+    if ("mic" in b.dataset) { if (face === "hear") return line?.ear.said ? line.ear.now() : stop(); if (face !== "open") listen(); }
+    if ("cut" in b.dataset) return listen(); if ("micDone" in b.dataset) return line?.ear.said ? line.ear.now() : stop();
     if (b.dataset.startWith) wishes ? tell(wishes[b.dataset.startWith].show, { keep: true }) : tell(START[b.dataset.startWith][1], { keep: true }); if (b.dataset.pal && face !== "think") tell(`Tell me more about ${b.dataset.pal}`, { keep: true });
     if (b.dataset.lang) return choose(b.dataset.lang); if ("langs" in b.dataset) return which();
     if ("decide" in b.dataset) { sound.hush(.1); you(""); ask({ said: "Please choose one for me.", decide: true, keep: true }); }

@@ -7,15 +7,18 @@
    onNobody()       nobody has said anything for a long time */
 const loudness = x => { let s = 0; for (const v of x) s += v * v; return Math.sqrt(s / (x.length || 1)); };
 export function ear({ onStart = () => {}, onPause = () => {}, onResume = () => {}, onNobody = () => {}, onMaybe = () => {}, pause = 700, patience = 12000, longest = 28000 } = {}) {
-  let lately = [], first = [], run = 0, quiet = 0, waited = 0, echo = 0, since = 0, learn = 0, long = 0, talking = false, full = false;      // first: the last moments before a word, or its beginning is cut off
+  let lately = [], first = [], skip = 0, run = 0, quiet = 0, waited = 0, echo = 0, since = 0, learn = 0, long = 0, talking = false, full = false;      // first: the last moments before a word, or its beginning is cut off
   const e = {
     words: [], said: false, still: 0, he: false,          // still: ms since they last spoke. he: the Specialist is speaking, and some of that comes back through the microphone
     /* a new sentence */
+    /* they have pressed the button to interrupt: what still comes for a moment is the end of his voice, not theirs */
+    cut(ms = 450) { skip = ms; lately = []; first = []; },
     next() { e.words = []; e.said = talking = full = false; run = quiet = waited = long = 0; },
     speaks(on) { e.he = on; since = echo = 0; learn = on && !run ? 350 : 0; },      // whoever is already talking when he begins is not his echo
     get loud() { return run > 0; },
     now() { if (!e.said || full) return; talking = false; run = 0; e.still = 1e6; onPause(); },      // they pressed "that's all"
     feed(x, ms) {
+      if (skip > 0) { skip -= ms; return; }
       const v = loudness(x); if (v > 1e-5) lately.push(v); if (lately.length * ms > 1500) lately.shift();      // the quietest moment of the last second and a half is the room. Everybody who talks has such moments, and a fan has none
       const room = Math.min(.02, Math.max(.002, Math.min(...lately))); since += ms;
       const learning = e.he && since < learn; if (learning) echo = Math.max(echo, v);      // how much of his voice comes back
