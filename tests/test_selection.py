@@ -11,7 +11,7 @@ def test_from_the_shelf_to_the_specialist_to_the_winner_and_into_the_book(device
     page = device(); visit(page); quick(page); page.click("[data-talk]"); at(page, "talk"); assert page.is_visible("form") and not page.inner_text("[data-now]"), "without a key they type"
     page.fill("[name=said]", "something funny"); page.keyboard.press("Enter"); page.click(".talk [data-fight]"); at(page, "selection"); assert page.input_value("[data-wish]") == "something funny"
     page.click("[data-start]"); page.wait_for_selector("[data-answer=a]"); assert len(page.evaluate(STAGE)) == 5
-    page.click("[data-answer=a]"); page.wait_for_function(f"{STAGE}.length === 3"); page.wait_for_selector("[data-answer=b]"); page.click("[data-answer=b]"); page.wait_for_selector("[data-win]"); page.wait_for_function(f"{STAGE}.length === 2")
+    page.click("[data-answer=a]"); page.wait_for_function(f"{STAGE}.length === 3"); page.wait_for_selector("[data-answer=b]"); page.click("[data-answer=b]"); page.wait_for_selector("[data-win]"); page.wait_for_function(f"{STAGE}.length === 2"); assert not page.locator("[data-back]").count(), "no review in the super over"
     win = page.get_attribute("[data-win]", "data-win"); page.click("[data-win]"); page.wait_for_selector("[data-read]"); page.wait_for_function(f"{STAGE}.join() === '{win}'"); page.click("[data-read]"); at(page, "crease"); assert page.evaluate("game.book.id") == win
 
 def test_somebody_who_does_not_know_what_to_say_gets_help_and_sees_the_books_he_names(device):

@@ -75,7 +75,7 @@ export default function selection(el, game) {
   }
   const at = id => [...el.querySelectorAll(".cast li")].find(li => li.dataset.id === id), nameOf = id => [...here, ...bench, ...last].find(c => c.id === id)?.title || "";
   const low = html => { $(".low").innerHTML = html + benchHtml(); }, round = text => { $("[data-round]").textContent = text; };
-  const benchHtml = () => (review && bench.length && here.length > 1 && stage !== "end" && asked ? `<div class="bench"><span>One review:</span>${bench.map(c => `<button type="button" data-back="${esc(c.id)}" aria-label="Bring ${esc(c.title)} back">${cartoon(c)}</button>`).join("")}</div>` : "");
+  const benchHtml = () => (review && bench.length && here.length > 1 && stage !== "end" && asked && !asked.final ? `<div class="bench"><span>One review:</span>${bench.map(c => `<button type="button" data-back="${esc(c.id)}" aria-label="Bring ${esc(c.title)} back">${cartoon(c)}</button>`).join("")}</div>` : "");
 
   function bubble(line, tag) {
     const li = at(line.id), b = $(".bub"); el.querySelectorAll(".talks").forEach(x => { x.classList.remove("talks"); x.style.removeProperty("--v"); }); if (!li) return void (b.hidden = true); li.classList.add("talks");
