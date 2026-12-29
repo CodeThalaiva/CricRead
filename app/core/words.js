@@ -1,10 +1,11 @@
-/* Our own words in the reader's language. So far only the umpire's page uses it.
+/* Our own words in the reader's language. The umpire's page, the phone call and the memory test use it.
    They are written in shared/words.json, in English and Hinglish. The server has Sarvam translate them when somebody first needs them, so a line that is written today is there in every language today.
    words("send") gives one of them. Until the translation is here, and without a key, that is the English.
    state.lang stays the one language that the server gets. The "Language" on the home page sets it too, and whichever was changed last counts. */
 import { state, save } from "./state.js";
 export const NAMES = { hinglish: "Hinglish", "hi-IN": "हिन्दी", "en-IN": "English", "ta-IN": "தமிழ்", "te-IN": "తెలుగు", "bn-IN": "বাংলা", "mr-IN": "मराठी", "gu-IN": "ગુજરાતી", "kn-IN": "ಕನ್ನಡ", "pa-IN": "ਪੰਜਾਬੀ", "ml-IN": "മലയാളം", "od-IN": "ଓଡ଼ିଆ" };
 let ours = {}, made = {}, bookLang = "";
+const first_ = fetch("/shared/words.json").then(r => r.json()).then(o => { if (!Object.keys(ours).length) ours = o; }).catch(() => {});      // before the first screen needs them
 const store = lang => "cricread-words-" + lang, read = lang => { try { return JSON.parse(localStorage.getItem(store(lang))) || {}; } catch { return {}; } };
 /* made: { "ta-IN": { send: [the English it was made from, the translation] } }. When the English has changed, the old translation no longer counts */
 const translation = (lang, key) => { const [en, text] = (made[lang] ||= read(lang))[key] || []; return en === ours[key]?.en ? text : undefined; };
@@ -19,7 +20,7 @@ const now = () => showing || tongue();
 export const words = (key, fill = {}) => { const o = ours[key] || {}, l = now(); return ((l === "hinglish" && o.hinglish) || (l !== "en-IN" && translation(l, key)) || o.en || "").replace(/\{(\w+)\}/g, (_, k) => fill[k] ?? ""); };
 /* Gets what is missing. True when there is something new to show */
 export async function loadWords(game) {
-  const first = !Object.keys(ours).length; if (first) ours = await fetch("/shared/words.json").then(r => r.json()).catch(() => ({}));
+  const first = !Object.keys(ours).length; if (first) await first_; if (!Object.keys(ours).length) ours = await fetch("/shared/words.json").then(r => r.json()).catch(() => ({}));
   const lang = tongue(), missing = wants(lang);
   if (missing) try { const got = (await game.api.words(lang)).words; for (const k in got) if (ours[k]) made[lang][k] = [ours[k].en, got[k]]; try { localStorage.setItem(store(lang), JSON.stringify(made[lang])); } catch {} } catch (e) { console.warn("no translation now", e.message); }
   if (lang === tongue()) showing = ""; return first || missing;
