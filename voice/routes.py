@@ -338,7 +338,7 @@ def meaning(request: Request, data: str = Form()):
 # ---------- Selection Day: the Book Specialist, and the books that fight. voice/show.py does the work ----------
 class Book(BaseModel):
     id: str = Field(max_length=80); title: str = Field(max_length=200); author: str = Field("", max_length=200); lang: str = Field("en-IN", max_length=8); about: str = Field("", max_length=400)
-    pages: int = 0; text: str = Field("", max_length=9500)      # text: the first pages, about half of a short book, so that nobody tells the end. Needed only for an added book, because ours are here
+    pages: int = 0; minutes: int = 0; text: str = Field("", max_length=9500)      # text: the first pages, about half of a short book, so that nobody tells the end. Needed only for an added book, because ours are here
 
 class Card(BaseModel):
     """As /show/cast made it. show.seal() knows whether somebody wrote on it."""
@@ -354,8 +354,9 @@ class Show(BaseModel):
     stage: Literal["open", "middle", "final", "end"] = "open"; stay: int = Field(2, ge=1, le=5); win: str = Field("", max_length=80); most: int = Field(5, ge=2, le=5); decide: bool = False; keep: bool = False
 
 def on_shelf(b: dict) -> dict:
+    from books.routes import card as shelf_card           # late, because the books half needs the voice half
     """A book of ours, as the show needs it."""
-    return {**{k: b.get(k, "") for k in ("id", "title", "author", "lang", "about")}, "pages": len(b["pages"]) * 2, "text": " ".join(" ".join(p["left"] + p["right"]) for p in b["pages"][:min(14, max(3, math.ceil(len(b["pages"]) * .45)))])[:9000]}
+    return {**{k: b.get(k, "") for k in ("id", "title", "author", "lang", "about")}, "pages": len(b["pages"]) * 2, "minutes": shelf_card(b)["minutes"], "text": " ".join(" ".join(p["left"] + p["right"]) for p in b["pages"][:min(14, max(3, math.ceil(len(b["pages"]) * .45)))])[:9000]}
 
 def the_show(request: Request, data: str) -> tuple[Show, list[dict]]:
     guard(request)

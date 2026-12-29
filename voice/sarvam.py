@@ -102,10 +102,20 @@ def _hear(audio: bytes, mime: str, mode: str, names: list[str]):
     return client.speech_to_text.transcribe(file=("say." + ending, io.BytesIO(audio), mime), model="saaras:v4", mode=mode,      # BytesIO goes out in small pieces, and each has six seconds. Bytes would have six for everything
                                             language_code="unknown", keyterms=[n[:64] for n in names[:50]])
 
+def _soon(audio: bytes, mime: str, mode: str, names: list[str]):
+    """Mostly it is here in one second, but now and then a call takes four. So after 1.4 a second one starts, and the first that is ready counts."""
+    calls = [together.submit(_hear, audio, mime, mode, names)]
+    if not wait(calls, 1.4).done:
+        calls.append(together.submit(_hear, audio, mime, mode, names))
+    for call in as_completed(calls):
+        if not call.exception():
+            return call.result()
+    raise calls[0].exception()
+
 def hear(audio: bytes, mime: str, names: list[str]) -> dict:
     """Listens once in three ways at the same time: their own words, Roman letters, and English for the judge."""
-    jobs = {m: together.submit(_hear, audio, mime, m, names) for m in ("transcribe", "translit", "translate")}
-    main = jobs["transcribe"].result()                    # if this one fails, the whole call fails, and the app shows bad light
+    jobs = {m: together.submit(_hear, audio, mime, m, names) for m in ("translit", "translate")}
+    main = _soon(audio, mime, "transcribe", names)                    # if this one fails, the whole call fails, and the app shows bad light
     lang, said = main.language_code or "", (main.transcript or "").strip()
     known = {w for n in names for w in re.findall(r"\w+", n.lower())}
     if set(re.findall(r"\w+", said.lower())) <= known:    # in silence it sometimes answers with the names we gave it
@@ -545,7 +555,7 @@ def perform(parts: list[tuple], lang: str, role: str) -> str:
         return b"".join(client.text_to_speech.convert_stream(text=text, language_code=lang, model="bulbul:v4-flash", speaker=voice, pace=round(max(.6, min(1.9, pace * own)), 2), pitch=pitch, loudness=loud, temperature=.95, output_audio_codec="mp3", output_audio_bitrate="64k", speech_sample_rate=24000))
     def all_of_it(): return b"".join(pieces.map(one, parts))
     calls = [takes.submit(all_of_it)]
-    if not wait(calls, 3).done:
+    if not wait(calls, 2).done:
         calls.append(takes.submit(all_of_it))
     for call in as_completed(calls):
         if not call.exception():

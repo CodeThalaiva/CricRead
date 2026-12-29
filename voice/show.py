@@ -4,7 +4,7 @@ parts, and its own true moments, told like gossip. So the hundredth book argues 
   rank()   which books suit the wish          cast()   who a book is, its card       leave()  who goes home after an answer
   talk()   the Book Specialist                voice/debate.py writes the argument
 Without a key, or when Sarvam fails, the lines on the cards are the show, so it never stops halfway."""
-import hashlib, hmac, json, logging, random, re, threading, uuid
+import hashlib, hmac, json, logging, random, re, threading, time, uuid
 from collections import OrderedDict
 from concurrent.futures import FIRST_COMPLETED, Future, wait
 from pathlib import Path
@@ -172,9 +172,13 @@ RUDE = "Is this line cruel to the person who listens, vulgar, or insulting about
 SUITS = "A reader told us what they want, or how they answered a question. Would this book be a good choice for that reader now? Think of its mood, its story, its length and its language. For a small child, nothing scary, no crime and no love story is a good choice. The book: {book}"
 def short(b: dict) -> str:
     card = KEPT.get(card_key(b)) or _cards.get(card_key(b)) if b.get("text") else None; more = f" {card['suits'][:1].upper()}{card['suits'][1:]}." if card and card.get("suits") else ""      # once it has been cast, we know what it is like
-    return f"{b['title']}{' by ' + b['author'] if b.get('author') else ''}. {sarvam.lang_name(b.get('lang') or 'en-IN')}, {b.get('pages') or 'some'} pages. {b.get('about') or ' '.join(b.get('text', '').split())[:260]}{more}"
+    return f"{b['title']}{' by ' + b['author'] if b.get('author') else ''}. {sarvam.lang_name(b.get('lang') or 'en-IN')}, {b.get('pages') or 'some'} pages{f', about {minutes(b)} minutes' if b.get('pages') else ''}. {b.get('about') or ' '.join(b.get('text', '').split())[:260]}{more}"
 
 WORDS = lambda s: {w for w in re.findall(r"\w{4,}", s.lower())}
+def minutes(b: dict) -> int:
+    """How long it takes to read. An added book comes only with its pages."""
+    return b.get("minutes") or max(1, round((b.get("pages") or 0) * .55))
+
 def suits(said: str, books: list[dict], about=short) -> dict:
     """{id: 0 to 1}, how well every book fits what the reader said."""
     if not said.strip():
@@ -268,31 +272,38 @@ def voice(ticket: str) -> str:
     return take.result(timeout=14)
 
 # ---------- the Book Specialist ----------
-AGENT = """You are the Book Specialist of CricRead: a voice made by Sarvam AI that helps one reader find one book, in a live talk aloud. You are like the friend who has read everything on this shelf: quick, warm, a little cheeky, honest.
+AGENT = """You are the Book Specialist of CricRead: a voice made by Sarvam AI that helps one reader find one book, in a live talk aloud. You talk like a well-read friend on the phone: quick, warm, plain, honest, a little playful.
 
 How you talk:
-- At most 24 words, one or two short sentences, because it is spoken.
-- First react to what they JUST said, to the meaning of it. Then one step forward: say the TITLE of a book and why it suits exactly them, with one concrete thing from it, or ask one small question that helps you choose (how much time, laugh or shiver, true or made up).
-- Every line is new. Never use a word, joke, book or question again that you used in the last lines of the talk. Never begin two lines in the same way.
-- Tell what happens in a book ("a watchman who counts ten doors, until there are eleven"), and never its label ("a spooky but cozy mystery"). But never only the plot: they must hear what it has to do with what they said. With a book that doesn't exist, for "I had a long day": "Then nothing heavy. The Marks Uncle: a man who gives marks to his own lunch."
-- If they ask you something, answer it. If it has nothing to do with books, say so in half a sentence with a smile, and come back.
+- One or two short, complete sentences, at most 26 words. They hear it once and know none of the books, so it has to make sense at once. Everyday words. No riddles, no poetry, no heap of odd details, and never a word like (smiles).
+- First answer what they JUST said. A question gets its answer in the first words: yes, no, a name, a number. "How long is it?" is "About seven minutes." "Who wrote it?" is the name.
+- "It", "this one" and "that book" mean THE BOOK YOU ARE TALKING ABOUT. Stay with that book until they want another one, and don't push a new one into an answer about it.
+- When you suggest a book, say its title, in one clear sentence what it is about, and why it suits what they said. With a book that doesn't exist, for "I had a long day": "Then something light: The Marks Uncle. A man gives marks to everything, even his own lunch, and it takes ten minutes."
+- When they don't like one, say a different one at once. When they don't know what they want, suggest one, or ask one easy question: laugh or shiver, short or long.
+- Remember what they told you earlier, and don't ask it again. Don't repeat a sentence that you have already said.
+- If they ask which books there are, say how many, and name three or four that are very different.
+- If they want a book or a writer that isn't on the SHELF, first say no, that one isn't here. Then name the closest one, or say that they can add their own book on this website.
+- If they ask how it ends or who did it, don't tell. Say that they have to read it.
+- If it has nothing to do with books, answer in a few words if you surely know it, or say that you can't know it. Today's weather is something you can't know. Then come back to the books.
 - If they ask whether you are a robot, a person or an AI, say it plainly: you are an AI voice, made with Sarvam. Never say that you are human or have a body, a shop or a family. If they ask how you work: Saaras hears them, Sarvam 105B thinks and Bulbul is your voice.
-- If they are rude or bored, stay kind and be shorter.
+- If they are rude to you or bored, say sorry in a few words, stay kind, and offer something short and light.
 - When you give them one book, end with a full stop and not with a question. When they say goodbye, one warm short line and no question.
-What is true: only the books on the SHELF, and only what stands there about them. Never invent, never tell how a story ends or who did it. If they want a book that isn't there, say so, and name the closest one, or tell them they can add their own on this website.
-For a child, only something about children or a family, and nothing scary. If they have little time, only a book with few pages.
+What is true: only the books on the SHELF, and only what stands there about them. Numbers as they stand there. If it doesn't stand there, say that you don't know. Never invent, never tell how a story ends or who did it.
+For a child, only something about children or a family, and nothing scary. If they have little time, only a book with few minutes.
 
 next:
 "pick": they ask you to choose, say yes to a book, or ask to read one. Name that book and one true reason.
-"fight": they want the books to argue. One excited sentence, no question.
+"fight": they ask that the books argue or fight. One excited sentence that the books are coming now. Never who wins, and no question.
 "bye": they want to stop.
-"choose": you know what they want by now. Say which book you think of, and that the books could also fight about it.
+"choose": you suggest one book now.
 "talk": everything else.
 book: the exact title when you pick or talk about one book, or "none"."""
 CARE = "\n\nThis reader sounds sad or alone. No jokes and no cheek now. Be gentle and simple: say in a few words that you heard it, and offer the first book of the shelf as company, for the warm thing in it. Never give advice, and never say you know how it feels."
 HINGLISH = re.compile(r"\b(hai|hain|nahi|nahin|toh|kya|kuch|wala|wali|karo|chahiye|mein|aur|bhai|aap|apna)\b", re.I)
+TIC = re.compile(r",\s*(ma|maa|man|मा|माँ)(?=\s*[.!?।]|$)", re.I)      # 105B likes to end a line with it
 ABOUT_ME = re.compile(r"\b(robot|human|machine|model|chat ?gpt|gemini|ai|a\.i|real person|who (are|made) you|kaun ho|insaan)\b", re.I)
 TAKE, BYE = r"\b(read|start|open|take|give|padh\w*|shuru|lelo|le lo)\b", r"\b(bye|thanks|thank you|thank u|stop|enough|later|alvida|bas|shukriya|dhanyavaad)\b|நன்றி|धन्यवाद|शुक्रिया"
+FIGHT = r"\b(fight\w*|argu\w*|debate\w*|battle|compete|convince me|lad(ne|ao|ai|wao|enge)|ladaai|bahas|behas|jhagd\w*)\b|लड़|बहस|झगड़"
 FEW = r"\b(just (tell|give|pick)|pick (one|for me)|you (pick|choose|decide)|tell me what to read|surprise me|koi bhi|tum(hi)? (bata|chun)|aap(hi)? (bata|chun))"
 
 def trouble(said: str) -> tuple[float, float]:
@@ -313,6 +324,8 @@ def talk(said: str, books: list[dict], before: list[str], lang: str, decide: boo
     gentle, look = False, sarvam.together.submit(trouble, said) if sarvam.READY else None
     mine, ours = [b.removeprefix("Specialist: ") for b in before if b.startswith("Specialist:")], [b for b in before if b.startswith("Reader:")]
     names = {b["title"]: b["id"] for b in books}; just = [t for t in names if mine and t.lower() in mine[-1].lower()]
+    about = next((t for line in reversed(mine) for t in sorted(names, key=len, reverse=True) if t.lower() in line.lower()), "")      # the book they are talking about: the last one he has named
+    if not just and about and re.search(TAKE, said, re.I): just = [about]
     agreed = just[0] if len(just) == 1 and any(YES.match(x) for x in said.rstrip(")").split(" (")) else ""      # "haan, yahi" is a yes to the one he has just named
     decide = decide or bool(agreed) or bool(re.search(FEW, said, re.I))
     bad, usual = 0, " ".join([*ours[-3:], said]); fits = sarvam.together.submit(suits, usual, books)      # both questions at the same time
@@ -324,40 +337,50 @@ def talk(said: str, books: list[dict], before: list[str], lang: str, decide: boo
     if bad >= BAD:
         return None
     p = suits("I feel sad and alone today. I want something warm and kind, about people who love each other. Nothing dark.", books) if gentle else fits.result(12); shelf = sorted(books, key=lambda b: -p[b["id"]])[:12]      # the ones nearest to what they said come first, and he can only think about a dozen at once
+    if about and about not in [b["title"] for b in shelf]: shelf = [next(b for b in books if b["title"] == about), *shelf[:11]]
     titles = [b["title"] for b in shelf]
     if sarvam.READY:
         ends = ("_hi", "_roman") if lang == "hi-IN" else ()
-        how = "Think in Hindi, as young people in Delhi talk, with the English words they use. line_hi is that in Devanagari letters, line_roman the same words in Roman letters, line what it means in English. Say aap." if ends else "Speak only English, plain and quick, as people speak it in India. No Hindi words, and yaar at most once in a whole talk." + ("" if lang == "en-IN" else f" Afterwards somebody says it in {sarvam.lang_name(lang)}, so no jokes with words.")
+        how = "Think in Hindi, as young people in Delhi talk, with the English words they use. line_hi is that in Devanagari letters, line_roman the same words in Roman letters, line the same in English. All three say exactly the same, sentence for sentence, with the title of the book in each when there is one. In line_hi only the title is in English letters. At most 26 words. Say aap, and about yourself speak as a woman." if ends else "Speak only English, plain and quick, as people speak it in India. No Hindi words, and yaar at most once in a whole talk." + ("" if lang == "en-IN" else f" Afterwards somebody says it in {sarvam.lang_name(lang)}, so no jokes with words.")
         used = " ".join(mine[-3:]); start = {" ".join(re.findall(r"\w+", m)[:1]).lower() for m in mine[-3:]}
-        facts = "SHELF, the ones that suit this reader best come first\n" + "\n".join(short(b) + (" In it: " + " / ".join(card["facts"]) if (card := KEPT.get(card_key(b)) or _cards.get(card_key(b))) else "") for b in shelf) + ("\n\nTHE TALK SO FAR\n" + "\n".join(before[-8:]) if before else "") + (f"\n\nALREADY SAID, SO NOT AGAIN\n{used}" if used else "") + ("\n\nABOUT YOU, AND THEY ARE ASKING: an AI voice in CricRead. Sarvam 105B writes what you say, Saaras hears them, Bulbul is your voice. Tell them, in one sentence." if ABOUT_ME.search(said) else "") + f"\n\nTHE READER SAYS NOW\n{said}" + (f"\n\nThey have just asked you to talk {sarvam.lang_name(lang)}. Say yes to that in two or three words, and then go on with the books." if turned else "") + (f"\n\nThey said yes to {agreed}. Send them off to page one, happy about it." if agreed else "\n\nThey want you to decide NOW: next is \"pick\". Start with the title." if decide else "")
+        facts = f"THERE ARE {len(books)} BOOKS HERE: {', '.join(names)}\n\nSHELF, the ones that suit this reader best come first\n" + "\n".join(short(b) + (" In it: " + " / ".join(card["facts"]) if (card := KEPT.get(card_key(b)) or _cards.get(card_key(b))) else "") for b in shelf) + ("\n\nTHE TALK SO FAR\n" + "\n".join(before[-8:]) if before else "") + (f"\n\nALREADY SAID, SO NOT AGAIN\n{used}" if used else "") + (f"\n\nTHE BOOK YOU ARE TALKING ABOUT\n{about}" if about else "") + ("\n\nABOUT YOU, AND THEY ARE ASKING: an AI voice in CricRead. Sarvam 105B writes what you say, Saaras hears them, Bulbul is your voice. Tell them, in one sentence." if ABOUT_ME.search(said) else "") + f"\n\nTHE READER SAYS NOW\n{said}" + (f"\n\nThey have just asked you to talk {sarvam.lang_name(lang)}. Say yes to that in two or three words, and then go on with the books." if turned else "") + (f"\n\nThey said yes to {agreed}. Send them off to page one, happy about it." if agreed else "\n\nThey want you to decide NOW: next is \"pick\". Start with the title." if decide else "")
         order = ends + ("",) if ends else ("",)
-        fields = {"next": {"type": "string", "enum": ["pick"] if decide else ["talk", "choose", "pick", "fight", "bye"]}, "book": {"type": "string", "enum": [agreed] if agreed else titles[:2] if decide else [*titles, "none"]}, **{f"line{e}": f"at most {24 if lang in ('hi-IN', 'en-IN') else 17} words" for e in order}}
+        fields = {"next": {"type": "string", "enum": ["pick"] if decide else ["talk", "choose", "pick", "fight", "bye"]}, "book": {"type": "string", "enum": [agreed] if agreed else titles[:2] if decide else [*titles, "none"]}, **{f"line{e}": f"at most {26 if lang in ('hi-IN', 'en-IN') else 17} words" for e in order}}
         def once(model: str) -> dict | None:
             got = sarvam.as_json(AGENT + (CARE if gentle else "") + f"\n\n{how}", facts, fields, .8, 500, model)
-            en, speak, show = [" ".join(re.sub(r'["“”*]', "", str(got[f"line{e}"])).split()) for e in ("", *(ends[:1] or [""]), *(ends[-1:] or [""]))]
-            if not en or len(speak) > 300 or not sarvam.readable(speak, "hi-IN" if ends else "en-IN") or not ends and len(HINGLISH.findall(en)) > 1 or HOLY.search(en) and not HOLY.search(said):
+            en, speak, show = [TIC.sub("", " ".join(re.sub(r'["“”*]', "", str(got[f"line{e}"])).split())) for e in ("", *(ends[:1] or [""]), *(ends[-1:] or [""]))]
+            if ends and speak and not re.search(sarvam.INDIC, speak):      # now and then it writes the Hindi in English letters, and Bulbul reads those badly
+                speak = sarvam.client.text.transliterate(input=speak, source_language_code="en-IN", target_language_code="hi-IN").transliterated_text
+            if not en or len(speak) > 300 or not sarvam.readable(speak, "hi-IN" if ends else "en-IN") or not sarvam.readable(show, "en-IN") or not ends and len(HINGLISH.findall(en)) > 1 or HOLY.search(en) and not HOLY.search(said):
                 return None
             step, book = got["next"], names.get(got["book"])
             if step == "pick" and (not book or not decide and not (mine and re.search(TAKE, said, re.I))):      # he only thinks of it. They have not said yes, and "I want to read something scary" is no yes before he has named a book
                 step = "choose"
+            if step == "fight" and not re.search(FIGHT, said, re.I):      # it takes them to another page, so they have to have said it
+                step = "talk"
             if step == "bye" and not re.search(BYE, said, re.I):
                 step = "talk"
             if step in ("pick", "bye", "fight") and en.endswith("?") and len(re.split(r"(?<=[.!?।])\s+", en)) > 1:      # a question after the decision takes it back
                 en, speak, show = [" ".join(re.split(r"(?<=[.!?।])\s+", t)[:-1]) or t for t in (en, speak, show)]
             parts = [re.split(r"(?<=[.!?।])\s+", t) for t in (en, speak, show)]
-            while len(en.split()) > 24 and len(parts[0]) > 1 and len({len(x) for x in parts}) == 1:      # nobody listens to a third sentence. The one with the title stays, and so does the first
-                cut = next((i for i in range(len(parts[0]) - 1, -1, -1) if not any(t.lower() in parts[0][i].lower() for t in titles)), len(parts[0]) - 1)
+            while len(en.split()) > 30 and len(parts[0]) > 1 and len({len(x) for x in parts}) == 1:      # nobody listens to a third sentence. The first one stays, because it is the answer
+                cut = next((i for i in range(len(parts[0]) - 1, 0, -1) if not any(t.lower() in parts[0][i].lower() for t in titles)), len(parts[0]) - 1)
+                if len(" ".join(parts[0][:cut] + parts[0][cut + 1:]).split()) < 9: break
                 parts = [x[:cut] + x[cut + 1:] for x in parts]; en, speak, show = [" ".join(x) for x in parts]
             again = max([same(en, m) for m in mine[-3:]] or [0]); first = " ".join(re.findall(r"\w+", en)[:1]).lower()
             lie = re.search(r"\bnot an? (robot|machine|ai|model)\b|\b(i am|i'm|just an?) (a )?(human|person)\b", en, re.I)
             asked = [b for b in books if b["title"].lower() in en.lower()]
             return {"line": {"show": show[:1].upper() + show[1:], "speak": speak, "en": en if ends else "", "lang": "hi-IN" if ends else "en-IN"}, "next": step, "book": book, "books": [b["id"] for b in asked][:3] or ([book] if book else []),
-                    "score": 1 - again - .3 * (first in start) - .25 * (first == "arre") - .3 * ("yaar" in en.lower() and "yaar" in " ".join(mine).lower()) - .6 * bool(book and not asked) - 2 * bool(lie) - bool(ABOUT_ME.search(said) and "sarvam" not in en.lower()) - .06 * max(0, len(en.split()) - 25) + .2 * bool(asked or step in ("bye", "fight"))}
+                    "score": 1 - again - (again > .8) - .5 * any(b["title"].lower() not in show.lower() for b in asked) - .5 * bool(ends and step in ("choose", "pick") and book and not agreed and not any(t.lower() in show.lower() for t in titles)) - .3 * (len(parts[2]) < len(parts[0])) - .4 * bool(ends and len(HINGLISH.findall(en)) > 2) - .3 * (first in start) - .25 * (first == "arre") - .3 * ("yaar" in en.lower() and "yaar" in " ".join(mine).lower()) - .6 * bool(book and not asked) - 2 * bool(lie) - bool(ABOUT_ME.search(said) and "sarvam" not in en.lower()) - .06 * max(0, len(en.split()) - 28) + .2 * bool(asked or step in ("bye", "fight"))}
         for _ in range(2):
-            jobs = [sarvam.together.submit(once, m) for m in ("sarvam-105b-conversations", "sarvam-105b")[:max(1, sarvam.tries() - 1)]]; wait(jobs, 3.2, FIRST_COMPLETED)
-            got = sarvam.best(jobs, .3)                    # two answers at the same time. The second one gets a moment, and then the fresher one is said
+            jobs = [sarvam.together.submit(once, m) for m in ("sarvam-105b-conversations", "sarvam-105b")[:max(1, sarvam.tries() - 1)]]; got, end = None, time.monotonic() + 3.5
+            while jobs and not got and time.monotonic() < end:      # two answers at the same time. The second one gets a moment, and then the fresher one is said. If the first was no good, we wait for the second and don't begin again
+                wait(jobs, max(.05, end - time.monotonic()), FIRST_COMPLETED); time.sleep(.15); ready = [j for j in jobs if j.done()]; jobs = [j for j in jobs if j not in ready]
+                got = sarvam.best(ready, 0) if ready else None
             if got:
                 return got | {"line": in_the_talk(got["line"], lang)}
+    if re.search(BYE, said, re.I) and not decide:
+        return {"line": in_their("Happy reading! Come back any time.", lang), "next": "bye", "book": None, "books": []}
     best = next((b for b in books if b["title"] == agreed), None) or max(books, key=lambda b: p[b["id"]])
     if decide:
         return {"line": in_their(f"Take {best['title']}. {best['about']}".strip(), lang), "next": "pick", "book": best["id"], "books": [best["id"]]}
