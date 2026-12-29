@@ -213,6 +213,18 @@ def as_json(task: str, text: str, fields: dict, temperature: float = 0.3, most: 
         response_format={"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}}, stop=["\n  \n  \n", "\n\n\n"])
     return json.loads(r.choices[0].message.content)
 
+def as_lines(task: str, text: str, many: int, temperature: float = .85, most: int = 1000, model: str = "sarvam-105b-conversations") -> list[str]:
+    """Numbered lines of plain text, "" where one is missing. For a scene this is better than JSON: quicker, never broken, and the same model writes livelier when it doesn't have to think about brackets."""
+    _asked.append(time.time())
+    r = client.chat.completions(model=model, temperature=temperature, max_tokens=most, reasoning_effort=None, messages=[{"role": "system", "content": task}, {"role": "user", "content": text}])
+    out = [""] * many
+    for m in re.finditer(r"^\W{0,3}(\d+)[.):]\s*(.+)$", r.choices[0].message.content or "", re.M):
+        if 1 <= int(m[1]) <= many and not out[int(m[1]) - 1]:
+            out[int(m[1]) - 1] = m[2].strip()
+    if sum(map(bool, out)) < many * .6:
+        raise ValueError("too few lines")
+    return out
+
 INDIC = "[\u0900-\u0963\u0966-\u0d7f]"                   # every Indian script, without the full stop that most of them share
 OWN = {"hi-IN": "\u0900-\u097f", "mr-IN": "\u0900-\u097f", "bn-IN": "\u0980-\u09ff", "pa-IN": "\u0a00-\u0a7f", "gu-IN": "\u0a80-\u0aff", "od-IN": "\u0b00-\u0b7f",
        "ta-IN": "\u0b80-\u0bff", "te-IN": "\u0c00-\u0c7f", "kn-IN": "\u0c80-\u0cff", "ml-IN": "\u0d00-\u0d7f"}
@@ -492,6 +504,33 @@ def speak(text: str, lang: str, role: str = "sports", pace: float = 0, free: boo
     (CACHE / name).write_bytes(audio)
     return base64.b64encode(audio).decode()
 
+
+NATURAL = {"sunny_en_social": 1.19, "sarang_en_narration": 1.35, "nachiket_en_ads": 1.35, "shubh_en_ads": 1.54, "ashwin_en_sports_energetic": 1.35, "ishita_en_social": 1.71, "ritu_en_reels": 1.33, "roopa_en_conversational": 1.28, "sanchita_en_social": 1.35, "nupur_en_kids": 1.35, "aditi_en_stories": 1.33, "ratan_hi_customer_expressive": 1.05, "rehan_hi_social": 1.24, "mohit_hi_conversational": 1.22, "vaibhav_hi_social": 1.32, "mukul_hi_suspense": 1.42, "shubh_hi_stories_dramatic": 1.36, "suhani_hi_social": 1.31, "ritu_hi_social_lively": 1.21, "roopa_hi_market": 1.36, "shalini_hi_social": 1.4, "simran_hi_social_energetic": 1.44, "kavya_hi_conversational": 1.12, "ritu_hi_kids": 1.5, "advait_hi_character": 1.43, "manan_hi_conversational": 1.24, "ritu_hi_reels": 1.17}      # how much faster each of them has to speak, to be as quick as people at a table. Measured on the same line: it took them 5 to 10 seconds
+def perform(parts: list[tuple], lang: str, role: str) -> str:
+    """One line of an argument: [(text, speed, height, loudness)], each said in one breath and with full expression. tones() cuts a line into sentences, and measured side by side that has the flattest melody of all (11 semitones, and 16 like this)."""
+    voice, own = voice_for(lang, role), NATURAL.get(voice_for(lang, role), 1.2); name = hashlib.sha1(f"play|{voice}|{parts}".encode()).hexdigest() + ".mp3"
+    for file in (RECORDED / name, CACHE / name):
+        if file.exists():
+            return base64.b64encode(file.read_bytes()).decode()
+    if not READY:
+        raise LookupError("nobody may record it now")
+    chars, day = sum(len(p[0]) for p in parts), time.strftime("%Y-%m-%d")
+    if _spent["day"] != day:
+        _spent.update(day=day, chars=0)
+    if _spent["chars"] + chars > CHARS_A_DAY:
+        raise RuntimeError("today's voice budget is used up")
+    _spent["chars"] += chars
+    def one(part):
+        text, pace, pitch, loud = part
+        return b"".join(client.text_to_speech.convert_stream(text=text, language_code=lang, model="bulbul:v4-flash", speaker=voice, pace=round(max(.6, min(1.9, pace * own)), 2), pitch=pitch, loudness=loud, temperature=.95, output_audio_codec="mp3", output_audio_bitrate="64k", speech_sample_rate=24000))
+    def all_of_it(): return b"".join(pieces.map(one, parts))
+    calls = [takes.submit(all_of_it)]
+    if not wait(calls, 3).done:
+        calls.append(takes.submit(all_of_it))
+    for call in as_completed(calls):
+        if not call.exception():
+            CACHE.mkdir(exist_ok=True); (CACHE / name).write_bytes(call.result()); return base64.b64encode(call.result()).decode()
+    raise calls[0].exception()
 
 # ---------- Document AI: the ground staff ----------
 def scan(name: str, data: bytes, lang: str) -> list[str]:

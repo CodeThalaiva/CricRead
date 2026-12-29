@@ -1,76 +1,140 @@
 {
  "f4bbb3ff56cdd3c5": {
-  "kind": "The nosy watchman",
-  "habit": "counts doors and stares at shoes",
-  "suits": "a spooky but cozy mystery about a girl exploring an old haveli corridor",
+  "kind": "The overcounting gatekeeper",
+  "habit": "counts every door on the corridor and always gets exactly ten",
+  "suits": "a mysterious, atmospheric gothic tale about a haunted mansion and hidden passages, perfect for readers who lov",
   "facts": [
-   "Tara finds a corridor with ten doors and an eleventh hidden door.",
-   "A red-threaded brass key opens the eleventh door from the inside.",
-   "A candle glows in the hidden room with no person behind it."
+   "A watchman counts ten doors nightly and gives a girl a heavy brass key with a red thread.",
+   "The corridor does not end; a gap no wider than her shoulders leads down into older, colder rain-smelling dark.",
+   "The girl's lamp goes out on the third step, yet she finds a smooth wooden doorframe and an eleventh keyhole in the black.",
+   "A voice she knew from childhood calls her name and says she is late, the same voice that read aloud past her bedtime."
   ],
   "voice": "woman",
   "lines": {
-   "boast": "Eleven doors. I counted them twice.",
-   "jab": "Nice shoes. Did you steal them?",
-   "exit": "Fine, I am leaving. Door twelve is stuck.",
-   "win": "I knew it. Check the hidden door, page one."
+   "boast": "I count ten doors exactly every single night.",
+   "jab": "You only have eight pages? Unbelievable.",
+   "exit": "Fine, I am going. The corridor has ten doors.",
+   "win": "I knew it. The red thread fits my keyhole."
   },
   "look": {
    "colour": "brown",
-   "eyes": "sly",
+   "eyes": "wide",
    "mouth": "frown",
    "head": "detective_hat",
    "extra": "bindi",
    "holds": "key",
-   "head_2": "white_cap",
+   "head_2": "cap",
    "colour_2": "cream",
-   "extra_2": "bow_tie"
+   "extra_2": "scarf"
   },
+  "pitch": "A girl enters a corridor of ten doors and finds an eleventh door leading to a voice from her past.",
+  "good": "For readers who enjoy eerie, quiet mysteries and atmospheric short fiction.",
+  "weak": "Slow start with minimal action and old-fashioned dialogue tags.",
+  "tales": [
+   {
+    "en": "A voice she knew from childhood calls her name and says she is late, the same voice that read aloud past her bedtime.",
+    "score": 1.99
+   },
+   {
+    "en": "The lock turns from the inside just as she is about to lift the key to the eleventh door.",
+    "score": 1.98
+   },
+   {
+    "en": "The corridor does not end; a gap no wider than her shoulders leads down into older, colder rain-smelling dark.",
+    "score": 1.88
+   },
+   {
+    "en": "A watchman counts ten doors nightly and gives a girl a heavy brass key with a red thread.",
+    "score": 1.83
+   },
+   {
+    "en": "The red thread on the key begins to come loose, and her hands wind it back twice around the brass out of habit.",
+    "score": 1.68
+   },
+   {
+    "en": "The girl's lamp goes out on the third step, yet she finds a smooth wooden doorframe and an eleventh keyhole in the black.",
+    "score": 1.66
+   }
+  ],
+  "pages": 12,
   "at": "band-haveli"
  },
  "323d7f3277ed2437": {
   "kind": "The bored schoolboy",
-  "habit": "puts slates in lime and starts wild calculations",
-  "suits": "a warm, odd tale about childhood mischief and schoolroom secrets",
+  "habit": "stares blankly at the slate and yawns",
+  "suits": "a nostalgic, odd tale of childhood mischief and stubbornness before the heartbreak begins, man",
   "facts": [
-   "Devdas sits on a torn mat and feels very thoughtful.",
-   "Parvati draws a picture of the sleeping teacher on his last page.",
-   "A pile of cheap white powder is guarded by the old bench."
+   "A boy sits on a torn mat holding a slate, suddenly growing deeply thoughtful about his boredom.",
+   "A strict teacher sleeps in afternoon laziness while a boy draws a portrait of him in ink.",
+   "A pile of white lime sits guarded on a broken bench to build a future mansion.",
+   "A boy writes a math problem about oil prices just as a massive eruption of lime occurs."
   ],
   "voice": "man",
   "lines": {
-   "boast": "I have the most slates in my lime.",
-   "jab": "Your cover is clean. What secret math are you hiding?",
-   "exit": "Fine, I'm leaving. My slate calculations are ruined now.",
-   "win": "I knew it. Open page one and check my sums."
+   "boast": "I have the saddest tale in this whole library, full stop.",
+   "jab": "You look sleepy. Did you even finish chapter one?",
+   "exit": "Fine, I am going. My hero is crying now.",
+   "win": "I knew it. Everyone picks the tragic one first."
   },
   "look": {
    "colour": "yellow",
    "eyes": "sleepy",
-   "mouth": "smirk",
+   "mouth": "grin",
    "head": "turban",
    "extra": "moustache",
    "holds": "kite",
    "head_2": "white_cap",
-   "colour_2": "orange",
-   "extra_2": "nothing"
+   "colour_2": "brown",
+   "extra_2": "freckles"
   },
+  "pitch": "A schoolboy trapped in class by a strict teacher devises a trick with lime to escape and bully a classmate.",
+  "good": "For readers who enjoy schoolyard mischief, old-fashioned classrooms, and subtle social drama.",
+  "weak": "Slow start with long descriptions of a boring school day.",
+  "tales": [
+   {
+    "en": "A boy sits on a torn mat holding a slate, suddenly growing deeply thoughtful about his boredom.",
+    "score": 1.55
+   },
+   {
+    "en": "A white-dusted boy looks like a ghost after rolling around in the spilled white powder.",
+    "score": 1.46
+   },
+   {
+    "en": "A strict teacher sleeps in afternoon laziness while a boy draws a portrait of him in ink.",
+    "score": 1.31
+   },
+   {
+    "en": "A girl screams loudly, claps her hands, and rolls on the ground in sudden shock.",
+    "score": 1.12
+   },
+   {
+    "en": "A boy writes a math problem about oil prices just as a massive eruption of lime occurs.",
+    "score": 1.08
+   },
+   {
+    "en": "A pile of white lime sits guarded on a broken bench to build a future mansion.",
+    "score": 0.58
+   }
+  ],
+  "pages": 16,
   "at": "devdas"
  },
  "b45de3a453d6cffe": {
-  "kind": "The worried farmer",
-  "habit": "worries about the landlord and his rent",
-  "suits": "a warm, realistic story about rural poverty and family life",
+  "kind": "The tired farmer",
+  "habit": "worries constantly about paying rent and keeping his cow",
+  "suits": "a warm, earnest story about rural Indian life and simple dreams, for readers who want grounded human drama, ma",
   "facts": [
-   "Hori leaves his wife Dhaniya to meet the landlord.",
-   "The couple argues about pleasing the rich landlord."
+   "A wife covered in cow dung refuses to hand over her husband's walking stick for a landlord visit.",
+   "The farmer mutters that keeping the landlord happy is the only way to avoid having his land seized.",
+   "The wife argues that paying rent is enough and they need not flatter the rich landlord unnecessarily.",
+   "A landlord leaves a low-lying field flooded in monsoon as a free grazing ground for village cows."
   ],
   "voice": "man",
   "lines": {
-   "boast": "My landlord will take everything, I swear on page one twenty.",
-   "jab": "You think your plot is heavy? Try carrying my rent.",
-   "exit": "I am going to sulk. My wife is yelling for rent.",
-   "win": "I knew it. Open me to the rent chapter now."
+   "boast": "I worry about rent every single hour of the day.",
+   "jab": "Your cover is too clean, are you hiding from bills?",
+   "exit": "I am leaving, my cow will not yield more milk.",
+   "win": "The landlord smiled, I am safe for this month."
   },
   "look": {
    "colour": "brown",
@@ -80,57 +144,120 @@
    "extra": "moustache",
    "holds": "broom",
    "head_2": "white_cap",
-   "colour_2": "green",
+   "colour_2": "yellow",
    "extra_2": "beard"
   },
+  "pitch": "A poor farmer leaves home to please his landlord, secretly hoping to buy a cow to secure his family's future.",
+  "good": "For readers who like grounded stories about rural struggles and quiet family tensions.",
+  "weak": "Slow start with lots of dialogue before the main plot moves forward.",
+  "tales": [
+   {
+    "en": "The farmer mutters that keeping the landlord happy is the only way to avoid having his land seized.",
+    "score": 1.55
+   },
+   {
+    "en": "The wife argues that paying rent is enough and they need not flatter the rich landlord unnecessarily.",
+    "score": 1.54
+   },
+   {
+    "en": "A landlord leaves a low-lying field flooded in monsoon as a free grazing ground for village cows.",
+    "score": 1.31
+   },
+   {
+    "en": "A wife covered in cow dung refuses to hand over her husband's walking stick for a landlord visit.",
+    "score": 0.96
+   }
+  ],
+  "pages": 90,
   "at": "godaan"
  },
  "cc1ac1abd75f9fa8": {
-  "kind": "The detective host",
-  "habit": "examines random objects and deduces entire life stories",
-  "suits": "a sharp, clever mystery with a famous sleuth and loyal friend",
+  "kind": "The overthinking detective",
+  "habit": "deduces the owner from a walking stick",
+  "suits": "a clever, atmospheric mystery perfect for cozy evenings with curious minds, man",
   "facts": [
-   "Holmes deduces a doctor's habits from his walking stick.",
-   "Watson correctly guesses the doctor is a country practitioner on foot.",
-   "The stick bears an engraved silver band and date from 1884."
+   "A thick wooden stick with a silver band engraved for a doctor.",
+   "A well-polished silver-plated coffee-pot that lets Holmes see behind him.",
+   "A tall thin doctor with a long beak-like nose and gold-rimmed glasses.",
+   "A curly-haired spaniel dog carrying the stick by its middle."
   ],
   "voice": "man",
   "lines": {
-   "boast": "I can read your whole life from a pen cap. Try me.",
-   "jab": "Your bookmark is crooked. You clearly hate order.",
-   "exit": "I'm leaving. That teacup says you are a fraud.",
-   "win": "I won. The dust on your spine proves you lied."
+   "boast": "I know the owner. See the silver band?",
+   "jab": "Your spine is bent. Too much bending, no?",
+   "exit": "Fine. I am going. The walking stick is still out there.",
+   "win": "I told you. Check the coffee-pot. Page four."
   },
   "look": {
    "colour": "brown",
-   "eyes": "monocle",
+   "eyes": "glasses",
    "mouth": "smirk",
    "head": "detective_hat",
    "extra": "moustache",
    "holds": "magnifier",
    "head_2": "top_hat",
-   "colour_2": "cream",
-   "extra_2": "cape"
+   "colour_2": "yellow",
+   "extra_2": "bow_tie"
   },
+  "pitch": "A country doctor visits a detective to ask about a supernatural hound on a family moor estate.",
+  "good": "Fans of clever detective puzzles and eerie country atmosphere.",
+  "weak": "Old-fashioned language and slow start.",
+  "tales": [
+   {
+    "en": "A ring at the door announcing the doctor's unexpected return.",
+    "score": 1.33
+   },
+   {
+    "en": "A tall thin doctor with a long beak-like nose and gold-rimmed glasses.",
+    "score": 1.19
+   },
+   {
+    "en": "A mischievous smile when the local hunt is mentioned by Watson.",
+    "score": 1.16
+   },
+   {
+    "en": "A well-polished silver-plated coffee-pot that lets Holmes see behind him.",
+    "score": 1.04
+   },
+   {
+    "en": "A published essay called Some Freaks of Atavism in the Lancet.",
+    "score": 0.75
+   },
+   {
+    "en": "A thick wooden stick with a silver band engraved for a doctor.",
+    "score": 0.61
+   },
+   {
+    "en": "A medical directory read aloud to confirm the visitor's country practice.",
+    "score": 0.48
+   },
+   {
+    "en": "A curly-haired spaniel dog carrying the stick by its middle.",
+    "score": 0.42
+   }
+  ],
+  "pages": 176,
   "at": "hound-of-the-baskervilles"
  },
  "f36bb9981ea8bdfe": {
-  "kind": "The brilliant student",
-  "habit": "argues with elders and wins every time",
-  "suits": "a warm, funny comedy about a handsome young scholar",
+  "kind": "The golden student",
+  "habit": "shows off exam marks and cricket skills",
+  "suits": "a bright young man excelling in studies and sports in a classic Indian novel",
   "facts": [
-   "Madhavan passes his exams with first class honors.",
-   "Madhavan argues with his elders."
+   "A schoolboy argues fiercely with strict elders about his right to teach a servant.",
+   "A servant interrupts a family quarrel to summon the young man to his uncle's room.",
+   "A young man's golden, well-exercised body is compared to gold-wrought statues by onlookers.",
+   "European acquaintances marvel at the youth's beauty and quickly become his admirers."
   ],
   "voice": "man",
   "lines": {
-   "boast": "I taught the golden boy and got first class.",
-   "jab": "Your plot is slower than a lazy afternoon.",
-   "exit": "I'm leaving. Your English is totally rubbish.",
-   "win": "First class honors. Try to keep up."
+   "boast": "My marks are 99. Look at my golden biceps bro.",
+   "jab": "You still studying? Go play with the dustbin.",
+   "exit": "Fine, I'm leaving. This exam is totally fixed anyway.",
+   "win": "I got full marks. Now watch me bowl a yorker."
   },
   "look": {
-   "colour": "orange",
+   "colour": "brown",
    "eyes": "glasses",
    "mouth": "smile",
    "head": "graduation_cap",
@@ -140,89 +267,224 @@
    "colour_2": "yellow",
    "extra_2": "beard"
   },
+  "pitch": "A brilliant schoolboy argues with strict elders to educate a servant while his golden beauty draws European admirers.",
+  "good": "Ideal for readers who enjoy classic Indian novels with witty debates and vivid physical descriptions.",
+  "weak": "Slow start with a long physical description before the plot begins.",
+  "tales": [
+   {
+    "en": "A schoolboy argues fiercely with strict elders about his right to teach a servant.",
+    "score": 1.66
+   },
+   {
+    "en": "European acquaintances marvel at the youth's beauty and quickly become his admirers.",
+    "score": 1.61
+   },
+   {
+    "en": "A young man's golden, well-exercised body is compared to gold-wrought statues by onlookers.",
+    "score": 1.34
+   },
+   {
+    "en": "The narrator insists on describing the youth's physical beauty despite calling such descriptions usually unnecessary.",
+    "score": 1.28
+   },
+   {
+    "en": "The young man's hair reaches exactly to his knees when measured against his body.",
+    "score": 1.11
+   },
+   {
+    "en": "A servant interrupts a family quarrel to summon the young man to his uncle's room.",
+    "score": 1.06
+   },
+   {
+    "en": "The young man passed his B.L. exam in first class with top marks in Sanskrit.",
+    "score": 0.63
+   }
+  ],
+  "pages": 16,
   "at": "indulekha"
  },
  "21ea7700c5947a0c": {
-  "kind": "The indebted tutor",
-  "habit": "promises holidays to students who fail exams",
-  "suits": "a warm, odd tale about small-town debts and school rivalries",
+  "kind": "The debt-ridden teacher",
+  "habit": "spends student money on singers and blames everyone else",
+  "suits": "a funny, warm tale about a greedy tutor and his failed pupil in a small town",
   "facts": [
-   "He spent twenty rupees on singers instead of groceries."
+   "The tutor boasts about giving a three-hour lecture on the degeneration of India in college.",
+   "The student complains the tutor only tells stories instead of teaching actual lessons.",
+   "The tutor claims burning bridges is the secret to how great Englishmen achieved success.",
+   "The tutor dismisses the student's failed exam as base ingratitude and bad language."
   ],
   "voice": "man",
   "lines": {
-   "boast": "I gave holidays to fifty students. Your marks prove it.",
-   "jab": "You failed? Take a loan from me. I will give holidays.",
-   "exit": "I am leaving. My twenty rupees are gone.",
-   "win": "Open page forty. I promised holidays. Now pay up."
-  },
-  "look": {
-   "colour": "crimson",
-   "eyes": "sly",
-   "mouth": "smirk",
-   "head": "turban",
-   "extra": "moustache",
-   "holds": "broom",
-   "head_2": "white_cap",
-   "colour_2": "yellow",
-   "extra_2": "beard"
-  },
-  "at": "kanyasulkam"
- },
- "f498f0e3fab2abbd": {
-  "kind": "The exhausted warrior",
-  "habit": "rides a tired horse while counting the seventy-four sluice gates",
-  "suits": "a grand, historical adventure full of travel and ancient Tamil landscapes, for readers who love epic journeys ",
-  "facts": [
-   "A young man travels along the shore of the massive Veeranam lake.",
-   "Farmers happily sing while working in the fields watered by the lake.",
-   "The hero admires the ancient lake built by a Chola prince."
-  ],
-  "voice": "man",
-  "lines": {
-   "boast": "I count seventy-four gates while my horse naps.",
-   "jab": "Your hero did not even reach the first gate, yaar.",
-   "exit": "Fine, I am leaving. My horse needs a chai break.",
-   "win": "I knew it. Now count these seventy-four gates."
+   "boast": "Three hour lecture on India's degeneration. You wish.",
+   "jab": "You look like a blank notebook. Where are your marks?",
+   "exit": "Fine, I'm leaving. Blame me for your failed exam.",
+   "win": "I knew it. You failed because you didn't pay me."
   },
   "look": {
    "colour": "yellow",
-   "eyes": "wide",
-   "mouth": "smile",
-   "head": "crown",
-   "extra": "bindi",
-   "holds": "letter",
+   "eyes": "angry",
+   "mouth": "frown",
+   "head": "white_cap",
+   "extra": "moustache",
+   "holds": "broom",
    "head_2": "turban",
    "colour_2": "orange",
-   "extra_2": "nothing"
+   "extra_2": "beard"
   },
+  "pitch": "A poor tutor who wasted money must tutor his failed student before the angry town demands repayment.",
+  "good": "For readers who enjoy witty social satire and clever wordplay.",
+  "weak": "Old language and a slow start with little action.",
+  "tales": [
+   {
+    "en": "The student complains the tutor only tells stories instead of teaching actual lessons.",
+    "score": 1.55
+   },
+   {
+    "en": "The tutor boasts about giving a three-hour lecture on the degeneration of India in college.",
+    "score": 1.23
+   },
+   {
+    "en": "The tutor dismisses the student's failed exam as base ingratitude and bad language.",
+    "score": 1.18
+   },
+   {
+    "en": "A student warns his tutor to stop talking because his teacher forbade their meeting.",
+    "score": 1.14
+   },
+   {
+    "en": "The tutor claims burning bridges is the secret to how great Englishmen achieved success.",
+    "score": 1.07
+   }
+  ],
+  "pages": 12,
+  "at": "kanyasulkam"
+ },
+ "f498f0e3fab2abbd": {
+  "kind": "The tired horseman",
+  "habit": "counts every inlet while riding past it slowly",
+  "suits": "an epic historical adventure about Chola princes and secret plots, for readers who love grand journeys and anc",
+  "facts": [
+   "A weary horse slowly walks along the massive flooded banks of the Veeranarayana lake.",
+   "Farmers happily sing while planting rice in fields stretching to the horizon.",
+   "A young man counts seventy water gates to test an old tale about the lake.",
+   "A prankster secretly removes flowers from a lover's hair by the water gate."
+  ],
+  "voice": "man",
+  "lines": {
+   "boast": "Seventy gates. I counted every single one.",
+   "jab": "Your chapters are shorter than my gates.",
+   "exit": "I am leaving because my horse is tired.",
+   "win": "I was picked. I counted seventy-one."
+  },
+  "look": {
+   "colour": "brown",
+   "eyes": "sleepy",
+   "mouth": "smile",
+   "head": "crown",
+   "extra": "moustache",
+   "holds": "letter",
+   "head_2": "turban",
+   "colour_2": "cream",
+   "extra_2": "beard"
+  },
+  "pitch": "A tired young warrior rides along a vast flooded lake to deliver a secret letter and meets festive villagers.",
+  "good": "Right for readers who love rich historical detail and vibrant festival scenes.",
+  "weak": "Slow start with long descriptions of geography and history.",
+  "tales": [
+   {
+    "en": "Farmers happily sing while planting rice in fields stretching to the horizon.",
+    "score": 1.99
+   },
+   {
+    "en": "Women decorate their hair with heavy bunches of jasmine, champak, and hibiscus flowers.",
+    "score": 1.8
+   },
+   {
+    "en": "Voices rise in traditional flood songs, kummis, and odes as people feast together.",
+    "score": 1.62
+   },
+   {
+    "en": "A young man counts seventy water gates to test an old tale about the lake.",
+    "score": 1.58
+   },
+   {
+    "en": "A weary horse slowly walks along the massive flooded banks of the Veeranarayana lake.",
+    "score": 1.47
+   },
+   {
+    "en": "A prankster secretly removes flowers from a lover's hair by the water gate.",
+    "score": 1.2
+   }
+  ],
+  "pages": 26,
   "at": "ponniyin-selvan"
  },
  "d4b6e2556e05c869": {
   "kind": "The devoted mother",
-  "habit": "takes her son's hand and walks around the banyan tree",
-  "suits": "a warm, heartfelt memoir about childhood, duty, and maternal love",
+  "habit": "tells her son he is her own body and walks him around the banyan tree",
+  "suits": "a warm, inspiring memoir about a brave mother raising a shy boy in early 20th century India, perfect for reade",
   "facts": [
-   "The boy worries that schoolmates and women will laugh at him."
+   "The mother tells her son not to feel ashamed doing good, but only ashamed of doing sin.",
+   "The boy hides on the loft to avoid his mother sending him to learn swimming in the well.",
+   "Neighbors bring sugarcane stalks to tie around a beginner's waist before pushing him into deep water.",
+   "The mother complains that her son is a bigger coward than the girls who simply wear their braids in the water."
   ],
-  "voice": "woman",
+  "voice": "boy",
   "lines": {
-   "boast": "I take his hand around the banyan tree. Every time.",
-   "jab": "Your cover is torn. Who dropped you?",
-   "exit": "I am leaving. Stop pulling my son away.",
-   "win": "I am chosen. Hold my son's hand and walk."
+   "boast": "I walked him ten times around that banyan tree, try it.",
+   "jab": "You have no spine. Just flat pages, no lessons.",
+   "exit": "I am leaving. Your mother failed you, not me.",
+   "win": "I knew it. Read page one hundred and cry."
   },
   "look": {
    "colour": "cream",
    "eyes": "wide",
    "mouth": "smile",
-   "head": "flowers",
-   "extra": "bindi",
+   "head": "bun",
+   "extra": "tears",
    "holds": "heart",
-   "head_2": "nothing",
+   "head_2": "cap",
    "colour_2": "green",
    "extra_2": "nothing"
   },
+  "pitch": "A feverish mother asks her shy son to circle a banyan tree so she can rest, then coaxes him out of hiding to learn swimming.",
+  "good": "For readers who enjoy quiet, heartfelt childhood memories of a mother's love.",
+  "weak": "The start is slow and the language feels old-fashioned to modern readers.",
+  "tales": [
+   {
+    "en": "The boy plans to hide on the loft all Sunday to avoid learning to swim in the flooded well.",
+    "score": 1.7
+   },
+   {
+    "en": "The boy listens from above as his mother tells the visiting children that he hides like a mouse.",
+    "score": 1.57
+   },
+   {
+    "en": "The mother recalls catching her son secretly eating a piece of coconut behind the stove.",
+    "score": 1.51
+   },
+   {
+    "en": "The boy hides on the loft to avoid his mother sending him to learn swimming in the well.",
+    "score": 1.39
+   },
+   {
+    "en": "The mother complains that her son is a bigger coward than the girls who simply wear their braids in the water.",
+    "score": 1.39
+   },
+   {
+    "en": "Neighbors bring sugarcane stalks to tie around a beginner's waist before pushing him into deep water.",
+    "score": 1.16
+   },
+   {
+    "en": "A feverish mother asks her son to walk around the banyan tree in her place.",
+    "score": 1.15
+   },
+   {
+    "en": "The mother tells her son not to feel ashamed doing good, but only ashamed of doing sin.",
+    "score": 0.97
+   }
+  ],
+  "pages": 18,
   "at": "shyamchi-aai"
  }
 }

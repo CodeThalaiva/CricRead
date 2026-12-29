@@ -1,13 +1,13 @@
 """The voice half of the server. shared/API.md is the contract. OWNER: person 1.
 Every call carries all it needs, so nothing here looks up a book. If a call fails, the app shows bad light and nobody loses anything."""
-import json, logging, random, re, time
+import hmac, json, logging, math, random, re, time
 from collections import defaultdict, deque
 from pathlib import Path
 from typing import Literal
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError
 import accounts
-from voice import prompts as P, sarvam, show, words as ours
+from voice import debate, prompts as P, sarvam, show, words as ours
 
 log = logging.getLogger("voice")
 router = APIRouter()
@@ -334,23 +334,23 @@ def meaning(request: Request, data: str = Form()):
 # ---------- Selection Day: the Book Specialist, and the books that fight. voice/show.py does the work ----------
 class Book(BaseModel):
     id: str = Field(max_length=80); title: str = Field(max_length=200); author: str = Field("", max_length=200); lang: str = Field("en-IN", max_length=8); about: str = Field("", max_length=400)
-    pages: int = 0; text: str = Field("", max_length=6000)      # text: the first pages. Needed only for an added book, because ours are here
+    pages: int = 0; text: str = Field("", max_length=9500)      # text: the first pages, about half of a short book, so that nobody tells the end. Needed only for an added book, because ours are here
 
-class Look(BaseModel):
-    colour: str; eyes: str; mouth: str; head: str; extra: str; holds: str
 class Card(BaseModel):
-    id: str = Field(max_length=80); title: str = Field(max_length=200); kind: str = Field(max_length=60); habit: str = Field(max_length=160); facts: list[str] = Field([], max_length=3); suits: str = Field("", max_length=120)
-    voice: Literal["woman", "man", "girl", "boy"]; lines: dict[Literal["boast", "jab", "exit", "win"], str]; look: Look | None = None
+    """As /show/cast made it. show.seal() knows whether somebody wrote on it."""
+    model_config = {"extra": "allow"}
+    id: str = Field(max_length=80); title: str = Field(max_length=200); kind: str = Field(max_length=60); habit: str = Field(max_length=160); facts: list[str] = Field([], max_length=4); suits: str = Field("", max_length=130)
+    voice: Literal["woman", "man", "girl", "boy"]; lines: dict[Literal["boast", "jab", "exit", "win"], str]; pages: int = 0
 
 class Show(BaseModel):
     """What the app sends. The server keeps nothing about a show."""
-    lang: str = "hi-IN"; name: str = Field("", max_length=16); wish: str = Field("", max_length=600); said: str = Field("", max_length=600); answer: str = Field("", max_length=300)
-    books: list[Book] = Field([], max_length=60); cards: list[Card] = Field([], max_length=6); out: list[Card] = Field([], max_length=6); before: list[str] = Field([], max_length=30)
+    lang: str = "hi-IN"; name: str = Field("", max_length=16); wish: str = Field("", max_length=600); said: str = Field("", max_length=600); answer: str = Field("", max_length=600)
+    side: list[str] = Field([], max_length=6); used: list[str] = Field([], max_length=40); fewer: int = Field(0, ge=0, le=2); books: list[Book] = Field([], max_length=60); cards: list[Card] = Field([], max_length=6); out: list[Card] = Field([], max_length=6); before: list[str] = Field([], max_length=30)
     stage: Literal["open", "middle", "final", "end"] = "open"; stay: int = Field(2, ge=1, le=5); win: str = Field("", max_length=80); most: int = Field(5, ge=2, le=5); decide: bool = False; keep: bool = False
 
 def on_shelf(b: dict) -> dict:
     """A book of ours, as the show needs it."""
-    return {**{k: b.get(k, "") for k in ("id", "title", "author", "lang", "about")}, "pages": len(b["pages"]) * 2, "text": " ".join(" ".join(p["left"] + p["right"]) for p in b["pages"][:12])[:3500]}
+    return {**{k: b.get(k, "") for k in ("id", "title", "author", "lang", "about")}, "pages": len(b["pages"]) * 2, "text": " ".join(" ".join(p["left"] + p["right"]) for p in b["pages"][:min(14, max(3, math.ceil(len(b["pages"]) * .45)))])[:9000]}
 
 def the_show(request: Request, data: str) -> tuple[Show, list[dict]]:
     guard(request)
@@ -371,7 +371,8 @@ def show_cast(request: Request, data: str = Form()):
     s, books = the_show(request, data)
     if len(books) != 1:
         raise HTTPException(422, "cast needs one book")
-    return show.cast(books[0])
+    card = show.cast(books[0])
+    return {**card, "seal": show.seal(card)}
 
 @router.post("/show/rank")
 def show_rank(request: Request, data: str = Form()):
@@ -379,23 +380,40 @@ def show_rank(request: Request, data: str = Form()):
     s, books = the_show(request, data)
     return {"ids": show.rank(s.wish, books, s.most)}
 
+def the_cards(some: list[Card]) -> list[dict]:
+    cards = [c.model_dump() for c in some]
+    if any(not hmac.compare_digest(str(c.get("seal", "")), show.seal(c)) for c in cards):
+        raise HTTPException(409, "This card is from another day. Cast the book again.")
+    return cards
+
+@router.post("/show/intro")
+def show_intro(request: Request, data: str = Form()):
+    """What the host says at once, while the first round is being written."""
+    s, _ = the_show(request, data)
+    cards = the_cards(s.cards)
+    return {"line": show.voiced([debate.intro(cards, s.wish, s.lang)], cards)[0]}
+
 @router.post("/show/act")
 def show_act(request: Request, data: str = Form()):
     s, _ = the_show(request, data)
-    cards, out = [c.model_dump() for c in s.cards], [c.model_dump() for c in s.out]
+    cards, out = the_cards(s.cards), the_cards(s.out)
     if not cards or s.stage == "end" and s.win not in {c["id"] for c in cards}:
         raise HTTPException(422, "act needs the books on the stage")
-    round_ = show.act(s.stage, cards, out, s.lang, s.wish, s.before, s.answer, s.said, s.win, s.name)
-    ask = round_["ask"]
-    if ask:
-        spoken = ask.pop("speak", ask["q"]); ask["voice"] = show.keep(show.uuid.uuid4().hex[:16], spoken, s.lang if spoken != ask["q_en"] else "en-IN", "presenter")
-    return {**round_, "lines": show.voiced(round_["lines"], cards + out), "ask": ask}
+    round_ = debate.act(s.stage, cards, out, s.lang, s.wish, s.before, s.answer, s.said, s.win, s.used, s.fewer)
+    return {**round_, "lines": show.voiced(round_["lines"], cards + out, s.fewer > 0)}
+
+@router.post("/show/ask")
+def show_ask(request: Request, data: str = Form()):
+    """The question after a round. The app asks for it while the books are still talking."""
+    s, _ = the_show(request, data)
+    ask = debate.question(the_cards(s.cards), s.wish, s.lang, s.before); spoken, lang = ask.pop("speak", ask["q"]), ask.pop("lang", "en-IN")
+    return {**ask, "voice": show.keep(show.uuid.uuid4().hex[:16], [(spoken, *debate.MOOD["host"])], lang, show.specialist(lang))}
 
 @router.post("/show/leave")
 def show_leave(request: Request, data: str = Form()):
-    """Who goes home, after everything that the reader has said."""
+    """Who goes home, after everything that the reader has said. side: the books that their answer speaks for."""
     s, _ = the_show(request, data)
-    return {"ids": show.leave([c.model_dump() for c in s.cards], s.said, s.stay)}
+    return {"ids": show.leave(the_cards(s.cards), s.said, s.stay, s.side)}
 
 @router.get("/show/voice/{ticket}")
 def show_voice(ticket: str):
@@ -417,7 +435,7 @@ def show_talk(request: Request, data: str = Form(), audio: UploadFile | None = F
     if not got:
         return {**said, "verdict": "serious"}
     line = got["line"]
-    return {**said, "lang": lang, "verdict": "go_on", "next": got["next"], "book": got["book"], "books": got["books"], "line": {k: v for k, v in line.items() if k != "speak"} | {"voice": show.keep(show.uuid.uuid4().hex[:16], line["speak"], line["lang"], "presenter")}}
+    return {**said, "lang": lang, "verdict": "go_on", "next": got["next"], "book": got["book"], "books": got["books"], "line": {k: v for k, v in line.items() if k != "speak"} | {"voice": show.keep(show.uuid.uuid4().hex[:16], [(line["speak"], *debate.MOOD["host"])], line["lang"], show.specialist(line["lang"]))}}
 
 @router.get("/show/hello")
 def show_hello(request: Request, lang: str = "en-IN"):
