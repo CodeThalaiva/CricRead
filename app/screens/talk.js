@@ -52,7 +52,7 @@ export default function talk(el, game) {
   function look(to) {
     face = to; level = 0; lines.forEach((e, i) => { e.style.stroke = to === "speak" ? `color-mix(in srgb, #7a6bff ${RING[i].c.toFixed(0)}%, #F9730F)` : to === "hear" ? `color-mix(in srgb, #fff ${(RING[i].k * 60).toFixed(0)}%, #8FE3BE)` : "#8FE3BE99"; });
     $("[data-now]").innerHTML = { idle: "", hear: `<span class="pill">Sarvam is listening</span>`, think: `<span class="pill">Thinking</span>`, speak: art.voice("Speaking") }[to];
-    $("[data-mic]").setAttribute("aria-label", { idle: "Start talking", hear: "That's all, answer me", think: "Thinking", speak: "Interrupt and talk" }[to]);
+    $("[data-mic]").setAttribute("aria-label", { idle: "Start talking", hear: "Answer me, or stop listening", think: "Thinking", speak: "Interrupt and talk" }[to]);
   }
   const you = text => { $("[data-you]").textContent = text ? `You: ${text}` : ""; };
   /* the books he has just named stand beside him. A tap asks about one */
@@ -60,35 +60,57 @@ export default function talk(el, game) {
   const say = (show, en = "") => { $("[data-words]").textContent = show; $("[data-en]").textContent = en; };
   game.level = v => { if (face === "speak") level = v || 0; };
 
+  /* The live talk. One press opens the microphone, and it stays open until they stop, go quiet for long, or leave. They may stop to think in the middle of a sentence: the answer is asked for at the first pause, and if they go on it is thrown away.
+     So he is quick, and still never talks into their sentence. line: the open microphone. live: a talk is going on */
+  let line = null, live = false, said = "", barged = false, deaf = false, empty = 0;
+  const OPEN_END = /(?:\b(?:and|but|or|because|so|like|with|the|a|an|to|of|for|about|is|um+|uh+|hm+|aur|ya|lekin|magar|par|kyunki|ki|matlab|toh|jaise|mujhe|main|ek)|,|-|\.\.\.|…)\s*$/i;      // nobody ends a sentence like this, so he waits longer
+  const shut = () => { line?.close(); line = null; };
+  function stop() { live = false; turn++; shut(); if (face !== "idle") look("idle"); }
+  const quiet = () => { stop(); sound.hush(.1); say("I didn't hear anything.", "Tap the microphone and try again."); };
   async function listen() {
-    if (!mic.ok) return $("form input").focus(); const mine = ++turn; sound.hush(.1); look("hear"); let most = 0;
-    let audio; try { audio = await mic.listen({ quiet: 850, max: 20000, onLevel: v => { level = v; most = Math.max(most, v); } }); } catch (e) { if (mine !== turn || gone) return; look("idle"); return e.message === "stopped" ? 0 : say("I can't hear you.", "Allow the microphone in your browser, or type below."); }
-    if (mine !== turn || gone) return; if (most < .11) { look("idle"); return say("I didn't hear anything.", "Tap the microphone and try again."); }
-    ask({}, audio);
+    if (!mic.ok) return $("form input").focus(); const mine = ++turn; sound.hush(.1); live = true; barged = false;
+    if (!line) {
+      let open; try {
+        open = await mic.open({ onLevel: v => { if (face === "hear") level = v; }, onNobody: quiet, onPause: () => void ask({}, line.audio()),
+          onStart: goesOn => { turn++; sound.hush(.08); barged = face === "speak"; if (goesOn && barged) show.before.pop(); line.ear.speaks(false); look("hear"); },
+          onResume: () => { turn++; sound.hush(.08); line.ear.speaks(false); look("hear"); } });
+      } catch { if (mine !== turn || gone) return; stop(); return say("I can't hear you.", "Allow the microphone in your browser, or type below."); }
+      if (mine !== turn || gone || !live) return open.close(); line = open;
+    }
+    line.ear.speaks(false); line.fresh(); look("hear");
   }
+  const wait = ms => new Promise(r => setTimeout(r, ms)), words = s => new Set((s || "").toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) || []);
+  const echo = text => { const a = words(text), b = words(said); return a.size > 2 && [...a].filter(w => b.has(w)).length / a.size > .9; };      // his own words, out of the speaker and back into the microphone
   async function ask(more, audio) {
-    const mine = ++turn; mic.stop(); look("think"); $("[data-more]").innerHTML = ""; let filler = null;
-    if (asks++ >= 0 && hmm.length) { const h = hmm[asks % hmm.length]; filler = (async () => { await new Promise(r => setTimeout(r, 250)); if (mine === turn && !gone && h.audio) await sound.say(h); })(); }      // he makes a sound at once, like somebody who thinks
-    let r; try { if (!books.length) await shelf; r = await api.show("talk", { lang: show.lang, asked_in: show.asked, books: books.map(forTalk), before: show.before.slice(-10), ...more }, audio); }
-    catch (e) { if (mine !== turn || gone) return; look("idle"); return e.status === 422 ? say("I didn't hear anything.", "Tap the microphone and try again.") : say("The line is bad.", "Please try again in a moment."); }
-    if (mine !== turn || gone) return;
-    if (r.verdict === "serious") { look("idle"); const l = game.line("presenter_serious"); sound.hush(.5); $("form").hidden = true; $("[data-more]").innerHTML = `<div class="two"><button type="button" class="btn" data-home>Close</button></div>`; return say(l.en || l.show); }      // no show and no jokes now
+    const mine = ++turn, old = () => mine !== turn || gone; if (!audio) line?.ear.next(); look("think"); $("[data-more]").innerHTML = ""; let ready = false, humming = null;
+    /* he makes a small sound, like somebody who thinks, but only when they have really finished and the answer still takes a moment */
+    (async () => { if (!audio) await wait(700); while (audio && !old() && line?.ear.still < 3500) await wait(60); if (old() || ready || !hmm.length) return; line?.ear.speaks(true); humming = sound.say(hmm[++asks % hmm.length]); await humming; if (!old() && !ready) line?.ear.speaks(false); })();
+    let r, voice; try { if (!books.length) await shelf; r = await api.show("talk", { lang: show.lang, asked_in: show.asked, books: books.map(forTalk), before: show.before.slice(-10), ...more }, await audio); }
+    catch (e) { if (old()) return; if (e.status === 422 && live && line && ++empty < 3) return listen(); stop(); return e.status === 422 ? say("I didn't hear anything.", "Tap the microphone and try again.") : say("The line is bad.", "Please try again in a moment."); }
+    if (old()) return; empty = 0; ready = true;
+    if (r.verdict === "serious") { stop(); const l = game.line("presenter_serious"); sound.hush(.5); $("form").hidden = true; $("[data-more]").innerHTML = `<div class="two"><button type="button" class="btn" data-home>Close</button></div>`; return say(l.en || l.show); }      // no show and no jokes now
+    if (audio && barged && echo(r.heard)) { deaf = true; return listen(); }
+    voice = r.line.voice ? await api.showVoice(r.line.voice) : null; if (old()) return;
+    while (audio && line && (line.ear.loud || line.ear.still < (OPEN_END.test(r.heard) ? 3000 : 1300))) { await wait(50); if (old()) return; }
+    await humming; while (line?.ear.loud) await wait(50); if (old()) return;
+    /* from here on it is said */
     if (r.heard) { show.said.push(heard(r)); show.before.push("Reader: " + heard(r)); }
     if (r.lang && api.speaks[r.lang]) { show.asked = r.asked_in || ""; if (r.lang !== show.lang) turnTo(r.lang); } const text = r.line.en || r.line.show, about = books.find(b => b.id === r.book)?.title; show.before.push("Specialist: " + text + (about && !text.includes(about) ? ` (${about})` : ""));
-    const voice = r.line.voice ? api.showVoice(r.line.voice) : null; if (r.heard && !more.decide) you(r.heard); pals(r.next === "pick" ? [] : r.books || []); const [audioOf] = await Promise.all([voice, filler]); if (mine !== turn || gone) return;
-    say(r.line.show, r.line.en); look(audioOf ? "speak" : "idle"); if (["talk", "choose"].includes(r.next)) choice(); if (r.next === "pick") found(r.book); if (r.next === "bye") starters();
-    await sound.say({ ...r.line, audio: audioOf }); if (mine !== turn || gone) return; look("idle"); if (r.next === "fight") { show.ready = true; return game.go("selection"); }
-    if (mic.ok && audio && ["talk", "choose"].includes(r.next)) listen();      // a real talk: nobody presses a button for every sentence
+    if (r.heard && !more.decide) you(r.heard); pals(r.next === "pick" ? [] : r.books || []); said = r.line.show;
+    say(r.line.show, r.line.en); const goOn = live && ["talk", "choose"].includes(r.next); if (!goOn || !mic.interrupts || deaf) shut(); else { line?.ear.next(); line?.ear.speaks(true); }
+    look(voice ? "speak" : "idle"); if (["talk", "choose"].includes(r.next)) choice(); if (r.next === "pick") found(r.book); if (r.next === "bye") starters();
+    await sound.say({ ...r.line, audio: voice }); if (old()) return; if (r.next === "fight") { stop(); show.ready = true; return game.go("selection"); }
+    if (goOn) listen(); else stop();                      // a real talk: nobody presses a button for every sentence
   }
   const choice = () => { if (matchMedia("(max-width: 760px)").matches) scrollTo(0, 0); box.classList.add("small"); $("[data-more]").innerHTML = `<div class="two"><button type="button" data-decide><b>Let the specialist decide</b>One book, chosen for you</button><button type="button" class="hot" data-fight><b>Let the books convince me</b>They argue, you throw them out</button></div>`; };
   function found(id) { const b = books.find(b => b.id === id); if (!b) return choice(); box.classList.add("small"); $("[data-more]").innerHTML = `<div class="found"><div class="cover">${art.cover(b, 200)}</div><div class="go"><b style="font:800 28px/1.1 var(--title)">${art.esc(b.title)}</b><button type="button" class="btn red" data-read="${art.esc(b.id)}">Start reading</button><button type="button" class="btn" data-fight>Let the others argue</button></div></div>`; }
 
   const starters = () => { const some = wishes || START.map(([show]) => ({ show, en: "" })); $("[data-more]").innerHTML = `<div class="chips">${some.map((w, i) => `<button type="button" data-start-with="${i}">${art.esc(w.show)}</button>`).join("")}</div>`; };
   const tell = (said, more = {}) => { sound.hush(.1); you(said); say(""); ask({ said, ...more }); };
-  el.onsubmit = e => { e.preventDefault(); const f = e.target.said, said = f.value.trim(); if (!said || face === "think") return; f.value = ""; tell(said); };
+  el.onsubmit = e => { e.preventDefault(); const f = e.target.said, said = f.value.trim(); if (!said || face === "think") return; f.value = ""; stop(); tell(said); };
   el.onclick = e => {
     const b = e.target.closest("button"); if (!b) return; if ("home" in b.dataset) return game.go("home");
-    if ("mic" in b.dataset) { if (face === "hear") return mic.done(); if (face !== "think") listen(); }
+    if ("mic" in b.dataset) { if (face === "hear") return line?.ear.said ? line.ear.now() : stop(); if (face !== "think") listen(); }
     if (b.dataset.startWith) wishes ? tell(wishes[b.dataset.startWith].show, { keep: true }) : tell(START[b.dataset.startWith][1], { keep: true }); if (b.dataset.pal && face !== "think") tell(`Tell me more about ${b.dataset.pal}`, { keep: true });
     if (b.dataset.lang) return choose(b.dataset.lang); if ("langs" in b.dataset) return which();
     if ("decide" in b.dataset) { sound.hush(.1); you(""); ask({ said: "Please choose one for me.", decide: true, keep: true }); }
@@ -97,7 +119,7 @@ export default function talk(el, game) {
   };
   /* first the language. The answer always comes in the one they talk in, so this is only how it begins */
   function which() {
-    turn++; chosen = false; mic.stop(); sound.hush(.2); look("idle"); box.classList.add("choosing"); $("[data-more]").innerHTML = "";
+    stop(); chosen = false; sound.hush(.2); box.classList.add("choosing"); $("[data-more]").innerHTML = "";
     $("[data-which]").innerHTML = `<h2>Which language do you want to talk in?</h2><p>The answer comes in the language you talk in. You can switch at any time: just say it.</p><div class="langs">${langs(game).map(c => `<button type="button" data-lang="${c}" aria-pressed="${c === show.lang}" lang="${c.slice(0, 2)}"><b>${own(game, c)}</b>${c === "en-IN" ? "" : `<small>${art.esc(api.speaks[c])}</small>`}</button>`).join("")}</div>`;
   }
   const pill = () => { $("[data-langs]").innerHTML = `${own(game, show.lang)} <span aria-hidden="true">▾</span>`; $("[data-langs]").setAttribute("aria-label", `Talking in ${api.speaks[show.lang] || "English"}. Change the language`); };
@@ -108,12 +130,13 @@ export default function talk(el, game) {
   }
   /* he says hello in it. The microphone stays closed until they press it */
   async function choose(lang) {
-    const mine = ++turn; chosen = true; box.classList.remove("choosing"); show.before = []; wishes = null; look("idle"); you(""); pals([]); say("What do you feel like reading?", mic.ok ? "Tap the microphone and just talk." : "Tell me your mood, and I'll find the book."); starters(); $("[data-mic]").focus({ preventScroll: true });
+    stop(); const mine = ++turn; chosen = true; box.classList.remove("choosing"); show.before = []; wishes = null; look("idle"); you(""); pals([]); say("What do you feel like reading?", mic.ok ? "Tap the microphone and just talk." : "Tell me your mood, and I'll find the book."); starters(); $("[data-mic]").focus({ preventScroll: true });
     const h = await turnTo(lang); if (!h || gone || mine !== turn) return; const tap = mic.ok ? "Tap the microphone and just talk." : ""; say(h.hello.show, [h.hello.en, tap].filter(Boolean).join(" ")); starters();
     const audio = await api.showVoice(h.hello.voice); if (audio && !gone && mine === turn) { look("speak"); await sound.say({ ...h.hello, audio }); if (!gone && mine === turn) look("idle"); }
   }
-  which(); draw(0);
-  return () => { gone = true; turn++; cancelAnimationFrame(raf); el.onclick = el.onsubmit = null; sound.hush(.2); };
+  const away = () => { if (document.hidden && live) { stop(); sound.hush(.1); } };      // another tab or a locked phone: nobody listens to them there
+  document.addEventListener("visibilitychange", away); which(); draw(0);
+  return () => { gone = true; turn++; shut(); document.removeEventListener("visibilitychange", away); cancelAnimationFrame(raf); el.onclick = el.onsubmit = null; sound.hush(.2); };
 }
 
 /* what they said, in English when we have it, because the judge reads that best */
