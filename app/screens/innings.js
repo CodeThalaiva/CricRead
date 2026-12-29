@@ -17,12 +17,12 @@ export function history(state) {
 export default function innings(el, game) {
   const { state, art } = game, { open, done, total } = history(state), now = open[0]; let here = true;
   const count = n => ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n] || n;
-  const date = day => (day === game.today() ? "Today" : day ? new Date(`${day}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(day.slice(0, 4) === game.today().slice(0, 4) ? {} : { year: "numeric" }) }) : "");
+  const date = day => (day === game.today() ? "today" : day ? new Date(`${day}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(day.slice(0, 4) === game.today().slice(0, 4) ? {} : { year: "numeric" }) }) : "");
   const best = done.findLast(f => f.runs === total.best && f.runs > 0);      // the first time they got there
 
   /* the bottom of a ticket: the runs from every page, or only the number of pages for a book of more than three overs */
   const strip = f => (f.shots.length > 15 ? `<div class="run">${f.shots.length * 2} pages</div>` : `<div class="run" role="img" aria-label="Runs from each page: ${f.shots.map(s => (wicketBall(s) ? "wicket ball" : s.runs)).join(", ")}">${f.shots.map(s => (wicketBall(s) ? `<i class="w">W</i>` : `<i>${s.runs}</i>`)).join("")}</div>`);
-  const ticket = f => `<li class="tk"><div><b>${art.esc(f.title || "A book")}</b><span>${date(f.shots.at(-1).day)}</span></div><div class="t${f === best ? " best" : ""}">${f.runs}</div>${strip(f)}</li>`;
+  const ticket = f => `<li class="tk"><div><b>${art.esc(f.title || "A book")}</b><span>${f.shots.at(-1).day ? `Finished ${date(f.shots.at(-1).day)}` : "Finished"}</span></div><div class="t${f === best ? " best" : ""}">${f.runs}</div>${strip(f)}</li>`;
   const stat = (n, words) => `<div><b>${n}</b><span>${words}</span></div>`;
 
   el.innerHTML = `<div class="innings"><style>
@@ -36,7 +36,8 @@ export default function innings(el, game) {
     .innings .stats b { font: 500 52px/1 var(--title); letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .innings .stats span { font-size: 16px; color: var(--ink-soft); }
     .innings .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; } .innings .go .btn { flex: none; white-space: nowrap; } .innings .go span { min-width: 0; overflow-wrap: anywhere; }
     .innings .wrong { color: var(--ball); font-weight: 600; } .innings .wrong:empty { display: none; }
-    .innings .wall { flex: 1; min-width: 0; margin: 0; list-style: none; background: var(--ball); padding: var(--pad) var(--side) var(--pad) 36px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); align-content: start; gap: var(--gap) 20px;
+    .innings .past { flex: 1; min-width: 0; display: flex; flex-direction: column; } .innings h2 { margin: 0; padding: 14px 0 0 6px; font: 600 26px/1.2 var(--title); }
+    .innings .wall { flex: 1 0 auto; min-width: 0; margin: 0; list-style: none; background: var(--ball); padding: var(--pad) var(--side) var(--pad) 36px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); align-content: start; gap: var(--gap) 20px;
       grid-auto-rows: max(160px, calc((100dvh - var(--head) - 2 * var(--pad) - 2 * var(--gap)) / 3)); }
     /* a ticket, with the bites out of its four corners */
     .innings .tk { --n: 10px; --bite: #0000 var(--n), var(--face) calc(var(--n) + .6px); --half: calc(50% + 1px) calc(50% + 1px) no-repeat; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: min(20px, 2vh) 20px;
@@ -48,14 +49,14 @@ export default function innings(el, game) {
     @media (max-width: 1180px) { .innings .place { display: none; } .innings .side { padding-right: 28px; } .innings .stats { grid-template-columns: auto auto; } .innings .stats b { font-size: 44px; } }
     @media (max-height: 760px) and (min-width: 761px) { .innings { --head: 52px; } .innings .big { font-size: 72px; } .innings .side { gap: 16px; } .innings .stats b { font-size: 38px; } .innings .stats span { font-size: 15px; } .innings .tk { padding: 10px 16px; } .innings .tk b { font-size: 16px; } .innings .tk span { font-size: 13.5px; } .innings .t { font-size: 44px; } .innings .run { font-size: 13px; padding-top: 5px; } }
     @media (max-width: 760px) { .innings { --head: 60px; } .innings main { flex-direction: column; } .innings .side { flex: none; align-self: stretch; position: static; min-height: 0; padding: 22px 20px 26px; gap: 20px; } .innings .side > p { font-size: 18px; } .innings .stats { grid-template-columns: repeat(3, 1fr); gap: 16px 12px; } .innings .stats b { font-size: 40px; } .innings .stats span { font-size: 14.5px; }
-      .innings .wall { grid-template-columns: 1fr 1fr; grid-auto-rows: 190px; gap: 14px; padding: 20px 20px 92px; } .innings:not(:has(.tk)) { padding-bottom: 80px; } .innings .wall:not(:has(.tk)) { display: none; } .innings .tk { padding: 16px 14px; } .innings .t { font-size: 52px; } .innings .run { font-size: 11.5px; } .innings .go .btn.red { flex: 1 1 100%; } }
+      .innings .past { flex: none; } .innings h2 { padding: 4px 20px 10px; font-size: 24px; } .innings .wall { grid-template-columns: 1fr 1fr; grid-auto-rows: 190px; gap: 14px; padding: 20px 20px 92px; } .innings:not(:has(.tk)) { padding-bottom: 80px; } .innings .wall:not(:has(.tk)) { display: none; } .innings .tk { padding: 16px 14px; } .innings .t { font-size: 52px; } .innings .run { font-size: 11.5px; } .innings .go .btn.red { flex: 1 1 100%; } }
   </style><header></header>
     <main><section class="side"><h1 class="big">${count(done.length)} ticket${done.length === 1 ? "" : "s"}${done.length ? "" : " yet"}.</h1>
       ${done.length ? "" : `<p class="soft">Finish a book, and its ticket goes on this wall.</p>`}
       ${total.pages ? `<div class="stats">${stat(total.runs, "runs")}${stat(total.best, "highest score")}${stat(total.pages, "pages read")}${stat(total.fours, total.fours === 1 ? "four" : "fours")}${stat(total.sixes, total.sixes === 1 ? "six" : "sixes")}${stat(total.saved, total.saved === 1 ? "wicket ball survived" : "wicket balls survived")}</div>` : ""}
       <p class="wrong" role="alert"></p>
       <div class="go">${now ? `<button type="button" class="btn red" data-resume>Resume innings</button><span class="soft">${art.esc(now.title || "Your book")}, page ${now.shots.at(-1).page + 2}</span>` : `<button type="button" class="btn red" data-home>${done.length ? "Pick the next book" : "Pick a book"}</button>`}</div></section>
-    <ol class="wall" aria-label="Your tickets, the newest first">${done.map(ticket).join("")}${`<li class="place" aria-hidden="true"></li>`.repeat(Math.max(0, 9 - done.length))}</ol></main></div>`;
+    <section class="past">${done.length ? `<h2>Past books</h2>` : ""}<ol class="wall" aria-label="Books you finished, the newest first">${done.map(ticket).join("")}${`<li class="place" aria-hidden="true"></li>`.repeat(Math.max(0, 9 - done.length))}</ol></section></main></div>`;
 
   el.onclick = async e => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;

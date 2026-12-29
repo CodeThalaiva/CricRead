@@ -161,7 +161,7 @@ def numbers(page): return page.evaluate("Object.fromEntries([...document.querySe
 def my_innings(page): page.evaluate("game.go('innings')"); at(page, "innings")
 
 def test_the_wall_is_empty_until_a_book_is_finished(device):
-    page = device(); my_innings(page); assert page.inner_text(".innings h1") == "No tickets yet." and wall(page) == [] and numbers(page) == {}
+    page = device(); my_innings(page); assert page.inner_text(".innings h1") == "No tickets yet." and not page.query_selector(".innings h2") and wall(page) == [] and numbers(page) == {}
     page.click(".innings .btn[data-home]"); at(page, "home"); play(page, turns=2); my_innings(page)
     assert wall(page) == [] and numbers(page)["runs"] == 6 and "2:17, page 6" in page.inner_text(".go"); page.click("[data-resume]"); at(page, "crease"); assert score(page) == [6, 2]
 
@@ -169,7 +169,7 @@ def test_the_wall_shows_every_finished_innings_on_every_device(device):
     page, name = device(), fresh_name(); play(page, turns=5); play(page, turns=5); play(page, "band-haveli", 6); play(page, "idgah", 2)
     page.evaluate("async () => { await game.open('devdas'); game.play('turn'); game.play('leave', 'wrong_book'); game.state.current = 'idgah'; game.save(); }")      # given up: its page counts, but it has no ticket
     my_innings(page); tickets, counted = wall(page), numbers(page); best = page.evaluate("Object.values(game.state.finished).find(f => f.book === 'band-haveli').runs")
-    assert page.inner_text(".innings h1") == "Three tickets." and tickets == [["Band Haveli", str(best)], ["2:17", "13"], ["2:17", "13"]] and page.inner_text(".t.best") == str(best)
+    assert page.inner_text(".innings h1") == "Three tickets." and page.inner_text(".innings h2") == "Past books" and page.inner_text(".tk span") == "Finished today" and tickets == [["Band Haveli", str(best)], ["2:17", "13"], ["2:17", "13"]] and page.inner_text(".t.best") == str(best)
     assert counted == {"runs": 13 + 13 + best + 6 + 2, "highest score": best, "pages read": 2 * (5 + 5 + 6 + 2 + 1), "fours": 4, "sixes": 3, "wicket balls survived": 3}
     account(page, "register", name, bring=True); saved(page); other = device(); account(other, "login", name); other.click("[data-login]"); at(other, "login"); other.click("[data-innings]"); at(other, "innings")
     assert wall(other) == tickets and numbers(other) == counted; other.reload(); at(other, "innings"); assert wall(other) == tickets
