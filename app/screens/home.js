@@ -1,13 +1,9 @@
 import { guess } from "./stumps.js";
-import { cartoon } from "../core/cartoon.js";
 
 /* THE HOME PAGE: the pavilion. OWNER: person 4. Picture: docs/screens/01-home.png. Tasks: docs/6-HOME.md
    WORKS NOW: every button and choice works, in a plain layout.
    TO BUILD:  make it look like the picture. All the data you need is already in this file.
    Keep every data-... name: the code at the bottom and the automatic test use them. */
-/* the card of the Book Specialist: what people say to him, and the book that is on the phone with him */
-const WISHES = ["Scary but short", "Kuch mazedaar", "Ten minutes only", "Surprise me!"];
-const PEEK = { id: "a", title: " ", look: { colour: "yellow", eyes: "wide", mouth: "grin", head: "wizard_hat", extra: "nothing", holds: "phone" } };
 export default function home(el, game) {
   const { state, rules, art, api } = game;
 
@@ -87,10 +83,7 @@ export default function home(el, game) {
         <h1 class="thick">Pick <i>a book.</i></h1>
         <p class="tag">Every page you read scores runs.</p>
       </section>
-      <section class="ask" aria-label="Book Specialist"><button type="button" class="orb" data-talk aria-label="Talk to the Book Specialist"><i></i><i></i><i></i>${art.mic(30)}</button>
-        <div class="tell"><h2>Talk to our Book Specialist</h2><p class="pow">Powered by <b>Sarvam AI</b></p><p class="wish" aria-hidden="true">${WISHES.map((w, i) => `<span style="--i:${i}">“${w}”</span>`).join("")}</p></div>
-        <div class="peek" aria-hidden="true">${cartoon(PEEK)}</div>
-        <div class="do"><button type="button" class="btn red" data-talk>Talk</button><button type="button" class="link" data-fight>Let the books fight</button></div></section>
+      <section class="ask" aria-label="Book Specialist"><p>Not sure what to read? <br>Ask our Sarvam AI specialist, <br>or <button type="button" class="link" data-fight>let the books fight for you</button>.</p><button type="button" class="btn" data-talk>${art.mic(20)}Talk</button></section>
       <section data-overnight aria-label="The book you are reading"></section>
       <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><small>The demo takes three minutes. No sign-up.</small><button type="button" class="link" data-bring>You can also add a book of your own.</button></div>
     </div>
