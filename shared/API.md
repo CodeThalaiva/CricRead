@@ -183,6 +183,7 @@ Who that is in each language is in `LANGS` in `voice/sarvam.py`, and which key b
 | `game.sound.ground(0.3)` | The far away murmur of a full ground, under the voices, until the next hush. Only between pages |
 | `game.sound.hush(0.5)` | Fades everything out. The router does this by itself before the crease |
 | `game.mic.listen({onLevel})` | Records until they stop talking, and returns the audio. Call it only when they press the microphone, never by itself. Throws if there is no microphone |
+| `game.mic.open({onStart, onPause, onResume, onNobody})` | Only for the live talk with the Book Specialist. The microphone stays open, so that they can stop to think and go on, and interrupt him. `core/ear.js` decides what is a word, a pause or a noise |
 | `game.rules.near(inn, book)` | `{mark, turns, runs, left, at}` when a fifty or hundred is within three turns, or null |
 | `game.art` | Every drawing: `crowd chantCrowd umpire presenter paper wheel stumps roller cover mic bars arrow dots radio sun ball wave`, and `art.esc(text)` for anything a reader or a file typed |
 | `game.gsap()` | Loads the animation library |
@@ -199,7 +200,7 @@ What `game.play` returns:
 
 `voice/show.py` casts the books and is the Book Specialist, and `voice/debate.py` writes the argument. Neither knows any book by name. `api.show(what, data, audio)` sends all of these to `POST /api/show/<what>`. The server keeps nothing about a show, so the app sends what it needs every time. They also answer without a key, from the cards, and then `live` is false.
 
-A **book** is `{id, title, author, lang, about, pages, text}`. `text`: the first pages, about half of a short book so that nobody tells the end, and only for an added one. A **card** is who that book is and what it knows: `{id, title, pages, kind, habit, voice, look, pitch, good, weak, tales: [{en, score}], lines: {boast, jab, exit, win}, seal}`. `tales`: its true moments, checked against its pages. `weak`: what an honest friend would warn about. `seal`: our mark. The app sends cards back as they came (only `look` may change), and a card without its seal is refused with 409, because what stands on it is spoken with our key. `plain: true` means nobody could read it yet. The words in `look` are the names of the drawings in `app/core/cartoon.js`.
+A **book** is `{id, title, author, lang, about, pages, minutes, text}`. `text`: the first pages, about half of a short book so that nobody tells the end, and only for an added one. A **card** is who that book is and what it knows: `{id, title, pages, kind, habit, voice, look, pitch, good, weak, tales: [{en, score}], lines: {boast, jab, exit, win}, seal}`. `tales`: its true moments, checked against its pages. `weak`: what an honest friend would warn about. `seal`: our mark. The app sends cards back as they came (only `look` may change), and a card without its seal is refused with 409, because what stands on it is spoken with our key. `plain: true` means nobody could read it yet. The words in `look` are the names of the drawings in `app/core/cartoon.js`.
 
 | `what` | Send | Comes back |
 |---|---|---|

@@ -177,7 +177,7 @@ The heart of the project. He's a character: white hat, big moustache, one eyebro
 **How it goes**
 
 1. You press **B** before the day's play is done. All sound stops and the room goes dark. He asks "Ruko. Kyun jaana hai?" If a fifty or a hundred is within three turns, he opens with that instead.
-2. **You press the microphone.** It never opens by itself, on any screen. (In the live talk with the Book Specialist one press starts the whole talk.) Bars move with your voice, and it stops when you go quiet or press again. You can type instead, or press "I'd rather not say".
+2. **You press the microphone.** It never opens by itself, on any screen. (In the live talk with the Book Specialist one press starts the whole talk. It stays open until they press again, say goodbye, leave, or say nothing for twelve seconds.) Bars move with your voice, and it stops when you go quiet or press again. You can type instead, or press "I'd rather not say".
 3. The sign says **Decision pending**. Your own words appear, with the language he heard and the English.
 4. He decides, and answers **your exact words**, in **your language**.
 

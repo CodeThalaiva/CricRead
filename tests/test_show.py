@@ -181,6 +181,13 @@ def test_a_yes_takes_the_book_he_has_just_named_and_a_question_does_not():
     fake.S["say"] |= {"next": "pick", "book": "Unknown Book 1"}; assert send("show/talk", said="is it sad?", books=books, before=before, lang="en-IN").json()["next"] == "choose"
     assert send("show/talk", said="just pick one", books=books, lang="en-IN").json()["next"] == "pick"
 
+def test_he_stays_with_the_book_they_talk_about_and_knows_how_long_it_is():
+    books, before = [book(1), book(2) | {"minutes": 47}], ["Reader: funny", "Specialist: Unknown Book 2 is about a rocket."]; fake.CALLS.clear(); fake.S["say"] = {"next": "fight", "book": "none", "line": "It takes about 47 minutes."}
+    r = send("show/talk", said="how long does it take?", books=books, before=before, lang="en-IN").json(); asked = [c[3] for c in calls("chat")]; assert r["next"] == "talk", "nobody is taken to the fight who didn't ask for it"
+    assert all("THE BOOK YOU ARE TALKING ABOUT\nUnknown Book 2" in a and "about 47 minutes" in a and "THERE ARE 2 BOOKS HERE" in a for a in asked) and asked
+    assert send("show/talk", said="let them fight", books=books, before=before, lang="en-IN").json()["next"] == "fight"
+    fake.S["say"] = {"next": "talk", "book": "none", "line": "Fine, man."}; assert send("show/talk", said="hello", books=books, lang="en-IN").json()["line"]["show"] == "Fine."
+
 def test_a_small_word_does_not_change_the_language_and_sadness_is_gentle():
     books = [book(1), book(2)]; r = send("show/talk", said="ok", books=books, before=["Reader: x", "Specialist: y"], lang="hi-IN").json(); assert r["line"]["lang"] == "hi-IN"
     fake.CALLS.clear(); fake.S["low"] = .9; send("show/talk", said="I feel lonely", books=books, lang="en-IN"); assert any("No jokes and no cheek now" in c[2] for c in calls("chat"))
