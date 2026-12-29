@@ -26,6 +26,7 @@ async def always_fresh(request: Request, call_next):
     """The browser checks for a newer file every time, so a saved change shows on the next refresh."""
     answer = await call_next(request)
     answer.headers.setdefault("Cache-Control", "no-cache")
+    answer.headers.update({"X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin"})      # the demo is a frame of our own
     return answer
 
 app.mount("/shared", StaticFiles(directory=ROOT / "shared"))
