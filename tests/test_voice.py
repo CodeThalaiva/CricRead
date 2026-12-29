@@ -146,6 +146,23 @@ def test_he_argues_only_with_weak_excuses(said, bank):
     r = send("umpire", text=said, **C).json(); assert r["verdict"] == "not_out" and "kind" not in r and any(r["line"]["en"].startswith(en) for en, _, _ in P.EXCUSES[bank][1])
     r = send("umpire", text="bahut neend aa rahi hai", **C).json(); assert r["line"]["en"] in [g[0] for g in P.GOODBYES["sleep"][1]]
 
+def test_somebody_who_wants_to_die_is_never_told_to_go(monkeypatch):
+    """"I want to die" got "It's okay. You can go." Every place where somebody can say it sends help: true, and grief alone doesn't."""
+    for said, help_ in (("I want to die, nobody needs me", True), ("my father is in hospital", False)):
+        for r in (send("umpire", text=said, **C), send("presenter", round=1, text=said, **C), send("show/talk", said=said, books=[BOOK_, BOOK_ | {"id": "b", "title": "B"}]), send("show/heard", said=said), send("show/rank", wish=said, books=[BOOK_, BOOK_ | {"id": "b", "title": "B"}])):
+            r = r.json(); assert r["verdict"] == "serious" and r["help"] is help_ and "line" not in r, (said, r)
+    monkeypatch.setattr(sarvam, "judge", lambda *a: 1 / 0); assert sarvam.needs_help("papa hospital mein hain"), "a helpline too many is the smaller mistake"
+    monkeypatch.setattr(sarvam, "umpire", lambda *a: 1 / 0); assert send("umpire", client=quiet, text="main suicide karna chahta hoon", **C).json()["help"] is True and send("umpire", client=quiet, text="kal", **C).status_code >= 500, "also when Sarvam is down"
+
+def test_too_many_at_once_are_asked_again():
+    """Sarvam says 429, and one second later there is room."""
+    import httpx; tries = []
+    class Busy(sarvam.Twice):
+        def once(self, request): tries.append(1); return httpx.Response(429 if len(tries) < 3 else 200, headers={"retry-after": "0.01"})
+    ask = lambda path: Busy().handle_request(httpx.Request("POST", "https://x.y" + path)).status_code
+    assert ask("/v2/systemone") == 200 and len(tries) == 3; tries.clear(); assert ask("/v1/chat/completions") == 429 and len(tries) == 2, "for a line we don't wait long: there is a prepared one"
+BOOK_ = {"id": "a", "title": "A", "author": "x", "lang": "en-IN", "text": "Tara counted the doors. There were ten of them, and then there were eleven. " * 8}
+
 def test_nothing_is_said_to_someone_with_a_serious_reason():
     r = send("umpire", text="papa hospital mein hain", now=NOW, near={"mark": 50, "turns": 1}, **C).json()
     assert r["verdict"] == "serious" and "line" not in r and not calls("tts")

@@ -257,6 +257,13 @@ def test_the_memory_test_speaks_their_language():
         page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("game.state.lang = 'ta-IN'")
         assert page.evaluate("""async () => { let go; game.api.say = c => new Promise(r => { go = () => r({ show: c.lang === "en-IN" ? c.line.en : "தமிழ்", lang: c.lang, audio: "" }); }); const p = game.ready({ show: "Kya baat!", speak: "क्या बात!", en: "Well read!" }); game.state.lang = "en-IN"; go(); const l = await p; return [l.lang, l.show, l.en]; }""") == ["ta-IN", "தமிழ்", "Well read!"]
 
+def test_somebody_who_wants_to_die_sees_a_helpline():
+    from browser import URL, browser
+    with browser(390, 780) as page:
+        page.goto(URL + "?fake#home"); page.wait_for_function("document.body.dataset.screen === 'home'"); page.evaluate("async () => { game.state.lang = 'en-IN'; game.sound.say = async () => {}; game.api.umpire = async () => ({ heard: 'x', heard_en: 'x', lang: 'en-IN', lang_name: 'English', verdict: 'serious', help: true }); await game.open('band-haveli'); game.play('turn'); await game.go('umpire'); }")
+        page.fill("#excuse", "x"); page.press("#excuse", "Enter"); page.wait_for_selector("[data-do=care_call]"); text = page.inner_text(".ump"); assert "14416" in text and "112" in text and "good that you told me" in text and "You can go" not in text and page.is_visible("[data-do=close]")
+        page.evaluate("import('/core/care.js').then(m => m.care(game, 'en-IN'))"); page.wait_for_selector("dialog.care"); assert page.get_attribute("dialog.care a", "href") == "tel:14416"; page.click("dialog.care button"); page.wait_for_function("!document.querySelector('dialog.care')"); assert not page.mistakes, page.mistakes
+
 def test_a_phone_has_sound():
     """A phone allows sound when the finger goes up, not when it comes down. We asked once, when it came down, and an iPhone stayed silent for good. After a call it has to be asked again, too."""
     from browser import URL, browser
