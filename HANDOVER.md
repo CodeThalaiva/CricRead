@@ -14,6 +14,7 @@
 | **Reading** | Two pages, in silence. Three papers, text size, a reading guide, and help with a hard line |
 | **Commentary** | A short call after each page, and after five pages the best one told again, in 11 languages |
 | **Third umpire** | Say why they want to stop, in any of 22 Indian languages or English. A serious reason gets no joke |
+| **When it is serious** | Grief and illness get kind words and no joke. Somebody who wants to die or to hurt themselves sees a free helpline and a button to call it |
 | **Memory test** | Three stumps on every tenth page, judged by meaning, with one review a day |
 | **Own book** | A PDF, EPUB, text file, scan or photos |
 | **Resolution** | One over a day in their own calendar, until the end of 2027 |

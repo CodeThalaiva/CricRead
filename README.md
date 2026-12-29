@@ -157,6 +157,7 @@ flowchart LR
 - The Sarvam key stays on the server and never reaches the browser.
 - The commentators and the memory tests use only pages the reader has finished, so there are no spoilers.
 - Passwords are stored only as salted scrypt hashes.
+- If someone says they want to die or hurt themselves, the game stops. They see [Tele-MANAS](https://pib.gov.in/PressReleasePage.aspx?PRID=1866498), India's free helpline, with one button to call. Prism decides this from the meaning, in any language, wherever a reader can talk to the game.
 
 ## Run it yourself
 
