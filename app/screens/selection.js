@@ -92,7 +92,9 @@ export default function selection(el, game) {
   const HOST = "host", low = html => { $(".low").innerHTML = html + benchHtml(); };
   /* what the host says stands below, beside his microphone */
   const host = (show, en = "", more = "") => low(`<div class="host" aria-live="polite"><span class="orb" aria-hidden="true">${art.mic(26)}</span><p><i>Book Specialist</i><b>${esc(show)}</b>${en ? `<small>${esc(en)}</small>` : ""}</p></div>${more}`);
-  /* A round of lines. Between two people who know each other there is hardly a pause, and who can't wait speaks into the end of the other one. Somebody who has to think takes longer.
+  /* the breath between two people: nobody is in a hurry, somebody who has to think or who is hurt takes longer, and after the host it is quiet for a moment */
+  const breath = (next, now) => wait(!next ? 400 : now?.id === HOST || next.id === HOST ? 550 : ["slow_start", "grudging", "hurt", "soft"].includes(next.mood) ? 600 + Math.random() * 200 : 280 + Math.random() * 260);
+  /* A round of lines. Once in a round somebody can't wait and speaks into the end of the other one.
      The voices are on the way already, and a line whose voice is late is only read */
   async function perform(lines, my) {
     const voices = lines.map(l => (l.voice ? api.showVoice(l.voice) : Promise.resolve(null))), outs = new Set(last.map(c => c.id)), lastOf = {}; lines.forEach((l, i) => { lastOf[l.id] = i; }); let stamped = !outs.size; if (lines[0]?.id !== HOST && !$(".low [data-skip]")) host("Listen to them.", "Tap a book, and it must tell you one true thing.", barge());
@@ -100,8 +102,8 @@ export default function selection(el, game) {
       if (!stamped && l.id !== HOST) { stamped = true; quiet(); stamp(); await wait(calm ? 300 : 800); if (my !== run || gone) return false; }      // first the reason, then the stamp
       const next = lines[i + 1], audio = await Promise.race([voices[i], wait(i ? 3000 : 6000)]); if (my !== run || gone) return false;
       let seat = 0; if (l.id === HOST) { quiet(); host(l.show, l.en, barge()); } else seat = bubble(l); before.push(`${l.id === HOST ? "HOST" : nameOf(l.id)}: ${l.en || l.show}`); if (l.tale) used.push(l.tale.slice(0, 280)); if (seat === undefined) continue;
-      const cut = next?.cuts && next.id !== HOST && !outs.has(l.id); if (cut) await Promise.race([voices[i + 1], wait(1500)]); await sound.say({ ...l, audio }, seat, cut ? .3 + Math.random() * .3 : 0); if (my !== run || gone) return false;
-      if (!cut) await wait(["slow_start", "grudging", "hurt", "soft"].includes(next?.mood) ? 330 : 60 + Math.random() * 110); if (my !== run || gone) return false;
+      const cut = next?.cuts && next.id !== HOST && !outs.has(l.id); if (cut) await Promise.race([voices[i + 1], wait(1500)]); await sound.say({ ...l, audio }, seat, cut ? .15 + Math.random() * .2 : 0); if (my !== run || gone) return false;
+      if (!cut) await breath(next, l); if (my !== run || gone) return false;
       if (outs.has(l.id) && lastOf[l.id] === i) { await leave(l.id); if (my !== run || gone) return false; }
     }
     if (!stamped) { stamp(); await wait(700); } quiet(); return my === run && !gone;
@@ -178,7 +180,7 @@ export default function selection(el, game) {
     last = []; let r = await soon; if (my !== run || gone) return; if (!r) { here = [best]; try { r = await act({ stage: "end", win: id, out: lost }); } catch { r = { lines: [{ id, show: best.lines.win, en: "" }] }; } } if (my !== run || gone) return;
     const voices = r.lines.map(l => (l.voice ? api.showVoice(l.voice) : null)); here = [best, ...lost];
     for (const [i, l] of r.lines.entries()) {
-      const audio = await Promise.race([voices[i], wait(4500)]); if (my !== run || gone) return; let seat = 0; if (l.id === HOST) { quiet(); host(l.show, l.en, buttons); } else seat = bubble(l) ?? 0; await sound.say({ ...l, audio }, seat); if (my !== run || gone) return; await wait(140);
+      const audio = await Promise.race([voices[i], wait(4500)]); if (my !== run || gone) return; let seat = 0; if (l.id === HOST) { quiet(); host(l.show, l.en, buttons); } else seat = bubble(l) ?? 0; await sound.say({ ...l, audio }, seat); if (my !== run || gone) return; await breath(r.lines[i + 1], l);
       if (l.id !== id && l.id !== HOST) { quiet(); await leave(l.id); here = [best]; }
     }
     quiet(); for (const c of lost) if (at(c.id)) await leave(c.id); here = [best];

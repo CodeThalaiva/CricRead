@@ -207,8 +207,10 @@ _takes: OrderedDict = OrderedDict()                       # {ticket: Future of b
 def voiced(lines: list[dict], cards: list[dict], later: bool = False) -> list[dict]:
     """Every line gets a ticket for GET /api/show/voice/{ticket}. later: nobody knows yet whether this round will be played, so only its first line is recorded, and the others when somebody asks for them."""
     from voice import debate
-    who, out = {}, []
+    who, out, own = {}, [], {c["id"]: c["voice"] for c in cards} | {debate.HOST: "woman"}
     for l in lines:
+        if l["lang"] == "hi-IN":
+            me = lambda t: debate.of_themselves(debate.to_the_reader(t) if l["id"] == debate.HOST else t, own.get(l["id"], "man")); l = l | {k: me(l[k]) for k in ("show", "speak") if l.get(k)} | ({"parts": [{**p, "speak": me(p["speak"])} for p in l["parts"]]} if l.get("parts") else {})
         who.setdefault(l["lang"], voices(cards, l["lang"])); ticket = uuid.uuid4().hex[:16]; mood = l.get("mood") or (l["parts"][0]["mood"] if l.get("parts") else "tale")
         out.append({k: v for k, v in l.items() if k not in ("speak", "say", "parts")} | {"voice": ticket, "mood": mood})
         keep(ticket, debate.spoken(l), l["lang"], specialist(l["lang"]) if l["id"] == debate.HOST else who[l["lang"]].get(l["id"], "friend"), later and len(out) > 1)
@@ -346,7 +348,7 @@ HELLO = {"hi-IN": ("Haan ji, boliye! Aaj kya padhne ka mood hai?", "हाँ �
 HMM = {"hi-IN": [("Hmm, achha...", "हम्म, अच्छा..."), ("Ek second...", "एक second..."), ("Sochne dijiye...", "सोचने दीजिए...")], "en-IN": [("Hmm, let me see...",) * 2, ("Okay, one second...",) * 2, ("Ooh, wait...",) * 2]}
 def ready_lines(lang: str) -> dict:
     lang = lang if lang in HELLO else "en-IN"; show, speak, en = HELLO[lang]
-    return {"hello": {"show": show, "en": en, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], [(speak, 1.04, .03, 1.1)], lang, specialist(lang))}, "hmm": [{"show": a, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], [(b, .95, 0, 1)], lang, specialist(lang))} for a, b in HMM[lang]]}
+    return {"hello": {"show": show, "en": en, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], [(speak, .98, .03, 1.08)], lang, specialist(lang))}, "hmm": [{"show": a, "lang": lang, "voice": keep(uuid.uuid4().hex[:16], [(b, .92, 0, 1)], lang, specialist(lang))} for a, b in HMM[lang]]}
 
 def main():
     """Casts the books on our own shelf, so that nobody waits for them. Read the file afterwards. Only books without a card."""

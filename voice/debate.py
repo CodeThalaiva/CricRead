@@ -82,33 +82,34 @@ def steps(stage: str, cards: list[dict], out: list[dict], tales: dict, win: str,
     T = lambda c, i=0: (tales.get(c["id"]) or [])[i:i + 1]; N = lambda c: c["title"]
     weak = lambda c: f"it is {c['pages']} pages long" if (c.get("pages") or 0) > 60 else c["weak"].rstrip(".").lower()
     def line(c, does, most, tale=None, mood="normal", cuts=False, fact=None): return {"fact": fact, "id": c["id"] if isinstance(c, dict) else c, "does": does, "most": most, "tale": tale[0] if tale else None, "mood": mood, "cuts": cuts}
-    defend = lambda c, by: line(c, f"Caught by {by}. One short, shameless answer to exactly that catch, with a number or a thing that is really in you.", 9, mood="quick", cuts=True)
+    defend = lambda c, by: line(c, f"Caught by {by}. One short, shameless answer to exactly that catch, with a number or a thing that is really in you.", 7, mood="quick", cuts=True)
     names = lambda some: " and ".join(N(c) for c in some); s = []
     if said:
         s.append(line(cards[0], f"The person has just called out: \"{said}\". Answer that first, honestly, a little caught out.", 16, mood="slow_start"))
     if stage == "open":
         a, b, *rest = cards; m = rest.pop() if rest else None      # m doesn't fit the wish at all, and is funny because of that
-        s += [line(a, "Sure that the person means you, as if it was settled. Tell your moment, and why that is exactly what they asked for.", 17, T(a), "proud"),
-              line(b, f"A slow, unwilling yes to the thing that {N(a)} has told. Then BUT: the catch about {N(a)}, and why it matters to this person. The catch: {weak(a)}.", 14, mood="grudging"), defend(a, N(b))]
-        if not rest or len(cards) < 5: s.append(line(b, "Now you: tell your moment, and in what way that is more what this person asked for.", 17, T(b), "excited"))
-        if m: s.append(line(m, "Honest: you are not at all what this person asked for, and you know it. But there is one thing you have to tell them anyway.", 18, T(m), "slow_start"))
+        s += [line(a, "Sure that the person means you, as if it was settled. Tell your moment, and why that is exactly what they asked for.", 14, T(a), "proud"),
+              line(b, f"A slow, unwilling yes to the thing that {N(a)} has told. Then BUT: the catch about {N(a)}, and why it matters to this person. The catch: {weak(a)}.", 13, mood="grudging"), defend(a, N(b))]
+        if not rest or len(cards) < 5: s.append(line(b, "Now you: tell your moment, and in what way that is more what this person asked for.", 14, T(b), "excited"))
+        if m: s.append(line(m, "Honest: you are not at all what this person asked for, and you know it. But there is one thing you have to tell them anyway.", 15, T(m), "slow_start"))
         for i, c in enumerate(rest):
-            s.append(line(c, f"Tease {N(m)}, in a friendly way, about exactly the thing that it has just told. Then tell your own moment." if i == 0 else "You have been quiet and listened. Now you turn to the person, warmly: what you have understood about them from their wish, and then your moment.", 18, T(c), "teasing" if i == 0 else "soft", i == 0))
+            s.append(line(c, f"Tease {N(m)}, in a friendly way, about exactly the thing that it has just told. Then tell your own moment." if i == 0 else "You have been quiet and listened. Now you turn to the person, warmly: what you have understood about them from their wish, and then your moment.", 15, T(c), "teasing" if i == 0 else "soft"))
     elif stage == "middle":
         a, b, *rest = cards
         if out: s.append(line(HOST, SHOWS_IT, 13, mood="host", fact=("out", [N(c) for c in out], [])))
-        s += [line(c, "Thrown out. One sentence, hurt and proud: begin to tell your moment, and stop, because now they will never find out how it goes on.", 12, T(c), "hurt") for c in out]
-        s += [line(a, "Use the person's own answer as proof that they mean you, and tell another moment.", 17, T(a), "excited"), line(b, f"You don't let that stand: find the hole in what {N(a)} has just told, with real logic, and what it means for this person.", 15, mood="teasing", cuts=True)]
-        s += [line(b, "Now your own moment, and why it is the better one for this person.", 16, T(b), "proud"), *[line(c, f"You have heard both. Pick up one thing that {N(a)} or {N(b)} has just told, and then your own moment.", 17, T(c), "excited") for c in rest]]
+        s += [line(c, "Thrown out. One sentence, hurt and proud: begin to tell your moment, and stop, because now they will never find out how it goes on.", 11, T(c), "hurt") for c in out[:1]]
+        s += [line(c, "Thrown out too, and there is nothing to add. Three or four words, dry, on the way to the door.", 4, mood="dry") for c in out[1:]]
+        s += [line(a, "Use the person's own answer as proof that they mean you, and tell another moment.", 14, T(a), "excited"), line(b, f"You don't let that stand: find the hole in what {N(a)} has just told, with real logic.", 10, mood="teasing", cuts=True)]
+        s += [line(b, "Now your own moment, and why it is the better one for this person.", 14, T(b), "proud"), *[line(c, f"You have heard both. Pick up one thing that {N(a)} or {N(b)} has just told, and then your own moment.", 15, T(c), "excited") for c in rest]]
     elif stage == "final":
         a, b = cards[:2]
         s.append(line(HOST, SHOWS_IT, 13, mood="host", fact=("out", [N(c) for c in out], [N(a), N(b)])) if out else line(HOST, "Say to the person that this will be a close one, short and excited. Name no book.", 10, mood="host", fact=("two", [N(a), N(b)], [])))
-        s += [line(c, "Thrown out. One sentence, hurt and proud: begin to tell your moment, and stop, because now they will never find out how it goes on.", 12, T(c), "hurt") for c in out]
-        s += [line(a, f"First something that is really good about {N(b)}, with a thing that it told, and it costs you a lot. Then BUT, and your last moment.", 19, T(a), "slow_start"), line(b, "You are touched by that, for a second. Then you remember that you want to win: your last moment, and why it is the right one for this person tonight.", 19, T(b), "slow_start"),
-              line(a, "Your very last sentence to the person: small, quiet, and they will think about it later.", 11, mood="soft"), line(b, "Even shorter, dry, and they have to smile.", 8, mood="dry", cuts=True)]
+        s += [line(c, "Thrown out. One sentence, hurt and proud: begin to tell your moment, and stop, because now they will never find out how it goes on.", 11, T(c), "hurt") for c in out]
+        s += [line(a, f"First something that is really good about {N(b)}, with a thing that it told, and it costs you a lot. Then BUT, and your last moment.", 17, T(a), "slow_start"), line(b, "You are touched by that, for a second. Then you remember that you want to win: your last moment, and why it is the right one for this person tonight.", 16, T(b), "slow_start"),
+              line(a, "Your very last sentence to the person: small, quiet, and they will think about it later.", 9, mood="soft")]
     else:
         a = next(c for c in cards if c["id"] == win)
-        s = [line(a, "You were chosen! One second you can't believe it, then you are unbearably proud. Say why the two of you fit, with what the person said and answered.", 18, mood="excited"), *[line(c, f"You lost. One sulking but fair sentence to {N(a)}.", 11, mood="hurt") for c in out[:1]],
+        s = [line(a, "You were chosen! One second you can't believe it, then you are unbearably proud. Say why the two of you fit, with what the person said and answered.", 14, mood="excited"), *[line(c, f"You lost. One sulking but fair sentence to {N(a)}.", 9, mood="hurt") for c in out[:1]],
              line(HOST, "Say to the person in one warm sentence what they wanted and what their answers showed. Name no book, and don't say who has won.", 16, mood="host", fact=("won", [N(a)], []))]
     return s
 
@@ -122,7 +123,7 @@ You get a plan: who speaks, what they are up to, and the TRUE MOMENT they tell. 
 - Then it is clear why that is good, or bad, for what THIS person asked for.
 - The fun is in pride, unwilling agreement, bad excuses and exactness. Nobody explains a joke. Nobody says that something is scary, funny or interesting.
 - Whole sentences, the way they come out of a mouth: a word comes twice, somebody starts slowly, or stops before the important word. Not in every line. No two lines start alike, and only somebody who really agrees begins with yes.
-- Most lines have 9 to 16 words, a few only four or five. Nobody at a table lets you talk longer than your step allows.
+- Most lines have 7 to 13 words, a few only three or four. One thought in a line: they have time, and nobody is in a hurry. Nobody at a table lets you talk longer than your step allows.
 - A line that tells a moment has all three: a word to the one before, the moment, and what it means for this person.
 - Say who people are, and leave out their names: "his teacher", "a farmer", "her father". Only the name of a book, or one that everybody knows, may be said. Never "he" or "she" before the same line has said who that is.
 - A number is said only if it is given, and only for the book that it belongs to.
@@ -144,6 +145,7 @@ OWN = """You are the voice director of a show in {lang}. A scene was written in 
 - {how}
 - The voice must have something to do: a slow start ("{slow}"), a word that comes twice, a stop (...) before the word that matters, a short question in the middle ("{ask}"), an exclamation. In every line something else, and not in every line.
 - The word that carries the joke or the reason stands at the end, or right after a stop.
+- Everybody speaks of themselves the way their voice asks for, which stands behind the line: a woman or a girl says "main ja rahi hoon", a man or a boy "main ja raha hoon". The person who listens can be a woman or a man, so say to them only what fits both: "aapko chahiye", "aapne kaha", "aap sunte hain", never "karti ho".
 - No line is longer than its English one. Titles of books stay as they are. Only the spoken words: no name in front, and no stage directions.
 {pairs}"""
 PAIRS = {"hi-IN": """
@@ -155,24 +157,34 @@ How it is done, with lines from another scene. Learn the way, never use the word
 "I am not at all what you asked for, I know, but listen to this one thing." -> देखिए, जो आपने माँगा, मैं वो बिल्कुल नहीं हूँ। पता है मुझे। पर बस एक बात सुन लीजिए। / Dekhiye, jo aapne maanga, main woh bilkul nahi hoon. Pata hai mujhe. Par bas ek baat sun lijiye.
 "I am leaving, and you will never know why the cat goes to the office." -> ठीक है, जा रहा हूँ। पर वो बिल्ली office क्यों जाती है... अब आपको कभी पता नहीं चलेगा। / Theek hai, ja raha hoon. Par woh billi office kyun jaati hai... ab aapko kabhi pata nahi chalega.
 "You picked me! I am proud, because you also said that you never apologise." -> मैं? सच में, मैं?! ...मुझे तो पता ही था। जो इंसान sorry नहीं बोलता, उसे मैं ही चाहिए। / Main? Sach mein, main?! ...Mujhe toh pata hi tha. Jo insaan sorry nahi bolta, use main hi chahiye."""}
-SPEECH = {"hi-IN": ("The Hindi of young people in Delhi and Mumbai, with all the English words they really use (class, boss, train, twenty rupees, page). Never bookish words: say wife and not patni, dost and not mitr, socho and not vichaar karo. aap to the person, tum among the books. In Devanagari letters, also the English words, and then exactly the same words in Roman letters.", "haan... haan theek hai, samajh raha hoon, lekin", "matlab?")}
-def their_words(lines: list[dict], names: dict, lang: str, model: str) -> list[dict | None]:
+SPEECH = {"hi-IN": ("The Hindi of young people in Delhi and Mumbai, with all the English words they really use (class, boss, train, twenty rupees, page). Never bookish words: say wife and not patni, dost and not mitr, socho and not vichaar karo. aap to the person, tum among the books. In Devanagari letters, also the English words, and then exactly the same words in Roman letters.", ("haan... haan theek hai, par", "achha... chalo, maan liya, par", "hmm... baat toh sahi hai, par", "arre ruko, ek minute"), "matlab?")}
+def their_words(lines: list[dict], names: dict, voices: dict, lang: str, model: str) -> list[dict | None]:
     """The scene in their language, as it is spoken."""
-    name = sarvam.lang_name(lang); how, slow, ask = SPEECH.get(lang) or (f"The {name} that people speak at home, with the English words they use, in its own letters.", "yes... yes, all right, but", "meaning?")
+    name = sarvam.lang_name(lang); how, slow, ask = SPEECH.get(lang) or (f"The {name} that people speak at home, with the English words they use, in its own letters.", ("yes... yes, all right, but", "hmm... all right, I grant that, but"), "meaning?")
     form = "1. the line in Devanagari letters / the same line in Roman letters" if lang == "hi-IN" else "1. the line"
-    got = sarvam.as_lines(OWN.format(lang=name, how=how, slow=slow, ask=ask, pairs=PAIRS.get(lang, "")) + f"\n\nWrite one line for each, in the form   {form}   and nothing else.", "THE SCENE\n" + "\n".join(f"{i}. {l['say']}   [{names[l['id']]} speaks, {l['mood'].replace('_', ' ')}]" for i, l in enumerate(lines, 1)), len(lines), .8, 2200, model)
+    got = sarvam.as_lines(OWN.format(lang=name, how=how, slow=random.choice(slow), ask=ask, pairs=PAIRS.get(lang, "")) + f"\n\nWrite one line for each, in the form   {form}   and nothing else.", "THE SCENE\n" + "\n".join(f"{i}. {l['say']}   [{names[l['id']]} speaks, {voices.get(l['id'], '')} {l['mood'].replace('_', ' ')}]" for i, l in enumerate(lines, 1)), len(lines), .8, 2200, model)
     out = []
     for l, text in zip(lines, got):
         two = [re.sub(rf"^(?:{re.escape(names[l['id']])}|HOST|होस्ट)\s*(?:\([^)]*\))?\s*:\s*", "", show.tidy(NAMED.sub("", re.sub(r"\s*\[[^\]]*\]", "", t))), flags=re.I) for t in (re.split(r"\s+/\s+", text, maxsplit=1) if lang == "hi-IN" else [text])]
-        fine = len(two) == (2 if lang == "hi-IN" else 1) and two[0] and sarvam.readable(two[0], lang) and (lang != "hi-IN" or sarvam.readable(two[1], "en-IN")) and len(two[0].split()) < 2 * len(l["say"].split()) + 8
-        out.append({**l, "speak": two[0], "show": up(two[-1]), "en": up(l["say"]), "lang": lang} if fine else None)
+        fine = len(two) == (2 if lang == "hi-IN" else 1) and two[0] and sarvam.readable(two[0], lang) and (lang != "hi-IN" or sarvam.readable(two[1], "en-IN")) and len(two[0].split()) < 1.6 * len(l["say"].split()) + 7
+        out.append({**l, "speak": two[0], "show": up(re.sub(r"(\w)-(t[aei]|n[ae])\b", r"\1\2", two[-1])), "en": up(l["say"]), "lang": lang} if fine else None)
     return out
+HERS = [(r"(\S*त|रह|चाहत)ा (हूँ|हूं)", r"\1ी \2"), (r"गया (हूँ|हूं)", r"गई \1"), (r"(\S*(?:ूँ|ूं|ऊँ|ऊं))गा(?![^\s,.?!।…])", r"\1गी"), (r"\b(\w*t|rah|chaaht)a (hoon|hun|hoo)\b", r"\1i \2"), (r"\bgaya (hoon|hun)\b", r"gayi \1"), (r"\b(\w*(?:oon|un))ga\b", r"\1gi")]
+HIS = [(r"(\S*त|रह|चाहत)ी (हूँ|हूं)", r"\1ा \2"), (r"गई (हूँ|हूं)", r"गया \1"), (r"(\S*(?:ूँ|ूं|ऊँ|ऊं))गी(?![^\s,.?!।…])", r"\1गा"), (r"\b(\w*t|rah|chaaht)i (hoon|hun|hoo)\b", r"\1a \2"), (r"\bgayi (hoon|hun)\b", r"gaya \1"), (r"\b(\w*(?:oon|un))gi\b", r"\1ga")]
+def to_the_reader(text: str) -> str:
+    """Nobody knows whether a woman or a man is listening. "aap karte hain" is what one says then."""
+    return re.sub(r"(?<!\S)((?:आप|तुम) [^।.?!…]*?त)ी (हैं|हो)", r"\1े \2", re.sub(r"\b((?:aap|tum) [^.?!…]*?t)i (hain|ho)\b", r"\1e \2", text, flags=re.I))
+def of_themselves(text: str, voice: str) -> str:
+    """In Hindi "I am going" is another word for a woman and for a man, and a woman's voice that says "ja raha hoon" gives the machine away. What stands before "hoon" is always the speaker."""
+    for a, b in HERS if voice in ("woman", "girl") else HIS:
+        text = re.sub(a, b, text, flags=re.I)
+    return text
 NAMED = re.compile(r"^[^:.!?…]{2,70}\([^)]*\)\s*:\s*")      # "Purani thaili ki kahaniyan (proudly):", a title that was translated too
 SAID = "Somebody says this aloud at a table: \"{own}\". Would a native speaker of {lang} say it like this at home, so that it sounds natural and not translated?"
 KEPT = "Does \"{own}\" say the same as \"{en}\", with nothing important lost or changed?"
-def in_their_language(lines: list[dict], names: dict, lang: str) -> list[dict]:
+def in_their_language(lines: list[dict], names: dict, voices: dict, lang: str) -> list[dict]:
     if lang == "en-IN": return lines
-    ways, jobs = [], [sarvam.together.submit(their_words, lines, names, lang, m) for m in ("sarvam-105b-conversations", "sarvam-105b-conversations", "sarvam-105b")[:max(1, sarvam.tries())]]
+    ways, jobs = [], [sarvam.together.submit(their_words, lines, names, voices, lang, m) for m in ("sarvam-105b-conversations", "sarvam-105b-conversations", "sarvam-105b")[:max(1, sarvam.tries())]]
     wait(jobs, 6)
     for j in jobs:
         try:
@@ -216,7 +228,7 @@ def script(plan: list[dict], cards: list[dict], out: list[dict], wish: str, hear
         lines.append({"id": x["id"], "show": up(en), "speak": en, "en": "", "say": en, "lang": "en-IN", "mood": x["mood"], "cuts": x["cuts"], "tale": x["tale"]["en"] if x["tale"] else ""} if fine else None)
     return lines
 
-def scene(plan: list[dict], cards: list[dict], out: list[dict], lang: str, wish: str, heard: str, before: list[str], fewer: int = 0) -> list[dict] | None:
+def scene(plan: list[dict], cards: list[dict], out: list[dict], lang: str, wish: str, heard: str, before: list[str], fewer: int = 0, anyway: bool = False) -> list[dict] | None:
     """Several versions at the same time. For every step the line that is judged best is said, so one weak line doesn't spoil a good scene, and one good line is never lost."""
     names = {c["id"]: c["title"] for c in cards + out} | {HOST: "HOST"}; models = ("sarvam-105b-conversations", "sarvam-105b-conversations", "sarvam-105b", "sarvam-105b-conversations")[:max(2, sarvam.tries() + 1 - fewer)]
     jobs = [sarvam.together.submit(script, plan, cards, out, wish, heard, before, m) for m in models]; wait(jobs, 7); ways = []
@@ -246,9 +258,9 @@ def scene(plan: list[dict], cards: list[dict], out: list[dict], lang: str, wish:
             lines.append({**said, "fact": x["fact"]}); starts.append(first(said)); bare += not fresh
         elif x["fact"]:
             lines.append({"id": HOST, "say": "", "fact": x["fact"], "mood": "host", "cuts": False, "tale": ""})
-    if bare >= 3 or len(lines) < len(plan) - 2:
-        return None
-    theirs = iter(in_their_language([l for l in lines if l["say"]], names, lang)); done = []
+    if (bare >= 3 and not anyway) or len(lines) < len(plan) - 2:
+        log.warning("a round was not good enough: %s bare, %s of %s lines, %s versions", bare, len(lines), len(plan), len(ways)); return None
+    theirs = iter(in_their_language([l for l in lines if l["say"]], names, {c["id"]: c["voice"] for c in cards + out} | {HOST: "woman"}, lang)); done = []
     for l in lines:
         fact = l.get("fact"); l = {k: v for k, v in (next(theirs) if l["say"] else l).items() if k != "fact"}
         if fact:                                          # the reason comes from the model, and the names from us
@@ -262,12 +274,12 @@ up = lambda s: re.sub(r"(^|[.!?…]\s+)([a-z])", lambda m: m[1] + m[2].upper(), 
 # ---------- the question ----------
 ASKING = """You are the Book Specialist, who helps one person to find a book. Some books have just argued in front of them. Now you ask one question, and the answer decides who stays. The person must feel at once what it is about.
 
-sum: what the argument was really about, for this person, in at most 16 words, simple and a little funny: what the one side offers, and what the other side offers. Don't use titles.
-q: a small everyday moment that shows which side they are on, and then "What do you do?" or something like it. At most 14 words. It belongs to sum: whoever hears both understands why you ask. Never "which book" and never "what do you like".
+sum: what the argument was really about, for this person, in at most 16 words, simple and a little funny. In the form: Some of these books ..., and the others ... Say what they do for you. Don't use titles.
+q: a small moment out of the person's own day (a kitchen, a queue, a lift that is stuck, rain, a guest, the last samosa, a noise at night, a phone) that shows which side they are on. Never a scene out of one of the books, and nobody else's wife, landlord or teacher. First the moment, and then "What do you do?" or something like it. At most 14 words. It belongs to sum: whoever hears both understands why you ask. Never "which book" and never "what do you like".
 a and b: the two things a person might do, at most 5 words each, both natural and both harmless. a fits the first side of sum, b the second.
 Nothing about medicine, alcohol, illness, danger, love trouble, religion or money trouble.
 
-An example with other books. sum: "One half wants to keep you awake, and the other half wants to put you to sleep." q: "It's eleven at night, and a friend calls. What do you do?" a: "Pick up, tell me everything" b: "Phone off, good night\""""
+An example with other books. sum: "Some of these books will keep you awake, and the others will put you to sleep." q: "It's eleven at night, and a friend calls. What do you do?" a: "Pick up, tell me everything" b: "Phone off, good night\""""
 BELONGS = "Does the question belong to the argument, so that the reader understands why they are asked this? The argument: {sum} The question: {q}"
 LIKE = "Somebody was asked \"{q}\", and they answer \"{a}\". Would this book be right for a person like that, tonight? The book: {book}"
 whole = lambda c: f"{c['title']}: {c.get('pitch') or c['kind']}. {c.get('good') or c['suits']}. {' '.join(c['facts'][:2])}"
@@ -296,11 +308,13 @@ def question(cards: list[dict], wish: str, lang: str, before: list[str]) -> dict
         got = show.plain_question(before)
         if lang == "en-IN" or not sarvam.READY: return got
         own = {k: show.in_their(got[k], lang) for k in "qab"}; return got | {k: v["show"].rstrip(".।" if k in "ab" else "") for k, v in own.items()} | {"speak": own["q"]["speak"], "lang": own["q"]["lang"]}
-    names = {HOST: "HOST"}; parts = [{"id": HOST, "say": got[k], "show": got[k], "speak": got[k], "en": "", "lang": "en-IN", "mood": "host"} for k in ("sum", "q", "a", "b")]
+    names = {HOST: "HOST", "halves": "HOST", "you": "THE PERSON"}; parts = [{"id": {"sum": "halves", "q": HOST}.get(k, "you"), "say": got[k], "show": got[k], "speak": got[k], "en": "", "lang": "en-IN", "mood": "host"} for k in ("sum", "q", "a", "b")]
     try:
-        s, q, a, b = in_their_language(parts, names, lang)
+        s, q, a, b = in_their_language(parts, names, {HOST: "woman", "halves": "woman, about the books,", "you": "man or woman, so in words that fit both,"}, lang)
     except Exception:
         log.exception("the question stays English"); s, q, a, b = parts
+    if lang == "hi-IN" and "?" not in q["show"]:           # it told the moment, and forgot to ask
+        q = q | {"show": f"{ended(q['show'])} Aap kya karenge?", "speak": f"{ended(q['speak'])} आप क्या करेंगे?"}
     return {"sum": s["show"], "q": q["show"], "a": a["show"].rstrip(".।"), "b": b["show"].rstrip(".।")} | {f"{k}_en": got[k] for k in ("sum", "q", "a", "b")} | {"for": got["for"], "speak": f"{ended(s['speak'])} {q['speak']}", "lang": q["lang"]}
 
 # ---------- a round ----------
@@ -320,16 +334,20 @@ def act(stage: str, cards: list[dict], out: list[dict], lang: str, wish: str, be
     if not sarvam.READY or len(fit) < len(cards + out) or not cards:      # a book that nobody could read has nothing to argue with
         return show.backup(stage, cards, out, win)
     want = ". ".join(x for x in (wish, heard) if x); p = show.suits(want, cards, whole); order, tales = sorted(cards, key=lambda c: -p[c["id"]]), ready(cards + out, want, set(used))
-    for _ in range(2):
-        got = scene(steps(stage, order, out, tales, win, said), cards, out, lang, wish, heard, before, fewer)
+    for again in (False, True):                           # the second time a line without a joke is better than no line
+        got = scene(steps(stage, order, out, tales, win, said), cards, out, lang, wish, heard, before, fewer, again)
         if got:
             return {"lines": got, "live": True}
-        log.warning("a round was not good enough")
-    return show.backup(stage, cards, out, win)
+    got = show.backup(stage, cards, out, win); names = {c["id"]: c["title"] for c in cards + out}
+    try:                                                  # nobody changes the language in the middle of a show
+        got["lines"] = in_their_language([{"mood": "tale", "cuts": False, "tale": "", **l, "say": l["show"]} for l in got["lines"]], names, {c["id"]: c["voice"] for c in cards + out}, lang)
+    except Exception:
+        log.exception("the backup stays English")
+    return got
 
 # ---------- how it is spoken ----------
-MOOD = {"normal": (1, 0, 1), "tale": (1.02, 0, 1), "proud": (.98, .04, 1.15), "quick": (1.16, .05, 1.1), "excited": (1.1, .1, 1.2), "teasing": (1.06, .07, 1.05), "grudging": (.9, -.05, .95), "slow_start": (.9, -.03, .95), "hurt": (.88, -.07, .85), "soft": (.93, -.03, .85), "dry": (.96, -.06, 1), "host": (1.04, .03, 1.1)}      # speed, height, loudness
-SLOW = ("grudging", "slow_start")                         # begins thinking, and then it all comes out at once
+MOOD = {"normal": (1, 0, 1), "tale": (.97, 0, 1), "proud": (.96, .04, 1.12), "quick": (1.06, .05, 1.08), "excited": (1.03, .1, 1.18), "teasing": (1, .07, 1.05), "grudging": (.92, -.05, .95), "slow_start": (.93, -.03, .95), "hurt": (.9, -.07, .88), "soft": (.92, -.03, .88), "dry": (.94, -.06, 1), "host": (.98, .03, 1.08)}      # speed, height, loudness. A mood is in the melody: more than 6% faster sounds like a hurry
+SLOW = ("grudging", "slow_start")                         # begins thinking, and then it comes
 def spoken(line: dict) -> list[tuple]:
     """[(text, speed, height, loudness)]: what Bulbul says in one breath each. A reaction has its own mood, and then the tale is told."""
     out = []
@@ -337,7 +355,7 @@ def spoken(line: dict) -> list[tuple]:
         pace, pitch, loud = MOOD.get(p["mood"], MOOD["normal"]); text = p["speak"]
         cut = re.search(r"^(.{6,60}?(?:\.\.\.|…|[,.!।]))\s+(?=(?:पर|लेकिन|मगर|but|But|par|Par)\b)", text) if p["mood"] in SLOW else None
         if cut:
-            out += [(cut[1], pace, pitch, loud), (text[cut.end():], 1.12, .03, 1.1)]
+            out += [(cut[1], pace, pitch, loud), (text[cut.end():], 1, .03, 1.08)]
         elif out and out[-1][1:] == (pace, pitch, loud):
             out[-1] = (f"{out[-1][0]} {text}", pace, pitch, loud)
         else:
