@@ -1,11 +1,28 @@
 import { guess } from "./stumps.js";
+import { cartoon } from "../core/cartoon.js";
+import * as art from "../core/art.js";
 
 /* THE HOME PAGE: the pavilion. OWNER: person 4. Picture: docs/screens/01-home.png. Tasks: docs/6-HOME.md
    WORKS NOW: every button and choice works, in a plain layout.
    TO BUILD:  make it look like the picture. All the data you need is already in this file.
    Keep every data-... name: the code at the bottom and the automatic test use them. */
+/* The three other ways to a book. Each is one button, and its i opens a small page that explains it. sign: 24 by 24. picture: what stands on top of that page */
+const line = d => `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const toon = (title, kind, look, height = 150) => cartoon({ title, kind, look }, { height });
+const WAYS = {
+  talk: { name: "Talk to the Specialist", title: "Talk to the Book Specialist", go: "Talk now", sign: line(`<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>`),
+    picture: () => `<span class="says">Something scary, but short!</span><span class="orb">${art.mic(44)}</span><span class="wave" aria-hidden="true">${[14, 26, 40, 22, 34, 48, 28, 18, 30, 12].map(h => `<b style="height:${h}px"></b>`).join("")}</span>`,
+    steps: ["Press the microphone and say what you feel like reading, in any Indian language. You can also type.", "Sarvam AI listens and answers aloud, like a friend who has read the whole shelf.", "You get one book, and the reason why it suits you today."], note: "The microphone opens only when you press it." },
+  fight: { name: "Let the books fight", title: "Let the books fight for you", go: "Start the fight", sign: line(`<path d="M3.500 6.500l6-2 3.200 11-6 2zM20.500 6.500l-6-2-1 3.500M14 17.500l3.300 1.100 1.700-6M12 1.500v1.200M8.800 2l.6 1M15.200 2l-.6 1"/>`),
+    picture: () => toon("Devdas", "the bored schoolboy", { colour: "navy", eyes: "sleepy", mouth: "grin", head: "turban", extra: "nothing", holds: "kite" }) + toon("Band Haveli", "the gatekeeper", { colour: "red", eyes: "angry", mouth: "shout", head: "detective_hat", extra: "moustache", holds: "key" }, 172) + toon("Ponniyin Selvan", "the tired horseman", { colour: "yellow", eyes: "wide", mouth: "smirk", head: "crown", extra: "nothing", holds: "letter" }),
+    steps: ["Say your mood. Up to five books come alive and argue about who goes home with you.", "Every reason is a true moment from their own pages, and you can interrupt them.", "The host asks you small questions, and each answer sends somebody home. The last one standing is your book."], note: "Takes about four minutes. You can skip ahead at any time." },
+  bring: { name: "Add your own book", title: "Add your own book", go: "Add a book", sign: line(`<path d="M12.500 20.500H7A2.500 2.500 0 0 1 4.500 18V5.500A2.500 2.500 0 0 1 7 3h11.500v8.500M4.500 18A2.500 2.500 0 0 1 7 15.500h5M18 15v6M15 18h6"/>`),
+    picture: () => `<span class="book">${art.cover({ title: "Your book", mine: true }, 176)}</span><span class="to" aria-hidden="true">${line(`<path d="M4 12h15M13 6l6 6-6 6"/>`)}</span>${toon("Your book", "the newcomer", { colour: "cream", eyes: "starry", mouth: "grin", head: "cap", extra: "blush", holds: "ball" }, 172)}`,
+    steps: ["Give us a PDF, an EPUB, a text file or photos of the pages.", "We turn it into overs, with commentary and memory tests made from your own pages.", "It stands on your shelf. The Specialist knows it, and it can join the fight too."], note: "Only you can see it. Upload only books you're allowed to use." },
+};
+
 export default function home(el, game) {
-  const { state, rules, art, api } = game;
+  const { state, rules, api } = game;
 
   /* ---------- how it looks: this part is yours ---------- */
   el.innerHTML = `
@@ -83,9 +100,9 @@ export default function home(el, game) {
         <h1 class="thick">Pick <i>a book.</i></h1>
         <p class="tag">Every page you read scores runs.</p>
       </section>
-      <section class="ask" aria-label="Book Specialist"><p>Not sure what to read? <br>Ask our Sarvam AI specialist, <br>or <button type="button" class="link" data-fight>let the books fight for you</button>.</p><button type="button" class="btn" data-talk>${art.mic(20)}Talk</button></section>
+      <section class="ways" aria-label="More ways to a book">${Object.entries(WAYS).map(([k, w]) => `<div class="way"><button type="button" class="does" data-${k}><span class="badge">${w.sign}</span>${w.name}</button><button type="button" class="why" data-why="${k}" aria-label="What is this? ${w.name}" title="What is this?"><i aria-hidden="true">i</i></button></div>`).join("")}</section>
       <section data-overnight aria-label="The book you are reading"></section>
-      <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><small>The demo takes three minutes. No sign-up.</small><button type="button" class="link" data-bring>You can also add a book of your own.</button></div>
+      <div class="acts"><button type="button" class="btn red" data-demo>Try the demo</button><small>The demo takes three minutes. No sign-up.</small></div>
     </div>
     <p data-note aria-live="polite"></p>
     <section class="shelf">
@@ -102,6 +119,7 @@ export default function home(el, game) {
       <span class="hush">Reading is silent. The crowd speaks only between pages.</span>
     </div>
     <p class="credit">Voices, ears and judgement by Sarvam.</p>
+    <dialog data-about class="about-way" aria-labelledby="way-title"></dialog>
     <dialog data-ask aria-labelledby="ask-title">
       <h2 id="ask-title">Take this book off the shelf?</h2>
       <p><b data-ask-name></b> and its score will be gone from ${api.user ? "your account" : "this browser"}. You can't undo this.</p>
@@ -150,10 +168,17 @@ export default function home(el, game) {
     guess.forget(id); game.forget(id);
     if (!gone) { $("[data-overnight]").innerHTML = ""; await fill(); $("[data-bring]")?.focus({ preventScroll: true }); }
   }
+  function explain(way) {
+    const w = WAYS[way], box = $("[data-about]");
+    box.innerHTML = `<button type="button" class="shut" data-shut aria-label="Close">${line(`<path d="M6 6l12 12M18 6L6 18"/>`)}</button><div class="picture of-${way}">${w.picture()}</div><div class="tells"><h2 id="way-title">${w.title}</h2><ol>${w.steps.map(t => `<li>${t}</li>`).join("")}</ol><p>${w.note}</p><button type="button" class="btn red" data-${way} autofocus>${w.go}</button></div>`; box.showModal(); box.scrollTop = 0;
+  }
   el.onclick = e => {
+    if (e.target === $("[data-about]")) return $("[data-about]").close();      // beside it
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.book) play(b.dataset.book, b.dataset.title);
     if (b.dataset.off) { $("[data-ask-name]").textContent = b.dataset.name; $("[data-yes]").dataset.yes = b.dataset.off; $("[data-ask]").showModal(); }
+    if (b.dataset.why) explain(b.dataset.why);
+    if ("shut" in b.dataset) $("[data-about]").close();
     if ("keep" in b.dataset) $("[data-ask]").close();
     if (b.dataset.yes) takeOff(b.dataset.yes);
     if ("bring" in b.dataset) game.go("pitch");

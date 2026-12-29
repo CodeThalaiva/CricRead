@@ -64,7 +64,7 @@ It has to look good with 2 books, with 7 books and with 12 books. Test all three
 Then run python start.py look home, look at the pictures, and fix what is different.
 ```
 
-**Check it yourself:** click every book. Each one should open. Click **Bring your own book**.
+**Check it yourself:** click every book. Each one should open. Click **Add your own book**. Click every small **i** beside the three buttons: it explains that way to a book, and its red button opens it. The words are in `WAYS`, at the top of `home.js`.
 
 ## Step 3. The row at the bottom, and small laptops (30 minutes)
 
