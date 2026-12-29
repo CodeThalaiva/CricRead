@@ -14,26 +14,27 @@ function edges(b) { const d = b.getChannelData(0); let i = 0, j = d.length - 1; 
 const reading = l => Math.max(1200, Math.min(4500, (l.show || "").split(/\s+/).length * 280 + 600));
 export const sound = {
   voice() {},
-  start() {                                              // main.js calls this on the first click or key: browsers allow no sound before that
-    if (ac) return ac.resume();
+  awake() { if (ac && ac.state !== "running") ac.resume().catch(() => {}); return ac; },
+  start() {                                              // main.js calls this on every press: browsers allow no sound before the first, and an iPhone can stop it at any time
+    if (ac) return sound.awake();
     try { navigator.audioSession.type = "playback"; } catch {}      // an iPhone on silent would play nothing at all
     ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = muted ? 0 : LOUD; out.connect(ac.destination); NAMES.forEach(load); crowd = node("GainNode", {}, out);
     /* what a commentary box does to a voice: no rumble, a little more of what makes words clear, and quiet and loud words closer together */
     booth = node("BiquadFilterNode", { type: "highpass", frequency: 90 }, node("BiquadFilterNode", { type: "peaking", frequency: 3200, Q: .8, gain: 3 }, node("DynamicsCompressorNode", { threshold: -24, knee: 12, ratio: 3, attack: .004, release: .18 }, out)));
   },
   async play(name, volume = 1) {
-    if (!ac || muted) return; const mine = hushed, b = await load(name); if (!b || muted || mine !== hushed) return;      // a slow sound must not start after the hush, when they are reading
+    if (!sound.awake() || muted) return; const mine = hushed, b = await load(name); if (!b || muted || mine !== hushed) return;      // a slow sound must not start after the hush, when they are reading
     const g = node("GainNode", { gain: volume }, crowd), s = node("AudioBufferSourceNode", { buffer: b }, g); s.start(); add(s, g);
   },
   async ground(volume = .5) {
-    if (!ac || muted) return; const mine = hushed, b = await load("cheer"); if (!b || muted || mine !== hushed) return;
+    if (!sound.awake() || muted) return; const mine = hushed, b = await load("cheer"); if (!b || muted || mine !== hushed) return;
     const g = node("GainNode", { gain: 0 }, crowd), far = node("BiquadFilterNode", { type: "lowpass", frequency: 650 }, g); g.gain.setTargetAtTime(volume, ac.currentTime, .5);
     for (const playbackRate of [.71, .87]) { const s = node("AudioBufferSourceNode", { buffer: b, loop: true, loopStart: b.duration * .15, loopEnd: b.duration * .7, playbackRate }, far); s.start(0, b.duration * .2); add(s, g); }      // two speeds, so that nobody hears it come round again
   },
   /* Resolves when it has been said, or at once when somebody hushes it or says something else. early: so many seconds before the end, because the next one can't wait and speaks into it. The end is still heard, a little quieter. */
   async say(line, seat = 0, early = 0) {
     quit(); const mine = ++turn; if (!line) return; let b = null;
-    if (line.audio && ac && !muted) try { b = await ac.decodeAudioData(Uint8Array.from(atob(line.audio), c => c.charCodeAt(0)).buffer); } catch (e) { console.warn("this voice can't be played", e); }
+    if (line.audio && sound.awake() && !muted) try { b = await ac.decodeAudioData(Uint8Array.from(atob(line.audio), c => c.charCodeAt(0)).buffer); } catch (e) { console.warn("this voice can't be played", e); }
     if (mine !== turn) return;
     return new Promise(done => {
       let s, g, beat; const [from, to] = b ? edges(b) : [0, 0], timer = setTimeout(() => quit(), b ? (to - from) * 1000 + 1500 : reading(line));      // a phone call can stop the sound, and then it never ends

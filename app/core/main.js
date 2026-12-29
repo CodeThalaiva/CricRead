@@ -227,7 +227,9 @@ sound.voice = v => {
   if (!badge?.isConnected || !seen(badge)) { badge?.remove(); const at = [document, ...(game.demo ? [parent.document] : [])].flatMap(d => [...d.querySelectorAll("[data-voice]")]).findLast(seen); if (!at) return; at.setAttribute("aria-hidden", "true"); at.innerHTML = art.voice(at.dataset.voice || "Speaking"); badge = at.firstElementChild; }
   badge.firstElementChild.style.setProperty("--v", v);
 };
-for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => sound.start(), { once: true });
+/* A phone allows sound only when the finger goes up, never when it comes down, and takes it away again after a call or another app. So every press asks once more */
+for (const e of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(e, () => sound.start(), { capture: true, passive: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sound.awake(); });
 window.game = game;                                      // so you can look at it in the browser's console
 (async () => {
   try { [game.lines] = await Promise.all([fetch("/shared/lines.json").then(r => r.json()), api.start(), game.demo || account.start(quietly)]); } catch (e) { return trouble("The server isn't answering. Is it running?", e); }
