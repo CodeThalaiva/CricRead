@@ -3,6 +3,7 @@
    The guess is kept in this browser only, with their own voice, and comes back when they read on. Nobody has to answer: Done is always there.
    Keep the names data-home and data-more: the automatic test uses them. */
 import { isSample, mine as drawer } from "../core/state.js";
+import { resolve } from "../core/resolve.js";
 
 /* The reader's last guess for each book: { id, day, page, text, audio }. It stays in this browser. main.js reads it when they come back:
    import { guess } from "./stumps.js"   await guess.get(book.id)   guess.hear(audio) plays it and returns { done, stop } */
@@ -47,7 +48,7 @@ export default function stumps(el, game) {
       <div class="page"><svg viewBox="0 0 800 432" role="img" aria-label="An open book. Page ${page} is still empty">${BOOK}<g data-written transform="matrix(3.748 1.874 -3.748 1.874 527.400 160.900)"></g></svg></div>
       <div class="talk"><div class="ear" data-mic hidden><button type="button" class="mic" data-done aria-label="I have finished speaking">${art.mic(26)}</button><span role="status">${art.voice("Listening")}</span></div><div class="voice-at" data-voice></div>
         <form hidden>${game.mic.ok ? `<button type="button" class="mic" data-speak aria-label="Speak your answer" title="Speak your answer">${art.mic(22)}</button>` : ""}<input id="answer" maxlength="300" autocomplete="off" aria-label="Your answer" placeholder="${game.mic.ok ? "Press the mic, or type" : "Type it in any language"}"><button>Answer</button></form></div>
-      <div class="buttons"><button type="button" class="btn red" data-keep hidden>Keep my guess</button><button type="button" class="link" data-hear hidden>Hear it</button><button type="button" class="link" data-again hidden>Say it again</button><button type="button" class="btn" data-home>Done</button><button type="button" class="link" data-skip hidden>Skip</button><button type="button" class="link" data-more>Read on</button><button type="button" class="link" data-talk hidden>Talk about the story</button></div>
+      <div class="buttons"><button type="button" class="btn red" data-keep hidden>Keep my guess</button><button type="button" class="link" data-hear hidden>Hear it</button><button type="button" class="link" data-again hidden>Say it again</button><button type="button" class="btn" data-home>Done</button><button type="button" class="link" data-skip hidden>Skip</button><button type="button" class="link" data-more>Read on</button><button type="button" class="link" data-resolve>Remind me every day</button><button type="button" class="link" data-talk hidden>Talk about the story</button></div>
     </section>
     <section class="left"><h1>So far</h1>
       <p>${art.esc(book.title)}.${day.lastPage ? ` You stopped at page ${day.lastPage}.` : ""}</p>
@@ -93,7 +94,7 @@ export default function stumps(el, game) {
   $("[data-hear]").onclick = () => { next(); game.sound.hush(.1); playing = guess.hear(last.audio); };
   $("[data-skip]").onclick = () => { round++; question(game.line(round === 1 ? "presenter_second" : "presenter_next")); };
   $("[data-again]").onclick = () => { $("[data-keep]").hidden = $("[data-again]").hidden = $("[data-hear]").hidden = true; $("[data-more]").hidden = false; main(null); round = 2; question(game.line("presenter_next")); };
-  $("[data-home]").onclick = () => game.go("home"); $("[data-more]").onclick = () => game.go("crease");
+  $("[data-home]").onclick = () => game.go("home"); $("[data-more]").onclick = () => game.go("crease"); $("[data-resolve]").onclick = () => resolve(game);
   const saved = () => { big("Saved!", `Page ${game.leaf?.page || page} is waiting for you. Come back any time.`); write("You are here", true); main($("[data-home]")); };
   /* he works out his first question while they wait. Only for somebody who asked for it */
   async function start() {

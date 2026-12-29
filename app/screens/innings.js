@@ -1,5 +1,6 @@
 /* MY INNINGS: the ticket wall. One ticket for every finished innings, the newest first, and what was counted in all of them. OWNER: person 3.
    It only reads game.state, so it is the same for a guest and for an account. Runs are the only points: no badges, no streaks. */
+import { resolve, year } from "../core/resolve.js";
 const started = inn => inn.shots.length > 0;
 const wicketBall = s => s.page % 10 === 0;
 
@@ -55,12 +56,14 @@ export default function innings(el, game) {
       ${done.length ? "" : `<p class="soft">Finish a book, and its ticket goes on this wall.</p>`}
       ${total.pages ? `<div class="stats">${stat(total.runs, "runs")}${stat(total.best, "highest score")}${stat(total.pages, "pages read")}${stat(total.fours, total.fours === 1 ? "four" : "fours")}${stat(total.sixes, total.sixes === 1 ? "six" : "sixes")}${stat(total.saved, total.saved === 1 ? "wicket ball survived" : "wicket balls survived")}</div>` : ""}
       <p class="wrong" role="alert"></p>
-      <div class="go">${now ? `<button type="button" class="btn red" data-resume>Resume innings</button><span class="soft">${art.esc(now.title || "Your book")}, page ${now.shots.at(-1).page + 2}</span>` : `<button type="button" class="btn red" data-home>${done.length ? "Pick the next book" : "Pick a book"}</button>`}</div></section>
+      <div class="go">${now ? `<button type="button" class="btn red" data-resume>Resume innings</button><span class="soft">${art.esc(now.title || "Your book")}, page ${now.shots.at(-1).page + 2}</span>` : `<button type="button" class="btn red" data-home>${done.length ? "Pick the next book" : "Pick a book"}</button>`}</div>
+      <div class="vow"><b>My ${year()} resolution: one over a day.</b><span>Five minutes. Your own calendar reminds you.</span><button type="button" class="btn" data-resolve>Set the time</button></div></section>
     <section class="past">${done.length ? `<h2>Past books</h2>` : ""}<ol class="wall" aria-label="Books you finished, the newest first">${done.map(ticket).join("")}${`<li class="place" aria-hidden="true"></li>`.repeat(Math.max(0, 9 - done.length))}</ol></section></main></div>`;
 
   el.onclick = async e => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     if ("home" in b.dataset) game.go("home");
+    if ("resolve" in b.dataset) resolve(game);
     if ("resume" in b.dataset) {
       b.disabled = true;
       try { await game.open(now.book); if (here) game.go("crease"); } catch (err) { if (here) { b.disabled = false; el.querySelector(".wrong").textContent = err.message; } }

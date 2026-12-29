@@ -1,11 +1,13 @@
 import { guess } from "./stumps.js";
 import { cartoon } from "../core/cartoon.js";
 import * as art from "../core/art.js";
+import { resolve, year } from "../core/resolve.js";
 
 /* THE HOME PAGE: the pavilion. OWNER: person 4. Picture: docs/screens/01-home.png. Tasks: docs/6-HOME.md
    WORKS NOW: every button and choice works, in a plain layout.
    TO BUILD:  make it look like the picture. All the data you need is already in this file.
    Keep every data-... name: the code at the bottom and the automatic test use them. */
+const VOW = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.500V6M16 2.500V6M8.500 15l2.500 2.300 4.500-4.300"/></svg>`;
 /* The three other ways to a book. Each is one button, and its i opens a small page that explains it. sign: 24 by 24. picture: what stands on top of that page */
 const line = d => `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const toon = (title, kind, look, height = 150) => cartoon({ title, kind, look }, { height });
@@ -98,7 +100,7 @@ export default function home(el, game) {
     <div class="top">
       <section class="invite">
         <h1 class="thick">Pick <i>a book.</i></h1>
-        <p class="tag">Every page you read scores runs.</p>
+        <div class="tags"><p class="tag">Every page you read scores runs.</p><button type="button" class="vow" data-resolve title="One over a day, in your own calendar">${VOW}My ${year()} resolution</button></div>
       </section>
       <section class="ways" aria-label="More ways to a book">${Object.entries(WAYS).map(([k, w]) => `<div class="way"><button type="button" class="does" data-${k}><span class="badge">${w.sign}</span>${w.name}</button><button type="button" class="why" data-why="${k}" aria-label="What is this? ${w.name}" title="What is this?"><i aria-hidden="true">i</i></button></div>`).join("")}</section>
       <section data-overnight aria-label="The book you are reading"></section>
@@ -177,6 +179,7 @@ export default function home(el, game) {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.book) play(b.dataset.book, b.dataset.title);
     if (b.dataset.off) { $("[data-ask-name]").textContent = b.dataset.name; $("[data-yes]").dataset.yes = b.dataset.off; $("[data-ask]").showModal(); }
+    if ("resolve" in b.dataset) resolve(game);
     if (b.dataset.why) explain(b.dataset.why);
     if ("shut" in b.dataset) $("[data-about]").close();
     if ("keep" in b.dataset) $("[data-ask]").close();
